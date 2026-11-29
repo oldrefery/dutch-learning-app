@@ -41,7 +41,15 @@ export function useCreateSharedCollectionTarget(
         await owner.check()
         if (readError || !collection)
           throw new Error('Could not load the new collection')
-        await collectionRepository.saveCollections([collection], 'synced')
+        await collectionRepository.saveCollections([
+          {
+            ...collection,
+            description: null,
+            shared_with: null,
+            is_shared: collection.is_shared ?? false,
+            updated_at: collection.updated_at ?? collection.created_at,
+          },
+        ])
         owner.assert()
         const [local] = await collectionRepository.getCollectionsByIds(
           [id],
