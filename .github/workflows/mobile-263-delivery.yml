@@ -1,0 +1,130 @@
+name: Mobile 2.6.3 (96) test-track delivery
+
+on:
+  push:
+    branches:
+      - feature/mobile-263-delivery
+    paths:
+      - .github/workflows/mobile-263-delivery.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-263-delivery
+  cancel-in-progress: false
+
+env:
+  RELEASE_VERSION: '2.6.3'
+  RELEASE_BUILD: '96'
+  EXPO_PROJECT_ID: d968536e-1e9b-4224-9ed7-a1e9c6d821c8
+  EXPO_PROJECT_NAME: '@oldrefery/dutch-learning-app'
+  CI: '1'
+  FORCE_COLOR: '0'
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out verified release source
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: 8216befdebd2a5c01fde718d5e5487dbc477ccdd
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '24.20.0'
+          cache: npm
+
+      - name: Prepare the version-only source
+        run: |
+          git switch -c mobile-263-build-source
+          git config user.name 'Release automation'
+          git config user.email 'release@woordenaar.app'
+          node scripts/prepare-release.js --version "$RELEASE_VERSION" --build "$RELEASE_BUILD" --apply
+          git add apps/mobile/app.base.json apps/mobile/package.json package.json package-lock.json
+          git diff --cached --check
+          git commit -m 'chore: prepare mobile version 2.6.3 build 96'
+          node scripts/prepare-release.js --check --require-clean
+          git log -1 --format='Source commit %H, tree %T, parent %P'
+
+      - name: Install pinned dependencies and EAS CLI
+        run: |
+          npm ci
+          npm install --global eas-cli@27.11.0
+
+      - name: Verify the personal Expo identity and build number
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [[ -z "$EXPO_TOKEN" ]]; then
+            echo 'The existing EXPO_TOKEN secret is unavailable.'
+            exit 1
+          fi
+          identity="$(eas whoami)"
+          if [[ "$identity" != oldrefery ]]; then
+            echo 'The active Expo identity is not the expected personal account.'
+            exit 1
+          fi
+          jq -e --arg project "$EXPO_PROJECT_ID" '
+            .expo.owner == "oldrefery"
+            and .expo.extra.eas.projectId == $project
+          ' app.base.json >/dev/null
+          project="$(eas project:info)"
+          grep -Fq "$EXPO_PROJECT_ID" <<< "$project"
+          grep -Fq "$EXPO_PROJECT_NAME" <<< "$project"
+          eas build:list --app-build-version "$RELEASE_BUILD" --limit 5 --json > "$RUNNER_TEMP/existing-builds.json"
+          jq -e 'type == "array" and length == 0' "$RUNNER_TEMP/existing-builds.json" >/dev/null
+          echo 'Confirmed oldrefery, the linked Woordenaar project, and no EAS build 96.'
+
+      - name: Build and verify Android and iOS store artifacts
+        id: build
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          source="$(git rev-parse HEAD)"
+          eas build --platform all --profile store-release --freeze-credentials --non-interactive --wait --json > "$RUNNER_TEMP/queued-builds.json"
+          for platform in android ios; do
+            upper_platform="$(printf '%s' "$platform" | tr '[:lower:]' '[:upper:]')"
+            id="$(jq -er --arg platform "$upper_platform" '
+              map(select((.platform | ascii_upcase) == $platform))
+              | select(length == 1) | .[0].id
+            ' "$RUNNER_TEMP/queued-builds.json")"
+            [[ "$id" =~ ^[[:xdigit:]-]{36}$ ]]
+            eas build:view "$id" --json > "$RUNNER_TEMP/$platform-build.json"
+            jq -e --arg id "$id" --arg platform "$upper_platform" --arg source "$source" \
+              --arg version "$RELEASE_VERSION" --arg build "$RELEASE_BUILD" '
+              .id == $id
+              and (.platform | ascii_upcase) == $platform
+              and (.status | ascii_upcase) == "FINISHED"
+              and (.distribution | ascii_upcase) == "STORE"
+              and .gitCommitHash == $source
+              and .appVersion == $version
+              and (.appBuildVersion | tostring) == $build
+              and ((.artifacts.applicationArchiveUrl // .artifacts.buildUrl // "") | startswith("https://"))
+            ' "$RUNNER_TEMP/$platform-build.json" >/dev/null
+            printf '%s_id=%s\n' "$platform" "$id" >> "$GITHUB_OUTPUT"
+            printf '%s build verified: %s\n' "$platform" "$id"
+          done
+
+      - name: Submit Android to Internal testing
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          BUILD_ID: ${{ steps.build.outputs.android_id }}
+        run: eas submit --platform android --profile android-internal --id "$BUILD_ID" --non-interactive --wait
+
+      - name: Submit iOS to TestFlight
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          BUILD_ID: ${{ steps.build.outputs.ios_id }}
+        run: eas submit --platform ios --profile production --id "$BUILD_ID" --no-auto-testflight-setup --non-interactive --wait
