@@ -67,7 +67,8 @@ jobs:
             exit 1
           fi
           identity="$(eas whoami)"
-          if [[ "$identity" != oldrefery ]]; then
+          actor_line="$(printf '%s\n' "$identity" | sed -n '1p')"
+          if [[ "$actor_line" != 'oldrefery (authenticated using EXPO_TOKEN)' ]]; then
             echo 'The active Expo identity is not the expected personal account.'
             exit 1
           fi
