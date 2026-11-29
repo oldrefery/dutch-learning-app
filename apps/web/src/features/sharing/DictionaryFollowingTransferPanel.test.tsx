@@ -21,6 +21,7 @@ import {
   loadWebFollowingExistingCard,
 } from './following-import-hydration'
 import { DictionaryFollowingTransferPanel } from './DictionaryFollowingTransferPanel'
+import { createSharedCollectionTarget } from './actions'
 import { DictionaryDocumentImport } from './DictionaryDocumentImport'
 import { createWebFollowingTransferService } from './following-transfer-client'
 import { createWebFollowingImportService } from './following-import-client'
@@ -36,6 +37,9 @@ import {
   transferReceipt,
 } from './__fixtures__/following-transfer'
 
+jest.mock('./actions', () => ({
+  createSharedCollectionTarget: jest.fn(),
+}))
 jest.mock('./shared-following-import', () => ({
   prepareSharedFollowingImport: jest.fn(),
 }))
@@ -253,54 +257,81 @@ describe('web explicit shared document selection and retained status UI', () => 
     if (originalUUID) Object.defineProperty(crypto, 'randomUUID', originalUUID)
     delete process.env.NEXT_PUBLIC_DICTIONARY_FOLLOWING_IMPORTS_ENABLED
   })
-  it('saves shared token and source IDs only after explicit selection, then uses the existing verified import flow', async () => {
-    const original = {
-      schema_version: 2 as const,
-      collection: {
-        collection_id: TRANSFER_OTHER,
-        name: transferSession().document.collection.name,
-      },
-      words: transferSession().document.entries.map((entry, index) => ({
-        ...entry,
-        word_id: [
-          TRANSFER_WORD,
-          TRANSFER_OPERATION,
-          TRANSFER_OWNER,
-          TRANSFER_OTHER,
-        ][index],
-      })),
+  it.each([
+    ['an existing collection', false],
+    ['a new collection with the published name', true],
+  ])(
+    'saves shared source IDs and prepares an import into %s',
+    async (_, createNew) => {
+      const original = {
+        schema_version: 2 as const,
+        collection: {
+          collection_id: TRANSFER_OTHER,
+          name: transferSession().document.collection.name,
+        },
+        words: transferSession().document.entries.map((entry, index) => ({
+          ...entry,
+          word_id: [
+            TRANSFER_WORD,
+            TRANSFER_OPERATION,
+            TRANSFER_OWNER,
+            TRANSFER_OTHER,
+          ][index],
+        })),
+      }
+      const source = sharedCollectionFollowingSource(TRANSFER_OTHER, original)
+      jest.mocked(prepareSharedFollowingImport).mockResolvedValue(source)
+      render(
+        <DictionaryFollowingTransferPanel
+          ownerId={TRANSFER_OWNER}
+          sharedSource={{ shareToken: TRANSFER_OTHER, original }}
+          collections={target}
+          followingEnabled
+          onClose={() => {}}
+        />
+      )
+      const first = `Select ${original.words[0].content.dutch_lemma} (1)`
+      await waitFor(() =>
+        expect(screen.getByRole('checkbox', { name: first })).toBeEnabled()
+      )
+      expect(prepareSharedFollowingImport).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByRole('checkbox', { name: first }))
+      const destination = createNew ? TRANSFER_ID : TRANSFER_OTHER
+      if (createNew) {
+        jest.mocked(createSharedCollectionTarget).mockResolvedValue({
+          id: destination,
+          name: original.collection.name,
+        })
+        fireEvent.click(
+          screen.getByRole('button', {
+            name: `Create “${original.collection.name}”`,
+          })
+        )
+        expect(createSharedCollectionTarget).toHaveBeenCalledWith(
+          TRANSFER_OTHER
+        )
+        await waitFor(() =>
+          expect(screen.getByLabelText('Import into')).toHaveValue(destination)
+        )
+      }
+      const save = screen.getByRole('button', { name: SAVE })
+      await waitFor(() => expect(save).toBeEnabled())
+      fireEvent.click(save)
+      await waitFor(() => expect(prepare).toHaveBeenCalledTimes(1))
+      expect(sessions[0].collection_id).toBe(destination)
+      expect(sessions[0].shared_collection).toEqual(source.shared_collection)
+      expect(sessions[0].document.entries).toHaveLength(4)
+      expect(queue).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByRole('button', { name: VERIFY }))
+      await waitFor(() => expect(resolve).toHaveBeenCalledTimes(1))
+      expect(sessions[0].plan?.intents[0].intent.source).toMatchObject({
+        kind: 'shared-collection',
+        share_token: TRANSFER_OTHER,
+        word_id: TRANSFER_WORD,
+      })
+      expect(deliver).not.toHaveBeenCalled()
     }
-    const source = sharedCollectionFollowingSource(TRANSFER_OTHER, original)
-    jest.mocked(prepareSharedFollowingImport).mockResolvedValue(source)
-    render(
-      <DictionaryFollowingTransferPanel
-        ownerId={TRANSFER_OWNER}
-        sharedSource={{ shareToken: TRANSFER_OTHER, original }}
-        collections={target}
-        followingEnabled
-        onClose={() => {}}
-      />
-    )
-    const first = `Select ${original.words[0].content.dutch_lemma} (1)`
-    await waitFor(() =>
-      expect(screen.getByRole('checkbox', { name: first })).toBeEnabled()
-    )
-    expect(prepareSharedFollowingImport).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('checkbox', { name: first }))
-    fireEvent.click(screen.getByRole('button', { name: SAVE }))
-    await waitFor(() => expect(prepare).toHaveBeenCalledTimes(1))
-    expect(sessions[0].shared_collection).toEqual(source.shared_collection)
-    expect(sessions[0].document.entries).toHaveLength(4)
-    expect(queue).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: VERIFY }))
-    await waitFor(() => expect(resolve).toHaveBeenCalledTimes(1))
-    expect(sessions[0].plan?.intents[0].intent.source).toMatchObject({
-      kind: 'shared-collection',
-      share_token: TRANSFER_OTHER,
-      word_id: TRANSFER_WORD,
-    })
-    expect(deliver).not.toHaveBeenCalled()
-  })
+  )
   it('saves official provenance only after selecting a stable pack entry', async () => {
     const validation = validateOfficialContentManifest(bundledPack)
     if (!validation.success) throw new Error('Invalid official fixture')

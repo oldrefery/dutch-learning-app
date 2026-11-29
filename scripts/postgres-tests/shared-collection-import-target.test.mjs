@@ -21,6 +21,16 @@ test('a read-only recipient can create one private destination for an active sha
       await db.sql(`SELECT public.get_user_access_level('${other}');`),
       'read_only'
     )
+    await assert.rejects(
+      db.sql(
+        asUser(
+          other,
+          `INSERT INTO public.collections (user_id, name)
+           VALUES ('${other}', 'Unrelated collection');`
+        )
+      ),
+      /42501/
+    )
     await assert.rejects(db.sql(`SET ROLE anon; ${create}`), /42501/)
     const [target, retry] = await Promise.all([
       db.sql(asUser(other, create)),
@@ -30,9 +40,21 @@ test('a read-only recipient can create one private destination for an active sha
     assert.notEqual(target, unrelated)
     assert.equal(retry, target)
     const saved =
-      await db.sql(`SELECT user_id, name, is_shared, share_token IS NULL
+      await db.sql(`SELECT user_id, name, is_shared, share_token <> '${token}'
       FROM public.collections WHERE collection_id = '${target}';`)
     assert.equal(saved, `${other}|Shared Dutch words|f|t`)
+    const targetToken = await db.sql(
+      `SELECT share_token FROM public.collections WHERE collection_id = '${target}';`
+    )
+    await assert.rejects(
+      db.sql(
+        asUser(
+          owner,
+          `SELECT public.create_shared_collection_import_target_v1('${targetToken}');`
+        )
+      ),
+      /shared-collection-unavailable/
+    )
     await db.sql(
       `UPDATE public.collections SET is_shared = false WHERE collection_id = '${source}';`
     )
