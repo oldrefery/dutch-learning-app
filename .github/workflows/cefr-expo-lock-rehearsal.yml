@@ -1,0 +1,65 @@
+name: CEFR Expo lock rehearsal
+
+on:
+  pull_request:
+    branches: [main]
+    types: [synchronize]
+    paths: [.github/workflows/cefr-expo-lock-rehearsal.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    if: github.event.pull_request.number == 164 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/background-cefr-batch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '24.20.0'
+          cache: npm
+      - name: Resolve SDK 58 compatibility updates
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          node <<'JS'
+          const fs = require('node:fs')
+          const path = 'apps/mobile/package.json'
+          const manifest = JSON.parse(fs.readFileSync(path, 'utf8'))
+          Object.assign(manifest.dependencies, {
+            '@sentry/react-native': '~8.28.1',
+            expo: '~58.1.0',
+            'expo-crypto': '~58.0.9',
+            'expo-dev-client': '~58.0.22',
+            'expo-router': '~58.0.33',
+            'expo-splash-screen': '~58.0.15',
+            'expo-updates': '~58.0.23',
+          })
+          manifest.devDependencies['jest-expo'] = '~58.0.16'
+          fs.writeFileSync(path, JSON.stringify(manifest, null, 2) + '\n')
+          JS
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          git diff --check
+          git diff --stat -- apps/mobile/package.json package-lock.json
+          git diff -- apps/mobile/package.json package-lock.json > "$RUNNER_TEMP/expo-sdk58.patch"
+          sha256sum "$RUNNER_TEMP/expo-sdk58.patch"
+          gzip -nc "$RUNNER_TEMP/expo-sdk58.patch" | base64 -w 0 | fold -w 3000 > "$RUNNER_TEMP/expo-sdk58.b64"
+          printf '\n' >> "$RUNNER_TEMP/expo-sdk58.b64"
+          sed '/^$/d; s/^/EXPO_LOCK_CHUNK /' "$RUNNER_TEMP/expo-sdk58.b64"
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: expo-sdk58-lock-patch
+          path: ${{ runner.temp }}/expo-sdk58.patch
+          retention-days: 2
+      - name: Verify clean installation
+        run: npm ci
+      - name: Run Expo Doctor
+        run: npm run mobile:expo:doctor
+      - name: Run mobile tests
+        run: CI=true npm test -- --no-watch --no-coverage --bail --watchman=false --silent --maxWorkers=2
