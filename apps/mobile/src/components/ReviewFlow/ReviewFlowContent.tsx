@@ -1,5 +1,5 @@
 import { Pressable } from 'react-native'
-import { revealReviewAnswer } from '@woordenaar/domain'
+import { formatDutchHeadword, revealReviewAnswer } from '@woordenaar/domain'
 import { TextThemed, ViewThemed } from '@/components/Themed'
 import { UniversalWordCard } from '@/components/UniversalWordCard'
 import { RecognitionCard } from '@/components/ReviewModes/RecognitionCard'
@@ -73,12 +73,21 @@ export function ReviewFlowContent({
         </TextThemed>
       )}
       {details ? (
-        <UniversalWordCard
-          word={word}
-          config={fullCardConfig}
-          isPlayingAudio={isPlaying}
-          onPlayPronunciation={playAudio}
-        />
+        <>
+          <TextThemed
+            accessibilityRole="header"
+            style={styles.title}
+            selectable
+          >
+            {formatDutchHeadword(word.dutch_lemma, word.article)}
+          </TextThemed>
+          <UniversalWordCard
+            word={word}
+            config={fullCardConfig}
+            isPlayingAudio={isPlaying}
+            onPlayPronunciation={playAudio}
+          />
+        </>
       ) : question.mode === 'recognition' ? (
         <RecognitionCard
           word={word}

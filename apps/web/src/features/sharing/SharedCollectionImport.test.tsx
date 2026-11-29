@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { SharedCollectionImport } from './SharedCollectionImport'
 import SharedCollectionPage from '@/app/share/[shareToken]/page'
 import { requireAuthContext } from '@/lib/auth/session'
 import { getSharedCollectionImportContext } from './repository'
 import { DictionaryFollowingTransferPanel } from './DictionaryFollowingTransferPanel'
-import { importSharedCollection } from './actions'
+import { createSharedCollectionTarget, importSharedCollection } from './actions'
 import {
   TRANSFER_OWNER,
   TRANSFER_OTHER,
@@ -17,7 +17,10 @@ jest.mock('next/navigation', () => ({
     throw new Error('Not found')
   },
 }))
-jest.mock('./actions', () => ({ importSharedCollection: jest.fn() }))
+jest.mock('./actions', () => ({
+  createSharedCollectionTarget: jest.fn(),
+  importSharedCollection: jest.fn(),
+}))
 jest.mock('./repository', () => ({
   getSharedCollectionImportContext: jest.fn(),
 }))
@@ -97,6 +100,27 @@ it('retains the old duplicate-aware form with following opt-in off', () => {
   render(<SharedCollectionImport {...props} />)
   expect(screen.getByRole('button', { name: 'Import 0 words' })).toBeDisabled()
   expect(DictionaryFollowingTransferPanel).not.toHaveBeenCalled()
+})
+
+it('creates and selects the published name when the recipient has no collections', async () => {
+  jest.mocked(createSharedCollectionTarget).mockResolvedValue({
+    id: TRANSFER_OWNER,
+    name: 'Shared',
+  })
+  render(
+    <SharedCollectionImport
+      {...props}
+      collections={[]}
+      words={[{ ...props.words[0], isDuplicate: false }]}
+    />
+  )
+  expect(screen.getByRole('button', { name: 'Import 1 word' })).toBeDisabled()
+  fireEvent.click(screen.getByRole('button', { name: 'Create “Shared”' }))
+  await waitFor(() =>
+    expect(screen.getByRole('combobox')).toHaveValue(TRANSFER_OWNER)
+  )
+  expect(createSharedCollectionTarget).toHaveBeenCalledWith(props.shareToken)
+  expect(screen.getByRole('button', { name: 'Import 1 word' })).toBeEnabled()
 })
 it('passes the captured owner and full v2 snapshot from the route', async () => {
   jest

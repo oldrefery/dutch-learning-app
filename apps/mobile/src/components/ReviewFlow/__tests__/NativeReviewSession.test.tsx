@@ -134,6 +134,7 @@ it('reveals the entire card after an incorrect answer and requires Continue', as
     <NativeReviewSession session={makeSession()} userId={userId} />
   )
   await fireEvent.press(screen.getByLabelText('chair'))
+  expect(screen.getByText('het woord-0')).toBeTruthy()
   expect(screen.getByText(EXAMPLE_TRANSLATION)).toBeTruthy()
   expect(persist).not.toHaveBeenCalled()
   await fireEvent.press(screen.getByLabelText('Continue'))

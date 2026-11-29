@@ -64,8 +64,9 @@ export default async function SharedCollectionPage({
           {context.collection.name}
         </h1>
         <p className="mt-3 text-neutral-600 dark:text-neutral-400">
-          Review the words, choose what to keep, and import them into one of
-          your collections. Your own progress starts from the beginning.
+          Choose the words to import into an existing collection or a new one
+          named “{context.collection.name}”. Your own progress starts from the
+          beginning.
         </p>
       </div>
 
@@ -92,6 +93,7 @@ export default async function SharedCollectionPage({
         <SharedCollectionImport
           collectionName={context.collection.name}
           collections={context.collections}
+          ownerId={auth.userId}
           shareToken={shareToken}
           words={context.previewWords}
         />

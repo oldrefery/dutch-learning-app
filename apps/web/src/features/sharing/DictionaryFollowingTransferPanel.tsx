@@ -32,6 +32,7 @@ import { parseDictionaryCollectionExportV2 } from '@woordenaar/domain'
 import { prepareOfficialFollowingImport } from '@/features/starter-pack/official-following-import'
 
 import { prepareSharedFollowingImport } from './shared-following-import'
+import { useSharedCollectionTarget } from './useSharedCollectionTarget'
 
 const PAGE_SIZE = 50
 export function DictionaryFollowingTransferPanel({
@@ -41,7 +42,7 @@ export function DictionaryFollowingTransferPanel({
   document: inputDocument,
   officialManifest,
   sharedSource,
-  collections,
+  collections: initialCollections,
   followingEnabled,
   onClose,
 }: {
@@ -71,6 +72,14 @@ export function DictionaryFollowingTransferPanel({
   )
   const router = useRouter()
   const changed = useRef(false)
+  const {
+    destinations: collections,
+    target,
+    setTarget,
+    createTarget,
+    creating,
+    error: destinationError,
+  } = useSharedCollectionTarget(initialCollections, sharedSource?.shareToken)
   const action = useMemo(() => {
     const service = createWebFollowingTransferService(ownerId, followingEnabled)
     const imports = createWebFollowingImportService(ownerId, followingEnabled)
@@ -133,7 +142,6 @@ export function DictionaryFollowingTransferPanel({
     action.getSnapshot,
     action.getServerSnapshot
   )
-  const [target, setTarget] = useState(collections[0]?.id ?? '')
   const [recoveryTargets, setRecoveryTargets] = useState<
     Record<number, string>
   >({})
@@ -161,7 +169,7 @@ export function DictionaryFollowingTransferPanel({
     row => row.session_id === state.selectedSessionId
   )
   const shown = saved?.document ?? document
-  const disabled = state.busy || !state.loaded
+  const disabled = state.busy || !state.loaded || creating
   const enabled =
     followingEnabled &&
     process.env.NEXT_PUBLIC_DICTIONARY_FOLLOWING_IMPORTS_ENABLED === 'true'
@@ -273,7 +281,7 @@ export function DictionaryFollowingTransferPanel({
             {selected.size} selected. Select up to{' '}
             {FOLLOWING_TRANSFER_SELECTION_LIMIT} entries.
           </p>
-          {collections.length === 0 && (
+          {collections.length === 0 && !sharedSource && (
             <p>Create a collection before saving this import.</p>
           )}
           <label htmlFor="shared-import-target">Import into</label>
@@ -290,6 +298,16 @@ export function DictionaryFollowingTransferPanel({
               </option>
             ))}
           </select>
+          {sharedSource && (
+            <Button
+              type="button"
+              disabled={disabled || !enabled || selected.size === 0}
+              onClick={createTarget}
+            >
+              {creating ? 'Creating…' : `Create “${document.collection.name}”`}
+            </Button>
+          )}
+          {destinationError && <p role="alert">{destinationError}</p>}
           <Button
             type="button"
             disabled={

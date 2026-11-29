@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261126180000_add_dictionary_cefr_batch.sql.
+// Generated from local migrations through 20261129140000_create_shared_collection_import_target.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1318,6 +1318,10 @@ export type Database = {
           repetition_count: number
           word_id: string
         }[]
+      }
+      create_shared_collection_import_target_v1: {
+        Args: { p_share_token: string }
+        Returns: string
       }
       d14_read_following_bootstrap_v1: {
         Args: { p_word_ids: string[] }

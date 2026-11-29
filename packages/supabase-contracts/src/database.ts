@@ -1,4 +1,5 @@
 import type { Database as GeneratedDatabase, Json } from './database.generated'
+import type { Database as TargetDatabase } from './database.target.generated'
 
 type PublicSchema = GeneratedDatabase['public']
 type ReviewFunction = PublicSchema['Functions']['record_review_assessment']
@@ -125,6 +126,7 @@ export type Database = Omit<GeneratedDatabase, 'public'> & {
   public: Omit<PublicSchema, 'Functions' | 'Tables'> & {
     Tables: PublicSchema['Tables'] & OfficialContentTables
     Functions: Omit<PublicSchema['Functions'], 'record_review_assessment'> & {
+      create_shared_collection_import_target_v1: TargetDatabase['public']['Functions']['create_shared_collection_import_target_v1']
       promote_official_content_pack_version: {
         Args: {
           p_pack_id: string

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import { StyleSheet, TouchableOpacity, useColorScheme } from 'react-native'
 import { useLocalSearchParams, Stack, router } from 'expo-router'
-import { TextThemed } from '@/components/Themed'
+import { TextThemed, ViewThemed } from '@/components/Themed'
 import { Colors } from '@/constants/Colors'
 import { SharedCollectionLoadingScreen } from '@/components/SharedCollectionLoadingScreen'
 import { SharedCollectionErrorScreen } from '@/components/SharedCollectionErrorScreen'
@@ -12,6 +12,7 @@ import { useImportSelection } from '@/hooks/useImportSelection'
 import { isDictionaryFollowingImportsEnabled } from '@/constants/dictionaryContent'
 import { useApplicationStore } from '@/stores/useApplicationStore'
 import { SharedFollowingCollectionImport } from '@/components/SharedFollowingCollectionImport'
+import { followingTransferStyles } from '@/styles/DictionaryFollowingTransfer.styles'
 
 export default function ImportSelectionScreen() {
   const { token } = useLocalSearchParams<{ token: string }>()
@@ -44,7 +45,7 @@ export default function ImportSelectionScreen() {
       />
     )
   }
-  return <LegacyImportSelectionScreen />
+  return <LegacyImportSelectionScreen key={`${ownerId}:${token}`} />
 }
 
 function LegacyImportSelectionScreen() {
@@ -59,6 +60,9 @@ function LegacyImportSelectionScreen() {
     collections,
     targetCollectionId,
     importing,
+    creatingTarget,
+    createTargetError,
+    createTargetCollection,
     selectedCount,
     duplicateCount,
     allAvailableSelected,
@@ -121,8 +125,8 @@ function LegacyImportSelectionScreen() {
           ),
           headerRight: () => (
             <ImportHeaderButton
-              importing={importing}
-              selectedCount={selectedCount}
+              importing={importing || creatingTarget}
+              selectedCount={targetCollectionId ? selectedCount : 0}
               onPress={handleImport}
             />
           ),
@@ -138,6 +142,27 @@ function LegacyImportSelectionScreen() {
         duplicateCount={duplicateCount}
         allAvailableSelected={allAvailableSelected}
         hideDuplicates={hideDuplicates}
+        contentBeforeTarget={
+          <ViewThemed style={followingTransferStyles.content}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              disabled={importing || creatingTarget || selectedCount === 0}
+              onPress={() => void createTargetCollection()}
+              style={followingTransferStyles.button}
+            >
+              <TextThemed>
+                {creatingTarget
+                  ? 'Creating…'
+                  : `Create “${sharedData.collection.name}”`}
+              </TextThemed>
+            </TouchableOpacity>
+            {createTargetError && (
+              <TextThemed accessibilityRole="alert">
+                {createTargetError}
+              </TextThemed>
+            )}
+          </ViewThemed>
+        }
         onSelectCollection={setTargetCollectionId}
         onToggleSelectAll={toggleSelectAll}
         onToggleWord={toggleWordSelection}

@@ -21,6 +21,7 @@ import {
   buildImportWordSelections,
   getImportSuccessMessage,
 } from '@/utils/importSelection'
+import { useCreateSharedCollectionTarget } from './useCreateSharedCollectionTarget'
 
 interface ImportHandledError {
   message?: string
@@ -84,6 +85,8 @@ export function useImportSelection(token: string) {
   )
   const [importing, setImporting] = useState(false)
   const [hideDuplicates, setHideDuplicates] = useState(true) // Hide duplicates by default
+  const ownerId = useApplicationStore(state => state.currentUserId)
+  const newTarget = useCreateSharedCollectionTarget(ownerId, token)
 
   const loadCollections = useCallback(async () => {
     try {
@@ -95,9 +98,9 @@ export function useImportSelection(token: string) {
         name: c.name,
       }))
       setCollections(collectionsData)
-      if (collectionsData.length > 0) {
-        setTargetCollectionId(collectionsData[0].collection_id)
-      }
+      setTargetCollectionId(
+        current => current ?? collectionsData[0]?.collection_id ?? null
+      )
     } catch (err) {
       Sentry.captureException(err, {
         tags: { operation: 'loadCollections' },
@@ -205,7 +208,19 @@ export function useImportSelection(token: string) {
     )
   }
 
+  const createTargetCollection = async () => {
+    const collection = await newTarget.createTarget()
+    if (!collection) return
+    setCollections(previous =>
+      previous.some(item => item.collection_id === collection.collection_id)
+        ? previous
+        : [...previous, collection]
+    )
+    setTargetCollectionId(collection.collection_id)
+  }
+
   const handleImport = async () => {
+    if (newTarget.creating) return
     if (isDictionaryFollowingImportsEnabled()) {
       ToastService.show(
         'Use the explicit shared following import.',
@@ -314,6 +329,9 @@ export function useImportSelection(token: string) {
     collections,
     targetCollectionId,
     importing,
+    creatingTarget: newTarget.creating,
+    createTargetError: newTarget.error,
+    createTargetCollection,
     selectedCount,
     duplicateCount,
     allAvailableSelected,
