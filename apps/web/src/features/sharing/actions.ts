@@ -23,12 +23,41 @@ import {
   getOwnedImportContext,
   loadSharedCollectionRows,
   isFollowingSharedImportEnabled,
+  type SharedTargetCollection,
 } from './repository'
 
 const getStringValues = (formData: FormData, name: string): string[] =>
   formData
     .getAll(name)
     .flatMap(value => (typeof value === 'string' ? [value] : []))
+
+export async function createSharedCollectionTarget(
+  shareToken: string
+): Promise<SharedTargetCollection> {
+  const auth = await requireAuthContext()
+  if (!isSharedResourceId(shareToken)) {
+    throw new Error('The shared collection is unavailable.')
+  }
+  const supabase = await createClient()
+  const { data: collectionId, error } = await supabase.rpc(
+    'create_shared_collection_import_target_v1',
+    { p_share_token: shareToken }
+  )
+  if (error || !collectionId) {
+    throw new Error('Could not create the shared collection destination.')
+  }
+  const { data: collection, error: readError } = await supabase
+    .from('collections')
+    .select('collection_id, name')
+    .eq('collection_id', collectionId)
+    .eq('user_id', auth.userId)
+    .maybeSingle()
+  if (readError || !collection) {
+    throw new Error('Could not load the new collection.')
+  }
+  revalidatePath('/app/collections')
+  return { id: collection.collection_id, name: collection.name }
+}
 
 export async function updateCollectionSharing(
   collectionId: string,

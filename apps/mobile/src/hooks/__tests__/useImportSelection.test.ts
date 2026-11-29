@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native'
+import { useCreateSharedCollectionTarget } from '../useCreateSharedCollectionTarget'
 import { useImportSelection } from '../useImportSelection'
 import { useApplicationStore } from '@/stores/useApplicationStore'
 import { collectionSharingService } from '@/services/collectionSharingService'
@@ -12,11 +13,19 @@ jest.mock('@/constants/dictionaryContent', () => ({
   isDictionaryContentEnabled: () => false,
   isDictionaryFollowingImportsEnabled: jest.fn(() => false),
 }))
-jest.mock('@/stores/useApplicationStore', () => ({
-  useApplicationStore: {
-    getState: jest.fn(),
-  },
+jest.mock('../useCreateSharedCollectionTarget', () => ({
+  useCreateSharedCollectionTarget: jest.fn(),
 }))
+jest.mock('@/stores/useApplicationStore', () => {
+  const getState = jest.fn()
+  return {
+    useApplicationStore: Object.assign(
+      (selector: (state: { currentUserId: string }) => unknown) =>
+        selector(getState()),
+      { getState }
+    ),
+  }
+})
 jest.mock('@/services/collectionSharingService', () => ({
   collectionSharingService: {
     getSharedCollectionWords: jest.fn(),
@@ -47,6 +56,7 @@ jest.mock('expo-router', () => ({
 }))
 
 describe('useImportSelection', () => {
+  const OWNER_ID = 'recipient-id'
   const TARGET_COLLECTION_ID = 'target-collection-id'
   const SHARED_TOKEN = 'shared-token'
   const TEST_TIMESTAMP = '2026-02-24T00:00:00.000Z'
@@ -83,6 +93,7 @@ describe('useImportSelection', () => {
     }) as any
 
   const createStoreState = (overrides: Record<string, unknown> = {}) => ({
+    currentUserId: OWNER_ID,
     fetchCollections: jest.fn().mockResolvedValue(undefined),
     collections: [
       {
@@ -128,6 +139,11 @@ describe('useImportSelection', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     jest.mocked(isDictionaryFollowingImportsEnabled).mockReturnValue(false)
+    jest.mocked(useCreateSharedCollectionTarget).mockReturnValue({
+      createTarget: jest.fn(),
+      creating: false,
+      error: undefined,
+    })
     ;(supabase.auth.getSession as jest.Mock).mockResolvedValue({
       data: {
         session: {
@@ -152,6 +168,41 @@ describe('useImportSelection', () => {
         words: [createSharedWord()],
       },
     })
+  })
+
+  it('selects the new destination for the shared words', async () => {
+    const created = {
+      collection_id: 'new-collection-id',
+      name: 'Shared Collection',
+    }
+    const createTarget = jest.fn().mockResolvedValue(created)
+    jest.mocked(useCreateSharedCollectionTarget).mockReturnValue({
+      createTarget,
+      creating: false,
+      error: undefined,
+    })
+    const result = await renderAndWait({ collections: [] })
+
+    await act(async () => {
+      await result.current.createTargetCollection()
+    })
+    expect(useCreateSharedCollectionTarget).toHaveBeenCalledWith(
+      OWNER_ID,
+      SHARED_TOKEN
+    )
+    expect(result.current.targetCollectionId).toBe(created.collection_id)
+    expect(result.current.collections).toEqual([created])
+
+    await act(async () => {
+      await result.current.handleImport()
+    })
+    expect(
+      useApplicationStore.getState().addWordsToCollection
+    ).toHaveBeenCalledWith(
+      created.collection_id,
+      [expect.objectContaining({ word_id: 'shared-word-id' })],
+      true
+    )
   })
 
   it('should show store-provided safe import error when import returns false', async () => {

@@ -6,10 +6,11 @@ import { formatDutchHeadword } from '@/features/words/dutch-headword'
 import type { SharedDictionaryCollectionV2 } from '@woordenaar/domain'
 import { DictionaryFollowingTransferPanel } from './DictionaryFollowingTransferPanel'
 import { useActionState, useMemo, useState } from 'react'
-import { importSharedCollection } from './actions'
+import { createSharedCollectionTarget, importSharedCollection } from './actions'
 import { INITIAL_SHARED_COLLECTION_IMPORT_STATE } from './form-state'
 import type { SharedCollectionPreviewWord } from './shared-collection-domain'
 import type { SharedTargetCollection } from './repository'
+import { useSharedCollectionTarget } from './useSharedCollectionTarget'
 
 interface SharedCollectionImportProps {
   collectionName: string
@@ -43,12 +44,21 @@ export function SharedCollectionImport(props: SharedCollectionImportProps) {
         ownerId={props.ownerId}
         sharedSource={source}
         collections={props.collections}
+        createCollectionAction={createSharedCollectionTarget.bind(
+          null,
+          props.shareToken
+        )}
         followingEnabled={props.followingEnabled}
         onClose={() => router.push('/app/collections')}
       />
     )
   }
-  return <LegacySharedCollectionImport {...props} />
+  return (
+    <LegacySharedCollectionImport
+      key={`${props.ownerId ?? ''}:${props.shareToken}`}
+      {...props}
+    />
+  )
 }
 
 function LegacySharedCollectionImport({
@@ -65,8 +75,8 @@ function LegacySharedCollectionImport({
     () => new Set(availableWordIds)
   )
   const [hideDuplicates, setHideDuplicates] = useState(true)
-  const [targetCollectionId, setTargetCollectionId] = useState(
-    collections[0]?.id ?? ''
+  const destination = useSharedCollectionTarget(collections, () =>
+    createSharedCollectionTarget(shareToken)
   )
   const action = importSharedCollection.bind(null, shareToken)
   const [state, formAction, pending] = useActionState(
@@ -112,7 +122,7 @@ function LegacySharedCollectionImport({
   const allAvailableSelected = availableWordIds.every(wordId =>
     selectedWordIds.has(wordId)
   )
-  const hasTargetCollection = collections.length > 0
+  const hasTargetCollection = destination.destinations.length > 0
 
   const toggleWord = (wordId: string) => {
     setSelectedWordIds(previous => {
@@ -139,33 +149,39 @@ function LegacySharedCollectionImport({
             </label>
             <select
               className="mt-2 w-full rounded-xl border border-neutral-300 bg-transparent px-4 py-3 text-sm outline-none focus:border-neutral-600 dark:border-neutral-700 dark:focus:border-neutral-400"
-              disabled={!hasTargetCollection || pending}
+              disabled={!hasTargetCollection || pending || destination.creating}
               id="shared-target"
               name="targetCollectionId"
-              onChange={event => setTargetCollectionId(event.target.value)}
+              onChange={event => destination.setTarget(event.target.value)}
               required
-              value={targetCollectionId}
+              value={destination.target}
             >
-              {collections.map(collection => (
+              {destination.destinations.map(collection => (
                 <option key={collection.id} value={collection.id}>
                   {collection.name}
                 </option>
               ))}
             </select>
-            {!hasTargetCollection && (
-              <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">
-                You need an existing collection before importing.{' '}
-                <Link className="underline" href="/app/collections">
-                  Open collections
-                </Link>
-                .
-              </p>
-            )}
+            <button
+              className="dw-button dw-button--secondary mt-2"
+              disabled={
+                pending || destination.creating || selectedWordIds.size === 0
+              }
+              onClick={destination.createTarget}
+              type="button"
+            >
+              {destination.creating
+                ? 'Creating…'
+                : `Create “${collectionName}”`}
+            </button>
           </div>
           <button
             className="dw-button dw-button--primary"
             disabled={
-              !hasTargetCollection || selectedWordIds.size === 0 || pending
+              !destination.target ||
+              selectedWordIds.size === 0 ||
+              pending ||
+              destination.creating
             }
             type="submit"
           >
@@ -175,12 +191,12 @@ function LegacySharedCollectionImport({
           </button>
         </div>
 
-        {state.message && (
+        {(destination.error || state.message) && (
           <p
             className="mt-3 text-sm text-red-600 dark:text-red-400"
             role="alert"
           >
-            {state.message}
+            {destination.error ?? state.message}
           </p>
         )}
       </div>

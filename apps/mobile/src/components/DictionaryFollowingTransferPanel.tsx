@@ -27,6 +27,7 @@ import { isDictionaryFollowingImportsEnabled } from '@/constants/dictionaryConte
 import { useApplicationStore } from '@/stores/useApplicationStore'
 import { supabase } from '@/lib/supabase'
 import { followingTransferStyles as styles } from '@/styles/DictionaryFollowingTransfer.styles'
+import { useCreateSharedCollectionTarget } from '@/hooks/useCreateSharedCollectionTarget'
 import type { ImportTargetCollection } from '@/types/ImportTypes'
 import type { OfficialContentManifest } from '@woordenaar/content/manifest'
 import { officialFollowingDocument } from '@woordenaar/content/dictionary'
@@ -130,6 +131,10 @@ export function DictionaryFollowingTransferPanel({
     action.getServerSnapshot
   )
   const [target, setTarget] = useState(collections[0]?.collection_id ?? '')
+  const newTarget = useCreateSharedCollectionTarget(
+    ownerId,
+    sharedSource?.shareToken
+  )
   const [recoveryTargets, setRecoveryTargets] = useState<
     Record<number, string>
   >({})
@@ -170,7 +175,7 @@ export function DictionaryFollowingTransferPanel({
     row => row.session_id === state.selectedSessionId
   )
   const shown = saved?.document ?? document
-  const disabled = state.busy || !state.loaded
+  const disabled = state.busy || !state.loaded || newTarget.creating
   const enabled = isDictionaryFollowingImportsEnabled()
   const copyOriginal = async () => {
     try {
@@ -266,9 +271,29 @@ export function DictionaryFollowingTransferPanel({
                   {document.collection.name} · {selected.size} selected. Select
                   up to {FOLLOWING_TRANSFER_SELECTION_LIMIT} entries.
                 </TextThemed>
-                {collections.length === 0 && (
+                {collections.length === 0 && !sharedSource && (
                   <TextThemed>
                     Create a collection before saving this import.
+                  </TextThemed>
+                )}
+                {sharedSource && (
+                  <Control
+                    label={
+                      newTarget.creating
+                        ? 'Creating…'
+                        : `Create “${document.collection.name}”`
+                    }
+                    disabled={disabled || !enabled || selected.size === 0}
+                    onPress={() => {
+                      void newTarget.createTarget().then(collection => {
+                        if (collection) setTarget(collection.collection_id)
+                      })
+                    }}
+                  />
+                )}
+                {newTarget.error && (
+                  <TextThemed accessibilityRole="alert">
+                    {newTarget.error}
                   </TextThemed>
                 )}
                 {collections.map(row => (
