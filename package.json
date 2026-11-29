@@ -117,7 +117,7 @@
     "react-dom": "19.3.0",
     "typescript": "~6.0.3",
     "react-native": "0.88.1",
-    "expo-modules-core": "~58.1.0",
+    "expo-modules-core": "~58.2.0",
     "react-native-reanimated": "4.7.1"
   },
   "engines": {
