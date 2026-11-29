@@ -74,6 +74,7 @@ it('routes all original meanings to the retained flow even with a legacy spellin
   ).toMatchObject({
     ownerId: TRANSFER_OWNER,
     sharedSource: { shareToken: props.shareToken, original },
+    createCollectionAction: expect.any(Function),
     followingEnabled: true,
   })
   expect(importSharedCollection).not.toHaveBeenCalled()

@@ -43,6 +43,7 @@ export function DictionaryFollowingTransferPanel({
   officialManifest,
   sharedSource,
   collections: initialCollections,
+  createCollectionAction,
   followingEnabled,
   onClose,
 }: {
@@ -53,6 +54,7 @@ export function DictionaryFollowingTransferPanel({
   officialManifest?: OfficialContentManifest
   sharedSource?: { shareToken: string; original: SharedDictionaryCollectionV2 }
   collections: SharedTargetCollection[]
+  createCollectionAction?: () => Promise<SharedTargetCollection>
   followingEnabled: boolean
   onClose: () => void
 }) {
@@ -79,7 +81,7 @@ export function DictionaryFollowingTransferPanel({
     createTarget,
     creating,
     error: destinationError,
-  } = useSharedCollectionTarget(initialCollections, sharedSource?.shareToken)
+  } = useSharedCollectionTarget(initialCollections, createCollectionAction)
   const action = useMemo(() => {
     const service = createWebFollowingTransferService(ownerId, followingEnabled)
     const imports = createWebFollowingImportService(ownerId, followingEnabled)
@@ -298,7 +300,7 @@ export function DictionaryFollowingTransferPanel({
               </option>
             ))}
           </select>
-          {sharedSource && (
+          {sharedSource && createCollectionAction && (
             <Button
               type="button"
               disabled={disabled || !enabled || selected.size === 0}

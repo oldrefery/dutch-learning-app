@@ -21,7 +21,6 @@ import {
   loadWebFollowingExistingCard,
 } from './following-import-hydration'
 import { DictionaryFollowingTransferPanel } from './DictionaryFollowingTransferPanel'
-import { createSharedCollectionTarget } from './actions'
 import { DictionaryDocumentImport } from './DictionaryDocumentImport'
 import { createWebFollowingTransferService } from './following-transfer-client'
 import { createWebFollowingImportService } from './following-import-client'
@@ -37,9 +36,6 @@ import {
   transferReceipt,
 } from './__fixtures__/following-transfer'
 
-jest.mock('./actions', () => ({
-  createSharedCollectionTarget: jest.fn(),
-}))
 jest.mock('./shared-following-import', () => ({
   prepareSharedFollowingImport: jest.fn(),
 }))
@@ -281,11 +277,17 @@ describe('web explicit shared document selection and retained status UI', () => 
       }
       const source = sharedCollectionFollowingSource(TRANSFER_OTHER, original)
       jest.mocked(prepareSharedFollowingImport).mockResolvedValue(source)
+      const destination = createNew ? TRANSFER_ID : TRANSFER_OTHER
+      const createCollectionAction = jest.fn().mockResolvedValue({
+        id: destination,
+        name: original.collection.name,
+      })
       render(
         <DictionaryFollowingTransferPanel
           ownerId={TRANSFER_OWNER}
           sharedSource={{ shareToken: TRANSFER_OTHER, original }}
           collections={target}
+          createCollectionAction={createCollectionAction}
           followingEnabled
           onClose={() => {}}
         />
@@ -296,24 +298,18 @@ describe('web explicit shared document selection and retained status UI', () => 
       )
       expect(prepareSharedFollowingImport).not.toHaveBeenCalled()
       fireEvent.click(screen.getByRole('checkbox', { name: first }))
-      const destination = createNew ? TRANSFER_ID : TRANSFER_OTHER
       if (createNew) {
-        jest.mocked(createSharedCollectionTarget).mockResolvedValue({
-          id: destination,
-          name: original.collection.name,
-        })
         fireEvent.click(
           screen.getByRole('button', {
             name: `Create “${original.collection.name}”`,
           })
         )
-        expect(createSharedCollectionTarget).toHaveBeenCalledWith(
-          TRANSFER_OTHER
-        )
+        expect(createCollectionAction).toHaveBeenCalledTimes(1)
         await waitFor(() =>
           expect(screen.getByLabelText('Import into')).toHaveValue(destination)
         )
       }
+      if (!createNew) expect(createCollectionAction).not.toHaveBeenCalled()
       const save = screen.getByRole('button', { name: SAVE })
       await waitFor(() => expect(save).toBeEnabled())
       fireEvent.click(save)

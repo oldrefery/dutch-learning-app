@@ -6,7 +6,7 @@ import { formatDutchHeadword } from '@/features/words/dutch-headword'
 import type { SharedDictionaryCollectionV2 } from '@woordenaar/domain'
 import { DictionaryFollowingTransferPanel } from './DictionaryFollowingTransferPanel'
 import { useActionState, useMemo, useState } from 'react'
-import { importSharedCollection } from './actions'
+import { createSharedCollectionTarget, importSharedCollection } from './actions'
 import { INITIAL_SHARED_COLLECTION_IMPORT_STATE } from './form-state'
 import type { SharedCollectionPreviewWord } from './shared-collection-domain'
 import type { SharedTargetCollection } from './repository'
@@ -44,6 +44,10 @@ export function SharedCollectionImport(props: SharedCollectionImportProps) {
         ownerId={props.ownerId}
         sharedSource={source}
         collections={props.collections}
+        createCollectionAction={createSharedCollectionTarget.bind(
+          null,
+          props.shareToken
+        )}
         followingEnabled={props.followingEnabled}
         onClose={() => router.push('/app/collections')}
       />
@@ -71,7 +75,9 @@ function LegacySharedCollectionImport({
     () => new Set(availableWordIds)
   )
   const [hideDuplicates, setHideDuplicates] = useState(true)
-  const destination = useSharedCollectionTarget(collections, shareToken)
+  const destination = useSharedCollectionTarget(collections, () =>
+    createSharedCollectionTarget(shareToken)
+  )
   const action = importSharedCollection.bind(null, shareToken)
   const [state, formAction, pending] = useActionState(
     action,

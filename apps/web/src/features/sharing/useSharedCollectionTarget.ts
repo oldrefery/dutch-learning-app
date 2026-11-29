@@ -1,10 +1,9 @@
 import { useMemo, useRef, useState, useTransition } from 'react'
-import { createSharedCollectionTarget } from './actions'
 import type { SharedTargetCollection } from './repository'
 
 export function useSharedCollectionTarget(
   collections: SharedTargetCollection[],
-  shareToken?: string
+  createCollection?: () => Promise<SharedTargetCollection>
 ) {
   const [created, setCreated] = useState<SharedTargetCollection>()
   const [target, setTarget] = useState(collections[0]?.id ?? '')
@@ -20,12 +19,12 @@ export function useSharedCollectionTarget(
   )
 
   const createTarget = () => {
-    if (!shareToken || inFlight.current) return
+    if (!createCollection || inFlight.current) return
     inFlight.current = true
     setError(undefined)
     startTransition(async () => {
       try {
-        const collection = await createSharedCollectionTarget(shareToken)
+        const collection = await createCollection()
         setCreated(collection)
         setTarget(collection.id)
       } catch {
