@@ -5,13 +5,17 @@
   width: 100%;
 }
 
-.header {
+.header,
+.headerWithoutImage {
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border);
   display: grid;
   gap: 24px;
-  grid-template-columns: minmax(0, 1fr) 152px;
   padding: 26px 28px;
+}
+
+.header {
+  grid-template-columns: minmax(0, 1fr) 152px;
 }
 
 .headerCopy {
@@ -298,7 +302,8 @@
 }
 
 @media (max-width: 600px) {
-  .header {
+  .header,
+  .headerWithoutImage {
     grid-template-columns: 1fr;
     padding: 20px;
   }

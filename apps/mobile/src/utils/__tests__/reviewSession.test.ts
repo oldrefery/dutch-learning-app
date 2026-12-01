@@ -13,6 +13,7 @@ import { selectReviewWords } from '../reviewSession'
 
 const TODAY = '2026-08-28'
 const TOMORROW = '2026-08-29'
+const OTHER_USER = 'other-user'
 
 describe('selectReviewWords', () => {
   const userId = 'review-user'
@@ -41,6 +42,41 @@ describe('selectReviewWords', () => {
       referenceDate,
     })
 
+  it('resumes the starter practice with the remaining unreviewed owned cards', () => {
+    const remaining = 'two'
+    const result = select(
+      {
+        mode: 'meaning-recall',
+        scope: 'starter-practice',
+        wordIds: ['one', remaining, 'three'],
+      },
+      [
+        createMockWord({
+          word_id: 'one',
+          user_id: userId,
+          last_reviewed_at: '2026-08-28T10:00:00Z',
+        }),
+        createMockWord({
+          word_id: remaining,
+          user_id: userId,
+          last_reviewed_at: null,
+          next_review_date: TOMORROW,
+        }),
+        createMockWord({
+          word_id: 'three',
+          user_id: OTHER_USER,
+          last_reviewed_at: null,
+        }),
+        createMockWord({
+          word_id: 'unrelated',
+          user_id: userId,
+          last_reviewed_at: null,
+        }),
+      ]
+    )
+    expect(result.words.map(word => word.word_id)).toEqual([remaining])
+  })
+
   it('should select every due word for the current user', () => {
     const result = select(
       { mode: REVIEW_MODE.MEANING_RECALL, scope: REVIEW_SCOPE.ALL_DUE },
@@ -61,8 +97,8 @@ describe('selectReviewWords', () => {
           next_review_date: TOMORROW,
         }),
         createMockWord({
-          word_id: 'other-user',
-          user_id: 'other-user',
+          word_id: OTHER_USER,
+          user_id: OTHER_USER,
           next_review_date: TODAY,
         }),
       ]

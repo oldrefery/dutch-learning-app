@@ -78,6 +78,7 @@ export const LEARNING_GUIDE_SECTIONS: readonly LearningGuideSection[] = [
       'Hard means recall was correct but effortful.',
       'Good means normal, confident recall.',
       'Easy means the card can wait substantially longer.',
+      'Reviewed 3+ times means the word received at least three Hard, Good, or Easy ratings in a row. Again resets the count.',
     ],
   },
   {

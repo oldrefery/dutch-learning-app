@@ -4,7 +4,6 @@ import Image from 'next/image'
 import {
   getMasteryProgressPercentage,
   getWordKnowledgeLevel,
-  MASTERED_MIN_REPETITIONS,
 } from '@woordenaar/domain'
 import { Badge } from '@/components/ui/Badge'
 import { AudioButton } from './AudioButton'
@@ -198,7 +197,7 @@ function Progress({ word }: { word: WordDetail }) {
     knowledgeLevel === 'new'
       ? 'New'
       : knowledgeLevel === 'established'
-        ? 'Established'
+        ? 'Reviewed 3+ times'
         : 'Learning'
 
   return (
@@ -215,9 +214,9 @@ function Progress({ word }: { word: WordDetail }) {
         </div>
         <Badge
           tone={
-            status === 'Established'
+            knowledgeLevel === 'established'
               ? 'success'
-              : status === 'Learning'
+              : knowledgeLevel === 'learning'
                 ? 'warning'
                 : 'neutral'
           }
@@ -226,8 +225,7 @@ function Progress({ word }: { word: WordDetail }) {
         </Badge>
       </div>
       <span className="dw-support">
-        Repetition {word.repetitionCount} of {MASTERED_MIN_REPETITIONS} to
-        established
+        Reviews in a row · {word.repetitionCount}
       </span>
     </CardSection>
   )
@@ -235,10 +233,12 @@ function Progress({ word }: { word: WordDetail }) {
 
 export function WordDetailCard({
   headingLevel = 'h2',
+  showImage = true,
   showProgress = true,
   word,
 }: {
   headingLevel?: 'h1' | 'h2'
+  showImage?: boolean
   showProgress?: boolean
   word: WordDetail
 }) {
@@ -260,7 +260,7 @@ export function WordDetailCard({
 
   return (
     <article className={styles.card}>
-      <header className={styles.header}>
+      <header className={showImage ? styles.header : styles.headerWithoutImage}>
         <div className={styles.headerCopy}>
           <div className={styles.lemmaRow}>
             <Heading className={styles.lemma}>
@@ -301,30 +301,32 @@ export function WordDetailCard({
           />
         </div>
 
-        <div className={styles.imageColumn}>
-          {displayImage && word.imageUrl ? (
-            <Image
-              alt={`${word.dutchLemma} — ${word.translations.en[0] ?? 'Dutch word'}`}
-              className={styles.image}
-              height={152}
-              loading="eager"
-              src={word.imageUrl}
-              width={152}
-            />
-          ) : (
-            <div className={styles.imagePlaceholder}>No image selected</div>
-          )}
-          {word.imageUrl && !displayImage && (
-            <a
-              className="dw-button dw-button--secondary"
-              href={word.imageUrl}
-              rel="noreferrer"
-              target="_blank"
-            >
-              Open image
-            </a>
-          )}
-        </div>
+        {showImage && (
+          <div className={styles.imageColumn}>
+            {displayImage && word.imageUrl ? (
+              <Image
+                alt={`${word.dutchLemma} — ${word.translations.en[0] ?? 'Dutch word'}`}
+                className={styles.image}
+                height={152}
+                loading="eager"
+                src={word.imageUrl}
+                width={152}
+              />
+            ) : (
+              <div className={styles.imagePlaceholder}>No image selected</div>
+            )}
+            {word.imageUrl && !displayImage && (
+              <a
+                className="dw-button dw-button--secondary"
+                href={word.imageUrl}
+                rel="noreferrer"
+                target="_blank"
+              >
+                Open image
+              </a>
+            )}
+          </div>
+        )}
       </header>
 
       <div className={styles.body}>

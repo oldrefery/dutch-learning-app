@@ -78,9 +78,7 @@ for (const failure of ['offline', 'lost-response'] as const) {
       expect(requests[1] === requests[0]).toBe(true)
       await expectPersistedProgress(observer, reviewWord.wordUrl, true)
       await observer.reload()
-      await expect(
-        observer.getByText('Repetition 1 of 3 to established')
-      ).toBeVisible()
+      await expect(observer.getByText('Reviews in a row · 1')).toBeVisible()
     } finally {
       await observer.close()
     }

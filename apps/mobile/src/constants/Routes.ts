@@ -32,6 +32,7 @@ export const ROUTES = {
   STARTER_PACK: '/starter-pack' as const,
   BATCH_CAPTURE: '/batch-capture' as const,
   AUDIO_REVIEW: '/audio-review' as const,
+  VOCABULARY_PRACTICE: '/vocabulary-practice' as const,
   LEARNING_GUIDE: '/learning-guide' as const,
 
   // Other routes

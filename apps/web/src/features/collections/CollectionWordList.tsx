@@ -17,13 +17,13 @@ const STATUS_OPTIONS: readonly { label: string; value: StatusFilter }[] = [
   { value: 'all', label: 'All' },
   { value: 'due', label: 'Due' },
   { value: 'difficult', label: 'Difficult' },
-  { value: 'mastered', label: 'Mastered' },
+  { value: 'mastered', label: 'Reviewed 3+ times' },
 ]
 
 function WordStatus({ word }: { word: CollectionWordListItem }) {
   if (word.isDifficult) return <Badge tone="warning">Difficult</Badge>
   if (word.isDue) return <Badge tone="warning">Due today</Badge>
-  if (word.isMastered) return <Badge tone="success">Established</Badge>
+  if (word.isMastered) return <Badge tone="success">Reviewed 3+ times</Badge>
   if (word.repetitionCount === 0) return <Badge>New</Badge>
   return <Badge>Short · {word.intervalDays} d</Badge>
 }

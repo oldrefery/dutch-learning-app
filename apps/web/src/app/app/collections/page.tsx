@@ -53,7 +53,8 @@ function CollectionRow({
           {collection.name}
         </Link>
         <span className={styles.collectionMeta}>
-          {collection.totalWords} words · {collection.masteredWords} mastered
+          {collection.totalWords} words · {collection.masteredWords} reviewed 3+
+          times
         </span>
       </div>
 
@@ -63,7 +64,7 @@ function CollectionRow({
         </div>
         <span className={styles.progressLabel}>
           {hasWords
-            ? `${collection.progressPercentage}% mastered`
+            ? `${collection.progressPercentage}% reviewed 3+ times`
             : 'Empty collection'}
         </span>
       </div>
@@ -181,7 +182,7 @@ export default async function CollectionsPage() {
       <div className={styles.metricsBand}>
         <Metric label="Total words" value={totals.words} />
         <Metric
-          label="Mastered"
+          label="Reviewed 3+ times"
           suffix={`${masteredPercentage}%`}
           value={totals.mastered}
         />

@@ -220,7 +220,7 @@ export function InsightsDashboard({ data }: { data: InsightsData }) {
           ['Due today', insights.forecast.today],
           ['Overdue', insights.forecast.overdue],
           ['Difficult', insights.difficultWords.length],
-          ['Mastered', insights.masteredWords.length],
+          ['Reviewed 3+ times', insights.masteredWords.length],
         ].map(([label, value]) => (
           <div className={styles.metric} key={label}>
             <dt>{label}</dt>

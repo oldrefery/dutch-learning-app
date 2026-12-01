@@ -1,5 +1,8 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { calculateSRSProgress } from '@woordenaar/domain'
 import CollectionsPage from '@/app/app/collections/page'
+import { CollectionWordList } from '@/features/collections/CollectionWordList'
+import { buildCollectionDetail } from '@/features/collections/collection-detail'
 import { InsightsDashboard } from '@/features/insights/InsightsDashboard'
 import { ReviewWorkspace } from '@/features/review/ReviewWorkspace'
 import { buildCollectionOverviews } from '@/features/collections/collection-overview'
@@ -50,6 +53,76 @@ jest.mock('@/features/words/actions', () => ({ reanalyzeWord: jest.fn() }))
 jest.mock('@/features/settings/useWebSettings', () => ({
   useWebSettings: () => ({ settings: DEFAULT_WEB_SETTINGS, update: jest.fn() }),
 }))
+
+test('the review-count filter matches the collection summary after Hard and Again', () => {
+  const collection = {
+    collection_id: 'collection-1',
+    name: 'Words',
+    is_shared: false,
+    created_at: '2026-01-01',
+    updated_at: null,
+    shared_at: null,
+    share_token: null,
+  }
+  const initialProgress = {
+    repetitionCount: 2,
+    intervalDays: 1,
+    easinessFactor: 2.2,
+  }
+  const thirdReview = calculateSRSProgress(initialProgress, 'hard')
+  const afterAgain = calculateSRSProgress(thirdReview, 'again')
+  const view = (progress: typeof initialProgress) => {
+    const detail = buildCollectionDetail(
+      collection,
+      [
+        {
+          word_id: 'word-1',
+          collection_id: collection.collection_id,
+          dutch_lemma: 'afspraak',
+          dutch_original: null,
+          article: 'de',
+          part_of_speech: 'noun',
+          translations: { en: ['appointment'] },
+          image_url: null,
+          created_at: collection.created_at,
+          repetition_count: progress.repetitionCount,
+          interval_days: progress.intervalDays,
+          easiness_factor: progress.easinessFactor,
+          next_review_date: '2026-11-15',
+        },
+      ],
+      calendarReferenceDate('2026-11-13')
+    )
+    return {
+      count: detail.masteredWords,
+      list: (
+        <CollectionWordList collectionId={detail.id} words={detail.words} />
+      ),
+    }
+  }
+
+  const before = view(initialProgress)
+  expect(before.count).toBe(0)
+  const { rerender } = render(before.list)
+  fireEvent.click(screen.getByRole('button', { name: 'Reviewed 3+ times 0' }))
+  expect(screen.getByText('No matches')).toBeInTheDocument()
+
+  const reached = view(thirdReview)
+  expect(reached.count).toBe(1)
+  rerender(reached.list)
+  expect(
+    screen.getByRole('button', { name: 'Reviewed 3+ times 1' })
+  ).toBeVisible()
+  expect(screen.getByRole('link', { name: 'de afspraak' })).toBeVisible()
+
+  const reset = view(afterAgain)
+  expect(reset.count).toBe(0)
+  rerender(reset.list)
+  expect(
+    screen.getByRole('button', { name: 'Reviewed 3+ times 0' })
+  ).toBeVisible()
+  expect(screen.getByText('No matches')).toBeInTheDocument()
+})
 
 test('rendered Collections, Review and Insights agree before and after midnight', async () => {
   jest.useFakeTimers().setSystemTime(new Date(2026, 10, 13, 23, 59, 59))
@@ -123,9 +196,9 @@ test('rendered Collections, Review and Insights agree before and after midnight'
     expect(
       collections.getByRole('link', { name: `Start review · ${due}` })
     ).toBeInTheDocument()
-    expect(collections.getByText('Mastered').parentElement).toHaveTextContent(
-      '3'
-    )
+    expect(
+      collections.getByText('Reviewed 3+ times').parentElement
+    ).toHaveTextContent('3')
     const review = within(screen.getByTestId('review'))
     expect(
       review.getByRole('button', { name: new RegExp(`Start · ${due}`) })
@@ -137,9 +210,9 @@ test('rendered Collections, Review and Insights agree before and after midnight'
     expect(insights.getByText('Overdue').nextElementSibling).toHaveTextContent(
       String(overdue)
     )
-    expect(insights.getByText('Mastered').nextElementSibling).toHaveTextContent(
-      '3'
-    )
+    expect(
+      insights.getByText('Reviewed 3+ times').nextElementSibling
+    ).toHaveTextContent('3')
   }
   try {
     const { rerender } = render(await view('2026-11-13'))

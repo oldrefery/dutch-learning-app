@@ -4,7 +4,8 @@ export type ReviewMode = 'recognition' | 'meaning-recall' | 'dutch-production'
 
 export type ReviewSessionMode = ReviewMode | 'adaptive'
 
-export type ReviewScope = 'all-due' | 'collection-due' | 'difficult-due'
+export type ReviewScope =
+  'all-due' | 'collection-due' | 'difficult-due' | 'starter-practice'
 
 interface BaseReviewSessionConfig {
   mode: ReviewSessionMode
@@ -21,6 +22,11 @@ export type ReviewSessionConfig =
     })
   | (BaseReviewSessionConfig & {
       scope: 'difficult-due'
+      collectionId?: never
+    })
+  | (BaseReviewSessionConfig & {
+      scope: 'starter-practice'
+      wordIds: readonly string[]
       collectionId?: never
     })
 

@@ -5,8 +5,13 @@ export type ReviewDetailResult =
 
 const MAX_ENTRIES = 50
 
+interface DetailRequest {
+  promise: Promise<ReviewDetailResult>
+  pendingSignal?: AbortSignal
+}
+
 export class ReviewDetailCache {
-  private readonly entries = new Map<string, Promise<ReviewDetailResult>>()
+  private readonly entries = new Map<string, DetailRequest>()
 
   load(
     userId: string,
@@ -16,7 +21,7 @@ export class ReviewDetailCache {
   ): Promise<ReviewDetailResult> {
     const key = `${userId}:${wordId}:${revision}`
     const existing = this.entries.get(key)
-    if (existing) return existing
+    if (existing && !existing.pendingSignal?.aborted) return existing.promise
 
     const request = fetch(`/api/review/words/${encodeURIComponent(wordId)}`, {
       signal,
@@ -32,9 +37,12 @@ export class ReviewDetailCache {
         message: 'Could not load the full card. Please try again.',
       }))
 
-    this.entries.set(key, request)
+    const entry: DetailRequest = { promise: request, pendingSignal: signal }
+    this.entries.set(key, entry)
     request.then(result => {
-      if (result.status !== 'success') this.entries.delete(key)
+      if (this.entries.get(key) !== entry) return
+      if (result.status === 'success') entry.pendingSignal = undefined
+      else this.entries.delete(key)
     })
     while (this.entries.size > MAX_ENTRIES) {
       const oldest = this.entries.keys().next().value

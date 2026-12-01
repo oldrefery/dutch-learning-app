@@ -17,12 +17,14 @@ export function ReviewDetails({
   canUseAi = false,
   detailCache,
   detailRevision = 0,
+  forPractice = false,
   userId,
   wordId,
 }: {
   canUseAi?: boolean
   detailCache?: ReviewDetailCache
   detailRevision?: number
+  forPractice?: boolean
   userId: string
   wordId: string
 }) {
@@ -118,7 +120,11 @@ export function ReviewDetails({
 
   return (
     <div>
-      <WordDetailCard word={result.word} />
+      <WordDetailCard
+        word={result.word}
+        showImage={!forPractice}
+        showProgress={!forPractice}
+      />
       {canUseAi && collectionId && followsDictionary && (
         <div className="mt-4">
           <Link

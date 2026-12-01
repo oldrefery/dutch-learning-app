@@ -22,6 +22,21 @@ export function selectReviewWords({
   config,
   referenceDate = new Date(),
 }: SelectReviewWordsOptions): ReviewWordSelectionResult {
+  if (config.scope === 'starter-practice') {
+    const selected = new Set(config.wordIds)
+    return {
+      success: true,
+      words: words.filter((word): word is Word =>
+        Boolean(
+          word &&
+          word.user_id === userId &&
+          selected.has(word.word_id) &&
+          !word.last_reviewed_at
+        )
+      ),
+    }
+  }
+
   if (
     config.scope === 'collection-due' &&
     !collections.some(

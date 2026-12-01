@@ -36,6 +36,7 @@ import { CreateCollectionSheet } from '@/components/glass/modals/CreateCollectio
 import { RenameCollectionSheet } from '@/components/glass/modals/RenameCollectionSheet'
 import { ImportCollectionSheet } from '@/components/glass/modals/ImportCollectionSheet'
 import { DictionaryImportRecoveryLink } from '@/components/DictionaryImportRecoveryLink'
+import { StarterPracticePrompt } from '@/components/StarterPracticePrompt'
 
 export default function CollectionsScreen() {
   const insets = useSafeAreaInsets()
@@ -74,6 +75,7 @@ export default function CollectionsScreen() {
     getCollectionShareStatus,
     unshareCollection,
     userAccessLevel,
+    currentUserId,
     fetchWords,
     fetchCollections,
   } = useApplicationStore(
@@ -90,6 +92,7 @@ export default function CollectionsScreen() {
       getCollectionShareStatus: state.getCollectionShareStatus,
       unshareCollection: state.unshareCollection,
       userAccessLevel: state.userAccessLevel,
+      currentUserId: state.currentUserId,
       fetchWords: state.fetchWords,
       fetchCollections: state.fetchCollections,
     }))
@@ -322,6 +325,16 @@ export default function CollectionsScreen() {
       />
 
       <DictionaryImportRecoveryLink />
+      {currentUserId && userAccessLevel && (
+        <StarterPracticePrompt
+          key={currentUserId}
+          userId={currentUserId}
+          ready={!collectionsLoading && !wordsLoading}
+          empty={words.length === 0}
+          canStart={collections.length > 0 || userAccessLevel === 'full_access'}
+          canAddWord={userAccessLevel === 'full_access'}
+        />
+      )}
       <ViewThemed style={styles.collectionsSection}>
         {collectionsLoading ? (
           <ViewThemed style={styles.loadingContainer}>

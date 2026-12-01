@@ -24,6 +24,8 @@ import { useAudioPlayer } from '@/hooks/useAudioPlayer'
 import { getNativeReviewSession } from '@/features/review/session'
 import { attachNativeReviewLifecycle } from '@/features/review/lifecycle'
 import { TextThemed, ViewThemed } from '@/components/Themed'
+import { StarterPracticeAction } from '@/components/StarterPracticePrompt'
+import { hasCompletedStarterTrial } from '@/services/starterPractice'
 import { ManualRecognitionPreference } from './ManualRecognitionPreference'
 import { ReviewFlowButton } from './ReviewFlowButton'
 import { ReviewFlowContent } from './ReviewFlowContent'
@@ -90,6 +92,13 @@ export function NativeReviewSession({
   const showingDetails =
     flow.view.kind === 'details' ||
     (flow.view.kind === 'history' && flow.view.details)
+  const starterWordIds =
+    session.config.scope === 'starter-practice' ? session.config.wordIds : null
+  const starterPracticeFinished = useApplicationStore(
+    state =>
+      starterWordIds !== null &&
+      hasCompletedStarterTrial(userId, starterWordIds, state.words)
+  )
   return (
     <ViewThemed
       testID="screen-review"
@@ -162,6 +171,15 @@ export function NativeReviewSession({
             {summary.counts.good} · Easy {summary.counts.easy}
           </TextThemed>
         )}
+        {summary.finished &&
+          historyIndex === null &&
+          starterPracticeFinished && (
+            <StarterPracticeAction
+              userId={userId}
+              trial={false}
+              label="Continue with the A1 pack"
+            />
+          )}
         <ManualRecognitionPreference userId={userId} duringSession />
         <ReviewFlowButton
           label={summary.finished ? 'Choose another mode' : 'Finish session'}

@@ -2,7 +2,6 @@ import React from 'react'
 import { Pressable, View } from 'react-native'
 import { TextThemed, ViewThemed } from '@/components/Themed'
 import { Colors } from '@/constants/Colors'
-import { MASTERED_MIN_REPETITIONS } from '@/constants/ReviewConstants'
 import { useNormalizedColorScheme } from '@/hooks/useNormalizedColorScheme'
 import type { ReviewInsights } from '@/utils/reviewInsights'
 import { DistributionSection, ForecastBars } from './ReviewInsightBars'
@@ -122,7 +121,10 @@ export function ReviewInsightsSummary({
         <Metric label="Due Today" value={insights.forecast.today} />
         <Metric label="Overdue" value={insights.forecast.overdue} />
         <Metric label="Difficult" value={insights.difficultWords.length} />
-        <Metric label="Mastered" value={insights.masteredWords.length} />
+        <Metric
+          label="Reviewed 3+ times"
+          value={insights.masteredWords.length}
+        />
       </View>
 
       <TextThemed
@@ -130,8 +132,8 @@ export function ReviewInsightsSummary({
         lightColor={Colors.neutral[600]}
         darkColor={Colors.dark.textSecondary}
       >
-        Difficult means easiness factor ≤ 2.10. Mastered means at least{' '}
-        {MASTERED_MIN_REPETITIONS} successful repetitions.
+        Difficult means easiness factor ≤ 2.10. Reviews count from the last
+        Again rating.
       </TextThemed>
 
       <ForecastBars forecast={insights.forecast} />

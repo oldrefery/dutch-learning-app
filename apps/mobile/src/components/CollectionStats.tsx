@@ -49,7 +49,7 @@ export default function CollectionStats({ stats }: CollectionStatsProps) {
           <TextThemed style={styles.statNumber}>
             {stats.masteredWords}
           </TextThemed>
-          <TextThemed style={styles.statLabel}>Mastered</TextThemed>
+          <TextThemed style={styles.statLabel}>Reviewed 3+ times</TextThemed>
         </ViewThemed>
         <ViewThemed
           style={styles.statItem}

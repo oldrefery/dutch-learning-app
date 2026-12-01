@@ -161,7 +161,10 @@ export const createReviewActions = (
         words: reviewWords,
         currentIndex: 0,
         completedCount: 0,
-        config,
+        config:
+          recoveryWord && config.scope === 'starter-practice'
+            ? { mode: config.mode, scope: 'all-due' as const }
+            : config,
         adaptiveModeByWordId,
       }
 

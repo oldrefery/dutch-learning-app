@@ -244,7 +244,7 @@ exports[`dark ReviewInsightsSummary renders an accessible forecast and matches t
           ]
         }
       >
-        Mastered
+        Reviewed 3+ times
       </Text>
     </View>
   </View>
@@ -261,10 +261,7 @@ exports[`dark ReviewInsightsSummary renders an accessible forecast and matches t
       ]
     }
   >
-    Difficult means easiness factor ≤ 2.10. Mastered means at least
-     
-    3
-     successful repetitions.
+    Difficult means easiness factor ≤ 2.10. Reviews count from the last Again rating.
   </Text>
   <View
     style={
@@ -1853,7 +1850,7 @@ exports[`light ReviewInsightsSummary renders an accessible forecast and matches 
           ]
         }
       >
-        Mastered
+        Reviewed 3+ times
       </Text>
     </View>
   </View>
@@ -1870,10 +1867,7 @@ exports[`light ReviewInsightsSummary renders an accessible forecast and matches 
       ]
     }
   >
-    Difficult means easiness factor ≤ 2.10. Mastered means at least
-     
-    3
-     successful repetitions.
+    Difficult means easiness factor ≤ 2.10. Reviews count from the last Again rating.
   </Text>
   <View
     style={

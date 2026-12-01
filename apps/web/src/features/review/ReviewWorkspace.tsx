@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Check, Headphones, Volume2, X } from 'lucide-react'
+import { formatDutchHeadword } from '@woordenaar/domain'
 import {
   useCallback,
   useEffect,
@@ -17,6 +18,7 @@ import { useWebSettings } from '@/features/settings/useWebSettings'
 import { ReviewCard } from './ReviewCard'
 import { ReviewSetup } from './ReviewSetup'
 import { ReviewDetails } from './ReviewDetails'
+import { getReviewMistakeWords, ReviewMistakeCard } from './ReviewMistakes'
 import { ReviewContent } from './ReviewContent'
 import { ReviewCorrectionControls } from './ReviewCorrectionControls'
 import { ReviewSessionControls } from './ReviewSessionControls'
@@ -26,6 +28,7 @@ import { ReviewCollectionLabel } from './ReviewCollectionLabel'
 import { useAudioReviewPlayback } from './useAudioReviewPlayback'
 import { useReviewSession } from './useReviewSession'
 import { ReviewDetailCache } from './review-detail-cache'
+import { getPreferredTranslation } from './review-domain'
 import {
   deserializeReviewWorkspace,
   type SerializedReviewWorkspaceData,
@@ -44,18 +47,41 @@ const MODE_LABELS = {
 } as const
 
 function Completion({
+  userId,
+  detailCache,
+  detailRevision,
+  mistakes,
   counts,
   onChangeMode,
   onRestart,
   refreshing,
   total,
 }: {
+  userId: string
+  detailCache: ReviewDetailCache
+  detailRevision: number
+  mistakes: ReturnType<typeof getReviewMistakeWords>
   counts: Record<ReviewAssessment, number>
   onChangeMode: () => void
   onRestart: () => void
   refreshing: boolean
   total: number
 }) {
+  const [selected, setSelected] = useState<string | null>(null)
+  const index = mistakes.findIndex(word => word.id === selected)
+  if (index >= 0)
+    return (
+      <ReviewMistakeCard
+        userId={userId}
+        detailCache={detailCache}
+        detailRevision={detailRevision}
+        words={mistakes}
+        index={index}
+        onSelect={setSelected}
+        onBack={() => setSelected(null)}
+      />
+    )
+
   return (
     <section className={styles.completion}>
       <span aria-hidden="true" className={styles.completionIcon}>
@@ -81,11 +107,22 @@ function Completion({
         )}
       </dl>
 
-      {counts.again > 0 && (
-        <p className={styles.attention}>
-          {counts.again} {counts.again === 1 ? 'word needs' : 'words need'} a
-          little more attention. They will return soon.
-        </p>
+      {mistakes.length > 0 && (
+        <section className={styles.attention} aria-label="Words rated Again">
+          <h2 className="font-semibold">Words rated Again</h2>
+          <ul className="my-3 grid gap-1">
+            {mistakes.map(word => (
+              <li key={word.id}>
+                {formatDutchHeadword(word.dutchLemma, word.article)} ·{' '}
+                {getPreferredTranslation(word) ?? 'Translation unavailable'}
+              </li>
+            ))}
+          </ul>
+          <Button type="button" onClick={() => setSelected(mistakes[0].id)}>
+            Review {mistakes.length}{' '}
+            {mistakes.length === 1 ? 'mistake' : 'mistakes'}
+          </Button>
+        </section>
       )}
 
       <div className={styles.completionActions}>
@@ -299,6 +336,11 @@ function AccountReviewWorkspace({
         <ReviewSessionNavigation session={session} />
         <ReviewCorrectionControls session={session} />
         <Completion
+          key={session.flow?.sessionId}
+          userId={userId}
+          detailCache={detailCache}
+          detailRevision={session.detailRevision}
+          mistakes={getReviewMistakeWords(session.flow?.history ?? [])}
           counts={session.assessmentCounts}
           onChangeMode={session.changeMode}
           onRestart={session.start}

@@ -77,7 +77,7 @@ test('@smoke covers collection CRUD, word analysis, search, history, and SRS', a
   await expect(page.getByText('EF 2.50', { exact: true })).toBeVisible()
   await expect(page.getByText('Interval 1 d', { exact: true })).toBeVisible()
   await expect(page.getByText('New', { exact: true })).toBeVisible()
-  await expect(page.getByText('Repetition 0 of 3 to established')).toBeVisible()
+  await expect(page.getByText('Reviews in a row · 0')).toBeVisible()
 
   const wordUrl = page.url()
   const collectionUrl = wordUrl.replace(/\/words\/[0-9a-f-]+$/, '')
@@ -130,7 +130,7 @@ test('@smoke covers collection CRUD, word analysis, search, history, and SRS', a
   await expect(page.getByText('EF 2.50', { exact: true })).toBeVisible()
   await expect(page.getByText('Interval 4 d', { exact: true })).toBeVisible()
   await expect(page.getByText('Learning', { exact: true })).toBeVisible()
-  await expect(page.getByText('Repetition 1 of 3 to established')).toBeVisible()
+  await expect(page.getByText('Reviews in a row · 1')).toBeVisible()
 
   await page
     .getByRole('heading', { name: 'Delete word' })
