@@ -22,7 +22,7 @@ env:
   EXPO_NO_TELEMETRY: '1'
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 115
     steps:
@@ -60,50 +60,38 @@ jobs:
           preview_env="$(eas env:list preview --format short)"
           for name in EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_ANON_KEY; do
             if ! grep -q "^$name=." <<< "$preview_env"; then
-              echo "::error::EAS Preview is missing $name. Build creation was skipped."
+              echo "::error::EAS Preview is missing $name. QA environment check failed."
               exit 1
             fi
           done
 
-      - name: Queue iOS Simulator and Android APK builds
+      - name: Verify the two existing QA builds
         working-directory: apps/mobile
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          IOS_BUILD_ID: e70f0d1f-1379-4315-8e9d-47a67af2a27f
+          ANDROID_BUILD_ID: c2008293-4186-4653-b8d0-8b34d0ae3e98
         run: |
-          prior="$RUNNER_TEMP/existing-qa-builds.json"
-          queued="$RUNNER_TEMP/qa-builds.json"
-          eas build:list --git-commit-hash "$SOURCE_SHA" --build-profile e2e-test --limit 10 --json --non-interactive > "$prior"
-          for platform in ios android; do
-            existing="$(jq -er --arg platform "$platform" '
-              [ .[] | select((.platform | ascii_downcase) == $platform)
-                | select((.status | ascii_upcase) | IN("NEW", "IN_QUEUE", "IN_PROGRESS", "FINISHED")) ]
-              | first | .id // ""
-            ' "$prior")"
-            if [[ -z "$existing" ]]; then
-              eas build --platform "$platform" --profile e2e-test --freeze-credentials --non-interactive --no-wait --message "Vocabulary practice QA ($platform, 6cf8398)" --json > "$queued"
-              existing="$(jq -er 'select(length == 1) | .[0].id' "$queued")"
-            fi
-            [[ "$existing" =~ ^[[:xdigit:]-]{36}$ ]]
-            printf '%s\n' "$existing" > "$RUNNER_TEMP/$platform-build-id"
-            echo "$platform QA build $existing"
-            printf -- '- %s QA build [`%s`](https://expo.dev/accounts/oldrefery/projects/dutch-learning-app/builds/%s)\n' "$platform" "$existing" "$existing" >> "$GITHUB_STEP_SUMMARY"
-          done
-
-      - name: Wait for both verified artifacts
-        working-directory: apps/mobile
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: |
+          echo 'Expo accepted the restored token for the expected project and Preview environment.'
           previous=""
           for (( attempt=0; attempt<210; attempt++ )); do
             all_terminal=1
             all_ready=1
             state=""
             for platform in ios android; do
-              id="$(cat "$RUNNER_TEMP/$platform-build-id")"
+              if [[ "$platform" = ios ]]; then
+                id="$IOS_BUILD_ID"
+              else
+                id="$ANDROID_BUILD_ID"
+              fi
               build="$RUNNER_TEMP/$platform-build.json"
               eas build:view "$id" --json > "$build"
-              jq -e --arg sha "$SOURCE_SHA" --arg platform "$platform" '.gitCommitHash == $sha and (.platform | ascii_downcase) == $platform' "$build" >/dev/null
+              jq -e --arg sha "$SOURCE_SHA" --arg platform "$platform" '
+                .gitCommitHash == $sha
+                and .buildProfile == "e2e-test"
+                and (.platform | ascii_downcase) == $platform
+                and ($platform != "ios" or .isForIosSimulator == true)
+              ' "$build" >/dev/null
               status="$(jq -er '.status | ascii_upcase' "$build")"
               state="$state $platform=$status"
               case "$status" in
