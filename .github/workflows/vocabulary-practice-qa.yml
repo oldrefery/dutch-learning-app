@@ -1,0 +1,134 @@
+name: Vocabulary practice native QA
+
+on:
+  push:
+    branches:
+      - codex/vocabulary-practice-qa
+    paths:
+      - .github/workflows/vocabulary-practice-qa.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vocabulary-practice-native-qa
+  cancel-in-progress: false
+
+env:
+  SOURCE_SHA: 6cf8398981c2184a4c95e655190e6b948afa3a82
+  PROJECT_ID: d968536e-1e9b-4224-9ed7-a1e9c6d821c8
+  CI: '1'
+  FORCE_COLOR: '0'
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    steps:
+      - name: Check out the vocabulary practice source
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: 6cf8398981c2184a4c95e655190e6b948afa3a82
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '24.20.0'
+          cache: npm
+
+      - name: Install dependencies and EAS CLI
+        run: |
+          npm ci
+          npm install --global eas-cli@27.11.0
+
+      - name: Verify the QA target and environment
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          test -n "$EXPO_TOKEN"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain)"
+          identity="$(eas whoami)"
+          test "$(printf '%s\n' "$identity" | head -n 1)" = 'oldrefery (authenticated using EXPO_TOKEN)'
+          project="$(eas project:info)"
+          grep -Fq "$PROJECT_ID" <<< "$project"
+          grep -Fq '@oldrefery/dutch-learning-app' <<< "$project"
+          jq -e '.build["e2e-test"] | .distribution == "internal" and .withoutCredentials and .ios.simulator and .android.buildType == "apk" and .env.WOORDENAAR_QA_BUILD == "true"' eas.json >/dev/null
+          preview_env="$(eas env:list preview --format short)"
+          for name in EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_ANON_KEY; do
+            if ! grep -q "^$name=." <<< "$preview_env"; then
+              echo "::error::EAS Preview is missing $name. Build creation was skipped."
+              exit 1
+            fi
+          done
+
+      - name: Queue iOS Simulator and Android APK builds
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          prior="$RUNNER_TEMP/existing-qa-builds.json"
+          queued="$RUNNER_TEMP/qa-builds.json"
+          eas build:list --git-commit-hash "$SOURCE_SHA" --build-profile e2e-test --limit 10 --json --non-interactive > "$prior"
+          for platform in ios android; do
+            existing="$(jq -er --arg platform "$platform" '
+              [ .[] | select((.platform | ascii_downcase) == $platform)
+                | select((.status | ascii_upcase) | IN("NEW", "IN_QUEUE", "IN_PROGRESS", "FINISHED")) ]
+              | first | .id // ""
+            ' "$prior")"
+            if [[ -z "$existing" ]]; then
+              eas build --platform "$platform" --profile e2e-test --freeze-credentials --non-interactive --no-wait --message "Vocabulary practice QA ($platform, 6cf8398)" --json > "$queued"
+              existing="$(jq -er 'select(length == 1) | .[0].id' "$queued")"
+            fi
+            [[ "$existing" =~ ^[[:xdigit:]-]{36}$ ]]
+            printf '%s\n' "$existing" > "$RUNNER_TEMP/$platform-build-id"
+            echo "$platform QA build $existing"
+            printf -- '- %s QA build [`%s`](https://expo.dev/accounts/oldrefery/projects/dutch-learning-app/builds/%s)\n' "$platform" "$existing" "$existing" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Wait for both verified artifacts
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          previous=""
+          for (( attempt=0; attempt<210; attempt++ )); do
+            all_terminal=1
+            all_ready=1
+            state=""
+            for platform in ios android; do
+              id="$(cat "$RUNNER_TEMP/$platform-build-id")"
+              build="$RUNNER_TEMP/$platform-build.json"
+              eas build:view "$id" --json > "$build"
+              jq -e --arg sha "$SOURCE_SHA" --arg platform "$platform" '.gitCommitHash == $sha and (.platform | ascii_downcase) == $platform' "$build" >/dev/null
+              status="$(jq -er '.status | ascii_upcase' "$build")"
+              state="$state $platform=$status"
+              case "$status" in
+                FINISHED)
+                  jq -e '((.artifacts.applicationArchiveUrl // .artifacts.buildUrl // "") | startswith("https://"))' "$build" >/dev/null
+                  ;;
+                ERRORED|CANCELED)
+                  all_ready=0
+                  ;;
+                *)
+                  all_terminal=0
+                  all_ready=0
+                  ;;
+              esac
+            done
+            if [[ "$state" != "$previous" ]]; then
+              echo "$state"
+              previous="$state"
+            fi
+            if [[ "$all_terminal" == 1 ]]; then
+              printf '\nFinal status: %s\n' "$state" >> "$GITHUB_STEP_SUMMARY"
+              test "$all_ready" = 1
+              exit
+            fi
+            sleep 30
+          done
+          echo 'Timed out waiting for EAS build status.'
+          exit 1
