@@ -16,6 +16,10 @@ import { TextThemed, ViewThemed } from '@/components/Themed'
 import { ReviewFlowButton } from '@/components/ReviewFlow/ReviewFlowButton'
 import { reviewFlowStyles as styles } from '@/components/ReviewFlow/styles'
 import { useApplicationStore } from '@/stores/useApplicationStore'
+import {
+  syncVocabularyPracticeMetrics,
+  vocabularyPracticeStorageKey,
+} from '@/services/vocabularyPracticeMetrics'
 
 export default function VocabularyPracticeScreen() {
   const userId = useApplicationStore(state => state.currentUserId)
@@ -45,7 +49,7 @@ function Practice({ userId }: { userId: string }) {
   const [storageError, setStorageError] = useState(false)
   const [loading, setLoading] = useState(false)
   const pendingWrite = useRef<Promise<void>>(Promise.resolve())
-  const storageKey = `vocabulary-practice/${userId}`
+  const storageKey = vocabularyPracticeStorageKey(userId)
   const question = deck[index]
   const questions = useMemo(() => {
     const owned = words.filter(word => word.user_id === userId)
@@ -93,6 +97,11 @@ function Practice({ userId }: { userId: string }) {
     setHistory(next)
     pendingWrite.current = pendingWrite.current
       .then(() => AsyncStorage.setItem(storageKey, JSON.stringify(next)))
+      .then(() => {
+        if (!history[question.id]?.afterWeek && next[question.id]?.afterWeek) {
+          void syncVocabularyPracticeMetrics(userId)
+        }
+      })
       .catch(() => setStorageError(true))
   }
 

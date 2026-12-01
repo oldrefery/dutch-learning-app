@@ -127,6 +127,8 @@ export type Database = Omit<GeneratedDatabase, 'public'> & {
     Tables: PublicSchema['Tables'] & OfficialContentTables
     Functions: Omit<PublicSchema['Functions'], 'record_review_assessment'> & {
       create_shared_collection_import_target_v1: TargetDatabase['public']['Functions']['create_shared_collection_import_target_v1']
+      record_mobile_onboarding_metric: TargetDatabase['public']['Functions']['record_mobile_onboarding_metric']
+      record_vocabulary_practice_metric: TargetDatabase['public']['Functions']['record_vocabulary_practice_metric']
       promote_official_content_pack_version: {
         Args: {
           p_pack_id: string

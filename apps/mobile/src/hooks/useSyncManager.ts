@@ -5,6 +5,7 @@ import { useApplicationStore } from '@/stores/useApplicationStore'
 import { syncManager, type SyncResult } from '@/services/syncManager'
 import { subscribeToNetworkChanges } from '@/utils/network'
 import { initializeDatabase } from '@/db/initDB'
+import { syncVocabularyPracticeMetrics } from '@/services/vocabularyPracticeMetrics'
 
 export interface UseSyncManagerOptions {
   autoSyncOnMount?: boolean
@@ -76,6 +77,7 @@ export function useSyncManager(options: UseSyncManagerOptions = {}) {
       return
     }
 
+    void syncVocabularyPracticeMetrics(currentUserId)
     setIsSyncing(true)
     try {
       const result = await syncManager.performSync(currentUserId)

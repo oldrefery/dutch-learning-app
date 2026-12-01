@@ -1,6 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { buildVocabularyPracticeQuestions } from '@woordenaar/domain'
 import { VocabularyPractice } from './VocabularyPractice'
+import { syncVocabularyPracticeMetrics } from './vocabularyPracticeMetrics'
+import { createClient } from '@/lib/supabase/client'
+
+jest.mock('@/lib/supabase/client', () => ({ createClient: jest.fn() }))
 
 test('shows the gap, checks the saved article and records an attempt apart from review', () => {
   const userId = 'practice-owner'
@@ -42,5 +46,53 @@ test('shows the gap, checks the saved article and records an attempt apart from 
     )
   } finally {
     localStorage.removeItem(key)
+  }
+})
+
+test('reports paired practice counts from browser storage with a stable installation ID', async () => {
+  const flag = process.env.NEXT_PUBLIC_VOCABULARY_METRICS_ENABLED
+  const userId = 'metrics-owner'
+  const key = `woordenaar:vocabulary-practice:${userId}`
+  const installationKey = `${key}:metrics-installation`
+  const rpc = jest.fn().mockResolvedValue({ data: true, error: null })
+  jest
+    .mocked(createClient)
+    .mockReturnValue({ rpc } as unknown as ReturnType<typeof createClient>)
+  process.env.NEXT_PUBLIC_VOCABULARY_METRICS_ENABLED = 'true'
+  localStorage.setItem(
+    key,
+    JSON.stringify({
+      'prepositions:local-word-id:op': {
+        first: { date: '2026-11-24', correct: true },
+        afterWeek: { date: '2026-12-01', correct: false },
+      },
+    })
+  )
+
+  try {
+    await syncVocabularyPracticeMetrics(userId, key)
+    const installationId = localStorage.getItem(installationKey)
+    expect(installationId).toMatch(/^[a-f0-9-]{36}$/)
+    await syncVocabularyPracticeMetrics(userId, key)
+    const request = [
+      'record_vocabulary_practice_metric',
+      {
+        p_user_id: userId,
+        p_installation_id: installationId,
+        p_platform: 'web',
+        p_kind: 'prepositions',
+        p_pairs: 1,
+        p_first_correct: 1,
+        p_week_correct: 0,
+      },
+    ]
+    expect(rpc.mock.calls).toEqual([request, request])
+  } finally {
+    localStorage.removeItem(key)
+    localStorage.removeItem(installationKey)
+    jest.mocked(createClient).mockReset()
+    if (flag === undefined)
+      delete process.env.NEXT_PUBLIC_VOCABULARY_METRICS_ENABLED
+    else process.env.NEXT_PUBLIC_VOCABULARY_METRICS_ENABLED = flag
   }
 })

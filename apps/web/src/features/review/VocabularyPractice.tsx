@@ -9,9 +9,10 @@ import {
   type VocabularyPracticeKind,
   type VocabularyPracticeQuestion,
 } from '@woordenaar/domain'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { ReviewContent } from './ReviewContent'
+import { syncVocabularyPracticeMetrics } from './vocabularyPracticeMetrics'
 
 export function VocabularyPractice({
   userId,
@@ -29,6 +30,13 @@ export function VocabularyPractice({
   const [storageError, setStorageError] = useState(false)
   const storageKey = `woordenaar:vocabulary-practice:${userId}`
   const question = deck[index]
+
+  useEffect(() => {
+    const sync = () => void syncVocabularyPracticeMetrics(userId, storageKey)
+    sync()
+    window.addEventListener('online', sync)
+    return () => window.removeEventListener('online', sync)
+  }, [storageKey, userId])
 
   const start = (selected: VocabularyPracticeKind) => {
     let restored = history
@@ -64,6 +72,9 @@ export function VocabularyPractice({
     setHistory(next)
     try {
       localStorage.setItem(storageKey, JSON.stringify(next))
+      if (!history[question.id]?.afterWeek && next[question.id]?.afterWeek) {
+        void syncVocabularyPracticeMetrics(userId, storageKey)
+      }
     } catch {
       setStorageError(true)
     }

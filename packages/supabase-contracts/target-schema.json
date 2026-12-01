@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "disposable-local-postgres",
   "schemas": ["public"],
-  "migrationHead": "20261129140000_create_shared_collection_import_target.sql",
+  "migrationHead": "20261201201500_add_vocabulary_practice_metrics.sql",
   "postgresImage": "postgres@sha256:20edbde7749f822887a1a022ad526fde0a47d6b2be9a8364433605cf65099416",
   "generator": "supabase-postgres-meta",
   "generatorVersion": "0.99.0",

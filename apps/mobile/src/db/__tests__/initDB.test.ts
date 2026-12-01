@@ -11,6 +11,7 @@ import {
   MIGRATION_V8_ADD_USAGE_NOTES,
   MIGRATION_V9_LEARNING_COMMANDS,
   MIGRATION_V9_REVIEW_DATE,
+  MIGRATION_V25_LOCAL_FIRST_REVIEW,
 } from '../schema'
 import { closeDatabase, initializeDatabase } from '../initDB'
 import { MIGRATION_V11_CORRECTION_RESOLUTION } from '../reviewCorrectionSchema'
@@ -65,7 +66,7 @@ describe('initializeDatabase', () => {
       async callback => callback(mockDatabase)
     )
     ;(SQLite.openDatabaseAsync as jest.Mock).mockResolvedValue(mockDatabase)
-    ;(AsyncStorage.getItem as jest.Mock).mockResolvedValue('24')
+    ;(AsyncStorage.getItem as jest.Mock).mockResolvedValue('25')
     ;(AsyncStorage.setItem as jest.Mock).mockResolvedValue(undefined)
     consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {})
     consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
@@ -154,7 +155,7 @@ describe('initializeDatabase', () => {
     expect(mockDatabase.execAsync).toHaveBeenCalledWith(
       MIGRATION_V13_DICTIONARY_CONTENT
     )
-    expect(AsyncStorage.setItem).toHaveBeenCalledWith('db_schema_version', '24')
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith('db_schema_version', '25')
   })
 
   it('treats a malformed stored version as a fresh database', async () => {
@@ -168,7 +169,7 @@ describe('initializeDatabase', () => {
     expect(mockDatabase.execAsync).toHaveBeenCalledWith(
       MIGRATION_V3_UNIQUE_INDEX
     )
-    expect(AsyncStorage.setItem).toHaveBeenCalledWith('db_schema_version', '24')
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith('db_schema_version', '25')
   })
 
   it('continues when an idempotent column migration finds the column', async () => {
@@ -184,7 +185,7 @@ describe('initializeDatabase', () => {
     expect(mockDatabase.execAsync).toHaveBeenCalledWith(
       MIGRATION_V5_TOMBSTONE_INDEXES
     )
-    expect(AsyncStorage.setItem).toHaveBeenCalledWith('db_schema_version', '24')
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith('db_schema_version', '25')
   })
 
   it('discards a failed connection so initialization can retry', async () => {
@@ -202,7 +203,7 @@ describe('initializeDatabase', () => {
     await initializeDatabase()
 
     expect(SQLite.openDatabaseAsync).toHaveBeenCalledTimes(2)
-    expect(AsyncStorage.setItem).toHaveBeenCalledWith('db_schema_version', '24')
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith('db_schema_version', '25')
   })
 
   it.each([false, true])(
@@ -231,18 +232,19 @@ describe('initializeDatabase', () => {
         [MIGRATION_V22_DICTIONARY_CREATION],
         [MIGRATION_V23_DICTIONARY_MODE_RECONCILIATION],
         [MIGRATION_V24_DICTIONARY_PERSONAL_STATE],
+        [MIGRATION_V25_LOCAL_FIRST_REVIEW],
       ])
       expect(mockDatabase.withExclusiveTransactionAsync).toHaveBeenCalledTimes(
-        13
+        14
       )
       expect(AsyncStorage.setItem).toHaveBeenCalledWith(
         'db_schema_version',
-        '24'
+        '25'
       )
     }
   )
 
-  it('upgrades v12 by adding only the dictionary content read model', async () => {
+  it('upgrades v12 through the current SQLite schema', async () => {
     jest.mocked(AsyncStorage.getItem).mockResolvedValue('12')
 
     await initializeDatabase()
@@ -261,8 +263,9 @@ describe('initializeDatabase', () => {
       [MIGRATION_V22_DICTIONARY_CREATION],
       [MIGRATION_V23_DICTIONARY_MODE_RECONCILIATION],
       [MIGRATION_V24_DICTIONARY_PERSONAL_STATE],
+      [MIGRATION_V25_LOCAL_FIRST_REVIEW],
     ])
-    expect(mockDatabase.withExclusiveTransactionAsync).toHaveBeenCalledTimes(12)
-    expect(AsyncStorage.setItem).toHaveBeenCalledWith('db_schema_version', '24')
+    expect(mockDatabase.withExclusiveTransactionAsync).toHaveBeenCalledTimes(13)
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith('db_schema_version', '25')
   })
 })

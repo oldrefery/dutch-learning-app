@@ -3,6 +3,7 @@ import { MIGRATION_V12_CORRECTION_RECOVERY } from './reviewCorrectionRecoverySch
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   SQL_SCHEMA,
+  MIGRATION_V25_LOCAL_FIRST_REVIEW,
   MIGRATION_V3_UNIQUE_INDEX,
   MIGRATION_V4_ADD_REGISTER,
   MIGRATION_V5_ADD_PROGRESS_DELETED_AT,
@@ -38,7 +39,7 @@ import {
 
 const DB_NAME = 'dutch_learning.db'
 const SCHEMA_VERSION_KEY = 'db_schema_version'
-const SCHEMA_VERSION = 24
+const SCHEMA_VERSION = 25
 
 // Type for duplicate word record
 interface DuplicateWordRecord {
@@ -295,6 +296,7 @@ async function applyPendingMigrations(
     { version: 22, sql: MIGRATION_V22_DICTIONARY_CREATION },
     { version: 23, sql: MIGRATION_V23_DICTIONARY_MODE_RECONCILIATION },
     { version: 24, sql: MIGRATION_V24_DICTIONARY_PERSONAL_STATE },
+    { version: 25, sql: MIGRATION_V25_LOCAL_FIRST_REVIEW },
   ]
   for (const migration of transactionalMigrations) {
     if (currentVersion < migration.version) {

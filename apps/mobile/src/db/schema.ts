@@ -231,6 +231,23 @@ export const MIGRATION_V8_ADD_USAGE_NOTES = `
   ALTER TABLE words ADD COLUMN usage_notes TEXT;
 `
 
+export const MIGRATION_V25_LOCAL_FIRST_REVIEW = `
+  CREATE TABLE IF NOT EXISTS local_first_review (
+    user_id TEXT PRIMARY KEY NOT NULL,
+    review_date TEXT NOT NULL,
+    reviewed_at TEXT NOT NULL
+  );
+
+  CREATE TRIGGER IF NOT EXISTS remember_local_first_review
+  AFTER INSERT ON review_events
+  WHEN NEW.sync_status = 'pending' AND NEW.review_date IS NOT NULL
+  BEGIN
+    INSERT INTO local_first_review (user_id, review_date, reviewed_at)
+    VALUES (NEW.user_id, NEW.review_date, NEW.reviewed_at)
+    ON CONFLICT (user_id) DO NOTHING;
+  END;
+`
+
 export type SyncStatus = 'synced' | 'pending' | 'error' | 'conflict' | 'deleted'
 
 // Migration v9: Durable ordering across offline reviews and explicit resets.

@@ -161,7 +161,7 @@ export function selectVocabularyPracticeDeck(
 
 export function summarizeVocabularyPractice(
   history: VocabularyPracticeHistory,
-  questions: readonly VocabularyPracticeQuestion[]
+  questions: readonly Pick<VocabularyPracticeQuestion, 'id'>[]
 ) {
   let total = 0
   let first = 0
@@ -174,4 +174,18 @@ export function summarizeVocabularyPractice(
     if (result.afterWeek.correct) afterWeek++
   }
   return { total, first, afterWeek }
+}
+
+export function summarizeVocabularyPracticeMetrics(
+  history: VocabularyPracticeHistory
+) {
+  const ids = Object.keys(history)
+  const kinds = ['articles', 'prepositions'] as const
+  return kinds.map(kind => ({
+    kind,
+    ...summarizeVocabularyPractice(
+      history,
+      ids.filter(id => id.startsWith(`${kind}:`)).map(id => ({ id }))
+    ),
+  }))
 }
