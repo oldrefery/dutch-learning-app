@@ -42,7 +42,7 @@ export default async function CollectionDetailPage({
             <div className={styles.stats}>
               <span>{collection.totalWords} words</span>
               <span>
-                {collection.masteredWords} mastered ·{' '}
+                {collection.masteredWords} reviewed 3+ times ·{' '}
                 {collection.progressPercentage}%
               </span>
               <span className={styles.due}>{collection.dueWords} due</span>

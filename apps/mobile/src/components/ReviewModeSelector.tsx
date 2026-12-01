@@ -11,12 +11,14 @@ import { REVIEW_SCREEN_CONSTANTS } from '@/constants/ReviewScreenConstants'
 import { useNormalizedColorScheme } from '@/hooks/useNormalizedColorScheme'
 import type { ReviewSessionMode } from '@/types/ReviewTypes'
 import { LearningGuideIntroduction } from '@/components/LearningGuide'
+import { ReviewFlowButton } from '@/components/ReviewFlow/ReviewFlowButton'
 
 interface ReviewModeSelectorProps {
   selectedMode: ReviewSessionMode
   onSelectMode: (mode: ReviewSessionMode) => void
   onStart: (mode: ReviewSessionMode) => void | Promise<void>
   onStartAudioReview?: () => void
+  onOpenVocabularyPractice?: () => void
   adaptiveEnabled?: boolean
   isLoading?: boolean
   showLearningGuideIntro?: boolean
@@ -29,6 +31,7 @@ export function ReviewModeSelector({
   onSelectMode,
   onStart,
   onStartAudioReview,
+  onOpenVocabularyPractice,
   adaptiveEnabled = true,
   isLoading = false,
   showLearningGuideIntro = false,
@@ -184,6 +187,14 @@ export function ReviewModeSelector({
               Listen and rate due words with minimal visual attention.
             </TextThemed>
           </Pressable>
+        )}
+
+        {onOpenVocabularyPractice && (
+          <ReviewFlowButton
+            label="Practise articles and prepositions"
+            onPress={onOpenVocabularyPractice}
+            disabled={isLoading}
+          />
         )}
 
         {onOpenLearningGuide && (

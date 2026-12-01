@@ -6,9 +6,11 @@ import styles from './Review.module.css'
 export function ReviewContent({
   focusKey,
   children,
+  className = styles.sessionBody,
 }: {
   focusKey: string
   children: ReactNode
+  className?: string
 }) {
   const region = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -19,7 +21,7 @@ export function ReviewContent({
       ref={region}
       tabIndex={-1}
       aria-label="Review content"
-      className={styles.sessionBody}
+      className={className}
     >
       {children}
     </div>

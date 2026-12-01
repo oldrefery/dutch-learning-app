@@ -211,7 +211,7 @@ exports[`dark StatsCard opens review insights and matches the theme snapshot 1`]
               ]
             }
           >
-            Mastered
+            Reviewed 3+ times
           </Text>
         </View>
       </View>
@@ -627,7 +627,7 @@ exports[`light StatsCard opens review insights and matches the theme snapshot 1`
               ]
             }
           >
-            Mastered
+            Reviewed 3+ times
           </Text>
         </View>
       </View>

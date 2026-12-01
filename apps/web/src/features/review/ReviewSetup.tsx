@@ -231,6 +231,13 @@ export function ReviewSetup({
           </Button>
         </div>
       </div>
+      <Link
+        className="dw-button dw-button--ghost"
+        href="/app/review/practice"
+        prefetch={false}
+      >
+        Practice articles and prepositions
+      </Link>
     </section>
   )
 }

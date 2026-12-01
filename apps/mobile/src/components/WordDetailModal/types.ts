@@ -1,7 +1,7 @@
 export enum WordStatusType {
   NEW = 'New',
   LEARNING = 'Learning',
-  MASTERED = 'Mastered',
+  MASTERED = '3+ reviews',
   OVERDUE = 'Overdue',
   ON_TRACK = 'On track',
   NOT_STARTED = 'Not started',

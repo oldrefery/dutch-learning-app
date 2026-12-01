@@ -89,8 +89,11 @@ export default function LearningGuidePage() {
               <td>The easiness factor is 2.10 or lower.</td>
             </tr>
             <tr>
-              <td>Established</td>
-              <td>At least three successful repetitions.</td>
+              <td>Reviewed 3+ times</td>
+              <td>
+                At least three Hard, Good, or Easy ratings in a row. Again
+                resets the count.
+              </td>
             </tr>
           </tbody>
         </table>

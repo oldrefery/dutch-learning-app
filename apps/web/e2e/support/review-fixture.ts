@@ -39,9 +39,7 @@ export const test = base.extend<{ reviewWord: ReviewFixture }>({
         .filter({ hasNotText: 'Add word' })
         .first()
       await wordLink.click()
-      await expect(
-        page.getByText('Repetition 0 of 3 to established')
-      ).toBeVisible()
+      await expect(page.getByText('Reviews in a row · 0')).toBeVisible()
       const wordUrl = page.url()
       await runTest({ collectionId, wordUrl })
     } finally {
@@ -97,6 +95,6 @@ export async function expectPersistedProgress(
     page.getByText(saved ? 'Learning' : 'New', { exact: true })
   ).toBeVisible()
   await expect(
-    page.getByText(`Repetition ${saved ? 1 : 0} of 3 to established`)
+    page.getByText(`Reviews in a row · ${saved ? 1 : 0}`)
   ).toBeVisible()
 }

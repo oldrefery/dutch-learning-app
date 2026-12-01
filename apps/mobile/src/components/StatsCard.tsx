@@ -115,7 +115,7 @@ export const StatsCard = ({
                 lightColor={Colors.neutral[500]}
                 darkColor={Colors.dark.textSecondary}
               >
-                Mastered
+                Reviewed 3+ times
               </TextThemed>
             </ViewThemed>
           </ViewThemed>

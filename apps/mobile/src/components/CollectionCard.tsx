@@ -27,7 +27,8 @@ export default function CollectionCard({
       <ViewThemed style={styles.collectionHeader}>
         <TextThemed style={styles.collectionName}>{collection.name}</TextThemed>
         <TextThemed style={styles.collectionStats}>
-          {stats.totalWords} words • {stats.progressPercentage}% mastered
+          {stats.totalWords} words • {stats.progressPercentage}% reviewed 3+
+          times
         </TextThemed>
       </ViewThemed>
 
@@ -41,7 +42,7 @@ export default function CollectionCard({
           />
         </ViewThemed>
         <TextThemed style={styles.progressText}>
-          {stats.masteredWords}/{stats.totalWords} mastered
+          {stats.masteredWords}/{stats.totalWords} reviewed 3+ times
         </TextThemed>
       </ViewThemed>
 

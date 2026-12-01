@@ -2,6 +2,7 @@ import 'server-only'
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@woordenaar/supabase-contracts'
+import type { VocabularyPracticeWord } from '@woordenaar/domain'
 import { fetchAllRows } from '@/lib/supabase/fetch-all-rows'
 import type { CollectionWordRow } from '@/features/collections/collection-detail'
 import type { InsightWord } from '@/features/insights/types'
@@ -57,6 +58,19 @@ export async function readOwnedDisplayWord(
 type CollectionView = { view: 'collection'; collectionId: string }
 type SearchView = { view: 'search' }
 type InsightsView = { view: 'insights' }
+type PracticeView = { view: 'practice' }
+type DisplayWord =
+  | (CollectionWordRow & { dictionary?: DictionaryCardMetadata })
+  | WordSearchRow
+  | InsightWord
+  | VocabularyPracticeWord
+
+const LIST_ERRORS = {
+  collection: 'Could not load collection words.',
+  search: 'Could not search your words.',
+  insights: 'Could not load learning insights.',
+  practice: 'Could not load practice cards.',
+} as const
 
 export function listOwnedDisplayWords(
   client: SupabaseClient<Database>,
@@ -73,19 +87,19 @@ export function listOwnedDisplayWords(
   userId: string,
   scope: InsightsView
 ): Promise<InsightWord[]>
+export function listOwnedDisplayWords(
+  client: SupabaseClient<Database>,
+  userId: string,
+  scope: PracticeView
+): Promise<VocabularyPracticeWord[]>
 export async function listOwnedDisplayWords(
   client: SupabaseClient<Database>,
   userId: string,
-  scope: CollectionView | SearchView | InsightsView
-) {
+  scope: CollectionView | SearchView | InsightsView | PracticeView
+): Promise<DisplayWord[]> {
   const collectionId =
     scope.view === 'collection' ? scope.collectionId : undefined
-  const errorMessage =
-    scope.view === 'collection'
-      ? 'Could not load collection words.'
-      : scope.view === 'search'
-        ? 'Could not search your words.'
-        : 'Could not load learning insights.'
+  const errorMessage = LIST_ERRORS[scope.view]
   const list = <Fields extends string>(fields: Fields) =>
     fetchAllRows((from, to) => {
       const owned = client
@@ -119,6 +133,13 @@ export async function listOwnedDisplayWords(
     )
     if (error) throw new Error(errorMessage)
     return data ?? []
+  }
+  if (scope.view === 'practice') {
+    const { data, error } = await list(
+      'word_id, dutch_lemma, part_of_speech, article, preposition, examples'
+    )
+    if (error) throw new Error(errorMessage)
+    return hydrateOwnedWords(client, data ?? [])
   }
 
   const { data, error } = await list(

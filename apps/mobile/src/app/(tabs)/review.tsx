@@ -121,6 +121,9 @@ function ReviewSetup({
             onStart={start}
             adaptiveEnabled={adaptive}
             onStartAudioReview={() => router.push(ROUTES.AUDIO_REVIEW)}
+            onOpenVocabularyPractice={() =>
+              router.push(ROUTES.VOCABULARY_PRACTICE as Href)
+            }
             showLearningGuideIntro={shouldShowLearningGuideIntroduction(
               guideVersion
             )}

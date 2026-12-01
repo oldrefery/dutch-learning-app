@@ -1,5 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import {
+  createReviewFlow,
+  reconcileReviewHistory,
+  type ReviewFlowHistoryEntry,
+} from '@woordenaar/domain'
 import { ReviewWorkspace } from './ReviewWorkspace'
+import { getReviewMistakeWords } from './ReviewMistakes'
 import { ReviewDetails } from './ReviewDetails'
 import { makeData, makeWord, successfulResult } from './__fixtures__/session'
 import { submitReviewAssessment } from './actions'
@@ -11,6 +17,7 @@ import { DEFAULT_WEB_SETTINGS } from '@/features/settings/settings-storage'
 import { reanalyzeWord } from '@/features/words/actions'
 import type { WordDetail } from '@/features/words/word-detail'
 import type { ReviewSubmissionResult } from './types'
+import type { ReviewQuestionPayload } from './session-questions'
 
 const router = { refresh: jest.fn() }
 jest.mock('next/navigation', () => ({ useRouter: () => router }))
@@ -476,6 +483,93 @@ test('history is still accessible after the final word', async () => {
     screen.getByRole('heading', { name: 'Session complete' })
   ).toBeInTheDocument()
   expect(persist).toHaveBeenCalledTimes(1)
+})
+
+test('reviews a mistake from the completion screen without submitting an assessment', async () => {
+  details.mockResolvedValue({
+    status: 'success',
+    word: makeWordDetail({
+      examples: [{ nl: 'Dit is een huis.', en: 'This is a house.', ru: null }],
+    }),
+  })
+  renderWorkspace(makeData([makeWord('word-1', 'house')]))
+  await start()
+  fireEvent.click(screen.getByRole('button', { name: /Reveal answer/ }))
+  fireEvent.click(screen.getByRole('button', { name: /^Again/ }))
+  await flush()
+  expect(screen.getByText('woord-word-1 · house')).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Review 1 mistake' }))
+  await flush()
+  expect(screen.getByRole('heading', { name: 'Review mistakes' })).toBeVisible()
+  expect(screen.getByText('Dit is een huis.')).toBeVisible()
+  expect(
+    screen.getByRole('button', { name: 'Play woord-word-1' })
+  ).toBeVisible()
+  expect(
+    screen.queryByRole('button', { name: /^Good/ })
+  ).not.toBeInTheDocument()
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Back to session summary' })
+  )
+  expect(
+    screen.getByRole('heading', { name: 'Session complete' })
+  ).toBeVisible()
+  expect(persist).toHaveBeenCalledTimes(1)
+  expect(submitReviewCorrection).not.toHaveBeenCalled()
+})
+
+test('mistakes use the latest effective rating and keep distinct meanings', () => {
+  const first = makeWord('first', 'bank', { dutchLemma: 'bank' })
+  const second = makeWord('second', 'sofa', { dutchLemma: 'bank' })
+  const entry = (
+    eventId: string,
+    word: typeof first,
+    assessment: 'again' | 'good'
+  ): ReviewFlowHistoryEntry<ReviewQuestionPayload> => {
+    const { active } = createReviewFlow({
+      sessionId: 'session',
+      userId: 'owner',
+      now: 1,
+      questions: [
+        {
+          id: eventId,
+          wordId: word.id,
+          mode: 'meaning-recall',
+          options: [],
+          payload: { word, adaptiveMessage: null },
+        },
+      ],
+    })
+    if (!active) throw new Error('Missing fixture question')
+    return {
+      question: active,
+      result: {
+        kind: 'assessed',
+        eventId,
+        assessment,
+        originalAssessment: assessment,
+        revision: 0,
+      },
+    }
+  }
+  const flow = {
+    ...createReviewFlow<ReviewQuestionPayload>({
+      sessionId: 'session',
+      userId: 'owner',
+      now: 1,
+      questions: [],
+    }),
+    history: [
+      entry('a', first, 'again'),
+      entry('b', second, 'again'),
+      entry('c', first, 'good'),
+    ],
+  }
+  expect(getReviewMistakeWords(flow.history)).toEqual([second])
+  const added = reconcileReviewHistory(flow, 'c', 1, 'again')
+  expect(getReviewMistakeWords(added.history)).toEqual([second, first])
+  const removed = reconcileReviewHistory(added, 'b', 1, 'good')
+  expect(getReviewMistakeWords(removed.history)).toEqual([first])
 })
 
 test('a new account remounts the session and late saves cannot restore old data', async () => {

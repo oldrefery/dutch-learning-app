@@ -337,7 +337,8 @@ function SwipeableCollectionCardContent({
                 lightColor={Colors.neutral[500]}
                 darkColor={Colors.dark.textSecondary}
               >
-                {stats.totalWords} words • {stats.progressPercentage}% mastered
+                {stats.totalWords} words • {stats.progressPercentage}% reviewed
+                3+ times
               </TextThemed>
             </ViewThemed>
             <ViewThemed
