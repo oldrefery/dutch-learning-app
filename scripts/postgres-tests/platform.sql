@@ -5,7 +5,11 @@ CREATE ROLE authenticated NOLOGIN NOSUPERUSER NOBYPASSRLS;
 CREATE ROLE service_role NOLOGIN NOSUPERUSER BYPASSRLS;
 CREATE SCHEMA auth;
 CREATE SCHEMA extensions;
-CREATE TABLE auth.users (id UUID PRIMARY KEY, email VARCHAR(255));
+CREATE TABLE auth.users (
+  id UUID PRIMARY KEY,
+  email VARCHAR(255),
+  created_at TIMESTAMPTZ DEFAULT now()
+);
 CREATE FUNCTION auth.uid() RETURNS UUID LANGUAGE sql STABLE AS $$
   SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::UUID;
 $$;

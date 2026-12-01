@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261129140000_create_shared_collection_import_target.sql.
+// Generated from local migrations through 20261201201500_add_vocabulary_practice_metrics.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1922,6 +1922,15 @@ export type Database = {
         }
         Returns: Json
       }
+      record_mobile_onboarding_metric: {
+        Args: {
+          p_platform: string
+          p_registration_day: string
+          p_reviewed: boolean
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       record_review_assessment: {
         Args: {
           p_answered_correctly: boolean
@@ -1941,6 +1950,18 @@ export type Database = {
           repetition_count: number
           word_id: string
         }[]
+      }
+      record_vocabulary_practice_metric: {
+        Args: {
+          p_first_correct: number
+          p_installation_id: string
+          p_kind: string
+          p_pairs: number
+          p_platform: string
+          p_user_id: string
+          p_week_correct: number
+        }
+        Returns: boolean
       }
       recover_dictionary_import_v1: { Args: { p_request: Json }; Returns: Json }
       recover_dictionary_import_v2: { Args: { p_request: Json }; Returns: Json }

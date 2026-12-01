@@ -28,6 +28,43 @@ describe('atomic review progress in real SQLite', () => {
   })
   afterEach(() => database.close())
 
+  it('remembers the first native review durably and ignores pulled reviews', async () => {
+    const firstReviewDate = '2026-09-05'
+    const first = () =>
+      database.prepare('SELECT * FROM local_first_review').all()
+    await reviewEventRepository.saveRemoteEvents([
+      {
+        event_id: 'web-review',
+        word_id: 'word-1',
+        user_id: 'qa-user',
+        assessment: 'good',
+        review_mode: 'recognition',
+        answered_correctly: null,
+        response_time_ms: null,
+        previous_interval_days: 0,
+        next_interval_days: 1,
+        previous_easiness_factor: 2.5,
+        next_easiness_factor: 2.5,
+        review_date: firstReviewDate,
+        reviewed_at: timestamp,
+        created_at: timestamp,
+      },
+    ])
+    expect(first()).toEqual([])
+    await assess('good', 'mobile-review', { review_date: firstReviewDate })
+    await assess('easy', 'later', { review_date: '2026-09-06' })
+    await reviewEventRepository.reconcilePushedEvents('qa-user', [
+      { event_id: 'mobile-review', created_at: timestamp },
+    ])
+    expect(first()).toEqual([
+      {
+        user_id: 'qa-user',
+        review_date: firstReviewDate,
+        reviewed_at: timestamp,
+      },
+    ])
+  })
+
   const word = () =>
     database.prepare("SELECT * FROM words WHERE word_id = 'word-1'").get()!
   const events = () => database.prepare('SELECT * FROM review_events').all()

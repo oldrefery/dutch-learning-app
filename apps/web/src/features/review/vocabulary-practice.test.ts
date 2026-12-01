@@ -3,6 +3,7 @@ import {
   recordVocabularyPracticeAttempt,
   selectVocabularyPracticeDeck,
   summarizeVocabularyPractice,
+  summarizeVocabularyPracticeMetrics,
   type VocabularyPracticeWord,
 } from '@woordenaar/domain'
 
@@ -111,4 +112,8 @@ test('compares the first attempt with the first attempt at least a week later', 
     afterWeek: 1,
     total: 1,
   })
+  expect(summarizeVocabularyPracticeMetrics(later)).toEqual([
+    { kind: 'articles', first: 0, afterWeek: 1, total: 1 },
+    { kind: 'prepositions', first: 0, afterWeek: 0, total: 0 },
+  ])
 })

@@ -11,6 +11,7 @@ import {
   MIGRATION_V7_REVIEW_EVENTS,
   MIGRATION_V9_LEARNING_COMMANDS,
   MIGRATION_V9_REVIEW_DATE,
+  MIGRATION_V25_LOCAL_FIRST_REVIEW,
 } from '../schema'
 import { MIGRATION_V13_DICTIONARY_CONTENT } from '../dictionaryContentSchema'
 import {
@@ -57,6 +58,7 @@ export const createTestDatabase = (
     database.exec(MIGRATION_V22_DICTIONARY_CREATION)
     database.exec(MIGRATION_V23_DICTIONARY_MODE_RECONCILIATION)
     database.exec(MIGRATION_V24_DICTIONARY_PERSONAL_STATE)
+    database.exec(MIGRATION_V25_LOCAL_FIRST_REVIEW)
   }
   const runAsync = async (sql: string, ...values: SQLInputValue[]) =>
     database.prepare(sql).run(...values)
