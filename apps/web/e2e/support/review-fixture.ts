@@ -1,5 +1,6 @@
 import { expect, test as base, type Page } from '@playwright/test'
 import { createE2ECollection, E2E_COLLECTION_PREFIX } from './collections'
+import { expectReviewCount } from './review-progress'
 import { signInTestAccount } from './session'
 
 interface ReviewFixture {
@@ -39,7 +40,7 @@ export const test = base.extend<{ reviewWord: ReviewFixture }>({
         .filter({ hasNotText: 'Add word' })
         .first()
       await wordLink.click()
-      await expect(page.getByText('Reviews in a row · 0')).toBeVisible()
+      await expectReviewCount(page, 0)
       const wordUrl = page.url()
       await runTest({ collectionId, wordUrl })
     } finally {
@@ -94,7 +95,5 @@ export async function expectPersistedProgress(
   await expect(
     page.getByText(saved ? 'Learning' : 'New', { exact: true })
   ).toBeVisible()
-  await expect(
-    page.getByText(`Reviews in a row · ${saved ? 1 : 0}`)
-  ).toBeVisible()
+  await expectReviewCount(page, saved ? 1 : 0)
 }

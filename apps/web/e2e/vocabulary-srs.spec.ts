@@ -1,5 +1,6 @@
 import { expect, type Locator } from '@playwright/test'
 import { deleteE2ECollections } from './support/collections'
+import { expectReviewCount } from './support/review-progress'
 import { test } from './support/smoke-collection'
 
 test.use({ actionTimeout: 15_000, navigationTimeout: 60_000 })
@@ -77,7 +78,7 @@ test('@smoke covers collection CRUD, word analysis, search, history, and SRS', a
   await expect(page.getByText('EF 2.50', { exact: true })).toBeVisible()
   await expect(page.getByText('Interval 1 d', { exact: true })).toBeVisible()
   await expect(page.getByText('New', { exact: true })).toBeVisible()
-  await expect(page.getByText('Reviews in a row · 0')).toBeVisible()
+  await expectReviewCount(page, 0)
 
   const wordUrl = page.url()
   const collectionUrl = wordUrl.replace(/\/words\/[0-9a-f-]+$/, '')
@@ -130,7 +131,7 @@ test('@smoke covers collection CRUD, word analysis, search, history, and SRS', a
   await expect(page.getByText('EF 2.50', { exact: true })).toBeVisible()
   await expect(page.getByText('Interval 4 d', { exact: true })).toBeVisible()
   await expect(page.getByText('Learning', { exact: true })).toBeVisible()
-  await expect(page.getByText('Reviews in a row · 1')).toBeVisible()
+  await expectReviewCount(page, 1)
 
   await page
     .getByRole('heading', { name: 'Delete word' })

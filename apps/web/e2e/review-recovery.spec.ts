@@ -4,6 +4,7 @@ import {
   startReview,
   expectPersistedProgress,
 } from './support/review-fixture'
+import { expectReviewCount } from './support/review-progress'
 
 test.use({
   actionTimeout: 15_000,
@@ -78,7 +79,7 @@ for (const failure of ['offline', 'lost-response'] as const) {
       expect(requests[1] === requests[0]).toBe(true)
       await expectPersistedProgress(observer, reviewWord.wordUrl, true)
       await observer.reload()
-      await expect(observer.getByText('Reviews in a row · 1')).toBeVisible()
+      await expectReviewCount(observer, 1)
     } finally {
       await observer.close()
     }
