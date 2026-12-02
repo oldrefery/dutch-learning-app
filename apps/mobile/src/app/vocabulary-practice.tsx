@@ -25,13 +25,18 @@ export default function VocabularyPracticeScreen() {
   const userId = useApplicationStore(state => state.currentUserId)
   return (
     <ViewThemed style={styles.root}>
-      <Stack.Screen options={{ title: 'Dutch practice' }} />
+      <Stack.Screen
+        options={{ title: 'Dutch practice', headerBackTitle: 'Review' }}
+      />
       {userId ? (
         <Practice key={userId} userId={userId} />
       ) : (
-        <TextThemed style={styles.scroll}>
-          Sign in to practise your words.
-        </TextThemed>
+        <ScrollView
+          contentInsetAdjustmentBehavior="automatic"
+          contentContainerStyle={styles.scroll}
+        >
+          <TextThemed>Sign in to practise your words.</TextThemed>
+        </ScrollView>
       )}
     </ViewThemed>
   )
@@ -107,7 +112,11 @@ function Practice({ userId }: { userId: string }) {
 
   if (!kind)
     return (
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        key="chooser"
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={styles.scroll}
+      >
         <TextThemed style={styles.title}>Articles and prepositions</TextThemed>
         <TextThemed>Practise with words from your collections.</TextThemed>
         <ReviewFlowButton
@@ -125,7 +134,11 @@ function Practice({ userId }: { userId: string }) {
 
   const progress = summarizeVocabularyPractice(history, questions[kind])
   return (
-    <ScrollView contentContainerStyle={styles.scroll}>
+    <ScrollView
+      key={`${kind}:${index}`}
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={styles.scroll}
+    >
       {question ? (
         <>
           <TextThemed accessibilityLiveRegion="polite">
