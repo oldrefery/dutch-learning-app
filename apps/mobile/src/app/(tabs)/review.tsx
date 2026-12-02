@@ -99,7 +99,10 @@ function ReviewSetup({
       style={[styles.root, { paddingTop: insets.top }]}
     >
       {message ? (
-        <ScrollView contentContainerStyle={styles.scroll}>
+        <ScrollView
+          contentInsetAdjustmentBehavior="automatic"
+          contentContainerStyle={styles.scroll}
+        >
           <TextThemed accessibilityRole="alert">{message}</TextThemed>
           <ReviewFlowButton
             label="Try again"
@@ -113,28 +116,24 @@ function ReviewSetup({
           />
         </ScrollView>
       ) : (
-        <>
-          <ManualRecognitionPreference userId={userId} />
-          <ReviewModeSelector
-            selectedMode={mode}
-            onSelectMode={setMode}
-            onStart={start}
-            adaptiveEnabled={adaptive}
-            onStartAudioReview={() => router.push(ROUTES.AUDIO_REVIEW)}
-            onOpenVocabularyPractice={() =>
-              router.push(ROUTES.VOCABULARY_PRACTICE as Href)
-            }
-            showLearningGuideIntro={shouldShowLearningGuideIntroduction(
-              guideVersion
-            )}
-            onOpenLearningGuide={() =>
-              router.push(ROUTES.LEARNING_GUIDE as Href)
-            }
-            onDismissLearningGuideIntro={() =>
-              markGuide(LEARNING_GUIDE_VERSION)
-            }
-          />
-        </>
+        <ReviewModeSelector
+          selectedMode={mode}
+          onSelectMode={setMode}
+          onStart={start}
+          adaptiveEnabled={adaptive}
+          recognitionPreference={
+            <ManualRecognitionPreference userId={userId} />
+          }
+          onStartAudioReview={() => router.push(ROUTES.AUDIO_REVIEW)}
+          onOpenVocabularyPractice={() =>
+            router.push(ROUTES.VOCABULARY_PRACTICE as Href)
+          }
+          showLearningGuideIntro={shouldShowLearningGuideIntroduction(
+            guideVersion
+          )}
+          onOpenLearningGuide={() => router.push(ROUTES.LEARNING_GUIDE as Href)}
+          onDismissLearningGuideIntro={() => markGuide(LEARNING_GUIDE_VERSION)}
+        />
       )}
     </ViewThemed>
   )

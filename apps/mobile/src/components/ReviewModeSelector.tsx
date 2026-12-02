@@ -19,6 +19,7 @@ interface ReviewModeSelectorProps {
   onStart: (mode: ReviewSessionMode) => void | Promise<void>
   onStartAudioReview?: () => void
   onOpenVocabularyPractice?: () => void
+  recognitionPreference?: React.ReactNode
   adaptiveEnabled?: boolean
   isLoading?: boolean
   showLearningGuideIntro?: boolean
@@ -32,6 +33,7 @@ export function ReviewModeSelector({
   onStart,
   onStartAudioReview,
   onOpenVocabularyPractice,
+  recognitionPreference,
   adaptiveEnabled = true,
   isLoading = false,
   showLearningGuideIntro = false,
@@ -58,18 +60,10 @@ export function ReviewModeSelector({
       accessibilityLabel="Choose a review mode"
     >
       <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
-        {showLearningGuideIntro &&
-          onOpenLearningGuide &&
-          onDismissLearningGuideIntro && (
-            <LearningGuideIntroduction
-              onShowGuide={onOpenLearningGuide}
-              onDismiss={onDismissLearningGuideIntro}
-            />
-          )}
-
         <TextThemed style={styles.title}>
           How do you want to practice?
         </TextThemed>
@@ -81,6 +75,25 @@ export function ReviewModeSelector({
           Your choice applies to this session. Scheduling still uses the same
           SRS ratings.
         </TextThemed>
+
+        {onOpenVocabularyPractice && (
+          <View style={styles.practice}>
+            <ReviewFlowButton
+              label="Practise articles and prepositions"
+              onPress={onOpenVocabularyPractice}
+              disabled={isLoading}
+            />
+          </View>
+        )}
+
+        {showLearningGuideIntro &&
+          onOpenLearningGuide &&
+          onDismissLearningGuideIntro && (
+            <LearningGuideIntroduction
+              onShowGuide={onOpenLearningGuide}
+              onDismiss={onDismissLearningGuideIntro}
+            />
+          )}
 
         <View style={styles.options} accessibilityRole="radiogroup">
           {options.map(option => {
@@ -137,6 +150,10 @@ export function ReviewModeSelector({
           })}
         </View>
 
+        {recognitionPreference && (
+          <View style={styles.preference}>{recognitionPreference}</View>
+        )}
+
         <Pressable
           testID="start-review-button"
           accessibilityRole="button"
@@ -189,14 +206,6 @@ export function ReviewModeSelector({
           </Pressable>
         )}
 
-        {onOpenVocabularyPractice && (
-          <ReviewFlowButton
-            label="Practise articles and prepositions"
-            onPress={onOpenVocabularyPractice}
-            disabled={isLoading}
-          />
-        )}
-
         {onOpenLearningGuide && (
           <Pressable
             testID="open-learning-guide-button"
@@ -224,8 +233,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   container: {
-    flexGrow: 1,
-    justifyContent: 'center',
     padding: REVIEW_SCREEN_CONSTANTS.SPACING.LG,
   },
   title: {
@@ -238,6 +245,12 @@ const styles = StyleSheet.create({
     fontSize: REVIEW_SCREEN_CONSTANTS.FONT_SIZES.MEDIUM,
     lineHeight: 24,
     marginBottom: REVIEW_SCREEN_CONSTANTS.SPACING.LG,
+  },
+  practice: {
+    marginBottom: REVIEW_SCREEN_CONSTANTS.SPACING.LG,
+  },
+  preference: {
+    marginTop: REVIEW_SCREEN_CONSTANTS.SPACING.MD,
   },
   options: {
     gap: REVIEW_SCREEN_CONSTANTS.SPACING.SM,
