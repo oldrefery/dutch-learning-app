@@ -1,3 +1,5 @@
+import type { WordVariantChoice } from './word-variant.ts'
+
 const CALENDAR_NAMES = new Set([
   'maandag',
   'dinsdag',
@@ -20,14 +22,28 @@ const CALENDAR_NAMES = new Set([
   'december',
 ])
 
-export const getHeadwordArticle = (lemma: string, article?: string | null) =>
-  CALENDAR_NAMES.has(lemma.trim().toLocaleLowerCase('nl'))
-    ? null
-    : (article ?? null)
+export const getHeadwordArticle = (lemma: string, article?: string | null) => {
+  const normalizedLemma = lemma.trim().toLocaleLowerCase('nl')
+  if (CALENDAR_NAMES.has(normalizedLemma)) return null
+
+  const [firstWord, secondWord] = normalizedLemma.split(/\s+/u, 2)
+  if (secondWord && firstWord === article?.trim().toLocaleLowerCase('nl')) {
+    return null
+  }
+
+  return article ?? null
+}
 
 export const formatDutchHeadword = (lemma: string, article?: string | null) => {
   const displayedArticle = getHeadwordArticle(lemma, article)
   return displayedArticle ? `${displayedArticle} ${lemma}` : lemma
+}
+
+export function wordVariantChoiceLabel(
+  choice: WordVariantChoice,
+  language: 'en' | 'ru'
+) {
+  return `${formatDutchHeadword(choice.lemma, choice.article)} · ${choice.partOfSpeech} · ${choice.translations[language]}`
 }
 
 export function additionalPreposition(

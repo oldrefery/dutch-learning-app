@@ -1,3 +1,4 @@
+import { getHeadwordArticle } from '@woordenaar/domain'
 import type { Word } from '@/types/database'
 import type { WordAnalysisResponse } from '@/types/GeminiTypes'
 import type { AnalysisResult } from '@/components/AddWordScreen/types/AddWordTypes'
@@ -29,9 +30,10 @@ const TYPE_MODIFIERS = {
 function buildTypeInfo(word: WordCardData): string {
   if (!word.part_of_speech) return ''
 
+  const article = getHeadwordArticle(word.dutch_lemma, word.article)
   let typeInfo = word.part_of_speech
   if (word.is_irregular) typeInfo += TYPE_MODIFIERS.IRREGULAR
-  if (word.article) typeInfo += ` (${word.article})`
+  if (article) typeInfo += ` (${article})`
   if (word.is_reflexive) typeInfo += TYPE_MODIFIERS.REFLEXIVE
   if (word.is_expression)
     typeInfo += ` (${word.expression_type || 'expression'})`

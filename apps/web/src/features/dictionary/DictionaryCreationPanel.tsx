@@ -1,6 +1,5 @@
 'use client'
 
-import { parseWordVariantInput } from '@woordenaar/domain'
 import {
   useEffect,
   useMemo,
@@ -13,6 +12,7 @@ import {
   dictionaryCreationMessage,
   normalizeDictionaryMeaningQuery,
   creationPublishedReference,
+  wordVariantMeaningHint,
 } from '@woordenaar/domain'
 import { useRouter } from 'next/navigation'
 import type { CollectionOption } from '@/features/words/repository'
@@ -75,13 +75,7 @@ export function DictionaryCreationPanel({
     action.getSnapshot,
     action.getServerSnapshot
   )
-  const [hint, setHint] = useState(() => {
-    const requested = parseWordVariantInput(originalQuery)
-    if (requested.error || !requested.partOfSpeech) return ''
-    return requested.article
-      ? `${requested.article} ${requested.word} (noun)`
-      : `${requested.word} (${requested.partOfSpeech})`
-  })
+  const [hint, setHint] = useState(() => wordVariantMeaningHint(originalQuery))
   const [target, setTarget] = useState(collections[0]?.id ?? '')
   const [page, setPage] = useState(0)
   useEffect(

@@ -1,10 +1,14 @@
-import { additionalPreposition } from '../../../packages/domain/src/dutch-headword.ts'
+import {
+  additionalPreposition,
+  wordVariantChoiceLabel,
+} from '../../../packages/domain/src/dutch-headword.ts'
 import { assertEquals } from '@std/assert'
 import {
   exactPhraseInput,
   matchesWordVariant,
   parseWordVariantInput,
   readWordVariantChoices,
+  wordVariantMeaningHint,
 } from '../../../packages/domain/src/word-variant.ts'
 
 Deno.test(
@@ -57,6 +61,11 @@ Deno.test(
     assertEquals(parseWordVariantInput('verb').word, 'verb')
     assertEquals(Boolean(parseWordVariantInput('de idee (het)').error), true)
     assertEquals(Boolean(parseWordVariantInput('het idee adj').error), true)
+    assertEquals(wordVariantMeaningHint('het idee'), 'idee (het)')
+    assertEquals(
+      wordVariantMeaningHint('het zwarte schaap (het)'),
+      'het zwarte schaap (het)'
+    )
   }
 )
 
@@ -82,6 +91,18 @@ Deno.test('choices distinguish articles and reject unrelated analyses', () => {
   assertEquals(
     matchesWordVariant(choices[1], { lemma: ' Idee ', partOfSpeech: 'noun' }),
     true
+  )
+  assertEquals(
+    wordVariantChoiceLabel(choices[0], 'en'),
+    'het idee · noun · idea'
+  )
+  assertEquals(
+    wordVariantChoiceLabel(choices[1], 'en'),
+    'de idee · noun · idea'
+  )
+  assertEquals(
+    wordVariantChoiceLabel({ ...choices[0], lemma: 'het idee' }, 'en'),
+    'het idee · noun · idea'
   )
 })
 

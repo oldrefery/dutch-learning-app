@@ -1,4 +1,3 @@
-import { parseWordVariantInput } from '@woordenaar/domain'
 import {
   useEffect,
   useMemo,
@@ -13,6 +12,7 @@ import {
   dictionaryCreationMessage,
   normalizeDictionaryMeaningQuery,
   creationPublishedReference,
+  wordVariantMeaningHint,
   type DictionaryCreationJournalRow,
 } from '@woordenaar/domain'
 import { TextThemed, ViewThemed } from '@/components/Themed'
@@ -93,13 +93,7 @@ export function DictionaryCreationPanel({
     action.getSnapshot,
     action.getServerSnapshot
   )
-  const [hint, setHint] = useState(() => {
-    const requested = parseWordVariantInput(originalQuery)
-    if (requested.error || !requested.partOfSpeech) return ''
-    return requested.article
-      ? `${requested.article} ${requested.word} (noun)`
-      : `${requested.word} (${requested.partOfSpeech})`
-  })
+  const [hint, setHint] = useState(() => wordVariantMeaningHint(originalQuery))
   const [target, setTarget] = useState(collections[0]?.collection_id ?? '')
   const [page, setPage] = useState(0)
   useEffect(

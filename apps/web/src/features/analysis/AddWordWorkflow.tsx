@@ -495,7 +495,11 @@ function AnalyzeWordWorkflow({
           <h2>Choose a meaning</h2>
           {choices.map(choice => (
             <Button
-              key={wordVariantChoiceLabel(choice, 'en')}
+              key={JSON.stringify([
+                choice.lemma,
+                choice.partOfSpeech,
+                choice.article,
+              ])}
               type="button"
               variant="secondary"
               disabled={isAnalyzing || !isOnline}

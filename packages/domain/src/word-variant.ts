@@ -69,6 +69,11 @@ export function exactPhraseInput(input: string): string | null {
   return !error && !partOfSpeech && word.includes(' ') ? word : null
 }
 
+export function wordVariantMeaningHint(input: string) {
+  const { word, article, partOfSpeech, error } = parseWordVariantInput(input)
+  return error || !partOfSpeech ? '' : `${word} (${article ?? partOfSpeech})`
+}
+
 export function phraseAudioUrl(lemma: string): string | null {
   const phrase = exactPhraseInput(lemma)
   return phrase
@@ -143,12 +148,4 @@ export function readWordVariantChoices(value: unknown): WordVariantChoice[] {
     })
   }
   return [...choices.values()].slice(0, 6)
-}
-
-export function wordVariantChoiceLabel(
-  choice: WordVariantChoice,
-  language: 'en' | 'ru'
-) {
-  const article = choice.article ? `${choice.article} ` : ''
-  return `${article}${choice.lemma} · ${choice.partOfSpeech} · ${choice.translations[language]}`
 }
