@@ -714,7 +714,11 @@ export function LegacyAddWordScreen({
           <TextThemed accessibilityRole="header">Choose a meaning</TextThemed>
           {choices.map(choice => (
             <TouchableOpacity
-              key={wordVariantChoiceLabel(choice, 'en')}
+              key={JSON.stringify([
+                choice.lemma,
+                choice.partOfSpeech,
+                choice.article,
+              ])}
               accessibilityRole="button"
               disabled={isAnalyzing}
               style={variantStyles.choice}

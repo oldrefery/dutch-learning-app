@@ -1,3 +1,4 @@
+import { formatDutchHeadword } from '@woordenaar/domain'
 import type { Word } from '@/types/database'
 
 export interface RecognitionOption {
@@ -54,13 +55,11 @@ const getRussianSecondaryTranslation = (
     : null
 }
 
-export const getDutchProductionAnswer = (word: Word): string => {
-  if (word.part_of_speech === 'noun' && word.article) {
-    return `${word.article} ${word.dutch_lemma}`
-  }
-
-  return word.dutch_lemma
-}
+export const getDutchProductionAnswer = (word: Word): string =>
+  formatDutchHeadword(
+    word.dutch_lemma,
+    word.part_of_speech === 'noun' ? word.article : null
+  )
 
 export const buildRecognitionOptions = (
   currentWord: Word,

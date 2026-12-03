@@ -159,4 +159,13 @@ describe('reviewDistractors', () => {
   it('includes the known article in a Dutch noun answer', () => {
     expect(getDutchProductionAnswer(currentWord)).toBe('het huis')
   })
+
+  it('displays the article only once in a Dutch production answer', () => {
+    expect(
+      getDutchProductionAnswer({
+        ...currentWord,
+        dutch_lemma: 'het zwarte schaap',
+      })
+    ).toBe('het zwarte schaap')
+  })
 })

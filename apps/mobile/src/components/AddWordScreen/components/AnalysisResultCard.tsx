@@ -1,6 +1,7 @@
 import React from 'react'
 import { ScrollView, TouchableOpacity, Image } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import { getHeadwordArticle } from '@woordenaar/domain'
 import { TextThemed, ViewThemed } from '@/components/Themed'
 import { SelectableText } from '@/components/SelectableText'
 import { Colors } from '@/constants/Colors'
@@ -19,6 +20,11 @@ export function AnalysisResultCard({
   isAlreadyInCollection = false,
   isCheckingDuplicate = false,
 }: AnalysisResultCardProps) {
+  const article = getHeadwordArticle(
+    analysisResult.dutch_lemma,
+    analysisResult.article
+  )
+
   return (
     <ScrollView style={analysisResultStyles.resultContainer}>
       <ViewThemed style={analysisResultStyles.resultCard}>
@@ -86,7 +92,7 @@ export function AnalysisResultCard({
           <TextThemed style={analysisResultStyles.resultValue} selectable>
             {analysisResult.part_of_speech}
             {analysisResult.is_irregular ? ' (irregular)' : ''}
-            {analysisResult.article ? ` (${analysisResult.article})` : ''}
+            {article ? ` (${article})` : ''}
             {analysisResult.is_reflexive ? ' (reflexive)' : ''}
             {analysisResult.is_expression
               ? ` (${analysisResult.expression_type || 'expression'})`

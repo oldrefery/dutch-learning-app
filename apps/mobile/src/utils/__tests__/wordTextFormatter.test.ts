@@ -125,6 +125,19 @@ describe('wordTextFormatter', () => {
       expect(result).toContain('Type: noun (de)')
     })
 
+    it('does not repeat an article already present in the copied word', () => {
+      const word = createMockWord({
+        dutch_lemma: 'het zwarte schaap',
+        part_of_speech: 'noun',
+        article: 'het',
+      })
+
+      expect(formatWordForCopying(word).split('\n\n').slice(0, 2)).toEqual([
+        'Word: het zwarte schaap',
+        'Type: noun',
+      ])
+    })
+
     it('should include irregular modifier when present', () => {
       const word = createMockWord({
         is_irregular: true,
