@@ -17,12 +17,14 @@ interface DuplicateWordData {
 interface DuplicateBannerProps {
   duplicateWord: DuplicateWordData
   collections: Collection[]
+  saved?: boolean
   onNavigateToCollection?: () => void
 }
 
 export function DuplicateBanner({
   duplicateWord,
   collections,
+  saved = false,
   onNavigateToCollection,
 }: DuplicateBannerProps) {
   const colorScheme = useColorScheme() ?? 'light'
@@ -71,7 +73,7 @@ export function DuplicateBanner({
             },
           ]}
         >
-          Already in{' '}
+          {saved ? 'Saved to ' : 'Already in '}
         </TextThemed>
         <TouchableOpacity
           testID="duplicate-collection-link"

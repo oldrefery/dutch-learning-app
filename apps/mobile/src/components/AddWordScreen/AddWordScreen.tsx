@@ -41,6 +41,7 @@ import { Colors } from '@/constants/Colors'
 import { wordRepository } from '@/db/wordRepository'
 import { isNetworkAvailable } from '@/utils/network'
 import type { AnalysisResult } from './types/AddWordTypes'
+import type { Word } from '@/types/database'
 import { ROUTES } from '@/constants/Routes'
 import { useBatchCaptureStore } from '@/stores/useBatchCaptureStore'
 
@@ -186,13 +187,6 @@ const clearDuplicateState = ({
   setDuplicateWordInfo(null)
 }
 
-const showAlreadyExistsToast = (dutchLemma: string) => {
-  ToastService.show(
-    `Word "${dutchLemma}" already exists in collection`,
-    ToastType.ERROR
-  )
-}
-
 const logDuplicateCheckResult = (
   scope: 'Local' | 'Remote',
   word: DuplicateWordCandidate | null | undefined,
@@ -221,7 +215,7 @@ const handleLocalDuplicate = ({
 }: {
   analysisResult: AnalysisResult
   duplicateInfo: DuplicateWordData
-  collectionName: string
+  collectionName: string | null
   state: DuplicateStateHandlers
 }) => {
   trackDuplicateWordDetection({
@@ -235,7 +229,6 @@ const handleLocalDuplicate = ({
   })
   state.setIsAlreadyInCollection(true)
   state.setDuplicateWordInfo(duplicateInfo)
-  showAlreadyExistsToast(analysisResult.dutch_lemma)
 }
 
 const handleRemoteDuplicate = ({
@@ -268,16 +261,6 @@ const handleRemoteDuplicate = ({
     collectionId: existingWord.collection_id,
     collectionName,
   })
-
-  if (collectionName) {
-    showAlreadyExistsToast(analysisResult.dutch_lemma)
-    return
-  }
-
-  ToastService.show(
-    `Word "${analysisResult.dutch_lemma}" exists in your cloud data but not on this device`,
-    ToastType.ERROR
-  )
 }
 
 export function LegacyAddWordScreen({
@@ -304,6 +287,10 @@ export function LegacyAddWordScreen({
   const [isCheckingDuplicate, setIsCheckingDuplicate] = useState(false)
   const [duplicateWordInfo, setDuplicateWordInfo] =
     useState<DuplicateWordData | null>(null)
+  const [savedResult, setSavedResult] = useState<{
+    analysis: AnalysisResult
+    word: Word
+  } | null>(null)
   const [hasNavigatedToCollection, setHasNavigatedToCollection] =
     useState(false)
   const startedBatchItemRef = useRef<string | null>(null)
@@ -332,6 +319,14 @@ export function LegacyAddWordScreen({
     closeImageSelector,
   } = useAddWord(preselectedCollectionId)
   const { collections } = useCollections()
+  const savedWord =
+    savedResult?.analysis === analysisResult &&
+    savedResult?.word.user_id === currentUserId
+      ? savedResult.word
+      : null
+  const visibleWordInfo = savedWord
+    ? toDuplicateWordData(savedWord)
+    : duplicateWordInfo
 
   useEffect(() => {
     if (
@@ -370,6 +365,8 @@ export function LegacyAddWordScreen({
 
   // Check for duplicates after analysis is complete
   useEffect(() => {
+    let active = true
+
     const checkForDuplicates = async () => {
       const duplicateState = {
         setIsAlreadyInCollection,
@@ -378,6 +375,11 @@ export function LegacyAddWordScreen({
 
       if (!analysisResult || !currentUserId) {
         clearDuplicateState(duplicateState)
+        setIsCheckingDuplicate(false)
+        return
+      }
+
+      if (isAdding || savedWord) {
         setIsCheckingDuplicate(false)
         return
       }
@@ -391,10 +393,11 @@ export function LegacyAddWordScreen({
           analysisResult.part_of_speech,
           analysisResult.article
         )
+        if (!active) return
         const localLookup = getDuplicateLookup(localMatch, collections)
         logDuplicateCheckResult('Local', localMatch, localLookup.collectionName)
 
-        if (localLookup.duplicateInfo && localLookup.collectionName) {
+        if (localLookup.duplicateInfo) {
           handleLocalDuplicate({
             analysisResult,
             duplicateInfo: localLookup.duplicateInfo,
@@ -405,6 +408,7 @@ export function LegacyAddWordScreen({
         }
 
         const hasNetwork = await isNetworkAvailable()
+        if (!active) return
 
         if (!hasNetwork) {
           clearDuplicateState(duplicateState)
@@ -426,6 +430,7 @@ export function LegacyAddWordScreen({
           analysisResult.part_of_speech,
           analysisResult.article
         )
+        if (!active) return
         const remoteLookup = getDuplicateLookup(existingWord, collections)
         logDuplicateCheckResult(
           'Remote',
@@ -440,6 +445,7 @@ export function LegacyAddWordScreen({
           state: duplicateState,
         })
       } catch (error) {
+        if (!active) return
         clearDuplicateState(duplicateState)
         Sentry.captureException(error, {
           tags: { operation: 'checkForDuplicates' },
@@ -449,12 +455,15 @@ export function LegacyAddWordScreen({
           },
         })
       } finally {
-        setIsCheckingDuplicate(false)
+        if (active) setIsCheckingDuplicate(false)
       }
     }
 
     void checkForDuplicates()
-  }, [analysisResult, currentUserId, collections])
+    return () => {
+      active = false
+    }
+  }, [analysisResult, currentUserId, collections, isAdding, savedWord])
 
   const handleAnalyze = async () => {
     // Normalize input: trim, remove periods, replace multiple spaces with a single space
@@ -478,7 +487,7 @@ export function LegacyAddWordScreen({
   }
 
   const handleAddWord = async () => {
-    if (!analysisResult) return
+    if (!analysisResult || savedWord || isAdding) return
 
     // Prevent adding duplicates (race condition protection)
     if (isAlreadyInCollection) {
@@ -497,11 +506,11 @@ export function LegacyAddWordScreen({
       return
     }
 
-    const success = await addWord(analysisResult)
+    const saved = await addWord(analysisResult)
 
-    if (success) {
-      setInputWord('')
-      setIsAlreadyInCollection(true)
+    if (saved) {
+      setInputWord(current => (current === inputWord ? '' : current))
+      setSavedResult({ analysis: analysisResult, word: saved })
 
       // Add to word history with a collection name
       useHistoryStore
@@ -657,10 +666,11 @@ export function LegacyAddWordScreen({
               ownerId={currentUserId}
             />
           )}
-          {isAlreadyInCollection && duplicateWordInfo && (
+          {visibleWordInfo && (
             <DuplicateBanner
-              duplicateWord={duplicateWordInfo}
+              duplicateWord={visibleWordInfo}
               collections={collections}
+              saved={Boolean(savedWord)}
               onNavigateToCollection={() => setHasNavigatedToCollection(true)}
             />
           )}
@@ -751,14 +761,12 @@ export function LegacyAddWordScreen({
             }}
             isPlayingAudio={isPlayingAudio}
             onPlayPronunciation={playPronunciation}
-            onChangeImage={openImageSelector}
+            onChangeImage={savedWord ? undefined : openImageSelector}
             onForceRefresh={handleForceRefresh}
             style={{ flex: 1 }}
             config={{
               extraHeightAddWord:
-                120 +
-                (isAlreadyInCollection && duplicateWordInfo ? 80 : 0) +
-                (batchItemId ? 70 : 0),
+                120 + (visibleWordInfo ? 80 : 0) + (batchItemId ? 70 : 0),
             }}
           />
 
@@ -785,15 +793,18 @@ export function LegacyAddWordScreen({
         </ViewThemed>
       )}
 
-      {analysisResult && !isAlreadyInCollection && !isCheckingDuplicate && (
-        <FloatingActionButton
-          testID="save-word-button"
-          onPress={handleAddWord}
-          disabled={isAdding}
-          loading={isAdding}
-          icon="checkmark"
-        />
-      )}
+      {analysisResult &&
+        !savedWord &&
+        !isAlreadyInCollection &&
+        !isCheckingDuplicate && (
+          <FloatingActionButton
+            testID="save-word-button"
+            onPress={handleAddWord}
+            disabled={isAdding}
+            loading={isAdding}
+            icon="checkmark"
+          />
+        )}
 
       {analysisResult && (
         <ImageSelector
