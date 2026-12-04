@@ -2,6 +2,7 @@ import React from 'react'
 import { ScrollView, View } from 'react-native'
 import { ViewThemed } from '@/components/Themed'
 import { styles } from './styles'
+import { getMnemonicIllustration } from './mnemonicIllustrations'
 import type {
   UniversalWordCardProps,
   WordCardConfig,
@@ -55,7 +56,6 @@ export function UniversalWordCard({
   isPlayingAudio = false,
   onPlayPronunciation,
   onChangeImage,
-  illustration,
   style,
   contentStyle,
 }: UniversalWordCardProps) {
@@ -66,6 +66,9 @@ export function UniversalWordCard({
   // Merge with full config
   const finalConfig = { ...FULL_CONFIG, ...config }
   const finalActions = { ...DEFAULT_ACTIONS, ...actions }
+  const illustration = finalConfig.showImage
+    ? getMnemonicIllustration(word)
+    : undefined
 
   const sectionProps = {
     word,
@@ -76,10 +79,6 @@ export function UniversalWordCard({
     onPlayPronunciation,
     onChangeImage,
   }
-  const imageSection = (
-    <ImageSection {...sectionProps} illustration={illustration} />
-  )
-
   const content = (
     <ViewThemed
       style={[
@@ -90,11 +89,18 @@ export function UniversalWordCard({
       <View style={{ height: finalConfig.extraHeightAddWord }} />
       <HeaderSection {...sectionProps} />
       <TranslationsSection {...sectionProps} />
-      {illustration && imageSection}
+      {illustration && (
+        <ImageSection {...sectionProps} illustration={illustration} />
+      )}
       <UsageNotesSection {...sectionProps} />
       <ConjugationSection {...sectionProps} />
       <ExamplesSection {...sectionProps} />
-      {!illustration && imageSection}
+      {(!illustration || finalConfig.enableImageChange) && (
+        <ImageSection
+          {...sectionProps}
+          title={illustration ? 'Saved image' : undefined}
+        />
+      )}
       <SynonymsAntonymsSection {...sectionProps} />
       <NotesSection {...sectionProps} />
       <ActionsSection word={word} actions={finalActions} />

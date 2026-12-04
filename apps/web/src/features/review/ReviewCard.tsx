@@ -2,7 +2,9 @@ import { CefrBadge } from '@/features/dictionary/CefrBadge'
 import { Volume2 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { findMnemonicIllustration } from '@woordenaar/domain'
 import { getHeadwordArticle } from '@/features/words/dutch-headword'
+import { MnemonicImage } from '@/features/words/MnemonicImage'
 import type { RecognitionOption, ReviewMode, ReviewWord } from './types'
 import styles from './Review.module.css'
 
@@ -41,6 +43,7 @@ export function ReviewCard({
 }: ReviewCardProps) {
   const prompt = mode === 'dutch-production' ? translation : word.dutchLemma
   const article = getHeadwordArticle(word.dutchLemma, word.article)
+  const illustration = revealed ? findMnemonicIllustration(word) : undefined
 
   return (
     <>
@@ -149,6 +152,10 @@ export function ReviewCard({
                 </p>
               )}
           </div>
+        )}
+
+        {illustration && (
+          <MnemonicImage illustration={illustration} className="mx-auto mt-4" />
         )}
 
         {!revealed && mode !== 'recognition' && !assessed && (

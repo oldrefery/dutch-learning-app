@@ -122,7 +122,7 @@ export function ReviewDetails({
     <div>
       <WordDetailCard
         word={result.word}
-        showImage={!forPractice}
+        showSavedImage={!forPractice}
         showProgress={!forPractice}
       />
       {canUseAi && collectionId && followsDictionary && (

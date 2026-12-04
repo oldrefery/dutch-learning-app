@@ -75,7 +75,6 @@ export interface UniversalWordCardProps {
 
   // Image functionality
   onChangeImage?: () => void
-  illustration?: WordCardIllustration
 
   // Custom styling
   style?: StyleProp<ViewStyle>

@@ -386,6 +386,90 @@ exports[`dark Usage & Nuance rendering renders structured guidance in Word Detai
           ],
         ]
       }
+    >
+      <Text
+        style={
+          [
+            {
+              "color": "#E5E5E7",
+            },
+            [
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "fontSize": 16,
+                "fontWeight": "600",
+                "marginBottom": 8,
+              },
+              false,
+            ],
+          ]
+        }
+      >
+        <Text
+          style={
+            [
+              {
+                "color": "#E5E5E7",
+              },
+              {
+                "marginRight": 6,
+              },
+            ]
+          }
+        >
+          🖼️
+        </Text>
+        Visual
+      </Text>
+      <View
+        style={
+          [
+            {
+              "backgroundColor": "#1C1C1E",
+            },
+            {
+              "alignItems": "center",
+              "marginBottom": 8,
+            },
+          ]
+        }
+      >
+        <Image
+          accessibilityLabel="A brick house with a red roof and a blue front door."
+          accessible={true}
+          resizeMode="contain"
+          source={
+            {
+              "testUri": "../../../packages/content/src/mnemonics/het-huis.jpg",
+            }
+          }
+          style={
+            {
+              "borderRadius": 8,
+              "height": 200,
+              "marginBottom": 8,
+              "maxWidth": "100%",
+              "width": 200,
+            }
+          }
+        />
+      </View>
+    </View>
+    <View
+      style={
+        [
+          {
+            "backgroundColor": "#1C1C1E",
+          },
+          [
+            {
+              "marginBottom": 16,
+            },
+            false,
+          ],
+        ]
+      }
       testID="usage-nuance-section"
     >
       <View
@@ -744,70 +828,6 @@ exports[`dark Usage & Nuance rendering renders structured guidance in Word Detai
           The house is big.
         </Text>
       </View>
-    </View>
-    <View
-      style={
-        [
-          {
-            "backgroundColor": "#1C1C1E",
-          },
-          [
-            {
-              "marginBottom": 16,
-            },
-            false,
-          ],
-        ]
-      }
-    >
-      <Text
-        style={
-          [
-            {
-              "color": "#E5E5E7",
-            },
-            [
-              {
-                "alignItems": "center",
-                "flexDirection": "row",
-                "fontSize": 16,
-                "fontWeight": "600",
-                "marginBottom": 8,
-              },
-              false,
-            ],
-          ]
-        }
-      >
-        <Text
-          style={
-            [
-              {
-                "color": "#E5E5E7",
-              },
-              {
-                "marginRight": 6,
-              },
-            ]
-          }
-        >
-          🖼️
-        </Text>
-        Visual
-      </Text>
-      <View
-        style={
-          [
-            {
-              "backgroundColor": "#1C1C1E",
-            },
-            {
-              "alignItems": "center",
-              "marginBottom": 8,
-            },
-          ]
-        }
-      />
     </View>
     <View
       style={
@@ -1306,6 +1326,90 @@ exports[`dark Usage & Nuance rendering renders structured guidance in review 1`]
               ],
             ]
           }
+        >
+          <Text
+            style={
+              [
+                {
+                  "color": "#E5E5E7",
+                },
+                [
+                  {
+                    "alignItems": "center",
+                    "flexDirection": "row",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                    "marginBottom": 8,
+                  },
+                  false,
+                ],
+              ]
+            }
+          >
+            <Text
+              style={
+                [
+                  {
+                    "color": "#E5E5E7",
+                  },
+                  {
+                    "marginRight": 6,
+                  },
+                ]
+              }
+            >
+              🖼️
+            </Text>
+            Visual
+          </Text>
+          <View
+            style={
+              [
+                {
+                  "backgroundColor": "#1C1C1E",
+                },
+                {
+                  "alignItems": "center",
+                  "marginBottom": 8,
+                },
+              ]
+            }
+          >
+            <Image
+              accessibilityLabel="A brick house with a red roof and a blue front door."
+              accessible={true}
+              resizeMode="contain"
+              source={
+                {
+                  "testUri": "../../../packages/content/src/mnemonics/het-huis.jpg",
+                }
+              }
+              style={
+                {
+                  "borderRadius": 8,
+                  "height": 200,
+                  "marginBottom": 8,
+                  "maxWidth": "100%",
+                  "width": 200,
+                }
+              }
+            />
+          </View>
+        </View>
+        <View
+          style={
+            [
+              {
+                "backgroundColor": "#1C1C1E",
+              },
+              [
+                {
+                  "marginBottom": 16,
+                },
+                false,
+              ],
+            ]
+          }
           testID="usage-nuance-section"
         >
           <View
@@ -1664,70 +1768,6 @@ exports[`dark Usage & Nuance rendering renders structured guidance in review 1`]
               The house is big.
             </Text>
           </View>
-        </View>
-        <View
-          style={
-            [
-              {
-                "backgroundColor": "#1C1C1E",
-              },
-              [
-                {
-                  "marginBottom": 16,
-                },
-                false,
-              ],
-            ]
-          }
-        >
-          <Text
-            style={
-              [
-                {
-                  "color": "#E5E5E7",
-                },
-                [
-                  {
-                    "alignItems": "center",
-                    "flexDirection": "row",
-                    "fontSize": 16,
-                    "fontWeight": "600",
-                    "marginBottom": 8,
-                  },
-                  false,
-                ],
-              ]
-            }
-          >
-            <Text
-              style={
-                [
-                  {
-                    "color": "#E5E5E7",
-                  },
-                  {
-                    "marginRight": 6,
-                  },
-                ]
-              }
-            >
-              🖼️
-            </Text>
-            Visual
-          </Text>
-          <View
-            style={
-              [
-                {
-                  "backgroundColor": "#1C1C1E",
-                },
-                {
-                  "alignItems": "center",
-                  "marginBottom": 8,
-                },
-              ]
-            }
-          />
         </View>
         <View
           style={
@@ -2213,6 +2253,90 @@ exports[`light Usage & Nuance rendering renders structured guidance in Word Deta
           ],
         ]
       }
+    >
+      <Text
+        style={
+          [
+            {
+              "color": "#111827",
+            },
+            [
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "fontSize": 16,
+                "fontWeight": "600",
+                "marginBottom": 8,
+              },
+              false,
+            ],
+          ]
+        }
+      >
+        <Text
+          style={
+            [
+              {
+                "color": "#111827",
+              },
+              {
+                "marginRight": 6,
+              },
+            ]
+          }
+        >
+          🖼️
+        </Text>
+        Visual
+      </Text>
+      <View
+        style={
+          [
+            {
+              "backgroundColor": "#F2F2F7",
+            },
+            {
+              "alignItems": "center",
+              "marginBottom": 8,
+            },
+          ]
+        }
+      >
+        <Image
+          accessibilityLabel="A brick house with a red roof and a blue front door."
+          accessible={true}
+          resizeMode="contain"
+          source={
+            {
+              "testUri": "../../../packages/content/src/mnemonics/het-huis.jpg",
+            }
+          }
+          style={
+            {
+              "borderRadius": 8,
+              "height": 200,
+              "marginBottom": 8,
+              "maxWidth": "100%",
+              "width": 200,
+            }
+          }
+        />
+      </View>
+    </View>
+    <View
+      style={
+        [
+          {
+            "backgroundColor": "#F2F2F7",
+          },
+          [
+            {
+              "marginBottom": 16,
+            },
+            false,
+          ],
+        ]
+      }
       testID="usage-nuance-section"
     >
       <View
@@ -2571,70 +2695,6 @@ exports[`light Usage & Nuance rendering renders structured guidance in Word Deta
           The house is big.
         </Text>
       </View>
-    </View>
-    <View
-      style={
-        [
-          {
-            "backgroundColor": "#F2F2F7",
-          },
-          [
-            {
-              "marginBottom": 16,
-            },
-            false,
-          ],
-        ]
-      }
-    >
-      <Text
-        style={
-          [
-            {
-              "color": "#111827",
-            },
-            [
-              {
-                "alignItems": "center",
-                "flexDirection": "row",
-                "fontSize": 16,
-                "fontWeight": "600",
-                "marginBottom": 8,
-              },
-              false,
-            ],
-          ]
-        }
-      >
-        <Text
-          style={
-            [
-              {
-                "color": "#111827",
-              },
-              {
-                "marginRight": 6,
-              },
-            ]
-          }
-        >
-          🖼️
-        </Text>
-        Visual
-      </Text>
-      <View
-        style={
-          [
-            {
-              "backgroundColor": "#F2F2F7",
-            },
-            {
-              "alignItems": "center",
-              "marginBottom": 8,
-            },
-          ]
-        }
-      />
     </View>
     <View
       style={
@@ -3133,6 +3193,90 @@ exports[`light Usage & Nuance rendering renders structured guidance in review 1`
               ],
             ]
           }
+        >
+          <Text
+            style={
+              [
+                {
+                  "color": "#111827",
+                },
+                [
+                  {
+                    "alignItems": "center",
+                    "flexDirection": "row",
+                    "fontSize": 16,
+                    "fontWeight": "600",
+                    "marginBottom": 8,
+                  },
+                  false,
+                ],
+              ]
+            }
+          >
+            <Text
+              style={
+                [
+                  {
+                    "color": "#111827",
+                  },
+                  {
+                    "marginRight": 6,
+                  },
+                ]
+              }
+            >
+              🖼️
+            </Text>
+            Visual
+          </Text>
+          <View
+            style={
+              [
+                {
+                  "backgroundColor": "#F2F2F7",
+                },
+                {
+                  "alignItems": "center",
+                  "marginBottom": 8,
+                },
+              ]
+            }
+          >
+            <Image
+              accessibilityLabel="A brick house with a red roof and a blue front door."
+              accessible={true}
+              resizeMode="contain"
+              source={
+                {
+                  "testUri": "../../../packages/content/src/mnemonics/het-huis.jpg",
+                }
+              }
+              style={
+                {
+                  "borderRadius": 8,
+                  "height": 200,
+                  "marginBottom": 8,
+                  "maxWidth": "100%",
+                  "width": 200,
+                }
+              }
+            />
+          </View>
+        </View>
+        <View
+          style={
+            [
+              {
+                "backgroundColor": "#F2F2F7",
+              },
+              [
+                {
+                  "marginBottom": 16,
+                },
+                false,
+              ],
+            ]
+          }
           testID="usage-nuance-section"
         >
           <View
@@ -3491,70 +3635,6 @@ exports[`light Usage & Nuance rendering renders structured guidance in review 1`
               The house is big.
             </Text>
           </View>
-        </View>
-        <View
-          style={
-            [
-              {
-                "backgroundColor": "#F2F2F7",
-              },
-              [
-                {
-                  "marginBottom": 16,
-                },
-                false,
-              ],
-            ]
-          }
-        >
-          <Text
-            style={
-              [
-                {
-                  "color": "#111827",
-                },
-                [
-                  {
-                    "alignItems": "center",
-                    "flexDirection": "row",
-                    "fontSize": 16,
-                    "fontWeight": "600",
-                    "marginBottom": 8,
-                  },
-                  false,
-                ],
-              ]
-            }
-          >
-            <Text
-              style={
-                [
-                  {
-                    "color": "#111827",
-                  },
-                  {
-                    "marginRight": 6,
-                  },
-                ]
-              }
-            >
-              🖼️
-            </Text>
-            Visual
-          </Text>
-          <View
-            style={
-              [
-                {
-                  "backgroundColor": "#F2F2F7",
-                },
-                {
-                  "alignItems": "center",
-                  "marginBottom": 8,
-                },
-              ]
-            }
-          />
         </View>
         <View
           style={

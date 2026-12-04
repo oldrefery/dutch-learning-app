@@ -6,7 +6,6 @@ import { RecognitionCard } from '@/components/ReviewModes/RecognitionCard'
 import { MeaningRecallCard } from '@/components/ReviewModes/MeaningRecallCard'
 import { DutchProductionCard } from '@/components/ReviewModes/DutchProductionCard'
 import { Colors } from '@/constants/Colors'
-import { getMnemonicIllustration } from '@/features/review/mnemonicIllustrations'
 import type {
   NativeReviewController,
   NativeReviewFlow,
@@ -85,7 +84,6 @@ export function ReviewFlowContent({
           <UniversalWordCard
             word={word}
             config={fullCardConfig}
-            illustration={getMnemonicIllustration(word)}
             isPlayingAudio={isPlaying}
             onPlayPronunciation={playAudio}
           />

@@ -35,7 +35,7 @@ describe('bundled review illustrations', () => {
         ...storedArticle,
         dutch_lemma: ' Het  zwarte schaap! ',
       })
-    ).toBe(illustration)
+    ).toEqual(illustration)
   })
 
   it('supports starter pack verbs with a separately stored preposition', () => {
@@ -47,12 +47,19 @@ describe('bundled review illustrations', () => {
     expect(illustration).toBeDefined()
     expect(
       getMnemonicIllustration({ ...verb, dutch_lemma: 'luisteren naar' })
-    ).toBe(illustration)
+    ).toEqual(illustration)
     expect(
       getMnemonicIllustration({
         ...verb,
         dutch_lemma: 'luisteren',
         preposition: null,
+      })
+    ).toEqual(illustration)
+    expect(
+      getMnemonicIllustration({
+        ...verb,
+        dutch_lemma: 'luisteren',
+        preposition: 'op',
       })
     ).toBeUndefined()
   })

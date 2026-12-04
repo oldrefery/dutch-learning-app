@@ -32,17 +32,19 @@ export function ImageSection({
   config,
   onChangeImage,
   illustration,
-}: WordSectionProps & { illustration?: WordCardIllustration }) {
+  title = 'Visual',
+}: WordSectionProps & { illustration?: WordCardIllustration; title?: string }) {
   if (!config.showImage) return null
 
   const imageUrl = word.image_url
   const imageSource =
     illustration?.source ?? (imageUrl ? { uri: imageUrl } : null)
-  const canChangeImage =
+  const changeImage =
     !illustration &&
     config.enableImageChange &&
-    !(isWordFromDB(word) && word.dictionary_content_state?.mode === 'follow')
-  if (!imageSource && !canChangeImage) return null
+    !(isWordFromDB(word) && word.dictionary_content_state?.mode === 'follow') &&
+    onChangeImage
+  if (!imageSource && !changeImage) return null
 
   return (
     <ViewThemed
@@ -55,7 +57,7 @@ export function ImageSection({
         ]}
       >
         <TextThemed style={styles.sectionIcon}>🖼️</TextThemed>
-        Visual
+        {title}
       </TextThemed>
 
       <ViewThemed style={styles.imageContainer}>
@@ -73,9 +75,9 @@ export function ImageSection({
           />
         )}
 
-        {canChangeImage && onChangeImage && (
+        {changeImage && (
           <NonSwipeableArea>
-            <ChangeImageButton imageUrl={imageUrl} onPress={onChangeImage} />
+            <ChangeImageButton imageUrl={imageUrl} onPress={changeImage} />
           </NonSwipeableArea>
         )}
       </ViewThemed>
