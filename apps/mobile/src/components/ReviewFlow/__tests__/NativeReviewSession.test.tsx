@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { act, fireEvent, render } from '@testing-library/react-native'
 import { AppState } from 'react-native'
+import { REVIEW_MODE } from '@/constants/ReviewConstants'
 import { NativeReviewSession } from '../NativeReviewSession'
 import { createNativeReviewPersistence } from '@/features/review/persistence'
 import {
@@ -143,6 +144,51 @@ it('reveals the entire card after an incorrect answer and requires Continue', as
     expect.objectContaining({ assessment: 'again' })
   )
   expect(screen.getByText(SECOND_WORD)).toBeTruthy()
+})
+
+it('reveals the square mnemonic only after showing the answer', async () => {
+  const illustrationDescription =
+    'A black sheep stands apart from a group of white sheep.'
+  const photo = 'https://example.test/sheep.jpg'
+  const sheep = {
+    ...vocabulary[0],
+    dutch_lemma: 'het zwarte schaap',
+    article: 'het' as const,
+    is_expression: true,
+    image_url: photo,
+  }
+  useApplicationStore.setState({ words: [sheep] })
+  const screen = await render(
+    <NativeReviewSession
+      session={{ ...makeSession(REVIEW_MODE.MEANING_RECALL), words: [sheep] }}
+      userId={userId}
+    />
+  )
+
+  expect(screen.queryByLabelText(illustrationDescription)).toBeNull()
+  await fireEvent.press(screen.getByLabelText('Show Answer'))
+  const illustration = screen.getByLabelText(illustrationDescription)
+  expect(illustration).toHaveProp('resizeMode', 'contain')
+  expect(illustration).toHaveStyle({ width: 200, height: 200 })
+  expect(illustration).not.toHaveProp('source', { uri: photo })
+})
+
+it('retains the saved photo for vocabulary outside the mnemonic set', async () => {
+  const photo = 'https://example.test/chair.jpg'
+  const chair = { ...vocabulary[1], dutch_lemma: 'stoel', image_url: photo }
+  useApplicationStore.setState({ words: [chair] })
+  const screen = await render(
+    <NativeReviewSession
+      session={{ ...makeSession(REVIEW_MODE.MEANING_RECALL), words: [chair] }}
+      userId={userId}
+    />
+  )
+
+  await fireEvent.press(screen.getByLabelText('Show Answer'))
+  const [image] = screen.container.queryAll(
+    node => node.props.source?.uri === photo
+  )
+  expect(image).toHaveProp('resizeMode', 'cover')
 })
 
 it('offers only Again or Skip after an early full-card peek', async () => {

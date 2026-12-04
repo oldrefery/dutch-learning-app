@@ -55,6 +55,7 @@ export function UniversalWordCard({
   isPlayingAudio = false,
   onPlayPronunciation,
   onChangeImage,
+  illustration,
   style,
   contentStyle,
 }: UniversalWordCardProps) {
@@ -75,6 +76,9 @@ export function UniversalWordCard({
     onPlayPronunciation,
     onChangeImage,
   }
+  const imageSection = (
+    <ImageSection {...sectionProps} illustration={illustration} />
+  )
 
   const content = (
     <ViewThemed
@@ -86,10 +90,11 @@ export function UniversalWordCard({
       <View style={{ height: finalConfig.extraHeightAddWord }} />
       <HeaderSection {...sectionProps} />
       <TranslationsSection {...sectionProps} />
+      {illustration && imageSection}
       <UsageNotesSection {...sectionProps} />
       <ConjugationSection {...sectionProps} />
       <ExamplesSection {...sectionProps} />
-      <ImageSection {...sectionProps} />
+      {!illustration && imageSection}
       <SynonymsAntonymsSection {...sectionProps} />
       <NotesSection {...sectionProps} />
       <ActionsSection word={word} actions={finalActions} />

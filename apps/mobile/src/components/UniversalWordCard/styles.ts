@@ -219,6 +219,13 @@ export const styles = StyleSheet.create({
     width: 150,
     height: 90,
   },
+  illustration: {
+    width: 200,
+    height: 200,
+    maxWidth: '100%',
+    borderRadius: 8,
+    marginBottom: 8,
+  },
   changeImageButton: {
     flexDirection: 'row',
     alignItems: 'center',

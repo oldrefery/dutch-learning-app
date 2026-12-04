@@ -4,7 +4,7 @@ import { TextThemed, ViewThemed } from '@/components/Themed'
 import { GlassCapsuleButton } from '@/components/glass/buttons'
 import { NonSwipeableArea } from '@/components/NonSwipeableArea'
 import { styles } from '../styles'
-import type { WordSectionProps } from '../types'
+import type { WordCardIllustration, WordSectionProps } from '../types'
 import { isWordFromDB } from '../types'
 
 // Change the image button component following HIG guidelines
@@ -31,14 +31,18 @@ export function ImageSection({
   word,
   config,
   onChangeImage,
-}: WordSectionProps) {
+  illustration,
+}: WordSectionProps & { illustration?: WordCardIllustration }) {
   if (!config.showImage) return null
 
   const imageUrl = word.image_url
+  const imageSource =
+    illustration?.source ?? (imageUrl ? { uri: imageUrl } : null)
   const canChangeImage =
+    !illustration &&
     config.enableImageChange &&
     !(isWordFromDB(word) && word.dictionary_content_state?.mode === 'follow')
-  if (!imageUrl && !canChangeImage) return null
+  if (!imageSource && !canChangeImage) return null
 
   return (
     <ViewThemed
@@ -55,14 +59,17 @@ export function ImageSection({
       </TextThemed>
 
       <ViewThemed style={styles.imageContainer}>
-        {imageUrl && (
+        {imageSource && (
           <Image
-            source={{ uri: imageUrl }}
-            style={[
-              styles.wordImage,
-              config.compact && styles.compactWordImage,
-            ]}
-            resizeMode="cover"
+            source={imageSource}
+            style={
+              illustration
+                ? styles.illustration
+                : [styles.wordImage, config.compact && styles.compactWordImage]
+            }
+            resizeMode={illustration ? 'contain' : 'cover'}
+            accessible={illustration ? true : undefined}
+            accessibilityLabel={illustration?.description}
           />
         )}
 
