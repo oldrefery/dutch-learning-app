@@ -32,18 +32,6 @@ export const styles = StyleSheet.create({
     marginBottom: 4,
     zIndex: 3,
   },
-  header: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 2,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-  },
   headerContent: {
     flex: 1,
     flexDirection: 'row',
@@ -67,7 +55,7 @@ export const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 96,
+    paddingTop: 16,
   },
   imageContainer: {
     alignItems: 'center',

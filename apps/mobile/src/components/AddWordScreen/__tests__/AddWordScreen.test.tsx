@@ -1,0 +1,157 @@
+import { fireEvent, render, waitFor } from '@testing-library/react-native'
+import { Pressable as MockPressable } from 'react-native'
+import {
+  createMockCollection,
+  createMockWord,
+} from '@/__tests__/helpers/factories'
+import { ToastService } from '@/components/AppToast'
+import { wordRepository } from '@/db/wordRepository'
+import { useCollections } from '@/hooks/useCollections'
+import { LegacyAddWordScreen } from '../AddWordScreen'
+import { useAddWord } from '../hooks/useAddWord'
+import { useWordAnalysis } from '../hooks/useWordAnalysis'
+
+jest.mock('expo-router', () => ({
+  Color: { android: { dynamic: {} }, ios: {} },
+  useRouter: () => ({}),
+}))
+jest.mock('expo-router/react-navigation', () => ({ useFocusEffect: jest.fn() }))
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 0 }),
+}))
+jest.mock('@/components/AppToast', () => ({
+  ToastService: { show: jest.fn() },
+}))
+jest.mock('@/components/FloatingActionButton', () => ({
+  FloatingActionButton: MockPressable,
+}))
+jest.mock('@/components/ImageSelector', () => () => null)
+jest.mock('@/components/PlatformBlurView', () => ({
+  PlatformBlurView: () => null,
+}))
+jest.mock('@/components/UniversalWordCard', () => ({
+  UniversalWordCard: () => null,
+  WordCardPresets: { analysis: { actions: {} } },
+}))
+jest.mock('@/db/wordRepository', () => ({
+  wordRepository: { getWordBySemanticKey: jest.fn() },
+}))
+jest.mock('@/hooks/useCollections')
+jest.mock('@/lib/supabase', () => ({
+  wordService: { checkWordExists: jest.fn() },
+}))
+jest.mock('@/stores/useApplicationStore', () => ({
+  useApplicationStore: () => ({ currentUserId: 'owner' }),
+}))
+jest.mock('@/stores/useBatchCaptureStore', () => ({
+  useBatchCaptureStore: () => undefined,
+}))
+jest.mock('@/stores/useHistoryStore', () => ({
+  useHistoryStore: { getState: () => ({ addAnalyzedWord: jest.fn() }) },
+}))
+jest.mock('@/utils/network', () => ({ isNetworkAvailable: async () => false }))
+jest.mock('../components/AnalysisEmptyState', () => ({
+  AnalysisEmptyState: () => null,
+}))
+jest.mock('../components/CompactWordInput', () => ({
+  CompactWordInput: () => null,
+}))
+jest.mock('../components/OwnedPhraseCard', () => ({
+  OwnedPhraseCard: () => null,
+}))
+jest.mock('../hooks/useAddWord')
+jest.mock('../hooks/useAudioPlayer', () => ({
+  useAudioPlayer: () => ({ isPlayingAudio: false }),
+}))
+jest.mock('../hooks/useWordAnalysis')
+
+const collection = createMockCollection({
+  collection_id: 'collection',
+  user_id: 'owner',
+})
+const analysis = {
+  dutch_lemma: 'huis',
+  part_of_speech: 'noun',
+  is_irregular: false,
+  translations: { en: ['house'] },
+  examples: [],
+}
+const word = createMockWord({
+  dutch_lemma: analysis.dutch_lemma,
+  collection_id: collection.collection_id,
+  user_id: collection.user_id,
+})
+const localWord = {
+  ...word,
+  sync_status: 'synced' as const,
+  deleted_at: null,
+  last_sync_attempt_at: null,
+  synced_at: null,
+}
+const collectionsState = {
+  collections: [collection],
+  collectionsLoading: false,
+  fetchCollections: jest.fn(),
+  createNewCollection: jest.fn(),
+}
+const lookup = jest.mocked(wordRepository.getWordBySemanticKey)
+const addWord = jest.fn().mockResolvedValue(word)
+const SAVE_WORD_BUTTON = 'save-word-button'
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  lookup.mockResolvedValue(null)
+  jest.mocked(useCollections).mockReturnValue(collectionsState)
+  jest.mocked(useAddWord).mockReturnValue({
+    addWord,
+    isAdding: false,
+    selectedCollection: collection,
+    showImageSelector: false,
+    selectCollection: jest.fn(),
+    openImageSelector: jest.fn(),
+    closeImageSelector: jest.fn(),
+  })
+  jest.mocked(useWordAnalysis).mockReturnValue({
+    ownedPhrase: null,
+    isAnalyzing: false,
+    analysisResult: analysis,
+    analysisMetadata: null,
+    analysisError: null,
+    choices: [],
+    analyzeWord: jest.fn(),
+    clearAnalysis: jest.fn(),
+    forceRefreshAnalysis: jest.fn(),
+    updateImageUrl: jest.fn(),
+  })
+})
+
+it('keeps the saved confirmation when collections refresh after saving', async () => {
+  const view = await render(<LegacyAddWordScreen />)
+  await fireEvent.press(await view.findByTestId(SAVE_WORD_BUTTON))
+  expect(await view.findByText('Saved to')).toBeVisible()
+  const lookupCount = lookup.mock.calls.length
+
+  lookup.mockResolvedValue(localWord)
+  jest.mocked(useCollections).mockReturnValue({
+    ...collectionsState,
+    collections: [{ ...collection, name: 'Renamed collection' }],
+  })
+  await view.rerender(<LegacyAddWordScreen />)
+
+  expect(view.getByText('Saved to')).toBeVisible()
+  expect(view.getByText('Renamed collection')).toBeVisible()
+  expect(view.queryByTestId(SAVE_WORD_BUTTON)).toBeNull()
+  expect(lookup).toHaveBeenCalledTimes(lookupCount)
+  expect(ToastService.show).not.toHaveBeenCalled()
+  expect(addWord).toHaveBeenCalledTimes(1)
+})
+
+it('shows a real duplicate in the card and blocks the save button', async () => {
+  lookup.mockResolvedValue(localWord)
+  const view = await render(<LegacyAddWordScreen />)
+
+  expect(await view.findByText('Already in')).toBeVisible()
+  await waitFor(() => expect(view.queryByTestId(SAVE_WORD_BUTTON)).toBeNull())
+  expect(addWord).not.toHaveBeenCalled()
+  expect(ToastService.show).not.toHaveBeenCalled()
+})

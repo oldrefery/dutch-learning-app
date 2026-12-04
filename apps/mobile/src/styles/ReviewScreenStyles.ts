@@ -1,7 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { REVIEW_SCREEN_CONSTANTS } from '@/constants/ReviewScreenConstants'
 import { Colors } from '@/constants/Colors'
-import { GlassHeaderDefaults } from '@/constants/GlassConstants'
 
 export const reviewScreenStyles = StyleSheet.create({
   container: {
@@ -149,12 +148,7 @@ export const reviewScreenStyles = StyleSheet.create({
   },
 
   feedbackBanner: {
-    position: 'absolute',
-    top: GlassHeaderDefaults.height,
-    left: 0,
-    right: 0,
-    zIndex: 9,
-    height: REVIEW_SCREEN_CONSTANTS.FEEDBACK_BANNER_HEIGHT,
+    minHeight: REVIEW_SCREEN_CONSTANTS.FEEDBACK_BANNER_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: REVIEW_SCREEN_CONSTANTS.SPACING.MD,

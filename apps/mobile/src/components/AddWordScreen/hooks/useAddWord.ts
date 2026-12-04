@@ -109,7 +109,7 @@ export const useAddWord = (preselectedCollectionId?: string) => {
             'Failed to create collection. Please try again.',
             ToastType.ERROR
           )
-          return false
+          return null
         }
       }
 
@@ -118,7 +118,7 @@ export const useAddWord = (preselectedCollectionId?: string) => {
           'Please select a collection to add the word to',
           ToastType.ERROR
         )
-        return false
+        return null
       }
 
       const savedWord = await saveAnalyzedWord(
@@ -129,14 +129,14 @@ export const useAddWord = (preselectedCollectionId?: string) => {
         `"${savedWord.dutch_lemma}" added to "${targetCollection.name}"`,
         ToastType.SUCCESS
       )
-      return true
+      return savedWord
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error
           ? error.message
           : 'Could not add word. Please try again.'
       ToastService.show(errorMessage, ToastType.ERROR)
-      return false
+      return null
     } finally {
       setIsAdding(false)
     }

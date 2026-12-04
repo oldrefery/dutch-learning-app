@@ -9,6 +9,7 @@ import { usePreferReducedTransparency } from '@/hooks/usePreferReducedTransparen
 
 export type GlassHeaderProps = {
   title?: string
+  multilineTitle?: boolean
   leftSlot?: React.ReactNode
   rightSlot?: React.ReactNode
   roundedTop?: boolean
@@ -20,6 +21,7 @@ export type GlassHeaderProps = {
 
 export const GlassHeader: React.FC<GlassHeaderProps> = ({
   title,
+  multilineTitle = false,
   leftSlot,
   rightSlot,
   roundedTop = true,
@@ -41,8 +43,8 @@ export const GlassHeader: React.FC<GlassHeaderProps> = ({
 
   const wrapperStyle = [
     styles.wrapper,
+    multilineTitle ? { minHeight: height } : [styles.overlay, { height }],
     {
-      height,
       borderTopLeftRadius: roundedTop ? 16 : 0,
       borderTopRightRadius: roundedTop ? 16 : 0,
     },
@@ -55,9 +57,7 @@ export const GlassHeader: React.FC<GlassHeaderProps> = ({
           <View
             style={{
               ...StyleSheet.absoluteFill,
-              backgroundColor: isDarkMode
-                ? Colors.transparent.white05
-                : Colors.transparent.white50,
+              backgroundColor: fallbackColor,
             }}
           />
         ) : (
@@ -83,11 +83,19 @@ export const GlassHeader: React.FC<GlassHeaderProps> = ({
           }}
         />
       )}
-      <View style={[styles.content, { paddingHorizontal: 16 }]}>
+      <View
+        style={[
+          styles.content,
+          multilineTitle ? styles.expandingContent : styles.fixedContent,
+        ]}
+      >
         <View style={styles.side}>{leftSlot}</View>
         <View style={styles.center}>
           {title ? (
-            <TextThemed style={styles.title} numberOfLines={1}>
+            <TextThemed
+              style={[styles.title, multilineTitle && styles.multilineTitle]}
+              numberOfLines={multilineTitle ? undefined : 1}
+            >
               {title}
             </TextThemed>
           ) : null}
@@ -112,18 +120,27 @@ export const GlassHeader: React.FC<GlassHeaderProps> = ({
 
 const styles = StyleSheet.create({
   wrapper: {
+    zIndex: 10,
+    overflow: 'hidden',
+  },
+  overlay: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    zIndex: 10,
-    overflow: 'hidden',
   },
   content: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    paddingHorizontal: 16,
+  },
+  expandingContent: {
+    flexGrow: 1,
+    paddingVertical: 8,
+  },
+  fixedContent: {
+    flex: 1,
   },
   side: {
     width: 64,
@@ -136,6 +153,10 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '600',
+  },
+  multilineTitle: {
+    width: '100%',
+    textAlign: 'center',
   },
 })
 

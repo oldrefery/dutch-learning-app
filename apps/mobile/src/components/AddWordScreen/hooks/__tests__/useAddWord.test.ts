@@ -161,7 +161,9 @@ describe('useAddWord', () => {
     })
 
     await act(async () => {
-      await expect(result.current.addWord(analysis)).resolves.toBe(true)
+      await expect(result.current.addWord(analysis)).resolves.toBe(
+        persistedWord
+      )
     })
 
     expect(saveAnalyzedWord).toHaveBeenCalledWith(
@@ -188,7 +190,7 @@ describe('useAddWord', () => {
     })
 
     await act(async () => {
-      await expect(result.current.addWord(analysis)).resolves.toBe(false)
+      await expect(result.current.addWord(analysis)).resolves.toBeNull()
     })
 
     expect(ToastService.show).toHaveBeenCalledWith(
@@ -213,7 +215,7 @@ describe('useAddWord', () => {
     const { result } = await renderHook(() => useAddWord())
 
     await act(async () => {
-      await expect(result.current.addWord(analysis)).resolves.toBe(false)
+      await expect(result.current.addWord(analysis)).resolves.toBeNull()
     })
 
     expect(createNewCollection).toHaveBeenCalledWith('My Words')
@@ -246,7 +248,7 @@ describe('useAddWord', () => {
     })
 
     await act(async () => {
-      await expect(result.current.addWord(analysis)).resolves.toBe(false)
+      await expect(result.current.addWord(analysis)).resolves.toBeNull()
     })
 
     expect(ToastService.show).toHaveBeenCalledWith(
@@ -261,7 +263,7 @@ describe('useAddWord', () => {
       saveAnalyzedWord.mockResolvedValue(savedWord)
       const { result } = await renderHook(() => useAddWord())
       await act(async () => {
-        await expect(result.current.addWord(analysis)).resolves.toBe(true)
+        await expect(result.current.addWord(analysis)).resolves.toBe(savedWord)
       })
       expect(saveAnalyzedWord).toHaveBeenCalledWith(
         analysis,

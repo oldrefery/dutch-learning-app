@@ -12,9 +12,7 @@ import {
   UniversalWordCard,
   WordCardPresets,
 } from '@/components/UniversalWordCard'
-import { GlassHeaderDefaults } from '@/constants/GlassConstants'
 import { REVIEW_MODE } from '@/constants/ReviewConstants'
-import { REVIEW_SCREEN_CONSTANTS } from '@/constants/ReviewScreenConstants'
 import { ParentGestureContext } from '@/contexts/ParentGestureContext'
 import { reviewScreenStyles } from '@/styles/ReviewScreenStyles'
 import type { Word } from '@/types/database'
@@ -175,6 +173,7 @@ export function ReviewSessionCard({
               <>
                 <GlassHeader
                   title={getDutchProductionAnswer(word)}
+                  multilineTitle
                   leftSlot={
                     canHideAnswer ? (
                       <TouchableOpacity
@@ -235,13 +234,6 @@ export function ReviewSessionCard({
                   onPlayPronunciation={onPlayAudio}
                   onChangeImage={onChangeImage}
                   style={reviewScreenStyles.universalWordCard}
-                  contentStyle={{
-                    paddingTop:
-                      GlassHeaderDefaults.height +
-                      (recognitionFeedback
-                        ? REVIEW_SCREEN_CONSTANTS.FEEDBACK_BANNER_HEIGHT
-                        : 0),
-                  }}
                 />
               </>
             )}

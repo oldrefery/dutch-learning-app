@@ -149,6 +149,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   dutchWordSmall: {
+    flexShrink: 1,
+    minWidth: 0,
     fontSize: 24,
     fontWeight: 'bold',
     color: Colors.neutral[700],
