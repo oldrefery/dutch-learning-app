@@ -50,4 +50,25 @@ it('preserves the article already in a cached expression preview', () => {
   expect(
     screen.getByRole('heading', { name: 'het zwarte schaap' })
   ).toBeVisible()
+  expect(
+    screen.getByRole('img', { name: /a black sheep stands apart/i })
+  ).toBeVisible()
+})
+
+it('shows the mnemonic in word details and keeps the saved image accessible', () => {
+  const photo = 'https://images.unsplash.com/sheep.jpg'
+  const description = /a black sheep stands apart/i
+  const word = buildWordDetail(
+    createWordRow({ dutch_lemma: 'het zwarte schaap', image_url: photo })
+  )
+  const { rerender } = render(<WordDetailCard word={word} />)
+
+  expect(screen.getByRole('img', { name: description })).toBeVisible()
+  expect(
+    screen.getByRole('link', { name: 'Open saved image' })
+  ).toHaveAttribute('href', photo)
+
+  rerender(<WordDetailCard showSavedImage={false} word={word} />)
+  expect(screen.getByRole('img', { name: description })).toBeVisible()
+  expect(screen.queryByRole('link', { name: 'Open saved image' })).toBeNull()
 })

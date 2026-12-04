@@ -1,11 +1,15 @@
 import React from 'react'
-import { render } from '@testing-library/react-native'
+import { fireEvent, render } from '@testing-library/react-native'
+import type { Text as NativeText } from 'react-native'
 import { createMockWord } from '@/__tests__/helpers/factories'
 import { useNormalizedColorScheme } from '@/hooks/useNormalizedColorScheme'
 import { UniversalWordCard, WordCardPresets } from '../UniversalWordCard'
 
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: jest.fn(),
+}))
+jest.mock('react-native-gesture-handler', () => ({
+  Pressable: jest.requireActual('react-native').Pressable,
 }))
 
 jest.mock('@/components/glass/buttons/GlassIconButton', () => ({
@@ -22,8 +26,9 @@ jest.mock('@/components/SelectableText', () => ({
     ...props
   }: React.PropsWithChildren<Record<string, unknown>>) => {
     const mockReact = jest.requireActual<typeof import('react')>('react')
-    const { Text: MockText } =
-      jest.requireActual<typeof import('react-native')>('react-native')
+    const { Text: MockText } = jest.requireActual<{ Text: typeof NativeText }>(
+      'react-native'
+    )
     return mockReact.createElement(MockText, props, children)
   },
 }))
@@ -93,6 +98,28 @@ it('hides the section for legacy words without usage notes', async () => {
   )
 
   expect(result.queryByTestId('usage-nuance-section')).toBeNull()
+})
+
+it('shows a mnemonic in the analysis preview and keeps the selected photo editable', async () => {
+  const photo = 'https://example.test/house.jpg'
+  const onChangeImage = jest.fn()
+  const result = await render(
+    <UniversalWordCard
+      word={createMockWord({ image_url: photo })}
+      config={WordCardPresets.analysis.config}
+      onChangeImage={onChangeImage}
+    />
+  )
+
+  expect(result.getByLabelText(/a brick house/i)).toHaveProp(
+    'resizeMode',
+    'contain'
+  )
+  expect(
+    result.container.queryAll(node => node.props.source?.uri === photo)
+  ).toHaveLength(1)
+  await fireEvent.press(result.getByLabelText('Change image'))
+  expect(onChangeImage).toHaveBeenCalledTimes(1)
 })
 
 it('renders a long summary and no contrast cards', async () => {

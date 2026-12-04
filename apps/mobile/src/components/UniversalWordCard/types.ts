@@ -1,12 +1,17 @@
 import type { Word } from '@/types/database'
 import type { WordAnalysisResponse } from '@/types/GeminiTypes'
-import type { StyleProp, ViewStyle } from 'react-native'
+import type { ImageSourcePropType, StyleProp, ViewStyle } from 'react-native'
 import type {
   AnalysisResult,
   AnalysisMetadata,
 } from '@/components/AddWordScreen/types/AddWordTypes'
 
 export type WordCardData = Word | WordAnalysisResponse | AnalysisResult
+
+export interface WordCardIllustration {
+  source: ImageSourcePropType
+  description: string
+}
 
 export interface WordCardConfig {
   // Content sections visibility

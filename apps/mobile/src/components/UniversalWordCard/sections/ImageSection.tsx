@@ -4,7 +4,7 @@ import { TextThemed, ViewThemed } from '@/components/Themed'
 import { GlassCapsuleButton } from '@/components/glass/buttons'
 import { NonSwipeableArea } from '@/components/NonSwipeableArea'
 import { styles } from '../styles'
-import type { WordSectionProps } from '../types'
+import type { WordCardIllustration, WordSectionProps } from '../types'
 import { isWordFromDB } from '../types'
 
 // Change the image button component following HIG guidelines
@@ -31,14 +31,20 @@ export function ImageSection({
   word,
   config,
   onChangeImage,
-}: WordSectionProps) {
+  illustration,
+  title = 'Visual',
+}: WordSectionProps & { illustration?: WordCardIllustration; title?: string }) {
   if (!config.showImage) return null
 
   const imageUrl = word.image_url
-  const canChangeImage =
+  const imageSource =
+    illustration?.source ?? (imageUrl ? { uri: imageUrl } : null)
+  const changeImage =
+    !illustration &&
     config.enableImageChange &&
-    !(isWordFromDB(word) && word.dictionary_content_state?.mode === 'follow')
-  if (!imageUrl && !canChangeImage) return null
+    !(isWordFromDB(word) && word.dictionary_content_state?.mode === 'follow') &&
+    onChangeImage
+  if (!imageSource && !changeImage) return null
 
   return (
     <ViewThemed
@@ -51,24 +57,27 @@ export function ImageSection({
         ]}
       >
         <TextThemed style={styles.sectionIcon}>🖼️</TextThemed>
-        Visual
+        {title}
       </TextThemed>
 
       <ViewThemed style={styles.imageContainer}>
-        {imageUrl && (
+        {imageSource && (
           <Image
-            source={{ uri: imageUrl }}
-            style={[
-              styles.wordImage,
-              config.compact && styles.compactWordImage,
-            ]}
-            resizeMode="cover"
+            source={imageSource}
+            style={
+              illustration
+                ? styles.illustration
+                : [styles.wordImage, config.compact && styles.compactWordImage]
+            }
+            resizeMode={illustration ? 'contain' : 'cover'}
+            accessible={illustration ? true : undefined}
+            accessibilityLabel={illustration?.description}
           />
         )}
 
-        {canChangeImage && onChangeImage && (
+        {changeImage && (
           <NonSwipeableArea>
-            <ChangeImageButton imageUrl={imageUrl} onPress={onChangeImage} />
+            <ChangeImageButton imageUrl={imageUrl} onPress={changeImage} />
           </NonSwipeableArea>
         )}
       </ViewThemed>

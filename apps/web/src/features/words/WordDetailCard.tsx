@@ -1,12 +1,14 @@
-import { additionalPreposition } from '@woordenaar/domain'
 import { CefrBadge } from '@/features/dictionary/CefrBadge'
 import Image from 'next/image'
 import {
+  additionalPreposition,
+  findMnemonicIllustration,
   getMasteryProgressPercentage,
   getWordKnowledgeLevel,
 } from '@woordenaar/domain'
 import { Badge } from '@/components/ui/Badge'
 import { AudioButton } from './AudioButton'
+import { MnemonicImage } from './MnemonicImage'
 import { getHeadwordArticle } from './dutch-headword'
 import { canRenderWordImage } from './word-detail'
 import type { WordDetail, WordExample } from './word-detail'
@@ -233,12 +235,12 @@ function Progress({ word }: { word: WordDetail }) {
 
 export function WordDetailCard({
   headingLevel = 'h2',
-  showImage = true,
+  showSavedImage = true,
   showProgress = true,
   word,
 }: {
   headingLevel?: 'h1' | 'h2'
-  showImage?: boolean
+  showSavedImage?: boolean
   showProgress?: boolean
   word: WordDetail
 }) {
@@ -256,11 +258,14 @@ export function WordDetailCard({
     word.isIrregular ? 'Irregular' : null,
     word.isExpression ? (word.expressionType ?? 'Expression') : null,
   ].filter((value): value is string => Boolean(value))
-  const displayImage = word.imageUrl && canRenderWordImage(word.imageUrl)
+  const illustration = findMnemonicIllustration(word)
+  const showImageColumn = showSavedImage || Boolean(illustration)
 
   return (
     <article className={styles.card}>
-      <header className={showImage ? styles.header : styles.headerWithoutImage}>
+      <header
+        className={showImageColumn ? styles.header : styles.headerWithoutImage}
+      >
         <div className={styles.headerCopy}>
           <div className={styles.lemmaRow}>
             <Heading className={styles.lemma}>
@@ -301,31 +306,12 @@ export function WordDetailCard({
           />
         </div>
 
-        {showImage && (
-          <div className={styles.imageColumn}>
-            {displayImage && word.imageUrl ? (
-              <Image
-                alt={`${word.dutchLemma} — ${word.translations.en[0] ?? 'Dutch word'}`}
-                className={styles.image}
-                height={152}
-                loading="eager"
-                src={word.imageUrl}
-                width={152}
-              />
-            ) : (
-              <div className={styles.imagePlaceholder}>No image selected</div>
-            )}
-            {word.imageUrl && !displayImage && (
-              <a
-                className="dw-button dw-button--secondary"
-                href={word.imageUrl}
-                rel="noreferrer"
-                target="_blank"
-              >
-                Open image
-              </a>
-            )}
-          </div>
+        {showImageColumn && (
+          <CardImage
+            word={word}
+            illustration={illustration}
+            savedImageUrl={showSavedImage ? word.imageUrl : null}
+          />
         )}
       </header>
 
@@ -347,5 +333,46 @@ export function WordDetailCard({
         {showProgress && <Progress word={word} />}
       </div>
     </article>
+  )
+}
+
+function CardImage({
+  word,
+  illustration,
+  savedImageUrl,
+}: {
+  word: WordDetail
+  illustration: ReturnType<typeof findMnemonicIllustration>
+  savedImageUrl: string | null
+}) {
+  const displayPhoto =
+    !illustration && savedImageUrl && canRenderWordImage(savedImageUrl)
+  return (
+    <div className={styles.imageColumn}>
+      {illustration ? (
+        <MnemonicImage illustration={illustration} size={152} />
+      ) : displayPhoto && savedImageUrl ? (
+        <Image
+          alt={`${word.dutchLemma} — ${word.translations.en[0] ?? 'Dutch word'}`}
+          className={styles.image}
+          height={152}
+          loading="eager"
+          src={savedImageUrl}
+          width={152}
+        />
+      ) : (
+        <div className={styles.imagePlaceholder}>No image selected</div>
+      )}
+      {savedImageUrl && !displayPhoto && (
+        <a
+          className="dw-button dw-button--secondary"
+          href={savedImageUrl}
+          rel="noreferrer"
+          target="_blank"
+        >
+          {illustration ? 'Open saved image' : 'Open image'}
+        </a>
+      )}
+    </div>
   )
 }

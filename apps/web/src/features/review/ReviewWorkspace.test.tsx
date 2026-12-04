@@ -409,6 +409,23 @@ test('meaning recall shows the Russian translation with its revealed answer', as
   expect(screen.getByText('дом')).toBeInTheDocument()
 })
 
+test('meaning recall shows a mnemonic only after revealing the answer', async () => {
+  const description = /a black sheep stands apart/i
+  renderWorkspace(
+    makeData([
+      makeWord('word-1', 'the black sheep', {
+        dutchLemma: 'het zwarte schaap',
+        article: 'het',
+      }),
+    ])
+  )
+
+  await start()
+  expect(screen.queryByRole('img', { name: description })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: /Reveal answer/ }))
+  expect(screen.getByRole('img', { name: description })).toBeVisible()
+})
+
 test('wrong answer loads full details and Continue records only Again', async () => {
   renderWorkspace()
   await start()
