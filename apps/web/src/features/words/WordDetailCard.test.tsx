@@ -55,7 +55,7 @@ it('preserves the article already in a cached expression preview', () => {
   ).toBeVisible()
 })
 
-it('shows the mnemonic in word details and keeps the saved image accessible', () => {
+it('shows only the saved image when an expression also has a bundled mnemonic', () => {
   const photo = 'https://images.unsplash.com/sheep.jpg'
   const description = /a black sheep stands apart/i
   const word = buildWordDetail(
@@ -63,12 +63,31 @@ it('shows the mnemonic in word details and keeps the saved image accessible', ()
   )
   const { rerender } = render(<WordDetailCard word={word} />)
 
-  expect(screen.getByRole('img', { name: description })).toBeVisible()
-  expect(
-    screen.getByRole('link', { name: 'Open saved image' })
-  ).toHaveAttribute('href', photo)
+  expect(screen.getByRole('img')).toHaveAttribute(
+    'src',
+    expect.stringContaining(encodeURIComponent(photo))
+  )
+  expect(screen.queryByRole('img', { name: description })).toBeNull()
 
   rerender(<WordDetailCard showSavedImage={false} word={word} />)
   expect(screen.getByRole('img', { name: description })).toBeVisible()
-  expect(screen.queryByRole('link', { name: 'Open saved image' })).toBeNull()
+})
+
+it('shows a saved generated illustration even in review details that hide stock photos', () => {
+  const host = 'https://test.supabase.co'
+  const environment = jest.replaceProperty(process, 'env', {
+    ...process.env,
+    NEXT_PUBLIC_SUPABASE_URL: host,
+  })
+  try {
+    const url = `${host}/storage/v1/object/public/word-illustrations/${'a'.repeat(64)}.png`
+    const word = buildWordDetail(
+      createWordRow({ dutch_lemma: 'het zwarte schaap', image_url: url })
+    )
+    render(<WordDetailCard showSavedImage={false} word={word} />)
+
+    expect(screen.getByRole('img')).toHaveAttribute('src', url)
+  } finally {
+    environment.restore()
+  }
 })

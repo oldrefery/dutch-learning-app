@@ -140,7 +140,7 @@ it.each(['mijn huis', null])(
       message: 'Fresh analysis saved. Learning progress was preserved.',
     })
     expect(read.select.mock.calls).toEqual([
-      ['dutch_lemma, dutch_original, word_id'],
+      ['dutch_lemma, dutch_original, image_url, word_id'],
     ])
     expect(invoke.mock.calls).toEqual([
       ['gemini-handler', { body: { word: 'huis', forceRefresh: true } }],
@@ -173,6 +173,34 @@ it.each(['mijn huis', null])(
     ])
   }
 )
+
+it('preserves the custom illustration when the fresh analysis offers a photo', async () => {
+  const host = 'https://test.supabase.co'
+  const environment = jest.replaceProperty(process, 'env', {
+    ...process.env,
+    NEXT_PUBLIC_SUPABASE_URL: host,
+  })
+  try {
+    const imageUrl = `${host}/storage/v1/object/public/word-illustrations/${'a'.repeat(64)}.png`
+    queueQuery({ ...current, image_url: imageUrl })
+    const write = queueQuery()
+    invoke.mockResolvedValueOnce({
+      data: {
+        ...response,
+        data: {
+          ...response.data,
+          image_url: 'https://images.unsplash.com/house.jpg',
+        },
+      },
+      error: null,
+    })
+
+    expect((await run()).status).toBe('success')
+    expect(write.update.mock.calls[0][0]).toMatchObject({ image_url: imageUrl })
+  } finally {
+    environment.restore()
+  }
+})
 
 it('retries a unique-key conflict without changing the semantic key or progress', async () => {
   queueQuery(current)

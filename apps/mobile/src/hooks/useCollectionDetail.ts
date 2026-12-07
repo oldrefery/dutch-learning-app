@@ -153,13 +153,22 @@ export function useCollectionDetail(collectionId: string) {
   }
 
   const handleImageChange = async (imageUrl: string) => {
-    if (!selectedWord) return
+    if (!selectedWord) return false
     try {
-      await updateWordImage(selectedWord.word_id, imageUrl)
-      setSelectedWord({ ...selectedWord, image_url: imageUrl })
+      if (!(await updateWordImage(selectedWord.word_id, imageUrl))) {
+        ToastService.show('Failed to update image', ToastType.ERROR)
+        return false
+      }
+      setSelectedWord(current =>
+        current?.word_id === selectedWord.word_id
+          ? { ...current, image_url: imageUrl }
+          : current
+      )
       ToastService.show('Image updated', ToastType.SUCCESS)
+      return true
     } catch {
       ToastService.show('Failed to update image', ToastType.ERROR)
+      return false
     }
   }
 

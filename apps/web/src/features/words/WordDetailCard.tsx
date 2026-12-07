@@ -1,5 +1,4 @@
 import { CefrBadge } from '@/features/dictionary/CefrBadge'
-import Image from 'next/image'
 import {
   additionalPreposition,
   findMnemonicIllustration,
@@ -9,8 +8,9 @@ import {
 import { Badge } from '@/components/ui/Badge'
 import { AudioButton } from './AudioButton'
 import { MnemonicImage } from './MnemonicImage'
+import { SavedWordImage } from './SavedWordImage'
 import { getHeadwordArticle } from './dutch-headword'
-import { canRenderWordImage } from './word-detail'
+import { canRenderWordImage, isStoredWordIllustration } from './word-detail'
 import type { WordDetail, WordExample } from './word-detail'
 import styles from './WordDetailCard.module.css'
 
@@ -258,8 +258,17 @@ export function WordDetailCard({
     word.isIrregular ? 'Irregular' : null,
     word.isExpression ? (word.expressionType ?? 'Expression') : null,
   ].filter((value): value is string => Boolean(value))
-  const illustration = findMnemonicIllustration(word)
-  const showImageColumn = showSavedImage || Boolean(illustration)
+  const savedImageUrl =
+    showSavedImage || isStoredWordIllustration(word.imageUrl)
+      ? word.imageUrl
+      : null
+  const activeImageUrl =
+    savedImageUrl && canRenderWordImage(savedImageUrl) ? savedImageUrl : null
+  const illustration = activeImageUrl
+    ? undefined
+    : findMnemonicIllustration(word)
+  const showImageColumn =
+    showSavedImage || Boolean(activeImageUrl || illustration)
 
   return (
     <article className={styles.card}>
@@ -310,7 +319,8 @@ export function WordDetailCard({
           <CardImage
             word={word}
             illustration={illustration}
-            savedImageUrl={showSavedImage ? word.imageUrl : null}
+            activeImageUrl={activeImageUrl}
+            savedImageUrl={savedImageUrl}
           />
         )}
       </header>
@@ -339,38 +349,35 @@ export function WordDetailCard({
 function CardImage({
   word,
   illustration,
+  activeImageUrl,
   savedImageUrl,
 }: {
   word: WordDetail
   illustration: ReturnType<typeof findMnemonicIllustration>
+  activeImageUrl: string | null
   savedImageUrl: string | null
 }) {
-  const displayPhoto =
-    !illustration && savedImageUrl && canRenderWordImage(savedImageUrl)
   return (
     <div className={styles.imageColumn}>
       {illustration ? (
         <MnemonicImage illustration={illustration} size={152} />
-      ) : displayPhoto && savedImageUrl ? (
-        <Image
+      ) : activeImageUrl ? (
+        <SavedWordImage
           alt={`${word.dutchLemma} — ${word.translations.en[0] ?? 'Dutch word'}`}
-          className={styles.image}
-          height={152}
-          loading="eager"
-          src={savedImageUrl}
-          width={152}
+          size={152}
+          url={activeImageUrl}
         />
       ) : (
         <div className={styles.imagePlaceholder}>No image selected</div>
       )}
-      {savedImageUrl && !displayPhoto && (
+      {savedImageUrl && !activeImageUrl && !illustration && (
         <a
           className="dw-button dw-button--secondary"
           href={savedImageUrl}
           rel="noreferrer"
           target="_blank"
         >
-          {illustration ? 'Open saved image' : 'Open image'}
+          Open image
         </a>
       )}
     </div>

@@ -103,11 +103,8 @@ export const getImageSelectorStyles = (colorScheme: 'light' | 'dark') =>
       fontSize: 16,
       fontWeight: '500',
     },
-    imageGrid: {
-      flex: 1,
-      paddingHorizontal: 16,
-    },
     gridContainer: {
+      paddingHorizontal: 16,
       flexDirection: 'row',
       flexWrap: 'wrap',
       justifyContent: 'space-between',

@@ -146,32 +146,48 @@ it('reveals the entire card after an incorrect answer and requires Continue', as
   expect(screen.getByText(SECOND_WORD)).toBeTruthy()
 })
 
-it('reveals the square mnemonic only after showing the answer', async () => {
-  const illustrationDescription =
-    'A black sheep stands apart from a group of white sheep.'
-  const photo = 'https://example.test/sheep.jpg'
-  const sheep = {
-    ...vocabulary[0],
-    dutch_lemma: 'het zwarte schaap',
-    article: 'het' as const,
-    is_expression: true,
-    image_url: photo,
-  }
-  useApplicationStore.setState({ words: [sheep] })
-  const screen = await render(
-    <NativeReviewSession
-      session={{ ...makeSession(REVIEW_MODE.MEANING_RECALL), words: [sheep] }}
-      userId={userId}
-    />
-  )
+it.each([
+  {
+    url: null,
+    label: 'A black sheep stands apart from a group of white sheep.',
+  },
+  {
+    url: `${process.env.EXPO_PUBLIC_SUPABASE_URL}/storage/v1/object/public/word-illustrations/${'a'.repeat(64)}.png`,
+    label: 'Illustration for het zwarte schaap',
+  },
+])(
+  'reveals one square image only after showing the answer ($label)',
+  async ({ url, label }) => {
+    const sheep = {
+      ...vocabulary[0],
+      dutch_lemma: 'het zwarte schaap',
+      article: 'het' as const,
+      is_expression: true,
+      image_url: url,
+    }
+    useApplicationStore.setState({ words: [sheep] })
+    const screen = await render(
+      <NativeReviewSession
+        session={{ ...makeSession(REVIEW_MODE.MEANING_RECALL), words: [sheep] }}
+        userId={userId}
+      />
+    )
 
-  expect(screen.queryByLabelText(illustrationDescription)).toBeNull()
-  await fireEvent.press(screen.getByLabelText('Show Answer'))
-  const illustration = screen.getByLabelText(illustrationDescription)
-  expect(illustration).toHaveProp('resizeMode', 'contain')
-  expect(illustration).toHaveStyle({ width: 200, height: 200 })
-  expect(illustration).not.toHaveProp('source', { uri: photo })
-})
+    expect(screen.queryByLabelText(label)).toBeNull()
+    await fireEvent.press(screen.getByLabelText('Show Answer'))
+    const illustration = screen.getByLabelText(label)
+    expect(illustration).toHaveProp('resizeMode', 'contain')
+    expect(illustration).toHaveStyle({ width: 200, height: 200 })
+    if (url) {
+      expect(illustration).toHaveProp('source', { uri: url })
+      expect(
+        screen.queryByLabelText(
+          'A black sheep stands apart from a group of white sheep.'
+        )
+      ).toBeNull()
+    }
+  }
+)
 
 it('retains the saved photo for vocabulary outside the mnemonic set', async () => {
   const photo = 'https://example.test/chair.jpg'

@@ -11,7 +11,7 @@ export const validateWordImageUrl = (
   if (typeof value !== 'string' || !canRenderWordImage(value)) {
     return {
       value: null,
-      error: 'Choose an image returned by the image search.',
+      error: 'Choose an image from image search or generate an illustration.',
     }
   }
 

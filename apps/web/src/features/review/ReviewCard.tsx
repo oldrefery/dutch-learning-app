@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/Button'
 import { findMnemonicIllustration } from '@woordenaar/domain'
 import { getHeadwordArticle } from '@/features/words/dutch-headword'
 import { MnemonicImage } from '@/features/words/MnemonicImage'
+import { SavedWordImage } from '@/features/words/SavedWordImage'
+import { canRenderWordImage } from '@/features/words/word-detail'
 import type { RecognitionOption, ReviewMode, ReviewWord } from './types'
 import styles from './Review.module.css'
 
@@ -43,7 +45,12 @@ export function ReviewCard({
 }: ReviewCardProps) {
   const prompt = mode === 'dutch-production' ? translation : word.dutchLemma
   const article = getHeadwordArticle(word.dutchLemma, word.article)
-  const illustration = revealed ? findMnemonicIllustration(word) : undefined
+  const activeImageUrl =
+    revealed && word.imageUrl && canRenderWordImage(word.imageUrl)
+      ? word.imageUrl
+      : null
+  const illustration =
+    revealed && !activeImageUrl ? findMnemonicIllustration(word) : undefined
 
   return (
     <>
@@ -154,6 +161,13 @@ export function ReviewCard({
           </div>
         )}
 
+        {activeImageUrl && (
+          <SavedWordImage
+            url={activeImageUrl}
+            alt={word.dutchLemma}
+            className="mx-auto mt-4"
+          />
+        )}
         {illustration && (
           <MnemonicImage illustration={illustration} className="mx-auto mt-4" />
         )}

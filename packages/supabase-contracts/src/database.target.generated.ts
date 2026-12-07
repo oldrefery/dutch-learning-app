@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261201201500_add_vocabulary_practice_metrics.sql.
+// Generated from local migrations through 20261205120000_add_word_illustrations.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string

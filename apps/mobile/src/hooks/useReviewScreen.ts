@@ -202,7 +202,10 @@ export const useReviewScreen = () => {
       try {
         const store = useApplicationStore.getState()
         // Update in database
-        await store.updateWordImage(currentWord.word_id, imageUrl)
+        if (!(await store.updateWordImage(currentWord.word_id, imageUrl))) {
+          ToastService.show('Failed to update image', ToastType.ERROR)
+          return
+        }
         // Update in the current review session
         updateCurrentWordImage(imageUrl)
         ToastService.show('Image updated', ToastType.SUCCESS)

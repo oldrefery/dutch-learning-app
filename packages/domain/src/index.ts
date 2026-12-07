@@ -59,3 +59,4 @@ export * from './dictionary-creation-action'
 export * from './dictionary-creation-adoption'
 
 export * from './word-variant'
+export * from './word-illustration'

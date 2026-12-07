@@ -1,4 +1,7 @@
-import { phraseAudioUrl } from '@woordenaar/domain'
+import {
+  isGeneratedWordIllustrationUrl,
+  phraseAudioUrl,
+} from '@woordenaar/domain'
 import type { Database, Json } from '@woordenaar/supabase-contracts'
 import type {
   DictionaryCardMetadata,
@@ -161,6 +164,7 @@ const toHttpsUrl = (value: string | null) => {
 }
 
 export const canRenderWordImage = (imageUrl: string) => {
+  if (isStoredWordIllustration(imageUrl)) return true
   try {
     const { hostname, protocol } = new URL(imageUrl)
     return (
@@ -170,6 +174,13 @@ export const canRenderWordImage = (imageUrl: string) => {
   } catch {
     return false
   }
+}
+
+export function isStoredWordIllustration(imageUrl: string | null) {
+  return isGeneratedWordIllustrationUrl(
+    imageUrl,
+    process.env.NEXT_PUBLIC_SUPABASE_URL
+  )
 }
 
 type WordDetailRow = EffectiveCard['content'] &
@@ -214,7 +225,9 @@ export const buildWordDetail = (row: WordDetailRow): WordDetail => ({
   conjugation: parseConjugation(row.conjugation),
   usageNotes: parseUsageNotes(row.usage_notes),
   analysisNotes: row.analysis_notes,
-  imageUrl: toHttpsUrl(row.image_url),
+  imageUrl: isStoredWordIllustration(row.image_url)
+    ? row.image_url
+    : toHttpsUrl(row.image_url),
   ttsUrl: toHttpsUrl(row.tts_url) ?? phraseAudioUrl(row.dutch_lemma),
   intervalDays: row.interval_days,
   repetitionCount: row.repetition_count,

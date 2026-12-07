@@ -573,7 +573,6 @@ export function LegacyAddWordScreen({
 
   const handleImageChange = (newImageUrl: string) => {
     updateImageUrl(newImageUrl)
-    closeImageSelector()
   }
 
   // Reset navigation flag when returning to the screen
@@ -812,6 +811,7 @@ export function LegacyAddWordScreen({
           onClose={closeImageSelector}
           onSelect={handleImageChange}
           currentImageUrl={analysisResult.image_url || undefined}
+          dutchLemma={analysisResult.dutch_lemma}
           englishTranslation={analysisResult.translations.en[0] || ''}
           partOfSpeech={analysisResult.part_of_speech || ''}
           examples={analysisResult.examples || undefined}

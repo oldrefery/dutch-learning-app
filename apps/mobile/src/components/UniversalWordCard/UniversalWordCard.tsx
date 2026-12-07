@@ -1,5 +1,6 @@
 import React from 'react'
 import { ScrollView, View } from 'react-native'
+import { isGeneratedWordIllustrationUrl } from '@woordenaar/domain'
 import { ViewThemed } from '@/components/Themed'
 import { styles } from './styles'
 import { getMnemonicIllustration } from './mnemonicIllustrations'
@@ -66,9 +67,15 @@ export function UniversalWordCard({
   // Merge with full config
   const finalConfig = { ...FULL_CONFIG, ...config }
   const finalActions = { ...DEFAULT_ACTIONS, ...actions }
-  const illustration = finalConfig.showImage
-    ? getMnemonicIllustration(word)
-    : undefined
+  const illustration =
+    finalConfig.showImage && !word.image_url
+      ? getMnemonicIllustration(word)
+      : undefined
+  const generated = isGeneratedWordIllustrationUrl(
+    word.image_url,
+    process.env.EXPO_PUBLIC_SUPABASE_URL
+  )
+  const showImageAfterTranslations = Boolean(illustration || generated)
 
   const sectionProps = {
     word,
@@ -79,6 +86,13 @@ export function UniversalWordCard({
     onPlayPronunciation,
     onChangeImage,
   }
+  const imageSection = (
+    <ImageSection
+      {...sectionProps}
+      illustration={illustration}
+      generated={generated}
+    />
+  )
   const content = (
     <ViewThemed
       style={[
@@ -89,18 +103,11 @@ export function UniversalWordCard({
       <View style={{ height: finalConfig.extraHeightAddWord }} />
       <HeaderSection {...sectionProps} />
       <TranslationsSection {...sectionProps} />
-      {illustration && (
-        <ImageSection {...sectionProps} illustration={illustration} />
-      )}
+      {showImageAfterTranslations && imageSection}
       <UsageNotesSection {...sectionProps} />
       <ConjugationSection {...sectionProps} />
       <ExamplesSection {...sectionProps} />
-      {(!illustration || finalConfig.enableImageChange) && (
-        <ImageSection
-          {...sectionProps}
-          title={illustration ? 'Saved image' : undefined}
-        />
-      )}
+      {!showImageAfterTranslations && imageSection}
       <SynonymsAntonymsSection {...sectionProps} />
       <NotesSection {...sectionProps} />
       <ActionsSection word={word} actions={finalActions} />
