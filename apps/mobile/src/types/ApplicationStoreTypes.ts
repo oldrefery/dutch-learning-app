@@ -55,7 +55,7 @@ export interface ApplicationState {
     assessment: ReviewAssessment
   ) => Promise<boolean>
   deleteWord: (wordId: string) => Promise<void>
-  updateWordImage: (wordId: string, imageUrl: string) => Promise<void>
+  updateWordImage: (wordId: string, imageUrl: string) => Promise<boolean>
   moveWordToCollection: (
     wordId: string,
     newCollectionId: string

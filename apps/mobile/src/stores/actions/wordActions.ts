@@ -1,4 +1,5 @@
 import { APPLICATION_STORE_CONSTANTS } from '@/constants/ApplicationStoreConstants'
+import { isGeneratedWordIllustrationUrl } from '@woordenaar/domain'
 import { Sentry } from '@/lib/sentry'
 import { wordService } from '@/lib/supabase'
 import { logError, logInfo } from '@/utils/logger'
@@ -443,11 +444,12 @@ export const createWordActions = (
             context: { reason: USER_NOT_AUTHENTICATED_ERROR },
           }),
         })
-        return
+        return false
       }
 
       // Offline-first: update image in local SQLite
       await wordRepository.updateWordImage(wordId, userId, imageUrl)
+      if (get().currentUserId !== userId) return false
 
       // Update local store
       const currentWords = get().words
@@ -462,6 +464,7 @@ export const createWordActions = (
         }
         set({ words: updatedWords })
       }
+      return true
     } catch (error) {
       logError(
         'Error updating word image',
@@ -475,6 +478,7 @@ export const createWordActions = (
           originalError: error instanceof Error ? error : undefined,
         }),
       })
+      return false
     }
   },
 
@@ -787,7 +791,12 @@ export const createWordActions = (
         antonyms: analysis.antonyms || currentWord.antonyms,
         conjugation: analysis.conjugation ?? currentWord.conjugation,
         preposition: analysis.preposition ?? currentWord.preposition,
-        image_url: analysis.image_url ?? currentWord.image_url,
+        image_url: isGeneratedWordIllustrationUrl(
+          currentWord.image_url,
+          process.env.EXPO_PUBLIC_SUPABASE_URL
+        )
+          ? currentWord.image_url
+          : (analysis.image_url ?? currentWord.image_url),
         tts_url: analysis.tts_url ?? currentWord.tts_url,
         analysis_notes: analysis.analysis_notes ?? currentWord.analysis_notes,
         usage_notes: analysis.usage_notes ?? currentWord.usage_notes ?? null,

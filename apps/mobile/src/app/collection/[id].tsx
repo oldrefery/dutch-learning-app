@@ -210,10 +210,12 @@ export default function CollectionDetailScreen() {
 
       {selectedWord && canUseAiFeatures && (
         <ImageSelector
+          key={selectedWord.word_id}
           visible={showImageSelector}
           onClose={closeImageSelector}
           onSelect={handleImageChange}
           currentImageUrl={selectedWord.image_url || undefined}
+          dutchLemma={selectedWord.dutch_lemma}
           englishTranslation={selectedWord.translations.en[0] || ''}
           partOfSpeech={selectedWord.part_of_speech || ''}
           examples={selectedWord.examples || undefined}

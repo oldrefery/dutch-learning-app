@@ -6,8 +6,9 @@ export interface ImageOption {
 export interface ImageSelectorProps {
   visible: boolean
   onClose: () => void
-  onSelect: (imageUrl: string) => void
+  onSelect: (imageUrl: string) => void | boolean | Promise<void | boolean>
   currentImageUrl?: string
+  dutchLemma: string
   englishTranslation: string
   partOfSpeech: string
   examples?: {

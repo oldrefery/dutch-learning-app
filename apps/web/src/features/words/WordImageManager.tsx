@@ -7,6 +7,7 @@ import {
 } from '@/features/analysis/analysis-client'
 import { buildAnalysisFromWordDetail } from '@/features/analysis/analysis-preview'
 import { ImageOptionGrid } from '@/features/analysis/ImageOptionGrid'
+import { WordIllustrationPicker } from '@/features/analysis/WordIllustrationPicker'
 import { mergeWordImageOptions } from '@/features/analysis/analysis-contract'
 import type { WordImageOption } from '@/features/analysis/analysis-contract'
 import type { WordDetail } from './word-detail'
@@ -25,12 +26,28 @@ export function WordImageManager({
   const [selectedImageUrl, setSelectedImageUrl] = useState(word.imageUrl)
   const [offset, setOffset] = useState(0)
   const [loading, setLoading] = useState(false)
+  const [usingIllustration, setUsingIllustration] = useState(false)
   const [searchError, setSearchError] = useState<string | null>(null)
   const updateImageWithIds = updateWordImage.bind(null, collectionId, word.id)
   const [state, action, pending] = useActionState(
     updateImageWithIds,
     INITIAL_WORD_ACTION_STATE
   )
+
+  const useIllustration = async (imageUrl: string) => {
+    const formData = new FormData()
+    formData.set('imageUrl', imageUrl)
+    if (word.dictionary) {
+      formData.set('contentVersion', String(word.dictionary.contentVersion))
+    }
+    const result = await updateImageWithIds(INITIAL_WORD_ACTION_STATE, formData)
+    if (result.status !== 'success') {
+      throw new Error(
+        result.message ?? 'Could not save the illustration. Try again.'
+      )
+    }
+    setSelectedImageUrl(imageUrl)
+  }
 
   const loadImages = async (loadMore: boolean) => {
     const nextOffset = loadMore ? getNextImageOffset(offset) : 0
@@ -71,6 +88,14 @@ export function WordImageManager({
         </button>
       </div>
 
+      <WordIllustrationPicker
+        disabled={pending}
+        dutchLemma={word.dutchLemma}
+        onUse={useIllustration}
+        onUsingChange={setUsingIllustration}
+        translation={word.translations.en[0] ?? ''}
+      />
+
       {images.length > 0 && (
         <div className="mt-5">
           <ImageOptionGrid
@@ -104,6 +129,7 @@ export function WordImageManager({
                 className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60 dark:bg-emerald-600"
                 disabled={
                   pending ||
+                  usingIllustration ||
                   !selectedImageUrl ||
                   selectedImageUrl === word.imageUrl
                 }

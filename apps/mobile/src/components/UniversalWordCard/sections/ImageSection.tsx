@@ -9,19 +9,19 @@ import { isWordFromDB } from '../types'
 
 // Change the image button component following HIG guidelines
 interface ChangeImageButtonProps {
-  imageUrl: string | null | undefined
+  hasImage: boolean
   onPress: () => void
 }
 
-function ChangeImageButton({ imageUrl, onPress }: ChangeImageButtonProps) {
+function ChangeImageButton({ hasImage, onPress }: ChangeImageButtonProps) {
   return (
     <GlassCapsuleButton
       icon="images"
-      text={imageUrl ? 'Change Image' : 'Add Image'}
+      text={hasImage ? 'Change Image' : 'Add Image'}
       onPress={onPress}
       variant="tinted"
       size="medium"
-      accessibilityLabel={imageUrl ? 'Change image' : 'Add image'}
+      accessibilityLabel={hasImage ? 'Change image' : 'Add image'}
       accessibilityHint="Opens image selector to choose a new image"
     />
   )
@@ -32,19 +32,22 @@ export function ImageSection({
   config,
   onChangeImage,
   illustration,
-  title = 'Visual',
-}: WordSectionProps & { illustration?: WordCardIllustration; title?: string }) {
+  generated = false,
+}: WordSectionProps & {
+  illustration?: WordCardIllustration
+  generated?: boolean
+}) {
   if (!config.showImage) return null
 
   const imageUrl = word.image_url
   const imageSource =
     illustration?.source ?? (imageUrl ? { uri: imageUrl } : null)
   const changeImage =
-    !illustration &&
     config.enableImageChange &&
     !(isWordFromDB(word) && word.dictionary_content_state?.mode === 'follow') &&
     onChangeImage
   if (!imageSource && !changeImage) return null
+  const fitIllustration = Boolean(illustration || generated)
 
   return (
     <ViewThemed
@@ -57,7 +60,7 @@ export function ImageSection({
         ]}
       >
         <TextThemed style={styles.sectionIcon}>🖼️</TextThemed>
-        {title}
+        Visual
       </TextThemed>
 
       <ViewThemed style={styles.imageContainer}>
@@ -65,19 +68,25 @@ export function ImageSection({
           <Image
             source={imageSource}
             style={
-              illustration
+              fitIllustration
                 ? styles.illustration
                 : [styles.wordImage, config.compact && styles.compactWordImage]
             }
-            resizeMode={illustration ? 'contain' : 'cover'}
-            accessible={illustration ? true : undefined}
-            accessibilityLabel={illustration?.description}
+            resizeMode={fitIllustration ? 'contain' : 'cover'}
+            accessible={fitIllustration ? true : undefined}
+            accessibilityLabel={
+              illustration?.description ??
+              (generated ? `Illustration for ${word.dutch_lemma}` : undefined)
+            }
           />
         )}
 
         {changeImage && (
           <NonSwipeableArea>
-            <ChangeImageButton imageUrl={imageUrl} onPress={changeImage} />
+            <ChangeImageButton
+              hasImage={Boolean(imageSource)}
+              onPress={changeImage}
+            />
           </NonSwipeableArea>
         )}
       </ViewThemed>

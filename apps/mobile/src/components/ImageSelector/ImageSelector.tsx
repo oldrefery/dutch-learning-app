@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import {
   TouchableOpacity,
   Modal,
@@ -17,12 +17,14 @@ import { getImageSelectorStyles } from './styles'
 import type { ImageOption, ImageSelectorProps } from './types'
 import { Sentry } from '@/lib/sentry'
 import { useNormalizedColorScheme } from '@/hooks/useNormalizedColorScheme'
+import { WordIllustrationPicker } from './WordIllustrationPicker'
 
 export default function ImageSelector({
   visible,
   onClose,
   onSelect,
   currentImageUrl,
+  dutchLemma,
   englishTranslation,
   partOfSpeech,
   examples,
@@ -30,6 +32,9 @@ export default function ImageSelector({
   const [images, setImages] = useState<ImageOption[]>([])
   const [loading, setLoading] = useState(visible)
   const [loadingMore, setLoadingMore] = useState(false)
+  const [usingIllustration, setUsingIllustration] = useState(false)
+  const [selectingImage, setSelectingImage] = useState(false)
+  const selectionInProgress = useRef(false)
   const [error, setError] = useState<string | null>(null)
   const [offset, setOffset] = useState(0)
   const [searchQuery, setSearchQuery] = useState(englishTranslation)
@@ -164,9 +169,22 @@ export default function ImageSelector({
     }
   }, [searchQuery, partOfSpeech, examples, offset])
 
-  const handleImageSelect = (imageUrl: string) => {
-    onSelect(imageUrl)
-    onClose()
+  const handleImageSelect = async (imageUrl: string) => {
+    if (selectionInProgress.current) return false
+    selectionInProgress.current = true
+    setSelectingImage(true)
+    try {
+      if ((await onSelect(imageUrl)) === false) return false
+      onClose()
+      return true
+    } finally {
+      selectionInProgress.current = false
+      setSelectingImage(false)
+    }
+  }
+
+  const handleClose = () => {
+    if (!selectionInProgress.current) onClose()
   }
 
   const renderLoadingState = () => (
@@ -188,7 +206,7 @@ export default function ImageSelector({
   )
 
   const renderImageGrid = () => (
-    <ScrollView style={styles.imageGrid} showsVerticalScrollIndicator={false}>
+    <>
       <ViewThemed style={styles.gridContainer}>
         {images.map((image, index) => (
           <TouchableOpacity
@@ -199,7 +217,8 @@ export default function ImageSelector({
             ]}
             accessibilityRole="button"
             accessibilityLabel={image.alt}
-            onPress={() => handleImageSelect(image.url)}
+            disabled={usingIllustration || selectingImage}
+            onPress={() => void handleImageSelect(image.url)}
           >
             <Image source={{ uri: image.url }} style={styles.optionImage} />
             {currentImageUrl === image.url && (
@@ -237,7 +256,7 @@ export default function ImageSelector({
           </TouchableOpacity>
         </ViewThemed>
       )}
-    </ScrollView>
+    </>
   )
 
   const renderContent = () => {
@@ -257,11 +276,16 @@ export default function ImageSelector({
       visible={visible}
       animationType="slide"
       presentationStyle="pageSheet"
+      onRequestClose={handleClose}
     >
       <ViewThemed style={styles.container}>
         <ViewThemed style={styles.header}>
           <TextThemed style={styles.title}>Choose Image</TextThemed>
-          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+          <TouchableOpacity
+            disabled={selectingImage}
+            onPress={handleClose}
+            style={styles.closeButton}
+          >
             <Ionicons
               name="close"
               size={24}
@@ -274,52 +298,70 @@ export default function ImageSelector({
           </TouchableOpacity>
         </ViewThemed>
 
-        <TextThemed style={styles.subtitle}>
-          Select a better image for &quot;{englishTranslation}&quot;
-        </TextThemed>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <TextThemed style={styles.subtitle}>
+            Select a better image for &quot;{englishTranslation}&quot;
+          </TextThemed>
 
-        <ViewThemed style={styles.searchContainer}>
-          <TextInput
-            style={[
-              styles.searchInput,
-              {
-                color:
-                  colorScheme === 'dark' ? Colors.dark.text : Colors.light.text,
-                backgroundColor:
-                  colorScheme === 'dark'
-                    ? Colors.dark.backgroundSecondary
-                    : Colors.light.backgroundSecondary,
-                borderColor:
-                  colorScheme === 'dark'
-                    ? Colors.dark.border
-                    : Colors.light.border,
-              },
-            ]}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Change search query..."
-            placeholderTextColor={
-              colorScheme === 'dark'
-                ? Colors.dark.textSecondary
-                : Colors.light.textSecondary
-            }
-            returnKeyType="search"
-            onSubmitEditing={loadImages}
-          />
-          <TouchableOpacity
-            style={styles.searchButton}
-            onPress={loadImages}
-            disabled={loading}
-          >
-            <Ionicons
-              name="search"
-              size={20}
-              color={Colors.background.primary}
+          {visible && (
+            <WordIllustrationPicker
+              key={JSON.stringify([dutchLemma, englishTranslation])}
+              disabled={selectingImage}
+              dutchLemma={dutchLemma}
+              translation={englishTranslation}
+              onUse={handleImageSelect}
+              onUsingChange={setUsingIllustration}
             />
-          </TouchableOpacity>
-        </ViewThemed>
+          )}
 
-        {renderContent()}
+          <ViewThemed style={styles.searchContainer}>
+            <TextInput
+              style={[
+                styles.searchInput,
+                {
+                  color:
+                    colorScheme === 'dark'
+                      ? Colors.dark.text
+                      : Colors.light.text,
+                  backgroundColor:
+                    colorScheme === 'dark'
+                      ? Colors.dark.backgroundSecondary
+                      : Colors.light.backgroundSecondary,
+                  borderColor:
+                    colorScheme === 'dark'
+                      ? Colors.dark.border
+                      : Colors.light.border,
+                },
+              ]}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Change search query..."
+              placeholderTextColor={
+                colorScheme === 'dark'
+                  ? Colors.dark.textSecondary
+                  : Colors.light.textSecondary
+              }
+              returnKeyType="search"
+              onSubmitEditing={loadImages}
+            />
+            <TouchableOpacity
+              style={styles.searchButton}
+              onPress={loadImages}
+              disabled={loading}
+            >
+              <Ionicons
+                name="search"
+                size={20}
+                color={Colors.background.primary}
+              />
+            </TouchableOpacity>
+          </ViewThemed>
+
+          {renderContent()}
+        </ScrollView>
       </ViewThemed>
     </Modal>
   )

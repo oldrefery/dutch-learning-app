@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
-export type EdgeFunctionCapability = 'gemini-analysis' | 'image-search'
+export type EdgeFunctionCapability =
+  'gemini-analysis' | 'image-search' | 'word-illustration'
 
 interface QuotaRecord {
   allowed: boolean

@@ -426,6 +426,33 @@ test('meaning recall shows a mnemonic only after revealing the answer', async ()
   expect(screen.getByRole('img', { name: description })).toBeVisible()
 })
 
+test('meaning recall reveals only the chosen illustration for an expression', async () => {
+  const host = 'https://test.supabase.co'
+  const environment = jest.replaceProperty(process, 'env', {
+    ...process.env,
+    NEXT_PUBLIC_SUPABASE_URL: host,
+  })
+  try {
+    const imageUrl = `${host}/storage/v1/object/public/word-illustrations/${'a'.repeat(64)}.png`
+    renderWorkspace(
+      makeData([
+        makeWord('word-1', 'the black sheep', {
+          dutchLemma: 'het zwarte schaap',
+          article: 'het',
+          imageUrl,
+        }),
+      ])
+    )
+
+    await start()
+    expect(screen.queryByRole('img')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Reveal answer/ }))
+    expect(screen.getByRole('img')).toHaveAttribute('src', imageUrl)
+  } finally {
+    environment.restore()
+  }
+})
+
 test('wrong answer loads full details and Continue records only Again', async () => {
   renderWorkspace()
   await start()

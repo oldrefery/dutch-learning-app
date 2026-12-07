@@ -11,7 +11,11 @@ jest.mock('@/lib/supabase', () => ({
 }))
 
 const invoke = jest.mocked(supabase.functions.invoke)
-const callbacks = { onClose: jest.fn(), onSelect: jest.fn() }
+const callbacks = {
+  onClose: jest.fn(),
+  onSelect: jest.fn(),
+  dutchLemma: 'huis',
+}
 const imageResult = (alt: string) => ({
   data: { images: [{ url: `https://example.com/${alt}.jpg`, alt }] },
   error: null,
@@ -120,5 +124,48 @@ describe('ImageSelector requests', () => {
         body: expect.objectContaining({ englishTranslation: 'canal house' }),
       })
     )
+  })
+
+  it('previews a generated illustration and replaces the photo only on approval', async () => {
+    const draft = {
+      preview: 'data:image/png;base64,abc',
+      proof: 'proof',
+      expiresAt: 123,
+    }
+    const objectName = `${'a'.repeat(64)}.png`
+    const imageUrl = `${process.env.EXPO_PUBLIC_SUPABASE_URL}/storage/v1/object/public/word-illustrations/${objectName}`
+    invoke
+      .mockResolvedValueOnce(imageResult('sheep'))
+      .mockResolvedValueOnce({ data: draft, error: null })
+      .mockResolvedValueOnce({ data: { objectName }, error: null })
+    const { getByLabelText, getByRole } = await render(
+      <ImageSelector
+        {...callbacks}
+        currentImageUrl="https://example.com/sheep.jpg"
+        dutchLemma="het zwarte schaap"
+        englishTranslation="the black sheep"
+        partOfSpeech="expression"
+        visible
+      />
+    )
+
+    await fireEvent.press(
+      getByRole('button', { name: 'Generate illustration' })
+    )
+    expect(getByLabelText('Generated illustration preview')).toHaveProp(
+      'source',
+      { uri: draft.preview }
+    )
+    expect(getByRole('button', { name: 'sheep' })).toBeTruthy()
+    expect(callbacks.onSelect).not.toHaveBeenCalled()
+
+    await fireEvent.press(getByRole('button', { name: 'Use illustration' }))
+    expect(invoke).toHaveBeenLastCalledWith(
+      'word-illustration',
+      expect.objectContaining({
+        body: { action: 'use', ...draft },
+      })
+    )
+    expect(callbacks.onSelect).toHaveBeenCalledWith(imageUrl)
   })
 })

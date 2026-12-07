@@ -30,7 +30,7 @@ import {
   buildWordAnalysisUpdate,
 } from '@/features/analysis/word-persistence'
 import type { WordActionState } from './form-state'
-import { isUuid } from './word-detail'
+import { isStoredWordIllustration, isUuid } from './word-detail'
 import { validateWordImageUrl } from './word-image'
 import { hasDeleteConfirmation } from './word-mutations'
 
@@ -238,7 +238,7 @@ export async function reanalyzeWord(
   const supabase = await createClient()
   const { data: currentWord, error: wordError } = await supabase
     .from('words')
-    .select('dutch_lemma, dutch_original, word_id')
+    .select('dutch_lemma, dutch_original, image_url, word_id')
     .eq('word_id', wordId)
     .eq('collection_id', collectionId)
     .eq('user_id', auth.userId)
@@ -299,9 +299,15 @@ export async function reanalyzeWord(
     }
   }
 
+  const imageOverride = contentState?.overrides.image_url
+  const currentImage =
+    imageOverride?.op === 'set' ? imageOverride.value : currentWord.image_url
   const analysisWithOriginal = {
     ...analysis,
     dutchOriginal: currentWord.dutch_original ?? currentWord.dutch_lemma,
+    imageUrl: isStoredWordIllustration(currentImage)
+      ? currentImage
+      : analysis.imageUrl,
   }
   if (contentState) {
     const parsed = parseDictionaryContent({

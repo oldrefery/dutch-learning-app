@@ -46,6 +46,7 @@ import { buildAnalysisPreview } from './analysis-preview'
 import type { DuplicateWordResult } from './form-state'
 import { INITIAL_ADD_WORD_ACTION_STATE } from './form-state'
 import { ImageOptionGrid } from './ImageOptionGrid'
+import { WordIllustrationPicker } from './WordIllustrationPicker'
 import styles from './AddWordWorkflow.module.css'
 import { PublishedMeaningAddWord } from './PublishedMeaningAddWord'
 
@@ -97,6 +98,8 @@ const ImageOptions = ({
   analysis,
   images,
   loading,
+  saving,
+  onUsingIllustration,
   onLoad,
   onLoadMore,
   onSelect,
@@ -104,10 +107,13 @@ const ImageOptions = ({
   analysis: WordAnalysis
   images: WordImageOption[]
   loading: boolean
+  saving: boolean
+  onUsingIllustration: (using: boolean) => void
   onLoad: () => void
   onLoadMore: () => void
   onSelect: (url: string) => void
 }) => {
+  const [usingIllustration, setUsingIllustration] = useState(false)
   return (
     <section className={styles.imagePanel}>
       <div className={styles.panelHeader}>
@@ -119,7 +125,7 @@ const ImageOptions = ({
           </p>
         </div>
         <Button
-          disabled={loading}
+          disabled={loading || usingIllustration}
           onClick={onLoad}
           type="button"
           variant="secondary"
@@ -128,18 +134,29 @@ const ImageOptions = ({
         </Button>
       </div>
 
+      <WordIllustrationPicker
+        disabled={saving}
+        dutchLemma={analysis.dutchLemma}
+        onUse={onSelect}
+        onUsingChange={using => {
+          setUsingIllustration(using)
+          onUsingIllustration(using)
+        }}
+        translation={analysis.translations.en[0] ?? ''}
+      />
+
       {images.length > 0 && (
         <>
-          <div className="mt-5">
+          <fieldset className="mt-5" disabled={usingIllustration}>
             <ImageOptionGrid
               currentImageUrl={analysis.imageUrl}
               images={images}
               onSelect={onSelect}
             />
-          </div>
+          </fieldset>
           <Button
             className="mt-4"
-            disabled={loading}
+            disabled={loading || usingIllustration}
             onClick={onLoadMore}
             type="button"
             variant="secondary"
@@ -205,6 +222,7 @@ function AnalyzeWordWorkflow({
   const [choices, setChoices] = useState<WordVariantChoice[]>([])
   const [selectedVariant, setSelectedVariant] = useState<WordVariant>()
   const [analysis, setAnalysis] = useState<WordAnalysis | null>(null)
+  const [usingIllustration, setUsingIllustration] = useState(false)
   const [metadata, setMetadata] = useState<AnalysisMetadata | null>(null)
   const [duplicate, setDuplicate] = useState<DuplicateWordResult | null>(null)
   const [analysisError, setAnalysisError] = useState<string | null>(null)
@@ -589,9 +607,15 @@ function AnalyzeWordWorkflow({
           </div>
 
           <ImageOptions
+            key={JSON.stringify([
+              analysis.dutchLemma,
+              analysis.translations.en[0],
+            ])}
             analysis={analysis}
             images={images}
             loading={isLoadingImages}
+            saving={isSaving}
+            onUsingIllustration={setUsingIllustration}
             onLoad={() => void loadImages(false)}
             onLoadMore={() => void loadImages(true)}
             onSelect={url =>
@@ -632,7 +656,10 @@ function AnalyzeWordWorkflow({
               </select>
               <Button
                 disabled={
-                  isSaving || !selectedCollectionId || Boolean(duplicate)
+                  isSaving ||
+                  usingIllustration ||
+                  !selectedCollectionId ||
+                  Boolean(duplicate)
                 }
                 type="submit"
               >

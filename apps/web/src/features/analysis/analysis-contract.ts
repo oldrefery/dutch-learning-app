@@ -1,4 +1,7 @@
-import { exactPhraseInput } from '@woordenaar/domain'
+import {
+  exactPhraseInput,
+  isGeneratedWordIllustrationUrl,
+} from '@woordenaar/domain'
 import type { Json } from '@woordenaar/supabase-contracts'
 import {
   parseAnalysisCefrEstimate,
@@ -276,7 +279,14 @@ export const parseWordAnalysis = (value: unknown): WordAnalysis => {
     translations,
     examples: parseExamples(value.examples),
     ttsUrl: toHttpsUrl(value.tts_url),
-    imageUrl: toHttpsUrl(value.image_url),
+    imageUrl:
+      typeof value.image_url === 'string' &&
+      isGeneratedWordIllustrationUrl(
+        value.image_url,
+        process.env.NEXT_PUBLIC_SUPABASE_URL
+      )
+        ? value.image_url
+        : toHttpsUrl(value.image_url),
     synonyms: toStringArray(value.synonyms),
     antonyms: toStringArray(value.antonyms),
     plural: toText(value.plural, 120),

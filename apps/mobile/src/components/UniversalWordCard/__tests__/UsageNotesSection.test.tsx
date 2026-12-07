@@ -100,7 +100,7 @@ it('hides the section for legacy words without usage notes', async () => {
   expect(result.queryByTestId('usage-nuance-section')).toBeNull()
 })
 
-it('shows a mnemonic in the analysis preview and keeps the selected photo editable', async () => {
+it('shows only the active image in the analysis preview and lets the user change it', async () => {
   const photo = 'https://example.test/house.jpg'
   const onChangeImage = jest.fn()
   const result = await render(
@@ -111,15 +111,25 @@ it('shows a mnemonic in the analysis preview and keeps the selected photo editab
     />
   )
 
-  expect(result.getByLabelText(/a brick house/i)).toHaveProp(
-    'resizeMode',
-    'contain'
-  )
+  expect(result.queryByLabelText(/a brick house/i)).toBeNull()
   expect(
     result.container.queryAll(node => node.props.source?.uri === photo)
   ).toHaveLength(1)
   await fireEvent.press(result.getByLabelText('Change image'))
   expect(onChangeImage).toHaveBeenCalledTimes(1)
+
+  await result.rerender(
+    <UniversalWordCard
+      word={createMockWord({ image_url: null })}
+      config={WordCardPresets.analysis.config}
+      onChangeImage={onChangeImage}
+    />
+  )
+  expect(result.getByLabelText(/a brick house/i)).toHaveProp(
+    'resizeMode',
+    'contain'
+  )
+  expect(result.getByLabelText('Change image')).toBeTruthy()
 })
 
 it('renders a long summary and no contrast cards', async () => {
