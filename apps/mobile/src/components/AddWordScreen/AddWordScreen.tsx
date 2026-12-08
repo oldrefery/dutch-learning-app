@@ -275,7 +275,9 @@ export function LegacyAddWordScreen({
   const queuedBatchWord = useBatchCaptureStore(state =>
     state.items.some(item => item.id === batchItemId) ? initialWord : undefined
   )
-  const [inputWord, setInputWord] = useState(queuedBatchWord ?? '')
+  const [inputWord, setInputWord] = useState(
+    queuedBatchWord ?? (!batchItemId ? initialWord : '') ?? ''
+  )
   const [inputBatchId, setInputBatchId] = useState(batchItemId)
 
   if (inputBatchId !== batchItemId) {

@@ -96,3 +96,41 @@ test('reports paired practice counts from browser storage with a stable installa
     else process.env.NEXT_PUBLIC_VOCABULARY_METRICS_ENABLED = flag
   }
 })
+
+test('offers topics for an empty library, then restores feedback without recording a pilot attempt', async () => {
+  const { preparePrepositionMaterial, prepositionSessionKey } =
+    await import('@woordenaar/domain')
+  const userId = 'practice-topics'
+  const material = preparePrepositionMaterial([])
+  const exercise = (
+    <VocabularyPractice
+      userId={userId}
+      questions={{ articles: [], prepositions: [] }}
+      material={material}
+    />
+  )
+  const open = () =>
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Practise prepositions' })
+    )
+  const first = render(exercise)
+  open()
+  fireEvent.click(await screen.findByRole('button', { name: 'Travel' }))
+  const op = await screen.findByRole('button', { name: 'op' })
+  expect(screen.queryByText(/Wachten takes op/)).toBeNull()
+  fireEvent.click(op)
+  expect(await screen.findByText(/Wachten takes op/)).toBeVisible()
+  first.unmount()
+  render(exercise)
+  open()
+  expect(
+    await screen.findByRole('button', { name: 'Next question' })
+  ).toBeVisible()
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Correct. Ik wacht op de bus.'
+  )
+  expect(
+    localStorage.getItem('woordenaar:vocabulary-practice:' + userId)
+  ).toBeNull()
+  localStorage.removeItem(prepositionSessionKey(userId))
+})

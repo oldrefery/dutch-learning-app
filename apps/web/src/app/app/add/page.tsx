@@ -3,7 +3,14 @@ import { listOwnedCollectionOptions } from '@/features/analysis/repository'
 import { isDictionaryFollowingEnabled } from '@/features/dictionary/repository'
 import { requireAuthContext } from '@/lib/auth/session'
 
-export default async function AddWordPage() {
+export default async function AddWordPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ word?: string }>
+}) {
+  const input = (await searchParams)?.word
+  const initialWord =
+    typeof input === 'string' ? input.trim().slice(0, 200) : ''
   const auth = await requireAuthContext()
   const followingEnabled = isDictionaryFollowingEnabled()
   const collections = await listOwnedCollectionOptions(auth.userId)
@@ -25,6 +32,7 @@ export default async function AddWordPage() {
           <AddWordWorkflow
             key={`${auth.userId}:following`}
             followingEnabled
+            initialWord={initialWord}
             collections={collections}
             initialCollectionId={collections[0]?.id ?? ''}
             useStoredCollectionPreference
@@ -42,6 +50,7 @@ export default async function AddWordPage() {
           </div>
         ) : (
           <AddWordWorkflow
+            initialWord={initialWord}
             collections={collections}
             canAnalyze
             followingEnabled={followingEnabled}

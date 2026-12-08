@@ -14,15 +14,17 @@ import { lookupPublishedMeanings } from './dictionary-meaning-lookup'
 import { DictionaryCreationPanel } from '@/features/dictionary/DictionaryCreationPanel'
 
 export function PublishedMeaningAddWord({
+  initialWord = '',
   ownerId,
   collections,
   followingEnabled,
 }: {
+  initialWord?: string
   ownerId: string
   collections: CollectionOption[]
   followingEnabled: boolean
 }) {
-  const [input, setInput] = useState('')
+  const [input, setInput] = useState(initialWord)
   const [document, setDocument] = useState<DictionaryCollectionExportV2>()
   const [owned, setOwned] = useState<DuplicateWordResult | null>(null)
   const [targetId, setTargetId] = useState(collections[0]?.id ?? '')

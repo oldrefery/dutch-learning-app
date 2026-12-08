@@ -213,7 +213,13 @@ it('keeps the legacy access restriction when following is OFF', async () => {
 
 it('opens retained shared sessions on the global add route for a read-only owner even with no local target collection', async () => {
   jest.mocked(listOwnedCollectionOptions).mockResolvedValue([])
-  render(await GlobalAddWordPage())
+  render(
+    await GlobalAddWordPage({
+      searchParams: Promise.resolve({ word: 'wachten op' }),
+    })
+  )
+  expect(screen.getByLabelText(INPUT)).toHaveValue('wachten op')
+  expect(lookupPublishedMeanings).not.toHaveBeenCalled()
   expect(screen.getByText('Shared vocabulary')).toBeInTheDocument()
   expect(screen.getByText(RETAINED)).toBeInTheDocument()
   expect(DictionaryFollowingTransferPanel).toHaveBeenLastCalledWith(
@@ -267,7 +273,7 @@ it('offers Analyze and Add a list to full-access users, previews the published w
   jest
     .mocked(saveWordToCollection)
     .mockResolvedValue({ success: true, wordId: TRANSFER_OTHER })
-  render(await GlobalAddWordPage())
+  render(await GlobalAddWordPage({}))
   expect(screen.getByRole('link', { name: 'Add a list' })).toHaveAttribute(
     'href',
     '/app/batch-capture'

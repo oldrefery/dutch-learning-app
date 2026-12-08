@@ -172,6 +172,7 @@ const ImageOptions = ({
 interface AddWordWorkflowProps {
   collections: CollectionOption[]
   initialCollectionId: string
+  initialWord?: string
   useStoredCollectionPreference?: boolean
   userId: string
   canAnalyze?: boolean
@@ -180,8 +181,18 @@ interface AddWordWorkflowProps {
 
 export function AddWordWorkflow(props: AddWordWorkflowProps) {
   if (props.followingEnabled && !props.canAnalyze)
-    return <FollowingAddWordWorkflow key={props.userId} {...props} />
-  return <AnalyzeWordWorkflow key={props.userId} {...props} />
+    return (
+      <FollowingAddWordWorkflow
+        key={props.userId + ':' + (props.initialWord ?? '')}
+        {...props}
+      />
+    )
+  return (
+    <AnalyzeWordWorkflow
+      key={props.userId + ':' + (props.initialWord ?? '')}
+      {...props}
+    />
+  )
 }
 
 function FollowingAddWordWorkflow(props: AddWordWorkflowProps) {
@@ -200,6 +211,7 @@ function FollowingAddWordWorkflow(props: AddWordWorkflowProps) {
   )
   return (
     <PublishedMeaningAddWord
+      initialWord={props.initialWord}
       ownerId={props.userId}
       collections={collections}
       followingEnabled
@@ -208,6 +220,7 @@ function FollowingAddWordWorkflow(props: AddWordWorkflowProps) {
 }
 
 function AnalyzeWordWorkflow({
+  initialWord = '',
   collections,
   initialCollectionId,
   useStoredCollectionPreference = false,
@@ -218,7 +231,7 @@ function AnalyzeWordWorkflow({
   const [showDictionaryTools, setShowDictionaryTools] = useState(false)
   const [published, setPublished] =
     useState<DictionaryCollectionExportV2 | null>(null)
-  const [inputWord, setInputWord] = useState('')
+  const [inputWord, setInputWord] = useState(initialWord)
   const [choices, setChoices] = useState<WordVariantChoice[]>([])
   const [selectedVariant, setSelectedVariant] = useState<WordVariant>()
   const [analysis, setAnalysis] = useState<WordAnalysis | null>(null)

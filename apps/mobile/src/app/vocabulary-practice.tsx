@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   buildVocabularyPracticeQuestions,
+  preparePrepositionMaterial,
+  isLegacyPracticePilot,
   recordVocabularyPracticeAttempt,
   selectVocabularyPracticeDeck,
   summarizeVocabularyPractice,
@@ -10,6 +12,9 @@ import {
   type VocabularyPracticeQuestion,
 } from '@woordenaar/domain'
 import { useMemo, useRef, useState } from 'react'
+import { PrepositionPractice } from '@/components/ReviewFlow/PrepositionPractice'
+import { APPLICATION_STORE_CONSTANTS } from '@/constants/ApplicationStoreConstants'
+import { isDictionaryFollowingEnabled } from '@/constants/dictionaryContent'
 import { ScrollView } from 'react-native'
 import { Stack } from 'expo-router'
 import { TextThemed, ViewThemed } from '@/components/Themed'
@@ -44,6 +49,13 @@ export default function VocabularyPracticeScreen() {
 
 function Practice({ userId }: { userId: string }) {
   const words = useApplicationStore(state => state.words)
+  const pilot = isLegacyPracticePilot(process.env.EXPO_PUBLIC_SUPABASE_URL)
+  const access = useApplicationStore(state => state.userAccessLevel)
+  const wordError = useApplicationStore(
+    state =>
+      state.error?.message ===
+      APPLICATION_STORE_CONSTANTS.ERROR_MESSAGES.WORDS_FETCH_FAILED
+  )
   const wordsLoading = useApplicationStore(state => state.wordsLoading)
   const [kind, setKind] = useState<VocabularyPracticeKind | null>(null)
   const [history, setHistory] = useState<VocabularyPracticeHistory>({})
@@ -60,9 +72,18 @@ function Practice({ userId }: { userId: string }) {
     const owned = words.filter(word => word.user_id === userId)
     return {
       articles: buildVocabularyPracticeQuestions(owned, 'articles'),
-      prepositions: buildVocabularyPracticeQuestions(owned, 'prepositions'),
+      prepositions: pilot
+        ? buildVocabularyPracticeQuestions(owned, 'prepositions')
+        : [],
     }
-  }, [words, userId])
+  }, [words, userId, pilot])
+  const material = useMemo(
+    () =>
+      kind === 'prepositions' && !pilot
+        ? preparePrepositionMaterial(words.filter(w => w.user_id === userId))
+        : null,
+    [kind, pilot, userId, words]
+  )
 
   const start = async (selected: VocabularyPracticeKind) => {
     setLoading(true)
@@ -110,6 +131,39 @@ function Practice({ userId }: { userId: string }) {
       .catch(() => setStorageError(true))
   }
 
+  if (material) {
+    if (wordsLoading || wordError)
+      return (
+        <ScrollView
+          contentInsetAdjustmentBehavior="automatic"
+          contentContainerStyle={styles.scroll}
+        >
+          <TextThemed>
+            {wordsLoading
+              ? 'Loading your expressions…'
+              : 'Your expressions could not be loaded.'}
+          </TextThemed>
+          {!wordsLoading && (
+            <ReviewFlowButton
+              label="Retry"
+              onPress={() => {
+                const store = useApplicationStore.getState()
+                store.clearError()
+                void store.fetchWords()
+              }}
+            />
+          )}
+        </ScrollView>
+      )
+    return (
+      <PrepositionPractice
+        userId={userId}
+        material={material}
+        canAdd={access === 'full_access' || isDictionaryFollowingEnabled()}
+        onBack={() => setKind(null)}
+      />
+    )
+  }
   if (!kind)
     return (
       <ScrollView
@@ -127,7 +181,9 @@ function Practice({ userId }: { userId: string }) {
         <ReviewFlowButton
           label="Practise prepositions"
           disabled={loading || wordsLoading}
-          onPress={() => void start('prepositions')}
+          onPress={() =>
+            pilot ? void start('prepositions') : setKind('prepositions')
+          }
         />
       </ScrollView>
     )

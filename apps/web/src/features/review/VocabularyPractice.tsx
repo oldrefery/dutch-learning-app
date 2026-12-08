@@ -5,11 +5,13 @@ import {
   selectVocabularyPracticeDeck,
   summarizeVocabularyPractice,
   toLocalDateKey,
+  type PrepositionMaterial,
   type VocabularyPracticeHistory,
   type VocabularyPracticeKind,
   type VocabularyPracticeQuestion,
 } from '@woordenaar/domain'
 import { useEffect, useState } from 'react'
+import { PrepositionPractice } from './PrepositionPractice'
 import { Button } from '@/components/ui/Button'
 import { ReviewContent } from './ReviewContent'
 import { syncVocabularyPracticeMetrics } from './vocabularyPracticeMetrics'
@@ -17,8 +19,12 @@ import { syncVocabularyPracticeMetrics } from './vocabularyPracticeMetrics'
 export function VocabularyPractice({
   userId,
   questions,
+  material,
+  canAdd = false,
 }: {
   userId: string
+  material?: PrepositionMaterial
+  canAdd?: boolean
   questions: Record<VocabularyPracticeKind, VocabularyPracticeQuestion[]>
 }) {
   const [kind, setKind] = useState<VocabularyPracticeKind | null>(null)
@@ -80,6 +86,16 @@ export function VocabularyPractice({
     }
   }
 
+  if (kind === 'prepositions' && material)
+    return (
+      <PrepositionPractice
+        userId={userId}
+        material={material}
+        canAdd={canAdd}
+        onBack={() => setKind(null)}
+      />
+    )
+
   if (!kind)
     return (
       <div className="dw-surface mt-4 grid gap-3 p-5">
@@ -87,7 +103,12 @@ export function VocabularyPractice({
         <Button type="button" onClick={() => start('articles')}>
           Practise de and het
         </Button>
-        <Button type="button" onClick={() => start('prepositions')}>
+        <Button
+          type="button"
+          onClick={() =>
+            material ? setKind('prepositions') : start('prepositions')
+          }
+        >
           Practise prepositions
         </Button>
       </div>
