@@ -5,6 +5,7 @@ import { useApplicationStore } from '@/stores/useApplicationStore'
 import { syncManager, type SyncResult } from '@/services/syncManager'
 import { subscribeToNetworkChanges } from '@/utils/network'
 import { initializeDatabase } from '@/db/initDB'
+import { flushPractice } from '@/services/prepositionExchange'
 import { syncVocabularyPracticeMetrics } from '@/services/vocabularyPracticeMetrics'
 
 export interface UseSyncManagerOptions {
@@ -77,6 +78,7 @@ export function useSyncManager(options: UseSyncManagerOptions = {}) {
       return
     }
 
+    void flushPractice(currentUserId)
     void syncVocabularyPracticeMetrics(currentUserId)
     setIsSyncing(true)
     try {

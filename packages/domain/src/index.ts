@@ -29,6 +29,7 @@ export {
   type PrepositionPracticeState,
 } from './preposition-progress'
 export * from './preposition-session'
+export * from './preposition-sync'
 export * from './review-flow.types'
 export * from './review-flow'
 export * from './review-flow-assessment'

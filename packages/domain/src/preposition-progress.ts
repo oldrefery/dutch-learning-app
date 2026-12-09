@@ -5,19 +5,22 @@ import type {
   VocabularyPracticeWord,
 } from './vocabulary-practice'
 
-interface Attempt {
+type Attempt = {
+  opened?: string
+  id?: string
   day: string
   correct: boolean
   material: 'personal' | 'theme'
   method: 'choice' | 'typed' | 'hint'
 }
-interface GoalHistory {
+type GoalHistory = {
   seen: string[]
   first?: Attempt
   latestDay?: string
   transfer?: Attempt
 }
 interface OpenQuestion {
+  opened?: string
   id: string
   question: PrepositionQuestion
   hinted: boolean
@@ -56,7 +59,8 @@ export function calendarDay(day: string) {
 export function openPrepositionQuestion(
   state: PrepositionPracticeState,
   question: PrepositionQuestion,
-  attemptId: string
+  attemptId: string,
+  opened?: string
 ): PrepositionPracticeState {
   if (!attemptId.trim()) throw new Error('Missing attempt ID')
   if (
@@ -78,7 +82,12 @@ export function openPrepositionQuestion(
   return {
     ...state,
     goals: { ...state.goals, [question.goalId]: { ...previous, seen } },
-    active: { id: attemptId, question, hinted: false },
+    active: {
+      id: attemptId,
+      question,
+      hinted: false,
+      ...(opened ? { opened } : {}),
+    },
   }
 }
 export function showPrepositionHint(
@@ -114,6 +123,7 @@ export function submitPrepositionAnswer(
     return state
   calendarDay(day)
   const attempt: Attempt = {
+    ...(active.opened ? { opened: active.opened, id: attemptId } : {}),
     day,
     material: question.source === 'theme' ? 'theme' : 'personal',
     correct: value === question.answer,

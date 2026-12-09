@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   buildVocabularyPracticeQuestions,
   preparePrepositionMaterial,
-  isLegacyPracticePilot,
+  prepositionDelivery,
   recordVocabularyPracticeAttempt,
   selectVocabularyPracticeDeck,
   summarizeVocabularyPractice,
@@ -49,7 +49,11 @@ export default function VocabularyPracticeScreen() {
 
 function Practice({ userId }: { userId: string }) {
   const words = useApplicationStore(state => state.words)
-  const pilot = isLegacyPracticePilot(process.env.EXPO_PUBLIC_SUPABASE_URL)
+  const legacy =
+    prepositionDelivery(
+      process.env.EXPO_PUBLIC_SUPABASE_URL,
+      process.env.EXPO_PUBLIC_PREPOSITION_PRACTICE_MODE
+    ) === 'legacy'
   const access = useApplicationStore(state => state.userAccessLevel)
   const wordError = useApplicationStore(
     state =>
@@ -72,17 +76,17 @@ function Practice({ userId }: { userId: string }) {
     const owned = words.filter(word => word.user_id === userId)
     return {
       articles: buildVocabularyPracticeQuestions(owned, 'articles'),
-      prepositions: pilot
+      prepositions: legacy
         ? buildVocabularyPracticeQuestions(owned, 'prepositions')
         : [],
     }
-  }, [words, userId, pilot])
+  }, [words, userId, legacy])
   const material = useMemo(
     () =>
-      kind === 'prepositions' && !pilot
+      kind === 'prepositions' && !legacy
         ? preparePrepositionMaterial(words.filter(w => w.user_id === userId))
         : null,
-    [kind, pilot, userId, words]
+    [kind, legacy, userId, words]
   )
 
   const start = async (selected: VocabularyPracticeKind) => {
@@ -182,7 +186,7 @@ function Practice({ userId }: { userId: string }) {
           label="Practise prepositions"
           disabled={loading || wordsLoading}
           onPress={() =>
-            pilot ? void start('prepositions') : setKind('prepositions')
+            legacy ? void start('prepositions') : setKind('prepositions')
           }
         />
       </ScrollView>

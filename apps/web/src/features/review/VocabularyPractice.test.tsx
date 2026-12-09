@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { buildVocabularyPracticeQuestions } from '@woordenaar/domain'
 import { VocabularyPractice } from './VocabularyPractice'
 import { syncVocabularyPracticeMetrics } from './vocabularyPracticeMetrics'
@@ -133,4 +133,80 @@ test('offers topics for an empty library, then restores feedback without recordi
     localStorage.getItem('woordenaar:vocabulary-practice:' + userId)
   ).toBeNull()
   localStorage.removeItem(prepositionSessionKey(userId))
+})
+
+test('opens the weekly input from synced history and sends a hinted answer under the signed-in owner', async () => {
+  const prior = process.env.NEXT_PUBLIC_PREPOSITION_PRACTICE_MODE
+  process.env.NEXT_PUBLIC_PREPOSITION_PRACTICE_MODE = 'sync'
+  const { preparePrepositionMaterial, prepositionSessionKey, toLocalDateKey } =
+    await import('@woordenaar/domain')
+  const owner = 'web-connected-qa'
+  const day = new Date()
+  day.setDate(day.getDate() - 7)
+  const history = {
+    'wachten-op': {
+      seen: [],
+      first: {
+        day: toLocalDateKey(day),
+        correct: true,
+        material: 'personal',
+        method: 'choice',
+      },
+    },
+  }
+  const material = preparePrepositionMaterial([
+    {
+      word_id: 'w',
+      dutch_lemma: 'wachten',
+      part_of_speech: 'verb',
+      preposition: 'op',
+      examples: [{ nl: 'Ik wacht op mijn vriend.' }],
+    },
+  ])
+  const rpc = jest.fn(() => ({
+    abortSignal: async () => ({ data: history, error: null }),
+  }))
+  jest
+    .mocked(createClient)
+    .mockReturnValue({ rpc } as unknown as ReturnType<typeof createClient>)
+  try {
+    render(
+      <VocabularyPractice
+        userId={owner}
+        questions={{ articles: [], prepositions: [] }}
+        material={material}
+      />
+    )
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Practise prepositions' })
+    )
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Practise my expressions · 1' })
+    )
+    expect(
+      await screen.findByRole('textbox', { name: 'Your preposition' })
+    ).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Show options' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'op' }))
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith(
+        'sync_preposition_practice_v2',
+        expect.objectContaining({
+          p_user_id: owner,
+          p_events: expect.arrayContaining([
+            expect.objectContaining({
+              kind: 'recall',
+              hinted: true,
+              correct: true,
+            }),
+          ]),
+        })
+      )
+    )
+  } finally {
+    localStorage.removeItem(prepositionSessionKey(owner))
+    if (prior === undefined)
+      delete process.env.NEXT_PUBLIC_PREPOSITION_PRACTICE_MODE
+    else process.env.NEXT_PUBLIC_PREPOSITION_PRACTICE_MODE = prior
+  }
 })

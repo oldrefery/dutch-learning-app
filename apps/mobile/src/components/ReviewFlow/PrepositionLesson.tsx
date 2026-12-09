@@ -3,6 +3,7 @@ import { randomUUID } from 'expo-crypto'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import {
   AccessibilityInfo,
+  AppState,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -11,6 +12,7 @@ import {
 } from 'react-native'
 import {
   PrepositionSession,
+  type PrepositionExchange,
   prepositionExpression,
   prepositionCatalog,
   prepositionResults,
@@ -21,6 +23,7 @@ import {
 } from '@woordenaar/domain'
 import { TextThemed, ViewThemed, useThemeColor } from '@/components/Themed'
 import { ReviewFlowButton as Button } from './ReviewFlowButton'
+import { subscribeToNetworkChanges } from '@/utils/network'
 import { reviewFlowStyles as styles } from './styles'
 
 const storage = {
@@ -39,11 +42,13 @@ export function PrepositionLesson({
   canAdd,
   onBack,
   legacyKey,
+  exchange,
   onAdd,
   onCollections,
   onListen,
   stopAudio,
 }: PrepositionLessonProps & {
+  exchange?: PrepositionExchange
   legacyKey: string
   onAdd: (text: string) => void
   onCollections: () => void
@@ -52,10 +57,17 @@ export function PrepositionLesson({
 }) {
   const session = useMemo(
     () =>
-      new PrepositionSession(userId, material, storage, legacyKey, randomUUID),
-    [userId, material, legacyKey]
+      new PrepositionSession(
+        userId,
+        material,
+        storage,
+        legacyKey,
+        randomUUID,
+        exchange
+      ),
+    [userId, material, legacyKey, exchange]
   )
-  const { lesson, busy, error } = useSyncExternalStore(
+  const { lesson, busy, error, offline } = useSyncExternalStore(
     session.subscribe,
     session.getSnapshot
   )
@@ -66,7 +78,18 @@ export function PrepositionLesson({
   )
   useEffect(() => {
     void session.load()
-  }, [session])
+    if (!exchange) return
+    const unsub = subscribeToNetworkChanges(online => {
+      if (online) void session.observeVisitAndSync()
+    })
+    const lifecycle = AppState.addEventListener('change', state => {
+      if (state === 'active') void session.observeVisitAndSync()
+    })
+    return () => {
+      unsub()
+      lifecycle.remove()
+    }
+  }, [session, exchange])
   useEffect(
     () => () => {
       void stopAudio()
@@ -163,6 +186,16 @@ export function PrepositionLesson({
       contentContainerStyle={styles.scroll}
     >
       {content}
+      {offline && (
+        <>
+          <TextThemed>Progress is saved on this device.</TextThemed>
+          <Button
+            label="Retry sync"
+            disabled={busy}
+            onPress={() => void session.sync()}
+          />
+        </>
+      )}
       <Button
         label="Choose another practice"
         disabled={busy}

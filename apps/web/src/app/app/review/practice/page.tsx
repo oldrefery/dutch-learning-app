@@ -1,7 +1,7 @@
 import { isDictionaryFollowingEnabled } from '@/features/dictionary/repository'
 import {
   preparePrepositionMaterial,
-  isLegacyPracticePilot,
+  prepositionDelivery,
   buildVocabularyPracticeQuestions,
 } from '@woordenaar/domain'
 import Link from 'next/link'
@@ -16,7 +16,11 @@ export default async function VocabularyPracticePage() {
     view: 'practice',
   })
 
-  const pilot = isLegacyPracticePilot(process.env.NEXT_PUBLIC_SUPABASE_URL)
+  const legacy =
+    prepositionDelivery(
+      process.env.NEXT_PUBLIC_SUPABASE_URL,
+      process.env.NEXT_PUBLIC_PREPOSITION_PRACTICE_MODE
+    ) === 'legacy'
   return (
     <section className="mx-auto max-w-[640px]">
       <Link href="/app/review" className="dw-button dw-button--ghost">
@@ -27,10 +31,10 @@ export default async function VocabularyPracticePage() {
         key={userId}
         userId={userId}
         canAdd={accessLevel === 'full_access' || isDictionaryFollowingEnabled()}
-        material={pilot ? undefined : preparePrepositionMaterial(words)}
+        material={legacy ? undefined : preparePrepositionMaterial(words)}
         questions={{
           articles: buildVocabularyPracticeQuestions(words, 'articles'),
-          prepositions: pilot
+          prepositions: legacy
             ? buildVocabularyPracticeQuestions(words, 'prepositions')
             : [],
         }}

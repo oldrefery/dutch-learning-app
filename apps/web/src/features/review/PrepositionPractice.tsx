@@ -11,15 +11,14 @@ import {
   type PrepositionMaterial,
   type PrepositionTheme,
 } from '@woordenaar/domain'
+import {
+  exchangePractice,
+  practiceStorage,
+  syncEnabled,
+} from './prepositionExchange'
 import { Button } from '@/components/ui/Button'
 import { ReviewContent } from './ReviewContent'
 
-const storage = {
-  exclusive: (key: string, commit: () => Promise<void>) =>
-    navigator.locks ? navigator.locks.request(key, commit) : commit(),
-  read: async (key: string) => localStorage.getItem(key),
-  write: async (key: string, value: string) => localStorage.setItem(key, value),
-}
 export function PrepositionPractice({
   userId,
   material,
@@ -36,13 +35,14 @@ export function PrepositionPractice({
       new PrepositionSession(
         userId,
         material,
-        storage,
+        practiceStorage,
         'woordenaar:vocabulary-practice:' + userId,
-        () => crypto.randomUUID()
+        () => crypto.randomUUID(),
+        syncEnabled() ? exchangePractice : undefined
       ),
     [userId, material]
   )
-  const { lesson, busy, error } = useSyncExternalStore(
+  const { lesson, busy, error, offline } = useSyncExternalStore(
     session.subscribe,
     session.getSnapshot,
     session.getSnapshot
@@ -56,6 +56,13 @@ export function PrepositionPractice({
       : 'en')
   useEffect(() => {
     void session.load()
+    const resume = () => void session.observeVisitAndSync()
+    window.addEventListener('online', resume)
+    window.addEventListener('focus', resume)
+    return () => {
+      window.removeEventListener('online', resume)
+      window.removeEventListener('focus', resume)
+    }
   }, [session])
   useEffect(
     () => () => {
@@ -64,9 +71,24 @@ export function PrepositionPractice({
     []
   )
   const back = (
-    <Button type="button" variant="ghost" disabled={busy} onClick={onBack}>
-      Choose another practice
-    </Button>
+    <>
+      {offline && (
+        <div role="status">
+          Progress is saved on this device.{' '}
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => void session.sync()}
+          >
+            Retry sync
+          </Button>
+        </div>
+      )}
+      <Button type="button" variant="ghost" disabled={busy} onClick={onBack}>
+        Choose another practice
+      </Button>
+    </>
   )
   const count = Object.keys(material.personal).length
   const run = lesson?.run
