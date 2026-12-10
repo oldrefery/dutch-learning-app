@@ -50,6 +50,36 @@ it('reports incomplete cached responses without assigning a provider model', () 
   })
 })
 
+it.each([429, 503])(
+  'preserves Gemini HTTP %i separately from the Edge status',
+  providerStatus => {
+    const privateDetail = 'private provider diagnostic'
+    reportAnalysisFailure(
+      'single',
+      'invoke',
+      new Error(`Gemini API error: ${providerStatus} - ${privateDetail}`),
+      undefined,
+      500
+    )
+
+    const [event] = jest.mocked(captureEvent).mock.calls[0]
+    const clean = sanitizeAnalysisEvent({ ...event, type: undefined })
+    expect(clean.fingerprint).toEqual(['web-word-analysis', 'provider_error'])
+    expect(clean.tags).toMatchObject({
+      analysis_reason: 'provider_error',
+      http_status: 500,
+      provider_http_status: providerStatus,
+    })
+    expect(JSON.stringify(clean)).not.toContain(privateDetail)
+
+    const enriched = sanitizeAnalysisEvent({
+      ...clean,
+      tags: { ...clean.tags, provider_http_status: privateDetail },
+    })
+    expect(enriched.tags?.provider_http_status).toBeUndefined()
+  }
+)
+
 it.each([400, 401, 403, 429])('skips expected HTTP %i responses', status => {
   reportAnalysisFailure('single', 'invoke', new Error('rejected'), {}, status)
   expect(captureEvent).not.toHaveBeenCalled()

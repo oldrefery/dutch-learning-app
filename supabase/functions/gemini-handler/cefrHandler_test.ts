@@ -25,6 +25,7 @@ let cached: Record<string, unknown>[] = []
 let providerCefr: unknown = analysis.cefr
 let providerArticle: string | null = 'het'
 let providerOverrides: Record<string, unknown> = {}
+let providerFailures: { status: number; retryAfter?: string }[] = []
 let duplicate = false
 let providerChoices: unknown[] = []
 let cachedChoices: unknown[] | null = null
@@ -54,6 +55,15 @@ globalThis.fetch = async (input, init) => {
       headers: { 'content-type': 'application/json' },
     })
   if (url.hostname === 'generativelanguage.googleapis.com') {
+    const failure = providerFailures.shift()
+    if (failure) {
+      return new Response('Synthetic provider error', {
+        status: failure.status,
+        headers: failure.retryAfter
+          ? { 'Retry-After': failure.retryAfter }
+          : undefined,
+      })
+    }
     return reply({
       modelVersion: 'gemini-3.8-flash',
       candidates: [
@@ -161,6 +171,63 @@ const request = async (
   assertEquals(response.status, expectedStatus)
   const data = await response.json()
   return data
+}
+
+Deno.test(
+  'a temporary Gemini 503 retries once within the same quota charge',
+  async () => {
+    cached = []
+    providerFailures = [{ status: 503 }]
+    try {
+      const result = await request(false)
+      assertEquals(result.success, true)
+      assertEquals(
+        calls.filter(call => call.path.includes('/models/')).length,
+        2
+      )
+      assertEquals(
+        calls.filter(
+          call => call.path === '/rest/v1/rpc/consume_edge_function_quota'
+        ).length,
+        1
+      )
+    } finally {
+      providerFailures = []
+    }
+  }
+)
+
+Deno.test('a repeated Gemini 503 stops after a single retry', async () => {
+  cached = []
+  providerFailures = [{ status: 503 }, { status: 503 }]
+  try {
+    const result = await request(false, 500)
+    assertEquals(result.success, false)
+    assert(result.error.startsWith('Gemini API error: 503'))
+    assertEquals(calls.filter(call => call.path.includes('/models/')).length, 2)
+  } finally {
+    providerFailures = []
+  }
+})
+
+for (const failure of [{ status: 429 }, { status: 503, retryAfter: '30' }]) {
+  Deno.test(
+    `Gemini HTTP ${failure.status} with rate-limit or retry guidance makes no immediate retry`,
+    async () => {
+      cached = []
+      providerFailures = [failure]
+      try {
+        const result = await request(false, 500)
+        assert(result.error.startsWith(`Gemini API error: ${failure.status}`))
+        assertEquals(
+          calls.filter(call => call.path.includes('/models/')).length,
+          1
+        )
+      } finally {
+        providerFailures = []
+      }
+    }
+  )
 }
 
 Deno.test(
