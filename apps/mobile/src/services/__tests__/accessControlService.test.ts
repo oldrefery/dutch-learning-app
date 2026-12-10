@@ -37,6 +37,12 @@ jest.mock('@/utils/logger', () => ({
 }))
 
 const TEST_USER_ID = 'test-user-123'
+const expiredJwtError = {
+  message: 'JWT expired',
+  code: 'PGRST303',
+  details: '',
+  hint: '',
+}
 
 describe('accessControlService', () => {
   // Supabase chain mock helpers
@@ -52,24 +58,29 @@ describe('accessControlService', () => {
     mockSelect = jest.fn().mockReturnValue({ eq: mockEq })
     ;(supabase.from as jest.Mock).mockReturnValue({ select: mockSelect })
     ;(supabase.auth.refreshSession as jest.Mock).mockResolvedValue({
-      data: { session: {} },
+      data: { session: { user: { id: TEST_USER_ID } } },
       error: null,
     })
   })
 
   describe('getUserAccessLevel', () => {
-    it.each(['42501', 'PGRST301'])(
-      'does not treat server rejection %s as connectivity',
-      async code => {
+    it.each([
+      ['42501', 'fetch failed'],
+      ['PGRST301', 'fetch failed'],
+      ['PGRST303', 'JWT audience mismatch'],
+    ])(
+      'does not refresh or treat %s (%s) as connectivity',
+      async (code, message) => {
         mockMaybeSingle.mockResolvedValue({
           data: null,
-          error: { message: 'fetch failed', code, details: '', hint: '' },
+          error: { message, code, details: '', hint: '' },
         })
         expect(
           await accessControlService.getUserAccessLevel(TEST_USER_ID)
         ).toEqual({ success: false, error: AccessControlError.DATABASE_ERROR })
         expect(logSupabaseError).toHaveBeenCalled()
         expect(Sentry.captureMessage).not.toHaveBeenCalled()
+        expect(supabase.auth.refreshSession).not.toHaveBeenCalled()
       }
     )
 
@@ -198,26 +209,69 @@ describe('accessControlService', () => {
       )
     })
 
-    it('should refresh the session and retry once for a future JWT', async () => {
-      const futureJwtError = {
-        message: 'JWT issued at future',
-        code: 'PGRST303',
-        details: '',
-        hint: '',
+    it.each([
+      { ...expiredJwtError, message: 'JWT issued at future' },
+      expiredJwtError,
+      { ...expiredJwtError, code: 'PGRST301' },
+    ])(
+      'refreshes the session and retries once for $code ($message)',
+      async jwtError => {
+        mockMaybeSingle
+          .mockResolvedValueOnce({ data: null, error: jwtError })
+          .mockResolvedValueOnce({
+            data: { access_level: 'full_access' },
+            error: null,
+          })
+
+        const result =
+          await accessControlService.getUserAccessLevel(TEST_USER_ID)
+
+        expect(supabase.auth.refreshSession).toHaveBeenCalledTimes(1)
+        expect(mockEq).toHaveBeenNthCalledWith(2, 'user_id', TEST_USER_ID)
+        expect(supabase.from).toHaveBeenCalledTimes(2)
+        expect(logSupabaseError).not.toHaveBeenCalled()
+        expect(result).toEqual({ success: true, data: 'full_access' })
       }
-      mockMaybeSingle
-        .mockResolvedValueOnce({ data: null, error: futureJwtError })
-        .mockResolvedValueOnce({
-          data: { access_level: 'full_access' },
-          error: null,
-        })
+    )
+
+    it('shares recovery with a lookup started by TOKEN_REFRESHED and stops after a second JWT rejection', async () => {
+      mockMaybeSingle.mockResolvedValue({ data: null, error: expiredJwtError })
+      let reinitializedLookup:
+        ReturnType<typeof accessControlService.getUserAccessLevel> | undefined
+      ;(supabase.auth.refreshSession as jest.Mock).mockImplementationOnce(
+        async () => {
+          reinitializedLookup =
+            accessControlService.getUserAccessLevel(TEST_USER_ID)
+          return {
+            data: { session: { user: { id: TEST_USER_ID } } },
+            error: null,
+          }
+        }
+      )
 
       const result = await accessControlService.getUserAccessLevel(TEST_USER_ID)
 
+      expect(reinitializedLookup).toBeDefined()
+      await expect(reinitializedLookup).resolves.toEqual(result)
+      expect(result).toEqual({
+        success: false,
+        error: AccessControlError.DATABASE_ERROR,
+      })
       expect(supabase.auth.refreshSession).toHaveBeenCalledTimes(1)
       expect(supabase.from).toHaveBeenCalledTimes(2)
-      expect(logSupabaseError).not.toHaveBeenCalled()
-      expect(result).toEqual({ success: true, data: 'full_access' })
+      expect(logSupabaseError).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not retry the access lookup if the refreshed account is different', async () => {
+      mockMaybeSingle.mockResolvedValue({ data: null, error: expiredJwtError })
+      ;(supabase.auth.refreshSession as jest.Mock).mockResolvedValue({
+        data: { session: { user: { id: 'another-user' } } },
+        error: null,
+      })
+
+      expect(await accessControlService.hasFullAccess(TEST_USER_ID)).toBe(false)
+      expect(supabase.auth.refreshSession).toHaveBeenCalledTimes(1)
+      expect(supabase.from).toHaveBeenCalledTimes(1)
     })
 
     it('should report the original error once when session refresh fails', async () => {
