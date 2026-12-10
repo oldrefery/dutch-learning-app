@@ -873,6 +873,48 @@ Deno.test(
 )
 
 Deno.test(
+  'a one-letter phrase correction is suggested before analysis or caching',
+  async () => {
+    const entered = 'op zijn tandvlees looen'
+    const corrected = 'op zijn tandvlees lopen'
+    providerOverrides = {
+      dutch_lemma: corrected,
+      part_of_speech: 'expression',
+      article: null,
+      analysis_notes: 'Spelling correction: looen → lopen.',
+    }
+    try {
+      const suggestion = await request(false, 400, entered, {
+        resolveVariants: true,
+      })
+      assertEquals(suggestion.success, false)
+      assert(suggestion.error.includes(corrected))
+      assert(
+        !calls.some(
+          c => c.method === 'POST' && c.path.endsWith('/word_analysis_cache')
+        )
+      )
+      assertEquals(calls.filter(c => c.path.includes('/models/')).length, 1)
+
+      await request(false, 500, entered, {
+        resolveVariants: true,
+        selectedVariant: { lemma: entered, partOfSpeech: 'expression' },
+      })
+      const accepted = await request(false, 200, corrected, {
+        resolveVariants: true,
+      })
+      assertEquals(accepted.data.dutch_lemma, corrected)
+      assertEquals(
+        new URL(accepted.data.tts_url).searchParams.get('q'),
+        corrected
+      )
+    } finally {
+      providerOverrides = {}
+    }
+  }
+)
+
+Deno.test(
   'exact phrases keep the complete utterance for translations, cache and speech',
   async () => {
     const phrase = 'ik heb er zin in'

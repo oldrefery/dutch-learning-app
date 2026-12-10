@@ -7,7 +7,9 @@ import {
 } from '../../../packages/domain/src/word-variant.ts'
 import {
   discoverWordVariants,
+  exactPhraseInstruction,
   isPluralOfAnalyzedNoun,
+  phraseSpellingSuggestion,
   wordVariantInstruction,
 } from './wordVariants.ts'
 import { additionalPreposition } from '../../../packages/domain/src/dutch-headword.ts'
@@ -371,15 +373,17 @@ Deno.serve(async (req: Request) => {
 
     const prompt =
       formatWordAnalysisPrompt(word) +
-      wordVariantInstruction(
-        {
-          lemma: requested.lemma,
-          article: requested.article,
-          partOfSpeech: requested.partOfSpeech,
-        },
-        deNounForm
-      ) +
-      (phrase
+      (phrase && !selected
+        ? exactPhraseInstruction
+        : wordVariantInstruction(
+            {
+              lemma: requested.lemma,
+              article: requested.article,
+              partOfSpeech: requested.partOfSpeech,
+            },
+            deNounForm
+          )) +
+      (phrase && selected
         ? '\nAnalyze the whole supplied phrase exactly as entered. Keep every word in dutch_lemma. Translate the complete utterance into natural English and Russian, preserving its person, tense, negation and mood. Do not replace it with an infinitive construction.\n'
         : '') +
       (cefrEnabled ? ANALYSIS_CEFR_PROMPT : '')
@@ -409,10 +413,28 @@ Deno.serve(async (req: Request) => {
           },
           requested
         ))
-    )
+    ) {
+      const suggestion =
+        phrase && !selected
+          ? phraseSpellingSuggestion(
+              phrase,
+              analysis.dutch_lemma,
+              analysis.analysis_notes
+            )
+          : null
+      if (suggestion) {
+        return Response.json(
+          {
+            success: false,
+            error: `Did you mean “${suggestion}”? Enter the corrected phrase to analyze it.`,
+          },
+          { status: 400, headers: CORS_HEADERS }
+        )
+      }
       throw new Error(
         'Could not analyze the requested word variant. Please try again.'
       )
+    }
     assertEnglishTranslation(analysis?.translations)
     assertRussianScript(analysis)
 

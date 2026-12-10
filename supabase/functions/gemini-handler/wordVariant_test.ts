@@ -3,6 +3,7 @@ import {
   wordVariantChoiceLabel,
 } from '../../../packages/domain/src/dutch-headword.ts'
 import { assertEquals } from '@std/assert'
+import { phraseSpellingSuggestion } from './wordVariants.ts'
 import {
   exactPhraseInput,
   matchesWordVariant,
@@ -10,6 +11,36 @@ import {
   readWordVariantChoices,
   wordVariantMeaningHint,
 } from '../../../packages/domain/src/word-variant.ts'
+
+Deno.test(
+  'phrase spelling suggestions only surface a stated single-letter edit',
+  () => {
+    const notes = 'Spelling correction: one letter.'
+    for (const typed of ['Wij loen', 'Wij loppen', 'Wij loken']) {
+      assertEquals(
+        phraseSpellingSuggestion(typed, 'Wij lopen', notes),
+        'Wij lopen'
+      )
+    }
+    for (const proposed of [
+      'Wij lopen',
+      'We liepen',
+      'Wijlopen',
+      'Wij lopen!',
+      undefined,
+    ]) {
+      assertEquals(phraseSpellingSuggestion('Wij lopen', proposed, notes), null)
+    }
+    assertEquals(
+      phraseSpellingSuggestion('Wij lopen', 'Wij liepen', null),
+      null
+    )
+    assertEquals(
+      phraseSpellingSuggestion('Ik loop', 'Ik loopt', 'A different tense.'),
+      null
+    )
+  }
+)
 
 Deno.test(
   'word variant hints are recognized consistently with and without parentheses',
