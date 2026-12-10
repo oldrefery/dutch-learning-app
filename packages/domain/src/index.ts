@@ -18,6 +18,18 @@ export * from './dictionary-import'
 export * from './dictionary-import-recovery'
 export * from './srs'
 export * from './vocabulary-practice'
+export * from './preposition-catalog'
+export * from './preposition-practice'
+export {
+  newPrepositionPractice,
+  openPrepositionQuestion,
+  showPrepositionHint,
+  submitPrepositionAnswer,
+  importPrepositionHistory,
+  type PrepositionPracticeState,
+} from './preposition-progress'
+export * from './preposition-session'
+export * from './preposition-sync'
 export * from './review-flow.types'
 export * from './review-flow'
 export * from './review-flow-assessment'

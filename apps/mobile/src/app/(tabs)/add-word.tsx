@@ -13,6 +13,7 @@ export default function AddWordScreenPage() {
 
   return (
     <AddWordScreen
+      key={batchItemId ?? initialWord}
       preselectedCollectionId={collectionId}
       batchItemId={batchItemId}
       initialWord={initialWord}

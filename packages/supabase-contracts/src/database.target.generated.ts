@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261205120000_add_word_illustrations.sql.
+// Generated from local migrations through 20261209100000_preposition_practice_v2.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -2066,6 +2066,10 @@ export type Database = {
           p_prompt_sha256: string
           p_version: string
         }
+        Returns: Json
+      }
+      sync_preposition_practice_v2: {
+        Args: { p_events: Json; p_goals: Json; p_user_id: string }
         Returns: Json
       }
       sync_user_access_levels: {

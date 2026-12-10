@@ -7,6 +7,8 @@ import { AppNavigation } from '@/components/app/AppNavigation'
 import { ReviewDueCountNavigation } from '@/components/app/ReviewDueCountNavigation'
 import { requireAuthContext } from '@/lib/auth/session'
 import { isDictionaryContentEnabled } from '@/features/dictionary/repository'
+import { PracticeSync } from '@/features/review/PracticeSync'
+import { webPracticeDelivery } from '@/features/review/prepositionDelivery'
 import { DictionaryFreshness } from '@/features/dictionary/DictionaryFreshness'
 
 export const metadata: Metadata = {
@@ -39,6 +41,9 @@ export default async function AppLayout({
     <ReviewCalendarProvider calendar={calendar}>
       <AuthenticatedShell auth={auth} navigation={navigation}>
         {isDictionaryContentEnabled() && <DictionaryFreshness />}
+        {webPracticeDelivery(auth.userId) === 'sync' && (
+          <PracticeSync owner={auth.userId} />
+        )}
         {children}
       </AuthenticatedShell>
     </ReviewCalendarProvider>

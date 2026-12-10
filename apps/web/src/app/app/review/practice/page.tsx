@@ -1,16 +1,22 @@
-import { buildVocabularyPracticeQuestions } from '@woordenaar/domain'
+import { isDictionaryFollowingEnabled } from '@/features/dictionary/repository'
+import {
+  preparePrepositionMaterial,
+  buildVocabularyPracticeQuestions,
+} from '@woordenaar/domain'
 import Link from 'next/link'
 import { listOwnedDisplayWords } from '@/features/dictionary/owned-display-repository'
 import { VocabularyPractice } from '@/features/review/VocabularyPractice'
+import { webPracticeDelivery } from '@/features/review/prepositionDelivery'
 import { requireAuthContext } from '@/lib/auth/session'
 import { createClient } from '@/lib/supabase/server'
 
 export default async function VocabularyPracticePage() {
-  const { userId } = await requireAuthContext()
+  const { userId, accessLevel } = await requireAuthContext()
   const words = await listOwnedDisplayWords(await createClient(), userId, {
     view: 'practice',
   })
 
+  const legacy = webPracticeDelivery(userId) === 'legacy'
   return (
     <section className="mx-auto max-w-[640px]">
       <Link href="/app/review" className="dw-button dw-button--ghost">
@@ -20,9 +26,13 @@ export default async function VocabularyPracticePage() {
       <VocabularyPractice
         key={userId}
         userId={userId}
+        canAdd={accessLevel === 'full_access' || isDictionaryFollowingEnabled()}
+        material={legacy ? undefined : preparePrepositionMaterial(words)}
         questions={{
           articles: buildVocabularyPracticeQuestions(words, 'articles'),
-          prepositions: buildVocabularyPracticeQuestions(words, 'prepositions'),
+          prepositions: legacy
+            ? buildVocabularyPracticeQuestions(words, 'prepositions')
+            : [],
         }}
       />
     </section>
