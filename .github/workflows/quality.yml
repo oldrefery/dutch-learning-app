@@ -137,6 +137,9 @@ jobs:
         run: npm run web:build
 
       - name: Run Expo Doctor
+        # Validate against the installed SDK so CI stays aligned with the OTA runtime.
+        env:
+          EXPO_OFFLINE: '1'
         run: npm run mobile:expo:doctor
 
       - name: Run web mutation tests
