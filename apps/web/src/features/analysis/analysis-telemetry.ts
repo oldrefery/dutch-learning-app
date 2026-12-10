@@ -4,8 +4,7 @@ export type AnalysisMode = 'single' | 'batch'
 type FailureStage = 'dictionary' | 'invoke' | 'response'
 const message = 'Word analysis failed'
 
-function failureReason(stage: FailureStage, error: unknown) {
-  const detail = error instanceof Error ? error.message : ''
+function failureReason(stage: FailureStage, detail: string) {
   if (detail.startsWith('Russian analysis must use Cyrillic:'))
     return 'russian_script'
   if (detail.startsWith('The analysis did not include an English translation'))
@@ -44,7 +43,11 @@ export function reportAnalysisFailure(
     /^gemini-\d+(?:\.\d+)?-flash(?:-\d{3})?$/.test(meta.model)
       ? meta.model
       : undefined
-  const reason = failureReason(stage, error)
+  const detail = error instanceof Error ? error.message : ''
+  const reason = failureReason(stage, detail)
+  const providerStatus = /^Gemini API error: ([45]\d{2})(?=\s|$)/.exec(
+    detail
+  )?.[1]
   captureEvent({
     message,
     level: 'error',
@@ -55,6 +58,7 @@ export function reportAnalysisFailure(
       analysis_reason: reason,
       analysis_source: source,
       analysis_model: model,
+      provider_http_status: providerStatus ? Number(providerStatus) : undefined,
       http_status:
         status && Number.isInteger(status) && status >= 100 && status <= 599
           ? status
@@ -67,6 +71,7 @@ export function reportAnalysisFailure(
 export function sanitizeAnalysisEvent(event: ErrorEvent): ErrorEvent {
   if (event.message !== message) return event
   const tags = event.tags ?? {}
+  const providerStatus = tags.provider_http_status
   return {
     type: event.type,
     event_id: event.event_id,
@@ -83,6 +88,13 @@ export function sanitizeAnalysisEvent(event: ErrorEvent): ErrorEvent {
       analysis_reason: tags.analysis_reason,
       analysis_source: tags.analysis_source,
       analysis_model: tags.analysis_model,
+      provider_http_status:
+        typeof providerStatus === 'number' &&
+        Number.isInteger(providerStatus) &&
+        providerStatus >= 400 &&
+        providerStatus <= 599
+          ? providerStatus
+          : undefined,
       http_status: tags.http_status,
     },
   }

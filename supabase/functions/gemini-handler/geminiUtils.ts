@@ -18,7 +18,7 @@ export async function callGeminiAPI(
     throw new Error('GEMINI_API_KEY environment variable is required')
   }
 
-  const response = await fetch(API_CONFIG.GEMINI_API_URL, {
+  const request: RequestInit = {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -37,7 +37,15 @@ export async function callGeminiAPI(
           }
         : wordAnalysisRequest(prompt, includeCefr)
     ),
-  })
+  }
+  let response = await fetch(API_CONFIG.GEMINI_API_URL, request)
+
+  // Keep the retry inside this invocation so it shares the learner's quota charge.
+  if (response.status === 503 && !response.headers.has('Retry-After')) {
+    await response.body?.cancel().catch(() => undefined)
+    await new Promise(resolve => setTimeout(resolve, 750 + Math.random() * 250))
+    response = await fetch(API_CONFIG.GEMINI_API_URL, request)
+  }
 
   if (!response.ok) {
     const errorText = await response.text()
