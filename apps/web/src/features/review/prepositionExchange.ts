@@ -1,10 +1,10 @@
 import {
   flushSavedPrepositions,
-  prepositionDelivery,
   readPracticeGoals,
   type PrepositionExchange,
 } from '@woordenaar/domain'
 import { createClient } from '@/lib/supabase/client'
+import { webPracticeDelivery } from './prepositionDelivery'
 export const exchangePractice: PrepositionExchange = async (
   owner,
   goals,
@@ -22,13 +22,8 @@ export const exchangePractice: PrepositionExchange = async (
   return readPracticeGoals(data)
 }
 
-export const syncEnabled = () =>
-  prepositionDelivery(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_PREPOSITION_PRACTICE_MODE
-  ) === 'sync'
 export function flushPractice(owner: string) {
-  if (syncEnabled())
+  if (webPracticeDelivery(owner) === 'sync')
     return flushSavedPrepositions(owner, practiceStorage, exchangePractice)
 }
 

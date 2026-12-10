@@ -1,4 +1,7 @@
-import { exchangePractice, syncEnabled } from '@/services/prepositionExchange'
+import {
+  exchangePractice,
+  mobilePracticeDelivery,
+} from '@/services/prepositionExchange'
 import { useRouter } from 'expo-router'
 import { ROUTES } from '@/constants/Routes'
 import { useAudio } from '@/contexts/AudioContext'
@@ -14,7 +17,11 @@ export function PrepositionPractice(props: PrepositionLessonProps) {
   return (
     <PrepositionLesson
       {...props}
-      exchange={syncEnabled() ? exchangePractice : undefined}
+      exchange={
+        mobilePracticeDelivery(props.userId) === 'sync'
+          ? exchangePractice
+          : undefined
+      }
       legacyKey={vocabularyPracticeStorageKey(props.userId)}
       onListen={text => void playWord(text)}
       stopAudio={stopAudio}

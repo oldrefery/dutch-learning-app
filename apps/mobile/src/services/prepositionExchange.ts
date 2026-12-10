@@ -23,13 +23,15 @@ export const exchangePractice: PrepositionExchange = async (
   return readPracticeGoals(data)
 }
 
-export const syncEnabled = () =>
+export const mobilePracticeDelivery = (owner: string) =>
   prepositionDelivery(
     process.env.EXPO_PUBLIC_SUPABASE_URL,
-    process.env.EXPO_PUBLIC_PREPOSITION_PRACTICE_MODE
-  ) === 'sync'
+    process.env.EXPO_PUBLIC_PREPOSITION_PRACTICE_MODE,
+    owner,
+    process.env.EXPO_PUBLIC_PREPOSITION_QA_ACCOUNTS
+  )
 export function flushPractice(owner: string) {
-  if (syncEnabled())
+  if (mobilePracticeDelivery(owner) === 'sync')
     return flushSavedPrepositions(owner, practiceStorage, exchangePractice)
 }
 

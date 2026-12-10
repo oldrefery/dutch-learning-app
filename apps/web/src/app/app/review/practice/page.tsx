@@ -1,12 +1,12 @@
 import { isDictionaryFollowingEnabled } from '@/features/dictionary/repository'
 import {
   preparePrepositionMaterial,
-  prepositionDelivery,
   buildVocabularyPracticeQuestions,
 } from '@woordenaar/domain'
 import Link from 'next/link'
 import { listOwnedDisplayWords } from '@/features/dictionary/owned-display-repository'
 import { VocabularyPractice } from '@/features/review/VocabularyPractice'
+import { webPracticeDelivery } from '@/features/review/prepositionDelivery'
 import { requireAuthContext } from '@/lib/auth/session'
 import { createClient } from '@/lib/supabase/server'
 
@@ -16,11 +16,7 @@ export default async function VocabularyPracticePage() {
     view: 'practice',
   })
 
-  const legacy =
-    prepositionDelivery(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.NEXT_PUBLIC_PREPOSITION_PRACTICE_MODE
-    ) === 'legacy'
+  const legacy = webPracticeDelivery(userId) === 'legacy'
   return (
     <section className="mx-auto max-w-[640px]">
       <Link href="/app/review" className="dw-button dw-button--ghost">

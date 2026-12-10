@@ -33,9 +33,16 @@ export const isLegacyPracticePilot = (url: string | undefined) =>
 
 export function prepositionDelivery(
   url: string | undefined,
-  mode: string | undefined
+  mode: string | undefined,
+  owner?: string,
+  qaAccounts?: string
 ) {
-  if (isLegacyPracticePilot(url) || mode === 'legacy') return 'legacy'
+  if (isLegacyPracticePilot(url)) {
+    const permitted =
+      owner && qaAccounts?.split(',').some(id => id.trim() === owner)
+    return mode === 'qa-sync' && permitted ? 'sync' : 'legacy'
+  }
+  if (mode === 'legacy') return 'legacy'
   return mode === 'sync' ? 'sync' : 'local'
 }
 

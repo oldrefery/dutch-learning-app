@@ -7,6 +7,7 @@ import {
   newPrepositionPractice,
   openPrepositionQuestion,
   prepositionCatalog,
+  prepositionDelivery,
   showPrepositionHint,
   submitPrepositionAnswer,
   type PrepositionPracticeState,
@@ -323,4 +324,24 @@ test('only the dedicated pilot backend keeps its original practice', () => {
     isLegacyPracticePilot('https://rvxykehwxjxfqckybtdg.supabase.co/')
   ).toBe(true)
   expect(isLegacyPracticePilot('https://example.supabase.co')).toBe(false)
+})
+
+test('pilot QA sync requires an explicit mode and the exact signed-in QA account', () => {
+  const pilot = 'https://rvxykehwxjxfqckybtdg.supabase.co'
+  const owners = 'qa-ios, qa-android '
+  expect(prepositionDelivery(pilot, 'qa-sync', 'qa-android', owners)).toBe(
+    'sync'
+  )
+  expect(prepositionDelivery(pilot, 'qa-sync', 'qa', owners)).toBe('legacy')
+  expect(prepositionDelivery(pilot, 'qa-sync', 'qa-ios')).toBe('legacy')
+  expect(prepositionDelivery(pilot, 'sync', 'qa-ios', owners)).toBe('legacy')
+  expect(prepositionDelivery(pilot, 'legacy', 'qa-ios', owners)).toBe('legacy')
+  expect(
+    prepositionDelivery(
+      'https://another.supabase.co',
+      'qa-sync',
+      'qa-ios',
+      owners
+    )
+  ).toBe('local')
 })

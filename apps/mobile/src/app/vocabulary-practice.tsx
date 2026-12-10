@@ -2,7 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   buildVocabularyPracticeQuestions,
   preparePrepositionMaterial,
-  prepositionDelivery,
   recordVocabularyPracticeAttempt,
   selectVocabularyPracticeDeck,
   summarizeVocabularyPractice,
@@ -21,6 +20,7 @@ import { TextThemed, ViewThemed } from '@/components/Themed'
 import { ReviewFlowButton } from '@/components/ReviewFlow/ReviewFlowButton'
 import { reviewFlowStyles as styles } from '@/components/ReviewFlow/styles'
 import { useApplicationStore } from '@/stores/useApplicationStore'
+import { mobilePracticeDelivery } from '@/services/prepositionExchange'
 import {
   syncVocabularyPracticeMetrics,
   vocabularyPracticeStorageKey,
@@ -49,11 +49,7 @@ export default function VocabularyPracticeScreen() {
 
 function Practice({ userId }: { userId: string }) {
   const words = useApplicationStore(state => state.words)
-  const legacy =
-    prepositionDelivery(
-      process.env.EXPO_PUBLIC_SUPABASE_URL,
-      process.env.EXPO_PUBLIC_PREPOSITION_PRACTICE_MODE
-    ) === 'legacy'
+  const legacy = mobilePracticeDelivery(userId) === 'legacy'
   const access = useApplicationStore(state => state.userAccessLevel)
   const wordError = useApplicationStore(
     state =>
