@@ -2,7 +2,11 @@ import {
   readWordVariantChoices,
   type WordVariant,
 } from '../../../packages/domain/src/word-variant.ts'
-import { callGeminiAPI, parseGeminiResponse } from './geminiUtils.ts'
+import {
+  callGeminiAPI,
+  parseGeminiResponse,
+  validateWordInput,
+} from './geminiUtils.ts'
 
 const candidateSchema = {
   type: 'object',
@@ -54,6 +58,53 @@ type NounAnalysisForms = {
 
 const normalizeForm = (value: unknown) =>
   typeof value === 'string' ? value.normalize('NFC').trim().toLowerCase() : ''
+
+const correctionMarker = 'Spelling correction:'
+export const exactPhraseInstruction =
+  '\nAnalyze the complete phrase. Preserve every word, its person, tense, negation and mood in the lemma and translations. Do not reduce it to an infinitive. Only for a clear spelling error, return the whole corrected phrase as dutch_lemma and start analysis_notes with "' +
+  correctionMarker +
+  '".\n'
+
+export function phraseSpellingSuggestion(
+  phrase: string,
+  lemma: unknown,
+  notes: unknown
+): string | null {
+  if (
+    typeof notes !== 'string' ||
+    !notes.trimStart().startsWith(correctionMarker)
+  )
+    return null
+  if (
+    typeof lemma !== 'string' ||
+    lemma.length > 120 ||
+    !validateWordInput(lemma)
+  )
+    return null
+  const candidate = lemma.normalize('NFC').trim().replace(/\s+/gu, ' ')
+  const original = normalizeForm(phrase)
+  const corrected = candidate.toLowerCase()
+  let start = 0
+  while (start < original.length && original[start] === corrected[start])
+    start++
+  if (start === original.length && start === corrected.length) return null
+  // Strip the common suffix without crossing the first difference.
+  let left = original.length
+  let right = corrected.length
+  while (
+    left > start &&
+    right > start &&
+    original[left - 1] === corrected[right - 1]
+  ) {
+    left--
+    right--
+  }
+  const oneLetter = /^\p{L}?$/u
+  return oneLetter.test(original.slice(start, left)) &&
+    oneLetter.test(corrected.slice(start, right))
+    ? candidate
+    : null
+}
 
 export function isPluralOfAnalyzedNoun(
   form: string,
