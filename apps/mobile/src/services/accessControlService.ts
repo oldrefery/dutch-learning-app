@@ -6,7 +6,10 @@ import {
   isConnectivityError,
   logConnectivityFailure,
 } from '@/utils/logger'
-import type { PostgrestError } from '@supabase/supabase-js'
+import type {
+  PostgrestError,
+  PostgrestMaybeSingleResponse,
+} from '@supabase/supabase-js'
 
 type Result<T, E = string> =
   { success: true; data: T } | { success: false; error: E }
@@ -19,60 +22,72 @@ export enum AccessControlError {
   UNKNOWN_ERROR = 'UNKNOWN_ERROR',
 }
 
+type AccessLevelResult = Result<AccessLevel, AccessControlError>
+type AccessLevelResponse = PostgrestMaybeSingleResponse<{
+  access_level: AccessLevel
+}>
+
 class AccessControlService {
+  private readonly accessLevelRecoveries = new Map<
+    string,
+    Promise<AccessLevelResult>
+  >()
+
   /**
    * Get access level for the current user
    */
-  async getUserAccessLevel(
-    userId: string
-  ): Promise<Result<AccessLevel, AccessControlError>> {
+  async getUserAccessLevel(userId: string): Promise<AccessLevelResult> {
+    const activeRecovery = this.accessLevelRecoveries.get(userId)
+    if (activeRecovery) return activeRecovery
+
     try {
-      let response = await this.fetchUserAccessLevel(userId)
-
-      if (this.isFutureJwtError(response.error)) {
-        const sessionRefreshed = await this.refreshSessionAfterFutureJwt()
-        if (sessionRefreshed) {
-          response = await this.fetchUserAccessLevel(userId)
-        }
-      }
-
-      const { data, error } = response
-
-      if (error) {
-        if (isConnectivityError(error)) return this.networkFailure()
-        logSupabaseError('Failed to fetch user access level', error, {
-          operation: 'getUserAccessLevel',
-          userId,
-        })
-
-        return { success: false, error: AccessControlError.DATABASE_ERROR }
-      }
-
-      // User not found - return read_only as default
-      if (!data) {
-        Sentry.addBreadcrumb({
-          category: 'access_control',
-          message: 'User access level not found, defaulting to read_only',
-          data: { userId },
-          level: 'warning',
-        })
-
-        return { success: true, data: 'read_only' }
-      }
-
-      return { success: true, data: data.access_level }
+      const response = await this.fetchUserAccessLevel(userId)
+      return this.isRecoverableJwtError(response.error)
+        ? this.recoverAccessLevel(userId, response)
+        : this.accessLevelResult(userId, response)
     } catch (error) {
-      if (isConnectivityError(error)) return this.networkFailure()
-      Sentry.captureException(error, {
-        tags: { operation: 'getUserAccessLevel' },
-        extra: { userId },
-      })
-
-      return { success: false, error: AccessControlError.UNKNOWN_ERROR }
+      return this.accessLevelLookupFailure(userId, error)
     }
   }
 
-  private networkFailure(): Result<AccessLevel, AccessControlError> {
+  private accessLevelResult(
+    userId: string,
+    { data, error }: AccessLevelResponse
+  ): AccessLevelResult {
+    if (error) {
+      if (isConnectivityError(error)) return this.networkFailure()
+      logSupabaseError('Failed to fetch user access level', error, {
+        operation: 'getUserAccessLevel',
+        userId,
+      })
+      return { success: false, error: AccessControlError.DATABASE_ERROR }
+    }
+
+    if (!data) {
+      Sentry.addBreadcrumb({
+        category: 'access_control',
+        message: 'User access level not found, defaulting to read_only',
+        data: { userId },
+        level: 'warning',
+      })
+      return { success: true, data: 'read_only' }
+    }
+    return { success: true, data: data.access_level }
+  }
+
+  private accessLevelLookupFailure(
+    userId: string,
+    error: unknown
+  ): AccessLevelResult {
+    if (isConnectivityError(error)) return this.networkFailure()
+    Sentry.captureException(error, {
+      tags: { operation: 'getUserAccessLevel' },
+      extra: { userId },
+    })
+    return { success: false, error: AccessControlError.UNKNOWN_ERROR }
+  }
+
+  private networkFailure(): AccessLevelResult {
     logConnectivityFailure('getUserAccessLevel')
     return { success: false, error: AccessControlError.NETWORK_ERROR }
   }
@@ -85,36 +100,61 @@ class AccessControlService {
       .maybeSingle()
   }
 
-  private isFutureJwtError(error: PostgrestError | null): boolean {
-    return Boolean(
-      error?.code === 'PGRST303' &&
-      error.message.toLowerCase().includes('jwt issued at future')
+  private isRecoverableJwtError(error: PostgrestError | null): boolean {
+    if (!error) return false
+    const message = error.message.toLowerCase()
+    return (
+      ((error.code === 'PGRST301' || error.code === 'PGRST303') &&
+        message.startsWith('jwt expired')) ||
+      (error.code === 'PGRST303' && message.includes('jwt issued at future'))
     )
   }
 
-  private async refreshSessionAfterFutureJwt(): Promise<boolean> {
+  private recoverAccessLevel(
+    userId: string,
+    rejectedResponse: AccessLevelResponse
+  ): Promise<AccessLevelResult> {
+    const activeRecovery = this.accessLevelRecoveries.get(userId)
+    if (activeRecovery) return activeRecovery
+
+    // TOKEN_REFRESHED can start another lookup before the retry finishes.
+    const recovery = Promise.resolve()
+      .then(async () => {
+        const refreshed = await this.refreshAccessLevelSession(userId)
+        const response = refreshed
+          ? await this.fetchUserAccessLevel(userId)
+          : rejectedResponse
+        return this.accessLevelResult(userId, response)
+      })
+      .catch(error => this.accessLevelLookupFailure(userId, error))
+      .finally(() => this.accessLevelRecoveries.delete(userId))
+    this.accessLevelRecoveries.set(userId, recovery)
+    return recovery
+  }
+
+  private async refreshAccessLevelSession(userId: string): Promise<boolean> {
     try {
       const { data, error } = await supabase.auth.refreshSession()
-      if (error || !data.session) {
+      if (error || data.session?.user?.id !== userId) {
         Sentry.addBreadcrumb({
           category: 'access_control',
-          message: 'Session refresh failed after future JWT',
+          message: 'Session refresh failed after access level JWT rejection',
           level: 'warning',
-          data: { reason: error ? 'refresh_failed' : 'missing_session' },
+          data: { reason: error ? 'refresh_failed' : 'no_matching_session' },
         })
         return false
       }
 
       Sentry.addBreadcrumb({
         category: 'access_control',
-        message: 'Session refreshed after future JWT',
+        message: 'Session refreshed after access level JWT rejection',
         level: 'info',
       })
       return true
     } catch {
       Sentry.addBreadcrumb({
         category: 'access_control',
-        message: 'Session refresh threw after future JWT',
+        message: 'Session refresh threw after access level JWT rejection',
         level: 'warning',
       })
       return false
