@@ -1,10 +1,25 @@
 // Run in a dedicated Deno process. See README for its narrow permissions.
-import corpus from './cases.json' with { type: 'json' }
 import { type Case, inspectCard, obj, target } from './assess.ts'
 import { localBackend, localOrigin } from './local-backend.ts'
 import { API_CONFIG } from '../../supabase/functions/gemini-handler/constants.ts'
 import { parseGeminiResponse } from '../../supabase/functions/gemini-handler/geminiUtils.ts'
 
+const dataset = Deno.env.get('EVAL_CORPUS') ?? 'original'
+if (dataset !== 'original' && dataset !== 'mixed-v1')
+  throw new Error('Unknown EVAL_CORPUS')
+const corpusBytes = await Deno.readFile(
+  new URL(
+    dataset === 'original' ? './cases.json' : './mixed-v1.json',
+    import.meta.url
+  )
+)
+const corpus: Case[] = JSON.parse(new TextDecoder().decode(corpusBytes))
+async function sha256(bytes: Uint8Array<ArrayBuffer>) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  return Array.from(new Uint8Array(digest), n =>
+    n.toString(16).padStart(2, '0')
+  ).join('')
+}
 const [mode, output, recording] = Deno.args
 if (
   !['boundary', 'live', 'replay'].includes(mode) ||
@@ -33,6 +48,7 @@ const network = globalThis.fetch
 let backend = localBackend()
 type Call = {
   kind: string
+  requestSha256?: string
   status?: number
   ms?: number
   model?: string
@@ -58,8 +74,10 @@ globalThis.fetch = async (input, init) => {
     throw new Error(fatal)
   }
   count++
-  const settings = (await req.clone().json()).generationConfig
+  const body = await req.clone().text()
+  const settings = JSON.parse(body).generationConfig
   const call: Call = {
+    requestSha256: await sha256(new TextEncoder().encode(body)),
     kind: settings.responseJsonSchema.properties.choices
       ? 'choices'
       : 'analysis',
@@ -70,7 +88,8 @@ globalThis.fetch = async (input, init) => {
     if (
       recorded?.kind !== call.kind ||
       recorded.status !== 200 ||
-      !recorded.raw
+      !recorded.raw ||
+      (recorded.requestSha256 && recorded.requestSha256 !== call.requestSha256)
     ) {
       fatal = 'The provider call sequence differs from the recording'
       throw new Error(fatal)
@@ -220,13 +239,7 @@ async function measure(c: Case) {
     calls,
   }
 }
-const digest = await crypto.subtle.digest(
-  'SHA-256',
-  await Deno.readFile(new URL('./cases.json', import.meta.url))
-)
-const corpusSha256 = Array.from(new Uint8Array(digest), n =>
-  n.toString(16).padStart(2, '0')
-).join('')
+const corpusSha256 = await sha256(corpusBytes)
 async function readRecording(path: string) {
   const [header, ...lines] = (await Deno.readTextFile(path))
     .trimEnd()
@@ -264,6 +277,7 @@ const write = async (item: unknown) => {
 try {
   await write({
     mode,
+    dataset,
     sourceCommit,
     corpusSha256,
     started: new Date().toISOString(),

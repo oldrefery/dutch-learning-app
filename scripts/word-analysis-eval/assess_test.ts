@@ -1,5 +1,6 @@
 import assert, { deepStrictEqual as assertEquals } from 'node:assert/strict'
 import corpus from './cases.json' with { type: 'json' }
+import mixed from './mixed-v1.json' with { type: 'json' }
 import { inspectCard, target } from './assess.ts'
 
 Deno.test(
@@ -51,5 +52,25 @@ Deno.test(
       }),
       ['paired-translations']
     )
+  }
+)
+
+Deno.test(
+  'mixed-v1 has 20 distinct observed inputs and 20 unchanged controls',
+  () => {
+    assertEquals(mixed.length, 40)
+    assertEquals(new Set(mixed.map(c => c.input)).size, 40)
+    assertEquals(new Set(mixed.map(c => c.id)).size, 40)
+    assertEquals(
+      mixed.filter(c => c.split === 'cache' && /^R\d{2}$/.test(c.id)).length,
+      20
+    )
+    const controls = mixed.filter(c => c.split === 'control')
+    assertEquals(controls.length, 20)
+    for (const control of controls) {
+      const original = corpus.find(c => c.id === control.id)
+      assert(original)
+      assertEquals(control, { ...original, split: 'control' })
+    }
   }
 )

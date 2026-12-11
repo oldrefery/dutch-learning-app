@@ -37,3 +37,9 @@ EVAL_SOURCE_COMMIT="$(git rev-parse HEAD)" node_modules/.bin/deno run \
   scripts/word-analysis-eval/run.ts replay /tmp/woordenaar-replay.jsonl \
   docs/evaluations/2026-12-11-word-analysis/baseline.jsonl
 ```
+
+## Recurring prompt evaluation
+
+The original 40 inputs stay frozen for comparison with the first three runs. Set `EVAL_CORPUS=mixed-v1` to evaluate the versioned set of 20 observed cache inputs and 20 regression controls. Use the same CLI and permissions shown above, with a new output file on every run. The summarizer automatically uses the recorded dataset and checks its SHA-256. Each new provider call also records a SHA-256 of the request body, including the actual prompt and generation settings. It excludes the authentication header.
+
+Keep full runs under `docs/evaluations/` with unique dated filenames. Record the source commit, model, corpus digest, per-case results, provider failures, calls, and split-level counts. Keep incomplete runs identified separately. Compare the same corpus digest across releases and report the two splits independently. Treat each new set of labels or inputs as a new version. [Corpus provenance and reference checks](references.md) · [Evaluation history](../../docs/evaluations/README.md)

@@ -8,11 +8,13 @@ from pathlib import Path
 
 
 def summarize(run_path):
-    corpus_path = Path(__file__).with_name("cases.json")
-    cases = json.loads(corpus_path.read_text())
     with Path(run_path).open() as stream:
         metadata = json.loads(next(stream))
         rows = [json.loads(line) for line in stream]
+    dataset = metadata.get("dataset", "original")
+    filenames = {"original": "cases.json", "mixed-v1": "mixed-v1.json"}
+    corpus_path = Path(__file__).with_name(filenames[dataset])
+    cases = json.loads(corpus_path.read_text())
     if metadata["corpusSha256"] != hashlib.sha256(corpus_path.read_bytes()).hexdigest():
         raise ValueError("Corpus digest mismatch")
     if [row["id"] for row in rows] != [case["id"] for case in cases]:
@@ -49,6 +51,8 @@ def summarize(run_path):
         "offers": len(offers),
         "same_warm_cache_cards": sum(r["source"] == "cache" and r["sameCard"] for r in repeats),
         "attempted_repeats": len(repeats),
+        "expected_clarifications": sum(c["action"] == "clarify" for c in cases),
+        "correct_clarifications": sum(c["action"] == "clarify" and r["outcome"] == "clarify" for c, r in zip(cases, rows)),
         "calls": len(calls),
         "http": dict(Counter(str(c.get("status", "transport-error")) for c in calls)),
         "model_versions": dict(Counter(c.get("model", "unknown") for c in calls)),
