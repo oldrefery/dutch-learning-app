@@ -3,6 +3,7 @@ import { ActivityIndicator, ScrollView } from 'react-native'
 import { useRouter, type Href } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { TextThemed, ViewThemed } from '@/components/Themed'
+import { QuickReviewButton } from '@/components/QuickReviewButton'
 import { ReviewModeSelector } from '@/components/ReviewModeSelector'
 import { ReviewSessionLoader } from '@/components/ReviewFlow/ReviewSessionLoader'
 import { ManualRecognitionPreference } from '@/components/ReviewFlow/ManualRecognitionPreference'
@@ -117,6 +118,7 @@ function ReviewSetup({
         </ScrollView>
       ) : (
         <ReviewModeSelector
+          quickAction={<QuickReviewButton />}
           selectedMode={mode}
           onSelectMode={setMode}
           onStart={start}

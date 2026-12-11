@@ -14,6 +14,7 @@ interface BaseReviewSessionConfig {
 export type ReviewSessionConfig =
   | (BaseReviewSessionConfig & {
       scope: 'all-due'
+      quick?: boolean
       collectionId?: never
     })
   | (BaseReviewSessionConfig & {

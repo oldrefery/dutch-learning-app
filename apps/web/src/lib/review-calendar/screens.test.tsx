@@ -194,7 +194,9 @@ test('rendered Collections, Review and Insights agree before and after midnight'
   const assertCounts = (due: number, overdue: number) => {
     const collections = within(screen.getByTestId('collections'))
     expect(
-      collections.getByRole('link', { name: `Start review · ${due}` })
+      collections.getByRole('link', {
+        name: new RegExp(`^Review ${due} words? · about`),
+      })
     ).toBeInTheDocument()
     expect(
       collections.getByText('Reviewed 3+ times').parentElement

@@ -805,3 +805,69 @@ test.each([makeWordDetail(), makeFollowingWordDetail()])(
     ).not.toBeInTheDocument()
   }
 )
+
+describe.each([false, true])('quick review with bounded queue %s', bounded => {
+  it.each([0, 2, 6])(
+    'opens the promised session for %i due words',
+    async count => {
+      const data = makeData(
+        Array.from({ length: count }, (_, i) =>
+          makeWord(String(i), 'word ' + i)
+        )
+      )
+      const originalFetch = global.fetch
+      if (bounded)
+        global.fetch = jest.fn().mockResolvedValue({
+          ok: true,
+          json: async () => ({
+            dateKey: '2026-09-06',
+            dueCount: count,
+            workspace: data,
+          }),
+        })
+      try {
+        const props = {
+          data,
+          userId: 'owner',
+          initialScope: 'all-due' as const,
+          initialCollectionId: null,
+          canUseAi: false,
+          bounded,
+        }
+        const view = render(<ReviewWorkspace {...props} />)
+        await flush()
+        if (!count) {
+          expect(
+            screen.getByRole('link', {
+              name: 'Practise articles and prepositions',
+            })
+          ).toHaveAttribute('href', '/app/review/practice')
+          expect(
+            screen.queryByRole('button', { name: /^Review \d/ })
+          ).not.toBeInTheDocument()
+          return
+        }
+        const expected = count === 6 ? 5 : count
+        const label =
+          count === 6
+            ? 'Review 5 words · about 2 min'
+            : 'Review 2 words · about 1 min'
+        await act(async () => {
+          fireEvent.click(screen.getByRole('button', { name: label }))
+          await jest.advanceTimersByTimeAsync(0)
+        })
+        expect(screen.getByText('1 / ' + expected)).toBeVisible()
+        view.unmount()
+        // The Collections link opens this same workspace with a one-shot quick start.
+        render(<ReviewWorkspace {...props} quick />)
+        await flush()
+        await act(async () => {
+          await jest.advanceTimersByTimeAsync(0)
+        })
+        expect(screen.getByText('1 / ' + expected)).toBeVisible()
+      } finally {
+        global.fetch = originalFetch
+      }
+    }
+  )
+})

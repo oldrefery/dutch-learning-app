@@ -1,3 +1,4 @@
+import { QuickReviewButton } from '@/components/QuickReviewButton'
 import { useShallow } from 'zustand/react/shallow'
 import React, { useState, useRef, useCallback } from 'react'
 import {
@@ -188,18 +189,6 @@ export default function CollectionsScreen() {
     })
   }
 
-  const handleStartReview = () => {
-    if (stats.wordsForReview === 0) {
-      ToastService.show(
-        'No words are due for review right now!',
-        ToastType.INFO
-      )
-      return
-    }
-    // Navigate to the review screen
-    router.push(ROUTES.TABS.REVIEW)
-  }
-
   const handleOpenInsights = () => {
     router.push(ROUTES.INSIGHTS as Href)
   }
@@ -320,7 +309,9 @@ export default function CollectionsScreen() {
       <StatsCard
         stats={stats}
         loading={collectionsLoading || wordsLoading}
-        onStartReview={handleStartReview}
+        reviewAction={
+          <QuickReviewButton onReview={() => router.push(ROUTES.TABS.REVIEW)} />
+        }
         onOpenInsights={handleOpenInsights}
       />
 

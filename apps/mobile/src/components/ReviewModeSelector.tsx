@@ -19,6 +19,7 @@ interface ReviewModeSelectorProps {
   onStart: (mode: ReviewSessionMode) => void | Promise<void>
   onStartAudioReview?: () => void
   onOpenVocabularyPractice?: () => void
+  quickAction?: React.ReactNode
   recognitionPreference?: React.ReactNode
   adaptiveEnabled?: boolean
   isLoading?: boolean
@@ -33,6 +34,7 @@ export function ReviewModeSelector({
   onStart,
   onStartAudioReview,
   onOpenVocabularyPractice,
+  quickAction,
   recognitionPreference,
   adaptiveEnabled = true,
   isLoading = false,
@@ -64,6 +66,7 @@ export function ReviewModeSelector({
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
+        {quickAction}
         <TextThemed style={styles.title}>
           How do you want to practice?
         </TextThemed>

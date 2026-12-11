@@ -260,7 +260,8 @@ export function createReviewSessionController(
       collectionId: string | null,
       mode: ReviewSessionMode,
       manualRecognition: boolean,
-      referenceDate = new Date()
+      referenceDate = new Date(),
+      limit?: number
     ) => {
       if (unsettled() || snapshot.preparation.status === 'preparing')
         return 'blocked' as const
@@ -269,7 +270,7 @@ export function createReviewSessionController(
         scope,
         collectionId,
         referenceDate
-      )
+      ).slice(0, limit)
       if (!selected.length) return 'empty' as const
       retry = null
       const generation = ++preparationGeneration

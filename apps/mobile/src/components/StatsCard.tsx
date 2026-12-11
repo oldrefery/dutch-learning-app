@@ -5,7 +5,6 @@ import { PlatformBlurView } from '@/components/PlatformBlurView'
 import { TextThemed, ViewThemed } from '@/components/Themed'
 import { Colors } from '@/constants/Colors'
 import { SkeletonNumber } from '@/components/SkeletonLoader'
-import ReviewButton from '@/components/ReviewButton'
 import { useNormalizedColorScheme } from '@/hooks/useNormalizedColorScheme'
 
 interface StatsCardProps {
@@ -16,14 +15,14 @@ interface StatsCardProps {
     streakDays: number
   }
   loading?: boolean
-  onStartReview?: () => void
+  reviewAction?: React.ReactNode
   onOpenInsights?: () => void
 }
 
 export const StatsCard = ({
   stats,
   loading = false,
-  onStartReview,
+  reviewAction,
   onOpenInsights,
 }: StatsCardProps) => {
   const colorScheme = useNormalizedColorScheme()
@@ -206,16 +205,13 @@ export const StatsCard = ({
             </Pressable>
           )}
 
-          {onStartReview && (
+          {reviewAction && (
             <ViewThemed
               style={styles.reviewButtonContainer}
               lightColor={Colors.transparent.clear}
               darkColor={Colors.transparent.clear}
             >
-              <ReviewButton
-                wordsForReview={stats.wordsForReview}
-                onPress={onStartReview}
-              />
+              {reviewAction}
             </ViewThemed>
           )}
         </ViewThemed>

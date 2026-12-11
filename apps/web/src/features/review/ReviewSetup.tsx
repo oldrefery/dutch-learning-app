@@ -1,3 +1,4 @@
+import { quickReviewLabel } from '@woordenaar/domain'
 import Link from 'next/link'
 import { Headphones, Play } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
@@ -52,6 +53,8 @@ interface ReviewSetupProps {
   onCollectionChange: (value: string) => void
   onModeChange: (value: ReviewSessionMode) => void
   onScopeChange: (value: ReviewScope) => void
+  manualPreference: React.ReactNode
+  onQuickStart: () => void
   onStart: () => void
   preparing?: boolean
   ready?: boolean
@@ -73,6 +76,8 @@ export function ReviewSetup({
   onModeChange,
   onScopeChange,
   onStart,
+  onQuickStart,
+  manualPreference,
   preparing = false,
   ready = true,
   scope,
@@ -89,6 +94,24 @@ export function ReviewSetup({
           Choose how you want to practise. Your progress stays in sync with the
           mobile app.
         </p>
+        {!batchLoading &&
+          !batchFailed &&
+          (sessionSize > 0 ? (
+            <Button
+              type="button"
+              disabled={!ready || preparing}
+              onClick={onQuickStart}
+            >
+              {quickReviewLabel(sessionSize)}
+            </Button>
+          ) : (
+            <Link
+              className="dw-button dw-button--primary"
+              href="/app/review/practice"
+            >
+              {quickReviewLabel(0)}
+            </Link>
+          ))}
       </header>
 
       <div className={styles.section}>
@@ -184,6 +207,7 @@ export function ReviewSetup({
         )}
       </div>
 
+      {manualPreference}
       {emptyMessage && (
         <p aria-live="polite" className={styles.error}>
           {emptyMessage} <Link href="/app/guide">Read the learning guide</Link>.
@@ -231,13 +255,15 @@ export function ReviewSetup({
           </Button>
         </div>
       </div>
-      <Link
-        className="dw-button dw-button--ghost"
-        href="/app/review/practice"
-        prefetch={false}
-      >
-        Practice articles and prepositions
-      </Link>
+      {sessionSize > 0 && (
+        <Link
+          className="dw-button dw-button--ghost"
+          href="/app/review/practice"
+          prefetch={false}
+        >
+          Practice articles and prepositions
+        </Link>
+      )}
     </section>
   )
 }

@@ -12,6 +12,10 @@
   max-width: 560px;
 }
 
+.intro > :is(button, a) {
+  margin-top: 12px;
+}
+
 .section {
   margin-top: 28px;
 }

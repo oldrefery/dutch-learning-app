@@ -1,3 +1,4 @@
+import { QUICK_REVIEW_LIMIT } from '@woordenaar/domain'
 import { DIFFICULT_EASINESS_FACTOR_THRESHOLD } from '@/constants/ReviewConstants'
 import type { Collection, Word } from '@/types/database'
 import type { ReviewSessionConfig } from '@/types/ReviewTypes'
@@ -70,6 +71,9 @@ export function selectReviewWords({
         ),
       }
     case 'all-due':
-      return { success: true, words: dueWords }
+      return {
+        success: true,
+        words: config.quick ? dueWords.slice(0, QUICK_REVIEW_LIMIT) : dueWords,
+      }
   }
 }
