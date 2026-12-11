@@ -1,10 +1,26 @@
 """Recompute the first-pass counts from a completed JSONL run; no network."""
 import hashlib
 import json
+import re
 import statistics
 import sys
 from collections import Counter
 from pathlib import Path
+
+
+def known_translation_regressions(rows):
+    # Independent of the frozen field scores. Only inspect the gloss list;
+    # the same words could be legitimate elsewhere in an example sentence.
+    row = next((r for r in rows if r["input"] == "met zijn tweetjes"), None)
+    if row is None:
+        return {}
+    glosses = ((row["data"] or {}).get("translations") or {}).get("ru") or []
+    unrelated = re.compile(r"\bв\s+(?:двух|2)\s+словах\b", re.IGNORECASE)
+    matches = [gloss for gloss in glosses if unrelated.search(gloss)]
+    return {"R17": {
+        "status": "flagged" if matches else "not_observed" if glosses else "no_glosses",
+        "matched_glosses": matches,
+    }}
 
 
 def summarize(run_path):
@@ -43,6 +59,7 @@ def summarize(run_path):
     direct = [row for row in correctable if row["outcome"] == "direct-card"]
     return {
         "total": counts(rows),
+        "known_translation_regressions": known_translation_regressions(rows),
         "by_kind": {k: counts([r for r in rows if r["kind"] == k]) for k in sorted({r["kind"] for r in rows})},
         "by_split": {s: counts([r for r in rows if r["split"] == s]) for s in sorted({r["split"] for r in rows})},
         "eligible_for_correction": counts(correctable),
