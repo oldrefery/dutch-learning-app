@@ -873,7 +873,7 @@ Deno.test(
 )
 
 Deno.test(
-  'a one-letter phrase correction is suggested before analysis or caching',
+  'a recognized phrase typo returns its card immediately and caches the canonical spelling',
   async () => {
     const entered = 'op zijn tandvlees looen'
     const corrected = 'op zijn tandvlees lopen'
@@ -884,18 +884,27 @@ Deno.test(
       analysis_notes: 'Spelling correction: looen → lopen.',
     }
     try {
-      const suggestion = await request(false, 400, entered, {
+      const fresh = await request(false, 200, entered, {
         resolveVariants: true,
       })
-      assertEquals(suggestion.success, false)
-      assert(suggestion.error.includes(corrected))
-      assert(
-        !calls.some(
-          c => c.method === 'POST' && c.path.endsWith('/word_analysis_cache')
-        )
+      assertEquals(fresh.data.dutch_lemma, corrected)
+      assertEquals(fresh.data.dutch_original, entered)
+      assertEquals(new URL(fresh.data.tts_url).searchParams.get('q'), corrected)
+      const write = calls.find(
+        c => c.method === 'POST' && c.path.endsWith('/word_analysis_cache')
       )
+      assert(write)
+      assertEquals(write.body.dutch_lemma, corrected)
       assertEquals(calls.filter(c => c.path.includes('/models/')).length, 1)
-
+      cached = [write.body]
+      for (const input of [entered, corrected]) {
+        const repeat = await request(false, 200, input, {
+          resolveVariants: true,
+        })
+        assertEquals(repeat.meta.source, 'cache')
+        assertEquals(repeat.data.dutch_lemma, corrected)
+        assertEquals(repeat.data.dutch_original, input)
+      }
       await request(false, 500, entered, {
         resolveVariants: true,
         selectedVariant: { lemma: entered, partOfSpeech: 'expression' },
@@ -909,6 +918,7 @@ Deno.test(
         corrected
       )
     } finally {
+      cached = []
       providerOverrides = {}
     }
   }

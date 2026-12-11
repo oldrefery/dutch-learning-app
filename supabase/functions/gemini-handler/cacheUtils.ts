@@ -198,7 +198,7 @@ export async function getCachedVariants(
   normalizedWord: string,
   verifiedOnly = false,
   byOriginal = false,
-  version = CURRENT_ANALYSIS_CACHE_VERSION
+  version: number | number[] = CURRENT_ANALYSIS_CACHE_VERSION
 ): Promise<CacheEntry[]> {
   try {
     const query = supabase
@@ -208,7 +208,9 @@ export async function getCachedVariants(
       .gte('last_used_at', cacheCutoff())
       .order('usage_count', { ascending: false })
     const { data, error } = await (verifiedOnly
-      ? query.eq('cache_version', version)
+      ? Array.isArray(version)
+        ? query.in('cache_version', version)
+        : query.eq('cache_version', version)
       : query.in('cache_version', [
           CURRENT_ANALYSIS_CACHE_VERSION,
           LEGACY_ANALYSIS_CACHE_VERSION,

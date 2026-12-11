@@ -65,45 +65,95 @@ export const exactPhraseInstruction =
   correctionMarker +
   '".\n'
 
-export function phraseSpellingSuggestion(
-  phrase: string,
-  lemma: unknown,
-  notes: unknown
-): string | null {
-  if (
-    typeof notes !== 'string' ||
-    !notes.trimStart().startsWith(correctionMarker)
-  )
-    return null
-  if (
-    typeof lemma !== 'string' ||
-    lemma.length > 120 ||
-    !validateWordInput(lemma)
-  )
-    return null
-  const candidate = lemma.normalize('NFC').trim().replace(/\s+/gu, ' ')
-  const original = normalizeForm(phrase)
-  const corrected = candidate.toLowerCase()
+type SpellingAnalysis = {
+  dutch_lemma?: unknown
+  analysis_notes?: unknown
+  part_of_speech?: unknown
+  article?: unknown
+}
+
+// Compare one edited word, or two fragments that make up a single word.
+// A shared sentence prefix must not make unrelated short words look similar.
+function nearbySpelling(
+  typed: string,
+  corrected: string,
+  spaceChanged: boolean
+) {
+  if (typed === corrected) return spaceChanged
   let start = 0
-  while (start < original.length && original[start] === corrected[start])
-    start++
-  if (start === original.length && start === corrected.length) return null
-  // Strip the common suffix without crossing the first difference.
-  let left = original.length
+  while (typed[start] === corrected[start]) start++
+  let left = typed.length
   let right = corrected.length
   while (
     left > start &&
     right > start &&
-    original[left - 1] === corrected[right - 1]
+    typed[left - 1] === corrected[right - 1]
   ) {
     left--
     right--
   }
-  const oneLetter = /^\p{L}?$/u
-  return oneLetter.test(original.slice(start, left)) &&
-    oneLetter.test(corrected.slice(start, right))
-    ? candidate
-    : null
+  const from = typed.slice(start, left)
+  const to = corrected.slice(start, right)
+  if (Math.max(from.length, to.length) <= 1) return true
+  if (from.length === 2 && to === [...from].reverse().join('')) return true
+  // A compound written in two parts can also contain a misspelled sound.
+  return (
+    spaceChanged &&
+    Math.min(typed.length, corrected.length) >= 7 &&
+    Math.max(from.length, to.length) <= 2 &&
+    start >= 2
+  )
+}
+
+const grammaticalWord =
+  /^(?:ik|jij|je|u|hij|zij|ze|wij|we|jullie|het|de|een|geen|niet|nooit|wel|mij|me|zich)$/u
+
+export function isPhraseSpellingCorrection(
+  phrase: string,
+  analysis: SpellingAnalysis
+) {
+  const lemma = analysis.dutch_lemma
+  if (
+    typeof analysis.analysis_notes !== 'string' ||
+    !analysis.analysis_notes.trimStart().startsWith(correctionMarker) ||
+    typeof lemma !== 'string' ||
+    lemma.length > 120 ||
+    !validateWordInput(lemma)
+  )
+    return false
+  const originalText = normalizeForm(phrase)
+  const correctedText = normalizeForm(lemma)
+  const ending = /[.!?,;:]+$/u
+  if (originalText.match(ending)?.[0] !== correctedText.match(ending)?.[0])
+    return false
+  let original = originalText.replace(ending, '').split(/\s+/u)
+  const corrected = correctedText.replace(ending, '').split(/\s+/u)
+  // Noun cards store their article separately from the lemma.
+  if (
+    analysis.part_of_speech === 'noun' &&
+    original.length > 1 &&
+    (analysis.article === 'de' || analysis.article === 'het') &&
+    original[0] === analysis.article &&
+    original[0] !== corrected[0]
+  )
+    original = original.slice(1)
+  while (original.length && original[0] === corrected[0]) {
+    original.shift()
+    corrected.shift()
+  }
+  while (original.length && original.at(-1) === corrected.at(-1)) {
+    original.pop()
+    corrected.pop()
+  }
+  if (!original.length || !corrected.length) return false
+  if (original.length + corrected.length > 3) return false
+  const spaceChanged = original.length !== corrected.length
+  const words = [...original, ...corrected]
+  if (
+    !words.every(word => /^\p{L}+$/u.test(word) && !grammaticalWord.test(word))
+  )
+    return false
+  return nearbySpelling(original.join(''), corrected.join(''), spaceChanged)
 }
 
 export function isPluralOfAnalyzedNoun(

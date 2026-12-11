@@ -9,7 +9,7 @@ import {
   discoverWordVariants,
   exactPhraseInstruction,
   isPluralOfAnalyzedNoun,
-  phraseSpellingSuggestion,
+  isPhraseSpellingCorrection,
   wordVariantInstruction,
 } from './wordVariants.ts'
 import { additionalPreposition } from '../../../packages/domain/src/dutch-headword.ts'
@@ -207,12 +207,15 @@ Deno.serve(async (req: Request) => {
             : CURRENT_ANALYSIS_CACHE_VERSION
         )
       )
-      return (
-        exact ??
-        (phrase
-          ? undefined
-          : match(await getCachedVariants(normalizedLemma, true, true)))
-      )
+      if (exact) return exact
+      if (!phrase)
+        return match(await getCachedVariants(normalizedLemma, true, true))
+      if (selected) return undefined
+      const aliases = await getCachedVariants(normalizedLemma, true, true, [
+        PHRASE_ANALYSIS_CACHE_VERSION,
+        CURRENT_ANALYSIS_CACHE_VERSION,
+      ])
+      return aliases.find(entry => isPhraseSpellingCorrection(phrase, entry))
     }
 
     console.log('📋 Cache lookup:', {
@@ -401,6 +404,9 @@ Deno.serve(async (req: Request) => {
       analysis.article = 'de'
       analysis.plural = null
     }
+    const correctedPhrase = Boolean(
+      phrase && !selected && isPhraseSpellingCorrection(phrase, analysis)
+    )
     if (
       resolveVariants &&
       (typeof analysis.dutch_lemma !== 'string' ||
@@ -411,26 +417,9 @@ Deno.serve(async (req: Request) => {
             partOfSpeech: analysis.part_of_speech,
             article: analysis.article,
           },
-          requested
+          correctedPhrase ? { ...requested, lemma: undefined } : requested
         ))
     ) {
-      const suggestion =
-        phrase && !selected
-          ? phraseSpellingSuggestion(
-              phrase,
-              analysis.dutch_lemma,
-              analysis.analysis_notes
-            )
-          : null
-      if (suggestion) {
-        return Response.json(
-          {
-            success: false,
-            error: `Did you mean “${suggestion}”? Enter the corrected phrase to analyze it.`,
-          },
-          { status: 400, headers: CORS_HEADERS }
-        )
-      }
       throw new Error(
         'Could not analyze the requested word variant. Please try again.'
       )
@@ -501,7 +490,9 @@ Deno.serve(async (req: Request) => {
         : normalizedLemma,
       ...(resolveVariants
         ? {
-            cache_version: phrase
+            cache_version: (
+              correctedPhrase ? exactPhraseInput(result.dutch_lemma) : phrase
+            )
               ? PHRASE_ANALYSIS_CACHE_VERSION
               : CURRENT_ANALYSIS_CACHE_VERSION,
           }

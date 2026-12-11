@@ -36,6 +36,8 @@ export function localBackend() {
               if (key === 'select' || key === 'order') return true
               if (filter.startsWith('eq.'))
                 return String(row[key]) === filter.slice(3)
+              if (filter.startsWith('in.(') && filter.endsWith(')'))
+                return filter.slice(4, -1).split(',').includes(String(row[key]))
               if (filter.startsWith('gte.'))
                 return String(row[key]) >= filter.slice(4)
               throw new Error('Unsupported cache filter: ' + key)

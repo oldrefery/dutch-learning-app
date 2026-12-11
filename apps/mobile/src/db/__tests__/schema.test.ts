@@ -78,7 +78,9 @@ describe('usage notes schema', () => {
     expect(cacheUtils).toContain('LEGACY_ANALYSIS_CACHE_VERSION = 2')
     expect(cacheUtils).toContain('CURRENT_ANALYSIS_CACHE_VERSION = 3')
     expect(cacheUtils).toContain('PHRASE_ANALYSIS_CACHE_VERSION = 4')
-    expect(cacheUtils).toContain('version = CURRENT_ANALYSIS_CACHE_VERSION')
+    expect(cacheUtils).toMatch(
+      /version(?:: number \| number\[\])? = CURRENT_ANALYSIS_CACHE_VERSION/
+    )
     expect(cacheUtils).toContain(".eq('cache_version', version)")
     expect(cacheUtils).toMatch(
       /cache_version:\s*analysisData\.cache_version \?\? LEGACY_ANALYSIS_CACHE_VERSION/
