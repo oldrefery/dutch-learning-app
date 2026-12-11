@@ -12,7 +12,11 @@ import type {
 } from '@/features/review/controller'
 import { reviewFlowStyles as styles } from './styles'
 
-const fullCardConfig = { scrollable: false, enableImageChange: false }
+const fullCardConfig = {
+  scrollable: false,
+  enableImageChange: false,
+  showHeader: false,
+}
 export function ReviewFlowContent({
   flow,
   controller,

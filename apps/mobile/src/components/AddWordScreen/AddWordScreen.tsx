@@ -588,23 +588,11 @@ export function LegacyAddWordScreen({
   )
 
   return (
-    <ViewThemed
-      testID="screen-add-word"
-      style={[
-        addWordScreenStyles.container,
-        {
-          paddingTop: insets.top,
-        },
-      ]}
-    >
+    <ViewThemed testID="screen-add-word" style={addWordScreenStyles.container}>
       <View
         style={{
           overflow: 'hidden',
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 10,
+          marginHorizontal: -16,
         }}
       >
         {reduceTransparency ? (
@@ -657,7 +645,11 @@ export function LegacyAddWordScreen({
             onCancel={handleCancel}
             variant="glass"
           />
-          <TextThemed>{wordVariantInputLabel(inputWord)}</TextThemed>
+          {analysisError ? (
+            <TextThemed accessibilityRole="alert">{analysisError}</TextThemed>
+          ) : (
+            <TextThemed>{wordVariantInputLabel(inputWord)}</TextThemed>
+          )}
           {ownedPhrase && currentUserId && (
             <OwnedPhraseCard
               key={ownedPhrase.word_id}
@@ -765,10 +757,7 @@ export function LegacyAddWordScreen({
             onChangeImage={savedWord ? undefined : openImageSelector}
             onForceRefresh={handleForceRefresh}
             style={{ flex: 1 }}
-            config={{
-              extraHeightAddWord:
-                120 + (visibleWordInfo ? 80 : 0) + (batchItemId ? 70 : 0),
-            }}
+            config={WordCardPresets.analysis.config}
           />
 
           {/* Loading indicator while checking duplicates */}

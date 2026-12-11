@@ -1,5 +1,5 @@
 import React from 'react'
-import { ScrollView, View } from 'react-native'
+import { ScrollView } from 'react-native'
 import { isGeneratedWordIllustrationUrl } from '@woordenaar/domain'
 import { ViewThemed } from '@/components/Themed'
 import { styles } from './styles'
@@ -37,7 +37,6 @@ const FULL_CONFIG: WordCardConfig = {
   enableImageChange: true,
   scrollable: true,
   compact: false,
-  extraHeightAddWord: 0,
 }
 
 const DEFAULT_ACTIONS: WordCardActionConfig = {
@@ -100,7 +99,6 @@ export function UniversalWordCard({
         contentStyle,
       ]}
     >
-      <View style={{ height: finalConfig.extraHeightAddWord }} />
       <HeaderSection {...sectionProps} />
       <TranslationsSection {...sectionProps} />
       {showImageAfterTranslations && imageSection}
@@ -157,7 +155,7 @@ export const WordCardPresets = {
   // For word analysis (add word screen)
   analysis: {
     config: {
-      showHeader: false,
+      showHeader: true,
     },
     actions: {
       showDuplicateCheck: true,

@@ -36,13 +36,6 @@ exports[`dark Usage & Nuance rendering renders structured guidance in Word Detai
   >
     <View
       style={
-        {
-          "height": 0,
-        }
-      }
-    />
-    <View
-      style={
         [
           {
             "backgroundColor": "#1C1C1E",
@@ -976,13 +969,6 @@ exports[`dark Usage & Nuance rendering renders structured guidance in review 1`]
       >
         <View
           style={
-            {
-              "height": 0,
-            }
-          }
-        />
-        <View
-          style={
             [
               {
                 "backgroundColor": "#1C1C1E",
@@ -1901,13 +1887,6 @@ exports[`light Usage & Nuance rendering renders structured guidance in Word Deta
       ]
     }
   >
-    <View
-      style={
-        {
-          "height": 0,
-        }
-      }
-    />
     <View
       style={
         [
@@ -2841,13 +2820,6 @@ exports[`light Usage & Nuance rendering renders structured guidance in review 1`
           ]
         }
       >
-        <View
-          style={
-            {
-              "height": 0,
-            }
-          }
-        />
         <View
           style={
             [
