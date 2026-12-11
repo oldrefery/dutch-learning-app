@@ -4,7 +4,8 @@ import { Colors } from '@/constants/Colors'
 export const addWordScreenStyles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
   },
   analysisContainer: {
     flex: 1,

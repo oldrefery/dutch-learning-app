@@ -1,5 +1,6 @@
 import {
   additionalPreposition,
+  formatDutchHeadword,
   getHeadwordArticle,
   phraseAudioUrl,
 } from '@woordenaar/domain'
@@ -64,6 +65,15 @@ export function HeaderSection({
 
   return (
     <ViewThemed style={styles.headerSection}>
+      {config.showHeader && (
+        <TextThemed
+          accessibilityRole="header"
+          style={styles.wordTitle}
+          selectable
+        >
+          {formatDutchHeadword(word.dutch_lemma, word.article)}
+        </TextThemed>
+      )}
       {isWordFromDB(word) && (
         <DictionaryConflictResolver key={word.word_id} word={word} />
       )}

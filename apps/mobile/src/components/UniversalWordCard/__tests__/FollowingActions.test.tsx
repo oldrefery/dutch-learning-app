@@ -53,7 +53,6 @@ const defaultConfig: WordCardConfig = {
   enableImageChange: true,
   scrollable: true,
   compact: false,
-  extraHeightAddWord: 0,
 }
 const sharedWord = createMockWord({
   image_url: 'https://example.test/shared.jpg',
@@ -159,13 +158,16 @@ it.each([
       translations: { en: [lemma] },
       examples: [],
     }
-    const { getByText, queryByText } = await render(
+    const { getByRole, getByText, queryByText } = await render(
       <HeaderSection
         word={word}
         config={defaultConfig}
         metadata={{ source: 'cache' }}
       />
     )
+    expect(
+      getByRole('header', { name: showsArticle ? `de ${lemma}` : lemma })
+    ).toBeVisible()
     expect(getByText('noun')).toBeTruthy()
     expect(Boolean(queryByText('de'))).toBe(showsArticle)
   }

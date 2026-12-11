@@ -25,7 +25,6 @@ export interface WordCardConfig {
   showConjugation?: boolean
   showNotes?: boolean
   showUsageNotes?: boolean
-  extraHeightAddWord?: number
 
   // Interactive features
   enablePronunciation?: boolean
