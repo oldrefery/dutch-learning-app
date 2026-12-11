@@ -1,3 +1,4 @@
+import { quickReviewLabel } from '@woordenaar/domain'
 import { getReviewCalendar } from '@/lib/review-calendar/server'
 import { ReviewCalendarSnapshot } from '@/lib/review-calendar/ReviewCalendarProvider'
 import { BarChart3, MoreHorizontal, Plus, Share2 } from 'lucide-react'
@@ -190,20 +191,12 @@ export default async function CollectionsPage() {
         <Metric label="Difficult" value={totals.difficult} />
         <Metric label="Streak" suffix="days" value={streak} />
         <div className={styles.metricActions}>
-          {totals.due > 0 ? (
-            <Link
-              className={`dw-button dw-button--primary ${styles.reviewButton}`}
-              href="/app/review"
-            >
-              Start review · {totals.due}
-            </Link>
-          ) : (
-            <span
-              className={`dw-button ${styles.reviewButton} ${styles.disabledButton}`}
-            >
-              Nothing due
-            </span>
-          )}
+          <Link
+            className={`dw-button dw-button--primary ${styles.reviewButton}`}
+            href={totals.due ? '/app/review?quick=1' : '/app/review/practice'}
+          >
+            {quickReviewLabel(totals.due)}
+          </Link>
           <Link
             aria-label="Open insights"
             className="dw-icon-button"

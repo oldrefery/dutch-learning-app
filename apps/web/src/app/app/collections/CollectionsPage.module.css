@@ -294,6 +294,7 @@
 
   .metricActions {
     grid-column: span 2;
+    grid-row: 1;
     padding: 12px;
   }
 

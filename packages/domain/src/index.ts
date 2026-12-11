@@ -70,5 +70,6 @@ export * from './dictionary-creation-action'
 
 export * from './dictionary-creation-adoption'
 
+export * from './quick-review'
 export * from './word-variant'
 export * from './word-illustration'

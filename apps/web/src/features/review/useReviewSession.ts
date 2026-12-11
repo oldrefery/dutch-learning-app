@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import {
+  QUICK_REVIEW_LIMIT,
   autoAdvanceReview,
   browseReviewHistory,
   closeReviewDetails,
@@ -173,7 +174,7 @@ export function useReviewSession(
     },
     [controller]
   )
-  const start = () => {
+  const start = (quick = false) => {
     if (
       refreshingDictionary ||
       (bounded &&
@@ -191,7 +192,14 @@ export function useReviewSession(
     if (!bounded && data.dictionaryContentEnabled)
       controller.refreshWorkspace(data)
     void controller
-      .start(scope, collectionId, mode, manualRecognition, today)
+      .start(
+        scope,
+        collectionId,
+        mode,
+        manualRecognition,
+        today,
+        quick ? QUICK_REVIEW_LIMIT : undefined
+      )
       .then(result => {
         if (result === 'empty') {
           if (!controller.exit()) return
@@ -323,7 +331,8 @@ export function useReviewSession(
     setCollectionId,
     setMode,
     setScope,
-    start,
+    start: () => start(),
+    startQuick: () => start(true),
     cancelPreparation: controller.cancelPreparation,
     submit: controller.submit,
     scope,

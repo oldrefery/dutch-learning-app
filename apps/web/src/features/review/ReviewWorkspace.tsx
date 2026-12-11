@@ -146,6 +146,7 @@ function Completion({
 function AccountReviewWorkspace({
   canUseAi,
   bounded = false,
+  quick = false,
   data,
   initialCollectionId,
   initialScope,
@@ -249,6 +250,20 @@ function AccountReviewWorkspace({
     settings.autoPlayPronunciation,
   ])
 
+  const quickRequested = useRef(quick)
+  useEffect(() => {
+    if (
+      !quickRequested.current ||
+      !preferencesApplied ||
+      session.batchLoading ||
+      session.batchFailed ||
+      refreshingDictionary
+    )
+      return
+    quickRequested.current = false
+    if (session.dueCount > 0) session.startQuick()
+  }, [preferencesApplied, session, refreshingDictionary])
+
   useReviewKeyboard(session, playPronunciation)
 
   if (session.stage === 'setup') {
@@ -279,21 +294,6 @@ function AccountReviewWorkspace({
             {session.preparation.message}
           </p>
         )}
-        <label className={styles.manualPreference}>
-          <input
-            type="checkbox"
-            disabled={!preferencesApplied}
-            checked={session.manualRecognition}
-            onChange={event => {
-              session.setManualRecognition(event.target.checked)
-              update({ manualRecognition: event.target.checked })
-            }}
-          />{' '}
-          Rate correct recognition answers manually
-        </label>
-        <p className="dw-support">
-          Off: correct answers are saved as Good and advance automatically.
-        </p>
         <ReviewSetup
           ready={preferencesApplied}
           adaptiveReviewEnabled={settings.adaptiveReviewEnabled}
@@ -321,6 +321,27 @@ function AccountReviewWorkspace({
             }
           }}
           onStart={session.start}
+          onQuickStart={session.startQuick}
+          manualPreference={
+            <>
+              <label className={styles.manualPreference}>
+                <input
+                  type="checkbox"
+                  disabled={!preferencesApplied}
+                  checked={session.manualRecognition}
+                  onChange={event => {
+                    session.setManualRecognition(event.target.checked)
+                    update({ manualRecognition: event.target.checked })
+                  }}
+                />{' '}
+                Rate correct recognition answers manually
+              </label>
+              <p className="dw-support">
+                Off: correct answers are saved as Good and advance
+                automatically.
+              </p>
+            </>
+          }
           preparing={
             refreshingDictionary || session.preparation.status === 'preparing'
           }
@@ -481,6 +502,7 @@ function AccountReviewWorkspace({
 }
 
 interface ReviewWorkspaceProps {
+  quick?: boolean
   bounded?: boolean
   canUseAi: boolean
   data: ReviewWorkspaceData | SerializedReviewWorkspaceData
@@ -494,5 +516,11 @@ export function ReviewWorkspace(props: ReviewWorkspaceProps) {
     () => deserializeReviewWorkspace(props.data),
     [props.data]
   )
-  return <AccountReviewWorkspace key={props.userId} {...props} data={data} />
+  return (
+    <AccountReviewWorkspace
+      key={JSON.stringify([props.userId, Boolean(props.quick)])}
+      {...props}
+      data={data}
+    />
+  )
 }
