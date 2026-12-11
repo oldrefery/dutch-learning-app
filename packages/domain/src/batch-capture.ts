@@ -1,3 +1,5 @@
+import { isIncompleteWord } from './word-variant'
+
 export const BATCH_CAPTURE_MAX_ITEMS = 30
 export const BATCH_CAPTURE_MAX_DUTCH_LENGTH = 120
 export const BATCH_CAPTURE_MAX_HINT_LENGTH = 240
@@ -55,7 +57,9 @@ export interface BatchCaptureItem extends BatchCaptureDraftItem {
 }
 
 export const normalizeBatchDutchText = (value: string): string =>
-  value.trim().replace(/\./g, '').replace(/\s+/g, ' ')
+  isIncompleteWord(value)
+    ? value.trim()
+    : value.trim().replace(/\./g, '').replace(/\s+/g, ' ')
 
 const normalizeHint = (value: string): string | null => {
   const normalized = value.trim().replace(/\s+/g, ' ')

@@ -83,6 +83,10 @@ describe('analysis contract', () => {
       value: 'Het huis',
       error: null,
     })
+    for (const word of ['фитс', 's...ng', 'х…н']) {
+      expect(normalizeDutchInput(word)).toEqual({ value: word, error: null })
+    }
+    expect(normalizeDutchInput('фиts').error).toBeTruthy()
     expect(normalizeDutchInput('huis_1').error).toMatch(/Dutch letters/)
   })
 

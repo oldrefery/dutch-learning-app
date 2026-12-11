@@ -70,7 +70,6 @@ export const WordInputSection = ({
             autoComplete="off"
             textContentType="none"
             spellCheck={false}
-            keyboardType="ascii-capable"
             returnKeyType="search"
             onSubmitEditing={onAnalyze}
             editable={!isLoading}

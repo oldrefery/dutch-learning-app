@@ -3,7 +3,7 @@ import {
   wordVariantChoiceLabel,
 } from '../../../packages/domain/src/dutch-headword.ts'
 import { assertEquals } from '@std/assert'
-import { phraseSpellingSuggestion } from './wordVariants.ts'
+import { isPhraseSpellingCorrection } from './wordVariants.ts'
 import {
   exactPhraseInput,
   matchesWordVariant,
@@ -13,31 +13,44 @@ import {
 } from '../../../packages/domain/src/word-variant.ts'
 
 Deno.test(
-  'phrase spelling suggestions only surface a stated single-letter edit',
+  'phrase corrections preserve surrounding words and require an explicit spelling diagnosis',
   () => {
-    const notes = 'Spelling correction: one letter.'
-    for (const typed of ['Wij loen', 'Wij loppen', 'Wij loken']) {
-      assertEquals(
-        phraseSpellingSuggestion(typed, 'Wij lopen', notes),
-        'Wij lopen'
-      )
-    }
-    for (const proposed of [
+    const correction = (typed: string, lemma: unknown, fields = {}) =>
+      isPhraseSpellingCorrection(typed, {
+        dutch_lemma: lemma,
+        analysis_notes: 'Spelling correction: Dutch spelling.',
+        ...fields,
+      })
+    for (const [typed, lemma] of [
+      ['Wij loen', 'Wij lopen'],
+      ['Wij loppen', 'Wij lopen'],
+      ['Wij loken', 'Wij lopen'],
+      ['met de deur in hius vallen', 'met de deur in huis vallen'],
+      ['trein staasion', 'treinstation'],
+      ['goede moorgen', 'goedemorgen'],
+      ['Wij loppen!', 'Wij lopen!'],
+      ['Heelerg fijn', 'Heel erg fijn'],
+    ])
+      assertEquals(correction(typed, lemma), true)
+    const noun = { part_of_speech: 'noun', article: 'de' }
+    assertEquals(correction('de bibliot heek', 'bibliotheek', noun), true)
+    assertEquals(correction('het bibliot heek', 'bibliotheek', noun), false)
+    for (const lemma of [
       'Wij lopen',
       'We liepen',
       'Wijlopen',
       'Wij lopen!',
       undefined,
-    ]) {
-      assertEquals(phraseSpellingSuggestion('Wij lopen', proposed, notes), null)
-    }
+    ])
+      assertEquals(correction('Wij lopen', lemma), false)
+    assertEquals(correction('Dat klopt niet', 'Dat klopt'), false)
+    assertEquals(correction('Ik heb geen geld', 'Ik heb een geld'), false)
+    assertEquals(correction('Ik heb er zin in', 'zin hebben in'), false)
     assertEquals(
-      phraseSpellingSuggestion('Wij lopen', 'Wij liepen', null),
-      null
-    )
-    assertEquals(
-      phraseSpellingSuggestion('Ik loop', 'Ik loopt', 'A different tense.'),
-      null
+      correction('Ik loop', 'Ik loopt', {
+        analysis_notes: 'A different tense.',
+      }),
+      false
     )
   }
 )

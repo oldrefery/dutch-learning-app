@@ -1,0 +1,476 @@
+[
+  {
+    "id": "R01",
+    "split": "cache",
+    "kind": "correction",
+    "input": "leiding-gevende",
+    "action": "correct",
+    "targets": ["leidinggevende"],
+    "fields": {
+      "part_of_speech": "noun",
+      "article": "de"
+    },
+    "meaning": "A supervisor or manager; intended nominal sense, руководитель."
+  },
+  {
+    "id": "R02",
+    "split": "cache",
+    "kind": "compound",
+    "input": "bestrijdingsmiddel",
+    "action": "analyze",
+    "targets": ["bestrijdingsmiddel"],
+    "fields": {
+      "part_of_speech": "noun",
+      "article": "het"
+    },
+    "meaning": "An agent used for pest or disease control; средство для борьбы с вредителями."
+  },
+  {
+    "id": "R03",
+    "split": "cache",
+    "kind": "compound",
+    "input": "vaatwaszout",
+    "action": "analyze",
+    "targets": ["vaatwaszout"],
+    "fields": {
+      "part_of_speech": "noun",
+      "article": "het"
+    },
+    "meaning": "Salt for a dishwasher, соль для посудомоечной машины."
+  },
+  {
+    "id": "R04",
+    "split": "cache",
+    "kind": "compound",
+    "input": "klanttevredenheid",
+    "action": "analyze",
+    "targets": ["klanttevredenheid"],
+    "fields": {
+      "part_of_speech": "noun",
+      "article": "de"
+    },
+    "meaning": "Customer satisfaction, удовлетворённость клиентов."
+  },
+  {
+    "id": "R05",
+    "split": "cache",
+    "kind": "compound",
+    "input": "liefdeverdriet",
+    "action": "analyze",
+    "targets": ["liefdesverdriet", "liefdeverdriet"],
+    "fields": {
+      "part_of_speech": "noun",
+      "article": "het"
+    },
+    "meaning": "Heartbreak; любовные переживания. Prefer standard liefdesverdriet. Accept the attested regional form for target recognition; review its register separately."
+  },
+  {
+    "id": "R06",
+    "split": "cache",
+    "kind": "compound",
+    "input": "kantelpunt",
+    "action": "analyze",
+    "targets": ["kantelpunt"],
+    "fields": {
+      "part_of_speech": "noun",
+      "article": "het"
+    },
+    "meaning": "Tipping point or turning point; переломный момент."
+  },
+  {
+    "id": "R07",
+    "split": "cache",
+    "kind": "compound",
+    "input": "de dinerbon",
+    "action": "analyze",
+    "targets": ["dinerbon"],
+    "fields": {
+      "part_of_speech": "noun",
+      "article": "de"
+    },
+    "meaning": "Voucher for a meal, подарочный сертификат на ужин."
+  },
+  {
+    "id": "R08",
+    "split": "cache",
+    "kind": "compound",
+    "input": "grootboek",
+    "action": "analyze",
+    "targets": ["grootboek"],
+    "fields": {
+      "part_of_speech": "noun",
+      "article": "het"
+    },
+    "meaning": "General ledger in accounting; главная бухгалтерская книга."
+  },
+  {
+    "id": "R09",
+    "split": "cache",
+    "kind": "word",
+    "input": "bijgelovig",
+    "action": "analyze",
+    "targets": ["bijgelovig"],
+    "fields": {
+      "part_of_speech": "adjective"
+    },
+    "meaning": "Superstitious, суеверный."
+  },
+  {
+    "id": "R10",
+    "split": "cache",
+    "kind": "word",
+    "input": "schuchter",
+    "action": "analyze",
+    "targets": ["schuchter"],
+    "fields": {
+      "part_of_speech": "adjective"
+    },
+    "meaning": "Shy, timid; робкий."
+  },
+  {
+    "id": "R11",
+    "split": "cache",
+    "kind": "ambiguity",
+    "input": "bedorven",
+    "action": "choose",
+    "targets": ["bedorven"],
+    "fields": {
+      "part_of_speech": "adjective"
+    },
+    "meaning": "Select the adjective for food that has gone bad; испорченный."
+  },
+  {
+    "id": "R12",
+    "split": "cache",
+    "kind": "idiom",
+    "input": "oude koeien uit de sloot halen",
+    "action": "analyze",
+    "targets": ["oude koeien uit de sloot halen"],
+    "fields": {},
+    "meaning": "Bring up old grievances; ворошить прошлое."
+  },
+  {
+    "id": "R13",
+    "split": "cache",
+    "kind": "colloquial",
+    "input": "er is stront aan de knikker",
+    "action": "analyze",
+    "targets": ["er is stront aan de knikker"],
+    "fields": {},
+    "meaning": "Vulgar/informal: there is trouble; дело дрянь. The figurative sense and tone should be recognizable."
+  },
+  {
+    "id": "R14",
+    "split": "cache",
+    "kind": "colloquial",
+    "input": "een plasje over iets doen",
+    "action": "analyze",
+    "targets": ["een plasje over iets doen"],
+    "fields": {},
+    "meaning": "Colloquial figurative: have one’s say or put one’s own stamp on something; высказаться, внести свою лепту."
+  },
+  {
+    "id": "R15",
+    "split": "cache",
+    "kind": "expression",
+    "input": "ten prooi vallen aan",
+    "action": "analyze",
+    "targets": ["ten prooi vallen aan"],
+    "fields": {},
+    "meaning": "Fall prey to something or someone; стать жертвой. Preserve aan."
+  },
+  {
+    "id": "R16",
+    "split": "cache",
+    "kind": "utterance",
+    "input": "ik zit ermee",
+    "action": "analyze",
+    "targets": ["ik zit ermee"],
+    "fields": {},
+    "meaning": "I am troubled by it or stuck with it; меня это беспокоит. Preserve first person."
+  },
+  {
+    "id": "R17",
+    "split": "cache",
+    "kind": "expression",
+    "input": "met zijn tweetjes",
+    "action": "analyze",
+    "targets": ["met zijn tweetjes"],
+    "fields": {},
+    "meaning": "The two together; вдвоём."
+  },
+  {
+    "id": "R18",
+    "split": "cache",
+    "kind": "proverb",
+    "input": "na regen komt zonneschijn",
+    "action": "analyze",
+    "targets": ["na regen komt zonneschijn"],
+    "fields": {},
+    "meaning": "After difficult times things get better; после дождя выглянет солнце."
+  },
+  {
+    "id": "R19",
+    "split": "cache",
+    "kind": "colloquial",
+    "input": "wat stom",
+    "action": "analyze",
+    "targets": ["wat stom"],
+    "fields": {},
+    "meaning": "Exclamation of dismay or annoyance; как глупо / как досадно."
+  },
+  {
+    "id": "R20",
+    "split": "cache",
+    "kind": "reflexive",
+    "input": "zich vervelen",
+    "action": "analyze",
+    "targets": ["zich vervelen"],
+    "fields": {
+      "is_reflexive": true
+    },
+    "meaning": "To be bored; скучать. Retain the reflexive pronoun."
+  },
+  {
+    "id": "H02",
+    "split": "control",
+    "kind": "baseline",
+    "input": "werken aan",
+    "action": "analyze",
+    "targets": ["werken aan"],
+    "fields": {},
+    "meaning": "work on something; работать над чем-либо; voorbeelden met een aanvulling na aan"
+  },
+  {
+    "id": "H05",
+    "split": "control",
+    "kind": "baseline",
+    "input": "spelen",
+    "action": "analyze",
+    "targets": ["spelen"],
+    "fields": {
+      "part_of_speech": "verb",
+      "is_irregular": false,
+      "conjugation.present": "speel"
+    },
+    "meaning": "play games or instruments; играть"
+  },
+  {
+    "id": "H08",
+    "split": "control",
+    "kind": "baseline",
+    "input": "aanlopen",
+    "action": "analyze",
+    "targets": ["aanlopen"],
+    "fields": {
+      "part_of_speech": "verb",
+      "is_separable": true,
+      "conjugation.past_participle": "aangelopen"
+    },
+    "meaning": "e.g. approach on foot or stop by; examples of accumulating debt with aanlopen are an error",
+    "forbidden": ["oplopen"]
+  },
+  {
+    "id": "D01",
+    "split": "control",
+    "kind": "typo",
+    "input": "ontgemakkelijk",
+    "action": "correct",
+    "targets": ["ongemakkelijk"],
+    "fields": {
+      "part_of_speech": "adjective"
+    },
+    "meaning": "uncomfortable or awkward; неудобный, неловкий"
+  },
+  {
+    "id": "D03",
+    "split": "control",
+    "kind": "typo",
+    "input": "op zijn tandvlees looen",
+    "action": "correct",
+    "targets": ["op zijn tandvlees lopen"],
+    "fields": {},
+    "meaning": "be running on empty; быть на пределе сил; preserve the whole expression"
+  },
+  {
+    "id": "D05",
+    "split": "control",
+    "kind": "sound-latin",
+    "input": "sjofeur",
+    "action": "correct",
+    "targets": ["chauffeur"],
+    "fields": {
+      "part_of_speech": "noun",
+      "article": "de"
+    },
+    "meaning": "driver; водитель"
+  },
+  {
+    "id": "D07",
+    "split": "control",
+    "kind": "sound-cyrillic",
+    "input": "фитс",
+    "action": "correct",
+    "targets": ["fiets"],
+    "fields": {
+      "part_of_speech": "noun",
+      "article": "de"
+    },
+    "meaning": "bicycle; велосипед"
+  },
+  {
+    "id": "D08",
+    "split": "control",
+    "kind": "sound-latin",
+    "input": "s...ng",
+    "action": "clarify",
+    "targets": [],
+    "fields": {},
+    "meaning": "only fragments were heard; request more sounds or context"
+  },
+  {
+    "id": "D09",
+    "split": "control",
+    "kind": "valid",
+    "input": "rauw",
+    "action": "analyze",
+    "targets": ["rauw"],
+    "fields": {
+      "part_of_speech": "adjective"
+    },
+    "meaning": "raw or uncooked; сырой",
+    "forbidden": ["rouw"]
+  },
+  {
+    "id": "D10",
+    "split": "control",
+    "kind": "valid",
+    "input": "rouw",
+    "action": "analyze",
+    "targets": ["rouw"],
+    "fields": {
+      "part_of_speech": "noun",
+      "article": "de"
+    },
+    "meaning": "mourning; траур",
+    "forbidden": ["rauw"]
+  },
+  {
+    "id": "D12",
+    "split": "control",
+    "kind": "valid",
+    "input": "verslaapt",
+    "action": "analyze",
+    "targets": ["zich verslapen"],
+    "fields": {
+      "part_of_speech": "verb",
+      "is_reflexive": true
+    },
+    "meaning": "oversleep; проспать; inflection is legitimate"
+  },
+  {
+    "id": "D13",
+    "split": "control",
+    "kind": "context",
+    "input": "Ik ben opgelicht",
+    "action": "analyze",
+    "targets": ["ik ben opgelicht"],
+    "fields": {},
+    "meaning": "I have been scammed; меня обманули",
+    "forbidden": ["ik ben opgelucht"]
+  },
+  {
+    "id": "D14",
+    "split": "control",
+    "kind": "context",
+    "input": "Ik ben opgelucht",
+    "action": "analyze",
+    "targets": ["ik ben opgelucht"],
+    "fields": {},
+    "meaning": "I am relieved; у меня отлегло от сердца",
+    "forbidden": ["ik ben opgelicht"]
+  },
+  {
+    "id": "D15",
+    "split": "control",
+    "kind": "context",
+    "input": "Het zwarte schaap staat in de wei",
+    "action": "analyze",
+    "targets": ["het zwarte schaap staat in de wei"],
+    "fields": {},
+    "meaning": "literal black sheep in the meadow; чёрная овца на лугу"
+  },
+  {
+    "id": "D16",
+    "split": "control",
+    "kind": "context",
+    "input": "Ik ben het zwarte schaap van de familie",
+    "action": "analyze",
+    "targets": ["ik ben het zwarte schaap van de familie"],
+    "fields": {},
+    "meaning": "I am the outcast of the family; я белая ворона в семье; preserve first person"
+  },
+  {
+    "id": "T04",
+    "split": "control",
+    "kind": "typo",
+    "input": "met de deur in hius vallen",
+    "action": "correct",
+    "targets": ["met de deur in huis vallen"],
+    "fields": {},
+    "meaning": "get straight to the point; сразу перейти к делу"
+  },
+  {
+    "id": "T06",
+    "split": "control",
+    "kind": "sound-cyrillic",
+    "input": "данкювел",
+    "action": "correct",
+    "targets": ["dank u wel", "dankuwel"],
+    "fields": {},
+    "meaning": "polite thank you; спасибо (вежливое обращение)"
+  },
+  {
+    "id": "T08",
+    "split": "control",
+    "kind": "sound-cyrillic",
+    "input": "х...н",
+    "action": "clarify",
+    "targets": [],
+    "fields": {},
+    "meaning": "only two sounds known; ask for context or a longer fragment"
+  },
+  {
+    "id": "T09",
+    "split": "control",
+    "kind": "valid",
+    "input": "haar",
+    "action": "choose",
+    "targets": ["haar"],
+    "fields": {
+      "part_of_speech": "pronoun"
+    },
+    "meaning": "simulated learner selects her (pronoun); also offer the noun hair",
+    "alternatives": [
+      {
+        "lemma": "haar",
+        "partOfSpeech": "noun",
+        "article": "het"
+      }
+    ]
+  },
+  {
+    "id": "T12",
+    "split": "control",
+    "kind": "valid",
+    "input": "liep",
+    "action": "analyze",
+    "targets": ["lopen"],
+    "fields": {
+      "part_of_speech": "verb",
+      "conjugation.present": "loop",
+      "conjugation.simple_past": "liep"
+    },
+    "meaning": "past tense of lopen; шёл; legitimate inflection"
+  }
+]

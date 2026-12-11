@@ -175,7 +175,6 @@ export function CompactWordInput({
             autoComplete="off"
             textContentType="none"
             spellCheck={false}
-            keyboardType="ascii-capable"
             returnKeyType="search"
             onSubmitEditing={onAnalyze}
           />

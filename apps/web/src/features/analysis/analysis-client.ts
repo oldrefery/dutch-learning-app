@@ -1,6 +1,6 @@
 'use client'
 
-import { exactPhraseInput } from '@woordenaar/domain'
+import { exactPhraseInput, isCyrillicSoundInput } from '@woordenaar/domain'
 import {
   readWordVariantChoices,
   type WordVariant,
@@ -94,7 +94,9 @@ export const analyzeWordWithAi = async (
       word,
       forceRefresh,
       mode,
-      exactPhraseInput(word) ? { resolveVariants: true } : undefined
+      !isCyrillicSoundInput(word) && exactPhraseInput(word)
+        ? { resolveVariants: true }
+        : undefined
     )
   )
 

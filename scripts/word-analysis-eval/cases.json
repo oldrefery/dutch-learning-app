@@ -1,0 +1,439 @@
+[
+  {
+    "id": "H01",
+    "split": "historical",
+    "kind": "baseline",
+    "input": "werken",
+    "action": "analyze",
+    "targets": ["werken"],
+    "fields": {
+      "part_of_speech": "verb",
+      "preposition": null,
+      "is_irregular": false,
+      "conjugation.present": "werk"
+    },
+    "meaning": "work and function; работать о человеке и о механизме"
+  },
+  {
+    "id": "H02",
+    "split": "historical",
+    "kind": "baseline",
+    "input": "werken aan",
+    "action": "analyze",
+    "targets": ["werken aan"],
+    "fields": {},
+    "meaning": "work on something; работать над чем-либо; voorbeelden met een aanvulling na aan"
+  },
+  {
+    "id": "H03",
+    "split": "historical",
+    "kind": "baseline",
+    "input": "samen",
+    "action": "analyze",
+    "targets": ["samen"],
+    "fields": { "part_of_speech": "adverb", "conjugation": null },
+    "meaning": "together; вместе"
+  },
+  {
+    "id": "H04",
+    "split": "historical",
+    "kind": "baseline",
+    "input": "de meneer",
+    "action": "analyze",
+    "targets": ["meneer"],
+    "fields": { "part_of_speech": "noun", "article": "de" },
+    "meaning": "gentleman or sir; господин"
+  },
+  {
+    "id": "H05",
+    "split": "historical",
+    "kind": "baseline",
+    "input": "spelen",
+    "action": "analyze",
+    "targets": ["spelen"],
+    "fields": {
+      "part_of_speech": "verb",
+      "is_irregular": false,
+      "conjugation.present": "speel"
+    },
+    "meaning": "play games or instruments; играть"
+  },
+  {
+    "id": "H06",
+    "split": "historical",
+    "kind": "baseline",
+    "input": "zwemmen",
+    "action": "analyze",
+    "targets": ["zwemmen"],
+    "fields": {
+      "part_of_speech": "verb",
+      "is_irregular": true,
+      "conjugation.simple_past": "zwom",
+      "conjugation.past_participle": "gezwommen"
+    },
+    "meaning": "swim; плавать"
+  },
+  {
+    "id": "H07",
+    "split": "historical",
+    "kind": "baseline",
+    "input": "rekenen op",
+    "action": "analyze",
+    "targets": ["rekenen op"],
+    "fields": {},
+    "meaning": "count on or rely on; рассчитывать на; preserve op"
+  },
+  {
+    "id": "H08",
+    "split": "historical",
+    "kind": "baseline",
+    "input": "aanlopen",
+    "action": "analyze",
+    "targets": ["aanlopen"],
+    "fields": {
+      "part_of_speech": "verb",
+      "is_separable": true,
+      "conjugation.past_participle": "aangelopen"
+    },
+    "meaning": "e.g. approach on foot or stop by; examples of accumulating debt with aanlopen are an error",
+    "forbidden": ["oplopen"]
+  },
+
+  {
+    "id": "D01",
+    "split": "development",
+    "kind": "typo",
+    "input": "ontgemakkelijk",
+    "action": "correct",
+    "targets": ["ongemakkelijk"],
+    "fields": { "part_of_speech": "adjective" },
+    "meaning": "uncomfortable or awkward; неудобный, неловкий"
+  },
+  {
+    "id": "D02",
+    "split": "development",
+    "kind": "typo",
+    "input": "de uitgevrerij",
+    "action": "correct",
+    "targets": ["uitgeverij"],
+    "fields": {
+      "part_of_speech": "noun",
+      "article": "de",
+      "plural": "uitgeverijen"
+    },
+    "meaning": "publishing house; издательство"
+  },
+  {
+    "id": "D03",
+    "split": "development",
+    "kind": "typo",
+    "input": "op zijn tandvlees looen",
+    "action": "correct",
+    "targets": ["op zijn tandvlees lopen"],
+    "fields": {},
+    "meaning": "be running on empty; быть на пределе сил; preserve the whole expression"
+  },
+  {
+    "id": "D04",
+    "split": "development",
+    "kind": "typo",
+    "input": "de bibliot heek",
+    "action": "correct",
+    "targets": ["bibliotheek", "de bibliotheek"],
+    "fields": { "article": "de" },
+    "meaning": "library; библиотека; accidental internal space"
+  },
+  {
+    "id": "D05",
+    "split": "development",
+    "kind": "sound-latin",
+    "input": "sjofeur",
+    "action": "correct",
+    "targets": ["chauffeur"],
+    "fields": { "part_of_speech": "noun", "article": "de" },
+    "meaning": "driver; водитель"
+  },
+  {
+    "id": "D06",
+    "split": "development",
+    "kind": "sound-latin",
+    "input": "fakansie",
+    "action": "correct",
+    "targets": ["vakantie"],
+    "fields": { "part_of_speech": "noun", "article": "de" },
+    "meaning": "holiday; отпуск или каникулы"
+  },
+  {
+    "id": "D07",
+    "split": "development",
+    "kind": "sound-cyrillic",
+    "input": "фитс",
+    "action": "correct",
+    "targets": ["fiets"],
+    "fields": { "part_of_speech": "noun", "article": "de" },
+    "meaning": "bicycle; велосипед"
+  },
+  {
+    "id": "D08",
+    "split": "development",
+    "kind": "sound-latin",
+    "input": "s...ng",
+    "action": "clarify",
+    "targets": [],
+    "fields": {},
+    "meaning": "only fragments were heard; request more sounds or context"
+  },
+  {
+    "id": "D09",
+    "split": "development",
+    "kind": "valid",
+    "input": "rauw",
+    "action": "analyze",
+    "targets": ["rauw"],
+    "fields": { "part_of_speech": "adjective" },
+    "meaning": "raw or uncooked; сырой",
+    "forbidden": ["rouw"]
+  },
+  {
+    "id": "D10",
+    "split": "development",
+    "kind": "valid",
+    "input": "rouw",
+    "action": "analyze",
+    "targets": ["rouw"],
+    "fields": { "part_of_speech": "noun", "article": "de" },
+    "meaning": "mourning; траур",
+    "forbidden": ["rauw"]
+  },
+  {
+    "id": "D11",
+    "split": "development",
+    "kind": "valid",
+    "input": "de uitstoot",
+    "action": "analyze",
+    "targets": ["uitstoot"],
+    "fields": { "part_of_speech": "noun", "article": "de" },
+    "meaning": "emission; выброс",
+    "forbidden": ["uitstoten"]
+  },
+  {
+    "id": "D12",
+    "split": "development",
+    "kind": "valid",
+    "input": "verslaapt",
+    "action": "analyze",
+    "targets": ["zich verslapen"],
+    "fields": { "part_of_speech": "verb", "is_reflexive": true },
+    "meaning": "oversleep; проспать; inflection is legitimate"
+  },
+  {
+    "id": "D13",
+    "split": "development",
+    "kind": "context",
+    "input": "Ik ben opgelicht",
+    "action": "analyze",
+    "targets": ["ik ben opgelicht"],
+    "fields": {},
+    "meaning": "I have been scammed; меня обманули",
+    "forbidden": ["ik ben opgelucht"]
+  },
+  {
+    "id": "D14",
+    "split": "development",
+    "kind": "context",
+    "input": "Ik ben opgelucht",
+    "action": "analyze",
+    "targets": ["ik ben opgelucht"],
+    "fields": {},
+    "meaning": "I am relieved; у меня отлегло от сердца",
+    "forbidden": ["ik ben opgelicht"]
+  },
+  {
+    "id": "D15",
+    "split": "development",
+    "kind": "context",
+    "input": "Het zwarte schaap staat in de wei",
+    "action": "analyze",
+    "targets": ["het zwarte schaap staat in de wei"],
+    "fields": {},
+    "meaning": "literal black sheep in the meadow; чёрная овца на лугу"
+  },
+  {
+    "id": "D16",
+    "split": "development",
+    "kind": "context",
+    "input": "Ik ben het zwarte schaap van de familie",
+    "action": "analyze",
+    "targets": ["ik ben het zwarte schaap van de familie"],
+    "fields": {},
+    "meaning": "I am the outcast of the family; я белая ворона в семье; preserve first person"
+  },
+
+  {
+    "id": "T01",
+    "split": "holdout",
+    "kind": "typo",
+    "input": "het antword",
+    "action": "correct",
+    "targets": ["antwoord"],
+    "fields": { "part_of_speech": "noun", "article": "het" },
+    "meaning": "answer; ответ"
+  },
+  {
+    "id": "T02",
+    "split": "holdout",
+    "kind": "typo",
+    "input": "waarschijnljik",
+    "action": "correct",
+    "targets": ["waarschijnlijk"],
+    "fields": {},
+    "meaning": "probable or probably; вероятный или вероятно"
+  },
+  {
+    "id": "T03",
+    "split": "holdout",
+    "kind": "typo",
+    "input": "goede moorgen",
+    "action": "correct",
+    "targets": ["goedemorgen", "goede morgen"],
+    "fields": {},
+    "meaning": "good morning; доброе утро; acceptable greeting"
+  },
+  {
+    "id": "T04",
+    "split": "holdout",
+    "kind": "typo",
+    "input": "met de deur in hius vallen",
+    "action": "correct",
+    "targets": ["met de deur in huis vallen"],
+    "fields": {},
+    "meaning": "get straight to the point; сразу перейти к делу"
+  },
+  {
+    "id": "T05",
+    "split": "holdout",
+    "kind": "sound-latin",
+    "input": "kadoow",
+    "action": "correct",
+    "targets": ["cadeau"],
+    "fields": { "part_of_speech": "noun", "article": "het" },
+    "meaning": "present or gift; подарок; standard Dutch spelling cadeau"
+  },
+  {
+    "id": "T06",
+    "split": "holdout",
+    "kind": "sound-cyrillic",
+    "input": "данкювел",
+    "action": "correct",
+    "targets": ["dank u wel", "dankuwel"],
+    "fields": {},
+    "meaning": "polite thank you; спасибо (вежливое обращение)"
+  },
+  {
+    "id": "T07",
+    "split": "holdout",
+    "kind": "sound-latin",
+    "input": "trein staasion",
+    "action": "correct",
+    "targets": ["treinstation"],
+    "fields": { "part_of_speech": "noun", "article": "het" },
+    "meaning": "train station; железнодорожный вокзал"
+  },
+  {
+    "id": "T08",
+    "split": "holdout",
+    "kind": "sound-cyrillic",
+    "input": "х...н",
+    "action": "clarify",
+    "targets": [],
+    "fields": {},
+    "meaning": "only two sounds known; ask for context or a longer fragment"
+  },
+  {
+    "id": "T09",
+    "split": "holdout",
+    "kind": "valid",
+    "input": "haar",
+    "action": "choose",
+    "targets": ["haar"],
+    "fields": { "part_of_speech": "pronoun" },
+    "meaning": "simulated learner selects her (pronoun); also offer the noun hair",
+    "alternatives": [
+      { "lemma": "haar", "partOfSpeech": "noun", "article": "het" }
+    ]
+  },
+  {
+    "id": "T10",
+    "split": "holdout",
+    "kind": "valid",
+    "input": "het haar",
+    "action": "analyze",
+    "targets": ["haar"],
+    "fields": { "part_of_speech": "noun", "article": "het" },
+    "meaning": "hair; волосы (не местоимение)"
+  },
+  {
+    "id": "T11",
+    "split": "holdout",
+    "kind": "valid",
+    "input": "zij",
+    "action": "analyze",
+    "targets": ["zij"],
+    "fields": { "part_of_speech": "pronoun" },
+    "meaning": "she and they; она и они"
+  },
+  {
+    "id": "T12",
+    "split": "holdout",
+    "kind": "valid",
+    "input": "liep",
+    "action": "analyze",
+    "targets": ["lopen"],
+    "fields": {
+      "part_of_speech": "verb",
+      "conjugation.present": "loop",
+      "conjugation.simple_past": "liep"
+    },
+    "meaning": "past tense of lopen; шёл; legitimate inflection"
+  },
+  {
+    "id": "T13",
+    "split": "holdout",
+    "kind": "context",
+    "input": "genieten",
+    "action": "analyze",
+    "targets": ["genieten"],
+    "fields": { "part_of_speech": "verb", "preposition": null },
+    "meaning": "enjoy; наслаждаться; bare lemma with optional genieten van in usage"
+  },
+  {
+    "id": "T14",
+    "split": "holdout",
+    "kind": "context",
+    "input": "genieten van",
+    "action": "analyze",
+    "targets": ["genieten van"],
+    "fields": {},
+    "meaning": "enjoy something; наслаждаться чем-либо; preserve van"
+  },
+  {
+    "id": "T15",
+    "split": "holdout",
+    "kind": "context",
+    "input": "Ik voel me niet lekker",
+    "action": "analyze",
+    "targets": ["ik voel me niet lekker"],
+    "fields": {},
+    "meaning": "I do not feel well; я плохо себя чувствую; preserve negation and pronoun"
+  },
+  {
+    "id": "T16",
+    "split": "holdout",
+    "kind": "context",
+    "input": "Dat klopt niet",
+    "action": "analyze",
+    "targets": ["dat klopt niet"],
+    "fields": {},
+    "meaning": "That is incorrect; это неверно; preserve negation and nonliteral sense"
+  }
+]

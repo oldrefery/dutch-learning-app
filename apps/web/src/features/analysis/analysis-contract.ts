@@ -1,5 +1,7 @@
 import {
   exactPhraseInput,
+  isCyrillicSoundInput,
+  isIncompleteWord,
   isGeneratedWordIllustrationUrl,
 } from '@woordenaar/domain'
 import type { Json } from '@woordenaar/supabase-contracts'
@@ -220,9 +222,10 @@ export const normalizeDutchInput = (
     return { value: '', error: 'Enter a Dutch word or expression.' }
   }
 
-  const normalized =
-    exactPhraseInput(value) ??
-    value.trim().replace(/\./g, '').replace(/\s+/g, ' ')
+  const normalized = isIncompleteWord(value)
+    ? value.trim()
+    : (exactPhraseInput(value) ??
+      value.trim().replace(/\./g, '').replace(/\s+/g, ' '))
   if (!normalized) {
     return { value: '', error: 'Enter a Dutch word or expression.' }
   }
@@ -232,10 +235,14 @@ export const normalizeDutchInput = (
       error: `Use ${MAX_INPUT_LENGTH} characters or fewer.`,
     }
   }
-  if (!DUTCH_INPUT_PATTERN.test(normalized)) {
+  if (
+    !DUTCH_INPUT_PATTERN.test(normalized) &&
+    !isCyrillicSoundInput(normalized) &&
+    !isIncompleteWord(normalized)
+  ) {
     return {
       value: normalized,
-      error: 'Use Dutch letters, spaces, and standard punctuation only.',
+      error: 'Use Dutch letters, or write the sounds you heard in Cyrillic.',
     }
   }
 
