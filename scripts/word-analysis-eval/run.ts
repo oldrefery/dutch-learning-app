@@ -1,0 +1,222 @@
+// Run in a dedicated Deno process. See README for its narrow permissions.
+import corpus from './cases.json' with { type: 'json' }
+import { type Case, inspectCard, obj, target } from './assess.ts'
+import { localBackend, localOrigin } from './local-backend.ts'
+import { API_CONFIG } from '../../supabase/functions/gemini-handler/constants.ts'
+import { parseGeminiResponse } from '../../supabase/functions/gemini-handler/geminiUtils.ts'
+
+const [mode, output] = Deno.args
+if (!['boundary', 'live'].includes(mode) || !output || Deno.args.length !== 2)
+  throw new Error('Usage: run.ts boundary|live NEW_OUTPUT.jsonl')
+if (mode === 'live' && !Deno.env.get('GEMINI_API_KEY'))
+  throw new Error('Configure GEMINI_API_KEY for the live run')
+if (mode === 'boundary') Deno.env.set('GEMINI_API_KEY', 'offline-placeholder')
+Deno.env.set('SUPABASE_URL', localOrigin)
+Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', 'local-only')
+Deno.env.set('SUPABASE_ANON_KEY', 'local-only')
+Deno.env.delete('UNSPLASH_ACCESS_KEY')
+Deno.env.set('CEFR_ANALYSIS_ENABLED', 'false')
+
+type Handler = (req: Request) => Promise<Response>
+let handle: Handler
+const serve = Deno.serve
+Deno.serve = ((fn: Handler) => {
+  handle = fn
+}) as unknown as typeof Deno.serve
+const network = globalThis.fetch
+let backend = localBackend()
+type Call = {
+  kind: string
+  status?: number
+  ms?: number
+  model?: string
+  usage?: unknown
+  raw?: unknown
+}
+let calls: Call[] = []
+let reached = false
+let warm = false
+let count = 0
+let fatal = ''
+globalThis.fetch = async (input, init) => {
+  const req = new Request(input, init)
+  const url = new URL(req.url)
+  if (url.origin === localOrigin) return backend(req)
+  if (req.url !== API_CONFIG.GEMINI_API_URL || req.method !== 'POST')
+    throw new Error('Unapproved destination')
+  reached = true
+  if (mode === 'boundary' || warm) throw new Error('EVAL_PROVIDER_BOUNDARY')
+  if (count >= 100) {
+    fatal = 'provider request cap reached'
+    throw new Error(fatal)
+  }
+  count++
+  const settings = (await req.clone().json()).generationConfig
+  const call: Call = {
+    kind: settings.responseJsonSchema.properties.choices
+      ? 'choices'
+      : 'analysis',
+  }
+  calls.push(call)
+  const start = performance.now()
+  const response = await network(req, {
+    redirect: 'error',
+    signal: AbortSignal.timeout(90000),
+  })
+  call.ms = Math.round(performance.now() - start)
+  call.status = response.status
+  if (response.ok) {
+    const data = await response.clone().json()
+    call.model = data.modelVersion
+    call.usage = data.usageMetadata
+    call.raw = parseGeminiResponse(data)
+  } else {
+    if ([400, 401, 403, 404, 429].includes(response.status))
+      fatal = 'provider HTTP ' + response.status
+    // Do not store provider error bodies (may contain project metadata).
+    return new Response(null, {
+      status: response.status,
+      headers: response.headers,
+    })
+  }
+  return response
+}
+try {
+  await import('../../supabase/functions/gemini-handler/index.ts')
+} finally {
+  Deno.serve = serve
+}
+async function request(word: string, selected?: unknown) {
+  const response = await handle(
+    new Request(localOrigin + '/analysis', {
+      method: 'POST',
+      headers: {
+        authorization: 'Bearer local-only',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        word,
+        resolveVariants: true,
+        selectedVariant: selected,
+      }),
+    })
+  )
+  return { status: response.status, body: await response.json() }
+}
+function classify(
+  result: Awaited<ReturnType<typeof request>>,
+  selected: boolean,
+  choiceCount: number
+) {
+  if (mode === 'boundary' && reached) return 'provider-required'
+  if (result.body.data) return selected ? 'card-after-choice' : 'direct-card'
+  if (result.status === 400)
+    return result.body.error?.startsWith('Did you mean')
+      ? 'manual-reentry'
+      : 'input-rejected'
+  if (calls.some(x => x.status !== 200)) return 'provider-error'
+  if (choiceCount && !selected) return 'no-target-in-first-three'
+  return 'handler-error'
+}
+
+async function measure(c: Case) {
+  backend = localBackend()
+  calls = []
+  reached = false
+  warm = false
+  const start = performance.now()
+  const first = await request(c.input)
+  let result = first
+  const options: Record<string, unknown>[] = Array.isArray(first.body.choices)
+    ? first.body.choices
+    : []
+  const rank =
+    options.findIndex(o => target(c, o.lemma, o.partOfSpeech, o.article)) + 1
+  const alternativesPresent = (c.alternatives ?? []).every(a =>
+    options.some(
+      o =>
+        o.lemma === a.lemma &&
+        o.partOfSpeech === a.partOfSpeech &&
+        (!a.article || o.article === a.article)
+    )
+  )
+  const selected = rank > 0 && rank <= 3 ? options[rank - 1] : undefined
+  if (selected) result = await request(c.input, selected)
+  const data = result.body.data
+  const elapsedMs = Math.round(performance.now() - start)
+  const raw = calls.findLast(x => x.kind === 'analysis')?.raw
+  const failures = data ? inspectCard(c, data) : null
+  const correctTarget = data
+    ? target(c, data.dutch_lemma, data.part_of_speech, data.article)
+    : null
+  const outcome = classify(result, Boolean(selected), options.length)
+  let repeat = null
+  if (data) {
+    warm = true
+    reached = false
+    const again = await request(c.input, selected)
+    repeat = {
+      source: again.body.meta?.source ?? null,
+      requiredProvider: reached,
+      status: again.status,
+      sameCard:
+        again.body.data?.dutch_lemma === data.dutch_lemma &&
+        JSON.stringify(again.body.data?.translations) ===
+          JSON.stringify(data.translations),
+    }
+  }
+  return {
+    id: c.id,
+    input: c.input,
+    split: c.split,
+    kind: c.kind,
+    outcome,
+    firstStatus: first.status,
+    status: result.status,
+    choices: options,
+    rank: options.length ? rank || null : null,
+    alternativesPresent,
+    correctTarget,
+    failures,
+    rawFailures: raw ? inspectCard(c, obj(raw)) : null,
+    data: data ?? null,
+    repeat,
+    elapsedMs,
+    calls,
+  }
+}
+const digest = await crypto.subtle.digest(
+  'SHA-256',
+  await Deno.readFile(new URL('./cases.json', import.meta.url))
+)
+const corpusSha256 = Array.from(new Uint8Array(digest), n =>
+  n.toString(16).padStart(2, '0')
+).join('')
+const sourceCommit = Deno.env.get('EVAL_SOURCE_COMMIT')
+if (!sourceCommit || !/^([a-f0-9]{40})$/.test(sourceCommit))
+  throw new Error('Supply EVAL_SOURCE_COMMIT (git rev-parse HEAD)')
+const file = await Deno.open(output, { write: true, createNew: true })
+const write = async (item: unknown) => {
+  const data = new TextEncoder().encode(JSON.stringify(item) + '\n')
+  let offset = 0
+  while (offset < data.length) offset += await file.write(data.subarray(offset))
+}
+try {
+  await write({
+    mode,
+    sourceCommit,
+    corpusSha256,
+    started: new Date().toISOString(),
+    requestedModel:
+      API_CONFIG.GEMINI_API_URL.split('/models/')[1].split(':')[0],
+    thinking: 'low',
+    cefr: false,
+  })
+  for (const c of corpus) {
+    const row = await measure(c)
+    await write(row)
+    if (fatal) throw new Error(fatal)
+  }
+} finally {
+  file.close()
+}
