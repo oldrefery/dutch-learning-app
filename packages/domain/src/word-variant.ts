@@ -26,6 +26,16 @@ export type WordVariantChoice = WordVariant & {
 const normalize = (value: string) =>
   value.normalize('NFC').trim().replace(/\s+/g, ' ')
 
+// A gap inside a single word represents missing sounds. A trailing ellipsis
+// in a complete utterance is ordinary punctuation.
+export const isIncompleteWord = (input: string) =>
+  /^\p{L}+(?:(?:\.{2,}|…)\p{L}+)+$/u.test(input.trim())
+
+export const isCyrillicSoundInput = (input: string) =>
+  /^\p{Script=Cyrillic}+(?:[ '-]+\p{Script=Cyrillic}+)*[.!?]?$/u.test(
+    input.trim()
+  )
+
 const readArticle = (value: unknown): DefiniteArticle | undefined =>
   value === 'de' || value === 'het' ? value : undefined
 

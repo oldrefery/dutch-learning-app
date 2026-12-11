@@ -1,5 +1,7 @@
 import {
   exactPhraseInput,
+  isCyrillicSoundInput,
+  isIncompleteWord,
   matchesWordVariant,
   parseWordVariantInput,
   readWordVariant,
@@ -8,6 +10,7 @@ import {
 import {
   discoverWordVariants,
   exactPhraseInstruction,
+  inferredReflexiveLemma,
   isPluralOfAnalyzedNoun,
   isPhraseSpellingCorrection,
   isSingleWordSpellingCorrection,
@@ -48,6 +51,17 @@ import {
   saveToCache,
   normalizeWord,
 } from './cacheUtils.ts'
+
+const requestClarification = () =>
+  Response.json(
+    {
+      success: false,
+      code: 'WORD_NEEDS_CLARIFICATION',
+      error:
+        'Could you write more of the word as it sounded, or enter the full Dutch phrase you heard?',
+    },
+    { status: 400, headers: CORS_HEADERS }
+  )
 
 Deno.serve(async (req: Request) => {
   // Handle CORS preflight requests
@@ -94,7 +108,6 @@ Deno.serve(async (req: Request) => {
       selectedVariant?: unknown
     }
     const { word: input } = requestBody
-    const resolveVariants = requestBody.resolveVariants === true
     const forceRefresh = requestBody.forceRefresh === true
     const cefrEnabled = Deno.env.get('CEFR_ANALYSIS_ENABLED') === 'true'
 
@@ -113,23 +126,29 @@ Deno.serve(async (req: Request) => {
       )
     }
 
-    const variantInput = resolveVariants ? parseWordVariantInput(input) : null
+    const interactive = requestBody.resolveVariants === true
+    const parsedVariant = parseWordVariantInput(input)
+    const phonetic = isCyrillicSoundInput(parsedVariant.word)
+    const resolveVariants = interactive || phonetic
+    const variantInput = resolveVariants ? parsedVariant : null
     const word = variantInput?.word ?? input
     const selected = readWordVariant(requestBody.selectedVariant)
     let requested: Partial<WordVariant> = variantInput ?? {}
     const inputError =
       variantInput?.error ??
       (requestBody.selectedVariant != null &&
-      (!resolveVariants ||
+      (!interactive ||
         !selected ||
         !validateWordInput(selected.lemma) ||
         !matchesWordVariant(selected, requested))
         ? 'The selected variant does not match the word hint.'
         : null)
+    if (!inputError && input.length <= 120 && isIncompleteWord(word))
+      return requestClarification()
     if (
       inputError ||
       (resolveVariants && input.length > 120) ||
-      !validateWordInput(word)
+      (!phonetic && !validateWordInput(word))
     ) {
       return new Response(
         JSON.stringify({
@@ -150,7 +169,9 @@ Deno.serve(async (req: Request) => {
       article: variantInput?.article,
     }
     const phrase =
-      resolveVariants && (!selected || selected.lemma === normalizeWord(word))
+      !phonetic &&
+      resolveVariants &&
+      (!selected || selected.lemma === normalizeWord(word))
         ? exactPhraseInput(input)
         : null
     if (phrase) {
@@ -176,37 +197,40 @@ Deno.serve(async (req: Request) => {
         ? normalizedLemma
         : undefined
     const findChoices =
-      resolveVariants &&
-      !selected &&
-      !requested.article &&
-      (!requested.partOfSpeech || requested.partOfSpeech === 'noun') &&
-      !normalizedLemma.includes(' ')
+      phonetic ||
+      (resolveVariants &&
+        !selected &&
+        !requested.article &&
+        (!requested.partOfSpeech || requested.partOfSpeech === 'noun') &&
+        !normalizedLemma.includes(' '))
     const findVariantCache = async (target: Partial<WordVariant>) => {
       const match = (
         entries: Awaited<ReturnType<typeof getCachedVariants>>,
         constraints = target
       ) =>
-        entries.find(
-          entry =>
-            (!deNounForm || !isPluralOfAnalyzedNoun(deNounForm, entry)) &&
-            matchesWordVariant(
-              {
-                lemma: entry.dutch_lemma,
-                partOfSpeech: entry.part_of_speech,
-                article:
-                  entry.article === 'de' || entry.article === 'het'
-                    ? entry.article
-                    : undefined,
-              },
-              constraints
-            )
-        )
+        entries.find(entry => {
+          if (deNounForm && isPluralOfAnalyzedNoun(deNounForm, entry))
+            return false
+          const reflexive =
+            !selected && inferredReflexiveLemma(constraints, entry)
+          return matchesWordVariant(
+            {
+              lemma: entry.dutch_lemma,
+              partOfSpeech: entry.part_of_speech,
+              article:
+                entry.article === 'de' || entry.article === 'het'
+                  ? entry.article
+                  : undefined,
+            },
+            reflexive ? { ...constraints, lemma: reflexive } : constraints
+          )
+        })
       const exact = match(
         await getCachedVariants(
           target.lemma ?? normalizedLemma,
           true,
           false,
-          phrase
+          phrase || (phonetic && target.lemma && exactPhraseInput(target.lemma))
             ? PHRASE_ANALYSIS_CACHE_VERSION
             : CURRENT_ANALYSIS_CACHE_VERSION
         )
@@ -305,12 +329,14 @@ Deno.serve(async (req: Request) => {
       if (candidates === null) {
         const denied = await useAnalysisQuota()
         if (denied) return denied
-        candidates = await discoverWordVariants(word)
+        candidates = await discoverWordVariants(word, phonetic)
         await saveWordChoices(normalizedLemma, candidates)
       }
       const choices = candidates.filter(choice =>
         matchesWordVariant(choice, requested)
       )
+      if (phonetic && (!choices.length || (!interactive && choices.length > 1)))
+        return requestClarification()
       if (choices.length > 1) {
         return new Response(JSON.stringify({ success: true, choices }), {
           headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
@@ -391,7 +417,9 @@ Deno.serve(async (req: Request) => {
     if (denied) return denied
 
     const prompt =
-      formatWordAnalysisPrompt(word) +
+      formatWordAnalysisPrompt(
+        phonetic && requested.lemma ? requested.lemma : word
+      ) +
       (phrase && !selected
         ? exactPhraseInstruction
         : wordVariantInstruction(
@@ -415,6 +443,14 @@ Deno.serve(async (req: Request) => {
       analysis.dutch_lemma || word,
       analysis.preposition
     )
+    // Discovery may use a bare infinitive for a reflexive verb. Accept the
+    // canonical "zich" headword only for the same automatically inferred verb.
+    const reflexive =
+      !selected && !phrase && inferredReflexiveLemma(requested, analysis)
+    if (reflexive) {
+      analysis.dutch_lemma = reflexive
+      requested = { ...requested, lemma: reflexive }
+    }
     if (deNounForm && isPluralOfAnalyzedNoun(deNounForm, analysis)) {
       analysis.dutch_lemma = deNounForm
       analysis.article = 'de'
@@ -514,7 +550,9 @@ Deno.serve(async (req: Request) => {
       ...(resolveVariants
         ? {
             cache_version: (
-              correctedPhrase ? exactPhraseInput(result.dutch_lemma) : phrase
+              correctedPhrase || phonetic
+                ? exactPhraseInput(result.dutch_lemma)
+                : phrase
             )
               ? PHRASE_ANALYSIS_CACHE_VERSION
               : CURRENT_ANALYSIS_CACHE_VERSION,

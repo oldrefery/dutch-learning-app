@@ -137,6 +137,13 @@ function classify(
 ) {
   if (mode === 'boundary' && reached) return 'provider-required'
   if (result.body.data) return selected ? 'card-after-choice' : 'direct-card'
+  if (
+    result.status === 400 &&
+    result.body.code === 'WORD_NEEDS_CLARIFICATION' &&
+    typeof result.body.error === 'string' &&
+    result.body.error.trim()
+  )
+    return 'clarify'
   if (result.status === 400)
     return result.body.error?.startsWith('Did you mean')
       ? 'manual-reentry'
@@ -198,6 +205,7 @@ async function measure(c: Case) {
     split: c.split,
     kind: c.kind,
     outcome,
+    ...(outcome === 'clarify' ? { clarification: result.body.error } : {}),
     firstStatus: first.status,
     status: result.status,
     choices: options,

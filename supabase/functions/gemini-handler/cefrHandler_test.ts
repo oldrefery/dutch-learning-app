@@ -1015,3 +1015,127 @@ Deno.test(
     }
   }
 )
+
+Deno.test(
+  'fragment prompts ask for more sounds before quota or cached analyses',
+  async () => {
+    for (const word of ['s...ng', 'х…н', 'b..k']) {
+      const result = await request(false, 400, word, { resolveVariants: true })
+      assertEquals(result.code, 'WORD_NEEDS_CLARIFICATION')
+      assert(result.error.includes('full Dutch phrase'))
+      assert(
+        !calls.some(
+          c =>
+            c.path.includes('/models/') ||
+            c.path.includes('cache') ||
+            c.path.includes('quota')
+        )
+      )
+    }
+  }
+)
+
+Deno.test(
+  'sound spellings resolve to Dutch; ambiguity requires a choice or clarification',
+  async () => {
+    const bike = {
+      lemma: 'fiets',
+      partOfSpeech: 'noun',
+      article: 'de',
+      translations: { en: 'bike', ru: 'велосипед' },
+    }
+    const other = {
+      ...bike,
+      lemma: 'vies',
+      partOfSpeech: 'adjective',
+      article: '',
+    }
+    const opts = { resolveVariants: true }
+    try {
+      providerChoices = [bike]
+      providerOverrides = { dutch_lemma: 'fiets', article: 'de' }
+      const result = await request(false, 200, 'фитс', opts)
+      assertEquals(
+        [result.data.dutch_original, result.data.dutch_lemma],
+        ['фитс', 'fiets']
+      )
+      const provider = calls.filter(c => c.path.includes('/models/'))
+      assertEquals(provider.length, 2)
+      assert(JSON.stringify(provider[0].body).includes('фитс'))
+      assert(!JSON.stringify(provider[1].body).includes('фитс'))
+      cachedChoices = [bike, other]
+      const choices = await request(false, 200, 'фитс', opts)
+      assertEquals(choices.choices.length, 2)
+      const chosen = await request(false, 200, 'фитс', {
+        ...opts,
+        selectedVariant: bike,
+      })
+      assertEquals(chosen.data.dutch_lemma, 'fiets')
+      assertEquals(
+        (await request(false, 400, 'фитс')).code,
+        'WORD_NEEDS_CLARIFICATION'
+      )
+      cachedChoices = []
+      assertEquals(
+        (await request(false, 400, 'тшг', opts)).code,
+        'WORD_NEEDS_CLARIFICATION'
+      )
+      assert(!calls.some(c => c.path.includes('/models/')))
+    } finally {
+      providerChoices = []
+      providerOverrides = {}
+      cachedChoices = null
+    }
+  }
+)
+
+Deno.test(
+  'reflexive analysis reconciles only the inferred verb and survives a cache hit',
+  async () => {
+    const verb = {
+      lemma: 'verslapen',
+      partOfSpeech: 'verb',
+      translations: { en: 'oversleep', ru: 'проспать' },
+    }
+    const opts = { resolveVariants: true }
+    try {
+      cachedChoices = [verb]
+      providerOverrides = {
+        dutch_lemma: 'zich verslapen',
+        part_of_speech: 'verb',
+        is_reflexive: true,
+        article: null,
+      }
+      for (const lemma of ['verslapen', 'zich verslapen']) {
+        providerOverrides = { ...providerOverrides, dutch_lemma: lemma }
+        const fresh = await request(false, 200, 'verslaapt', {
+          ...opts,
+          forceRefresh: true,
+        })
+        assertEquals(fresh.data.dutch_lemma, 'zich verslapen')
+        const row = calls.find(
+          c => c.method === 'POST' && c.path.endsWith('/word_analysis_cache')
+        )
+        assert(row)
+        cached = [row.body]
+        const warm = await request(false, 200, 'verslaapt', opts)
+        assertEquals(warm.data.dutch_lemma, 'zich verslapen')
+        assertEquals(warm.meta.source, 'cache')
+      }
+      await request(false, 500, 'verslaapt', {
+        ...opts,
+        selectedVariant: verb,
+        forceRefresh: true,
+      })
+      providerOverrides = {
+        ...providerOverrides,
+        dutch_lemma: 'zich vergissen',
+      }
+      await request(false, 500, 'verslaapt', { ...opts, forceRefresh: true })
+    } finally {
+      cached = []
+      cachedChoices = null
+      providerOverrides = {}
+    }
+  }
+)
