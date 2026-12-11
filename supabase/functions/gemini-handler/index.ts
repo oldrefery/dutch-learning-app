@@ -10,6 +10,7 @@ import {
   exactPhraseInstruction,
   isPluralOfAnalyzedNoun,
   isPhraseSpellingCorrection,
+  isSingleWordSpellingCorrection,
   wordVariantInstruction,
 } from './wordVariants.ts'
 import { additionalPreposition } from '../../../packages/domain/src/dutch-headword.ts'
@@ -181,7 +182,10 @@ Deno.serve(async (req: Request) => {
       (!requested.partOfSpeech || requested.partOfSpeech === 'noun') &&
       !normalizedLemma.includes(' ')
     const findVariantCache = async (target: Partial<WordVariant>) => {
-      const match = (entries: Awaited<ReturnType<typeof getCachedVariants>>) =>
+      const match = (
+        entries: Awaited<ReturnType<typeof getCachedVariants>>,
+        constraints = target
+      ) =>
         entries.find(
           entry =>
             (!deNounForm || !isPluralOfAnalyzedNoun(deNounForm, entry)) &&
@@ -194,7 +198,7 @@ Deno.serve(async (req: Request) => {
                     ? entry.article
                     : undefined,
               },
-              target
+              constraints
             )
         )
       const exact = match(
@@ -208,8 +212,20 @@ Deno.serve(async (req: Request) => {
         )
       )
       if (exact) return exact
-      if (!phrase)
-        return match(await getCachedVariants(normalizedLemma, true, true))
+      if (!phrase) {
+        const aliases = await getCachedVariants(normalizedLemma, true, true)
+        return (
+          match(aliases) ??
+          (!selected && target.lemma === normalizedLemma
+            ? match(
+                aliases.filter(entry =>
+                  isSingleWordSpellingCorrection(word, entry)
+                ),
+                { ...target, lemma: undefined }
+              )
+            : undefined)
+        )
+      }
       if (selected) return undefined
       const aliases = await getCachedVariants(normalizedLemma, true, true, [
         PHRASE_ANALYSIS_CACHE_VERSION,
@@ -407,6 +423,11 @@ Deno.serve(async (req: Request) => {
     const correctedPhrase = Boolean(
       phrase && !selected && isPhraseSpellingCorrection(phrase, analysis)
     )
+    const correctedSingle =
+      !selected &&
+      !phrase &&
+      requested.lemma === normalizedLemma &&
+      isSingleWordSpellingCorrection(word, analysis)
     if (
       resolveVariants &&
       (typeof analysis.dutch_lemma !== 'string' ||
@@ -417,7 +438,9 @@ Deno.serve(async (req: Request) => {
             partOfSpeech: analysis.part_of_speech,
             article: analysis.article,
           },
-          correctedPhrase ? { ...requested, lemma: undefined } : requested
+          correctedPhrase || correctedSingle
+            ? { ...requested, lemma: undefined }
+            : requested
         ))
     ) {
       throw new Error(

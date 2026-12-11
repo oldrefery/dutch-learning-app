@@ -873,6 +873,51 @@ Deno.test(
 )
 
 Deno.test(
+  'a single discovery candidate cannot veto an independently identified spelling correction',
+  async () => {
+    const word = 'ontgemakkelijk'
+    const variant = {
+      lemma: word,
+      partOfSpeech: 'adjective',
+      translations: { en: 'awkward', ru: 'неловкий' },
+    }
+    cachedChoices = [variant]
+    providerOverrides = {
+      dutch_lemma: 'ongemakkelijk',
+      part_of_speech: 'adjective',
+      article: null,
+      analysis_notes:
+        "Input 'ontgemakkelijk' was corrected to 'ongemakkelijk'.",
+    }
+    try {
+      const fresh = await request(false, 200, word, { resolveVariants: true })
+      assertEquals(fresh.data.dutch_lemma, 'ongemakkelijk')
+      const write = calls.find(
+        c => c.method === 'POST' && c.path.endsWith('/word_analysis_cache')
+      )
+      assert(write)
+      cached = [write.body]
+      const hit = await request(false, 200, word, { resolveVariants: true })
+      assertEquals(hit.meta.source, 'cache')
+      assertEquals(hit.data.dutch_lemma, 'ongemakkelijk')
+      await request(false, 500, word, {
+        resolveVariants: true,
+        selectedVariant: variant,
+      })
+      providerOverrides = { ...providerOverrides, part_of_speech: 'noun' }
+      await request(false, 500, word, {
+        resolveVariants: true,
+        forceRefresh: true,
+      })
+    } finally {
+      cached = []
+      cachedChoices = null
+      providerOverrides = {}
+    }
+  }
+)
+
+Deno.test(
   'a recognized phrase typo returns its card immediately and caches the canonical spelling',
   async () => {
     const entered = 'op zijn tandvlees looen'

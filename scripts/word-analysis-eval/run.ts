@@ -5,12 +5,18 @@ import { localBackend, localOrigin } from './local-backend.ts'
 import { API_CONFIG } from '../../supabase/functions/gemini-handler/constants.ts'
 import { parseGeminiResponse } from '../../supabase/functions/gemini-handler/geminiUtils.ts'
 
-const [mode, output] = Deno.args
-if (!['boundary', 'live'].includes(mode) || !output || Deno.args.length !== 2)
-  throw new Error('Usage: run.ts boundary|live NEW_OUTPUT.jsonl')
+const [mode, output, recording] = Deno.args
+if (
+  !['boundary', 'live', 'replay'].includes(mode) ||
+  !output ||
+  Deno.args.length !== (mode === 'replay' ? 3 : 2)
+)
+  throw new Error(
+    'Usage: run.ts boundary|live NEW_OUTPUT.jsonl or replay NEW_OUTPUT.jsonl BASELINE.jsonl'
+  )
 if (mode === 'live' && !Deno.env.get('GEMINI_API_KEY'))
   throw new Error('Configure GEMINI_API_KEY for the live run')
-if (mode === 'boundary') Deno.env.set('GEMINI_API_KEY', 'offline-placeholder')
+if (mode !== 'live') Deno.env.set('GEMINI_API_KEY', 'offline-placeholder')
 Deno.env.set('SUPABASE_URL', localOrigin)
 Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', 'local-only')
 Deno.env.set('SUPABASE_ANON_KEY', 'local-only')
@@ -33,6 +39,7 @@ type Call = {
   usage?: unknown
   raw?: unknown
 }
+let recordedCalls: Call[] = []
 let calls: Call[] = []
 let reached = false
 let warm = false
@@ -57,7 +64,27 @@ globalThis.fetch = async (input, init) => {
       ? 'choices'
       : 'analysis',
   }
+  const recorded = recordedCalls[calls.length]
   calls.push(call)
+  if (mode === 'replay') {
+    if (
+      recorded?.kind !== call.kind ||
+      recorded.status !== 200 ||
+      !recorded.raw
+    ) {
+      fatal = 'The provider call sequence differs from the recording'
+      throw new Error(fatal)
+    }
+    call.status = recorded.status
+    call.raw = recorded.raw
+    call.model = recorded.model
+    return Response.json({
+      modelVersion: recorded.model,
+      candidates: [
+        { content: { parts: [{ text: JSON.stringify(recorded.raw) }] } },
+      ],
+    })
+  }
   const start = performance.now()
   const response = await network(req, {
     redirect: 'error',
@@ -192,6 +219,31 @@ const digest = await crypto.subtle.digest(
 const corpusSha256 = Array.from(new Uint8Array(digest), n =>
   n.toString(16).padStart(2, '0')
 ).join('')
+async function readRecording(path: string) {
+  const [header, ...lines] = (await Deno.readTextFile(path))
+    .trimEnd()
+    .split('\n')
+  const metadata = JSON.parse(header)
+  if (
+    metadata.mode !== 'live' ||
+    metadata.corpusSha256 !== corpusSha256 ||
+    lines.length !== corpus.length
+  )
+    throw new Error(
+      'Replay requires a complete live recording of the same corpus'
+    )
+  return lines.map((line, index) => {
+    const row = JSON.parse(line)
+    if (
+      row.id !== corpus[index].id ||
+      row.input !== corpus[index].input ||
+      !Array.isArray(row.calls)
+    )
+      throw new Error('Recording case mismatch: ' + corpus[index].id)
+    return row.calls as Call[]
+  })
+}
+const prior = mode === 'replay' ? await readRecording(recording) : null
 const sourceCommit = Deno.env.get('EVAL_SOURCE_COMMIT')
 if (!sourceCommit || !/^([a-f0-9]{40})$/.test(sourceCommit))
   throw new Error('Supply EVAL_SOURCE_COMMIT (git rev-parse HEAD)')
@@ -212,8 +264,11 @@ try {
     thinking: 'low',
     cefr: false,
   })
-  for (const c of corpus) {
+  for (const [index, c] of corpus.entries()) {
+    recordedCalls = prior?.[index] ?? []
     const row = await measure(c)
+    if (prior && recordedCalls.length !== row.calls.length)
+      throw new Error('Replay call count differs for ' + c.id)
     await write(row)
     if (fatal) throw new Error(fatal)
   }

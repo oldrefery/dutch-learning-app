@@ -27,3 +27,13 @@ The first JSON line is run metadata including the corpus digest. Later lines ret
 Scores have distinct meanings. `correctTarget` checks lemma and any annotated part of speech/article. Empty `failures` means the checked grammar and structure passed; naturalness and sense require reading the answers. API failures, open-ended clarification, manual re-entry and returning a usable card after a user's choice are distinct outcomes. Do not equate rejecting Cyrillic as invalid input with asking a meaningful clarifying question. Once the holdout outputs have been inspected, use fresh unseen families for final confirmation of fixes tuned to those outputs.
 
 Recompute the counts offline with `python3 scripts/word-analysis-eval/summarize.py /tmp/woordenaar-live.jsonl`. The summarizer checks the corpus checksum and case order and refuses to score an incomplete or boundary-only run.
+
+To isolate handler changes from model variation, replay successful responses from a saved live run. This mode verifies the corpus, input order and provider call sequence. It needs no API key or network permissions. Use it when the two versions have the same provider prompts. Durations in replay mode measure local execution only.
+
+```sh
+EVAL_SOURCE_COMMIT="$(git rev-parse HEAD)" node_modules/.bin/deno run \
+  --config supabase/functions/gemini-handler/deno.json --allow-env \
+  --allow-read=scripts/word-analysis-eval,docs/evaluations --allow-write=/tmp \
+  scripts/word-analysis-eval/run.ts replay /tmp/woordenaar-replay.jsonl \
+  docs/evaluations/2026-12-11-word-analysis/baseline.jsonl
+```

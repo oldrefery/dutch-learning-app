@@ -108,6 +108,37 @@ function nearbySpelling(
 const grammaticalWord =
   /^(?:ik|jij|je|u|hij|zij|ze|wij|we|jullie|het|de|een|geen|niet|nooit|wel|mij|me|zich)$/u
 
+// Discovery may echo a misspelling as its sole variant. Only the learner's
+// explicit selection is binding when the full analysis documents a correction.
+export function isSingleWordSpellingCorrection(
+  word: string,
+  analysis: SpellingAnalysis
+) {
+  const typed = normalizeForm(word)
+  const lemma = normalizeForm(analysis.dutch_lemma)
+  const notes = normalizeForm(analysis.analysis_notes)
+  if (
+    typed === lemma ||
+    ![typed, lemma].every(
+      form =>
+        /^\p{L}+$/u.test(form) &&
+        validateWordInput(form) &&
+        !grammaticalWord.test(form)
+    )
+  )
+    return false
+  const mentioned: string[] = notes.match(/\p{L}+/gu) ?? []
+  if (
+    !mentioned.includes(typed) ||
+    !mentioned.includes(lemma) ||
+    !/\b(?:corrected|correction|misspell(?:ing|ed)|typo)\b/u.test(notes)
+  )
+    return false
+  return (
+    nearbySpelling(typed, lemma, false) || /\bphonetic(?:ally)?\b/u.test(notes)
+  )
+}
+
 export function isPhraseSpellingCorrection(
   phrase: string,
   analysis: SpellingAnalysis
