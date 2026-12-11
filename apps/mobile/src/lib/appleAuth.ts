@@ -45,39 +45,25 @@ export async function isAppleAuthAvailable(): Promise<boolean> {
   }
 }
 
-async function authenticateWithApple(): Promise<void> {
-  // Generate and hash nonce for security
-  const nonce = await generateNonce()
-  const hashedNonce = await hashNonce(nonce)
+const nativeAuthorizationCodes = new Set([
+  'ERR_INVALID_OPERATION',
+  'ERR_INVALID_RESPONSE',
+  'ERR_INVALID_SCOPE',
+  'ERR_REQUEST_CANCELED',
+  'ERR_REQUEST_FAILED',
+  'ERR_REQUEST_MATCHED_EXCLUDED_CREDENTIAL',
+  'ERR_REQUEST_NOT_HANDLED',
+  'ERR_REQUEST_NOT_INTERACTIVE',
+  'ERR_REQUEST_UNKNOWN',
+  'ERR_WINDOW_UNAVAILABLE',
+])
 
-  // Request Apple credentials
-  const credential = await AppleAuthentication.signInAsync({
-    requestedScopes: [
-      AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
-      AppleAuthentication.AppleAuthenticationScope.EMAIL,
-    ],
-    nonce: hashedNonce,
-  })
-
-  // Check for required tokens
-  if (!credential.identityToken) {
-    throw new Error('No identity token returned from Apple')
-  }
-
-  // Sign in with Supabase using Apple ID token
-  const { error } = await supabase.auth.signInWithIdToken({
-    provider: 'apple',
-    token: credential.identityToken,
-    nonce: nonce,
-  })
-
-  if (error) {
-    Sentry.captureException(error, {
-      tags: { operation: 'appleAuthSupabaseSignIn' },
-      extra: { message: 'Failed to sign in with Supabase using Apple token' },
-    })
-    throw error
-  }
+function nativeAuthorizationCode(error: unknown): string | undefined {
+  if (typeof error !== 'object' || error === null || !('code' in error)) return
+  const { code } = error
+  return typeof code === 'string' && nativeAuthorizationCodes.has(code)
+    ? code
+    : undefined
 }
 
 /**
@@ -88,37 +74,66 @@ export async function initiateAppleSignIn(): Promise<{
   type: 'success' | 'cancel' | 'error'
   error?: Error
 }> {
+  const isAvailable = await isAppleAuthAvailable()
+  if (!isAvailable) {
+    return {
+      type: 'error',
+      error: new Error('Apple Sign-In is not available on this device'),
+    }
+  }
+
+  let stage: 'nonce' | 'authorization' | 'credential' | 'supabase' = 'nonce'
   try {
-    const isAvailable = await isAppleAuthAvailable()
-    if (!isAvailable) {
-      return {
-        type: 'error',
-        error: new Error('Apple Sign-In is not available on this device'),
-      }
+    const nonce = await generateNonce()
+    const hashedNonce = await hashNonce(nonce)
+
+    stage = 'authorization'
+    const credential = await AppleAuthentication.signInAsync({
+      requestedScopes: [
+        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+        AppleAuthentication.AppleAuthenticationScope.EMAIL,
+      ],
+      nonce: hashedNonce,
+    })
+
+    stage = 'credential'
+    if (!credential.identityToken) {
+      throw new Error('No identity token returned from Apple')
     }
 
-    await authenticateWithApple()
+    stage = 'supabase'
+    const { error } = await supabase.auth.signInWithIdToken({
+      provider: 'apple',
+      token: credential.identityToken,
+      nonce,
+    })
+    if (error) throw error
     return { type: 'success' }
   } catch (error) {
-    // Check if user cancelled
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      error.code === 'ERR_REQUEST_CANCELED'
-    ) {
-      return { type: 'cancel' }
-    }
+    const code =
+      stage === 'authorization' ? nativeAuthorizationCode(error) : undefined
 
-    // Log other errors to Sentry
-    Sentry.captureException(error, {
-      tags: { operation: 'appleAuthInit' },
-      extra: { message: 'Apple Sign-In failed' },
+    if (code === 'ERR_REQUEST_CANCELED') return { type: 'cancel' }
+
+    const exception =
+      error instanceof Error ? error : new Error('Unknown error')
+    Sentry.captureException(exception, {
+      tags: {
+        operation:
+          stage === 'supabase' ? 'appleAuthSupabaseSignIn' : 'appleAuthInit',
+        apple_auth_stage: stage,
+        ...(code && { apple_auth_code: code }),
+      },
     })
 
     return {
       type: 'error',
-      error: error instanceof Error ? error : new Error('Unknown error'),
+      error:
+        code === 'ERR_REQUEST_UNKNOWN'
+          ? new Error(
+              'Apple could not complete sign-in. Please try again or use another sign-in method.'
+            )
+          : exception,
     }
   }
 }
