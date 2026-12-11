@@ -93,18 +93,62 @@ describe('Apple sign-in', () => {
   })
 
   it('reports Supabase errors and preserves the original error', async () => {
-    const error = new Error('Token rejected')
+    const error = Object.assign(new Error('Token rejected'), {
+      code: 'ERR_REQUEST_CANCELED',
+    })
     ;(supabase.auth.signInWithIdToken as jest.Mock).mockResolvedValue({ error })
     await expect(initiateAppleSignIn()).resolves.toEqual({
       type: 'error',
       error,
     })
+    expect(Sentry.captureException).toHaveBeenCalledTimes(1)
     expect(Sentry.captureException).toHaveBeenCalledWith(
       error,
       expect.objectContaining({
-        tags: { operation: 'appleAuthSupabaseSignIn' },
+        tags: {
+          operation: 'appleAuthSupabaseSignIn',
+          apple_auth_stage: 'supabase',
+        },
       })
     )
+  })
+
+  it('reports the native unknown failure once and allows a new sign-in attempt', async () => {
+    const error = Object.assign(
+      new Error('The authorization attempt failed for an unknown reason'),
+      {
+        code: 'ERR_REQUEST_UNKNOWN',
+      }
+    )
+    ;(AppleAuthentication.signInAsync as jest.Mock).mockRejectedValueOnce(error)
+
+    await expect(initiateAppleSignIn()).resolves.toEqual({
+      type: 'error',
+      error: new Error(
+        'Apple could not complete sign-in. Please try again or use another sign-in method.'
+      ),
+    })
+    expect(Sentry.captureException).toHaveBeenCalledTimes(1)
+    expect(Sentry.captureException).toHaveBeenCalledWith(error, {
+      tags: {
+        operation: 'appleAuthInit',
+        apple_auth_stage: 'authorization',
+        apple_auth_code: 'ERR_REQUEST_UNKNOWN',
+      },
+    })
+    expect(supabase.auth.signInWithIdToken).not.toHaveBeenCalled()
+    await expect(initiateAppleSignIn()).resolves.toEqual({ type: 'success' })
+  })
+
+  it('keeps unrecognized native payloads out of diagnostic tags and context', async () => {
+    ;(AppleAuthentication.signInAsync as jest.Mock).mockRejectedValueOnce({
+      code: 'unrecognized-value',
+      identityToken: 'private-test-value',
+    })
+    await initiateAppleSignIn()
+    expect(Sentry.captureException).toHaveBeenCalledWith(expect.any(Error), {
+      tags: { operation: 'appleAuthInit', apple_auth_stage: 'authorization' },
+    })
   })
 
   it('treats user cancellation as a non-error result', async () => {
