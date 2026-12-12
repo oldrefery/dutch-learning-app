@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import {
   createReviewFlow,
@@ -125,7 +126,8 @@ beforeEach(() => {
   })
 })
 
-it('applies owner preferences before enabling setup and never overwrites the first deliberate mode choice', () => {
+it('applies owner preferences before enabling setup and never overwrites the first deliberate mode choice', async () => {
+  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
   update.mockClear()
   const settings = {
     ...DEFAULT_WEB_SETTINGS,
@@ -144,7 +146,7 @@ it('applies owner preferences before enabling setup and never overwrites the fir
   expect(
     screen.getByLabelText('Rate correct recognition answers manually')
   ).toBeDisabled()
-  fireEvent.click(recognition)
+  await user.click(recognition)
   expect(update).not.toHaveBeenCalled()
   jest
     .mocked(useWebSettings)
@@ -157,17 +159,15 @@ it('applies owner preferences before enabling setup and never overwrites the fir
     initialCollectionId: null,
   }
   view.rerender(<ReviewWorkspace {...props} />)
-  expect(
-    screen.getByRole('radio', { name: /^Meaning recall/ })
-  ).toHaveAttribute('aria-checked', 'true')
+  expect(screen.getByRole('radio', { name: /^Meaning recall/ })).toBeChecked()
   expect(recognition).toBeEnabled()
   expect(
     screen.getByLabelText('Rate correct recognition answers manually')
   ).toBeChecked()
-  fireEvent.click(recognition)
-  expect(recognition).toHaveAttribute('aria-checked', 'true')
+  await user.click(recognition)
+  expect(recognition).toBeChecked()
   view.rerender(<ReviewWorkspace {...props} />)
-  expect(recognition).toHaveAttribute('aria-checked', 'true')
+  expect(recognition).toBeChecked()
   expect(update).toHaveBeenCalledWith({ lastSelectedReviewMode: 'recognition' })
 })
 
