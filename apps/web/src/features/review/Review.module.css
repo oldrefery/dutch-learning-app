@@ -43,25 +43,54 @@
   border: 1px solid var(--border);
 }
 
+.choiceInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.modeCard,
+.scopeButton {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.modeCard:has(input:focus-visible),
+.scopeButton:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.modeCard:has(input:disabled),
+.scopeButton:has(input:disabled) {
+  cursor: not-allowed;
+}
+
 .modeCard {
   background: var(--bg-surface);
   border: 0;
   min-height: 112px;
   padding: 18px 20px;
-  position: relative;
   text-align: left;
 }
 
-.modeCard:hover:not(:disabled) {
+.modeCard:hover:has(input:enabled) {
   background: var(--accent-soft);
 }
 
-.modeCard[aria-checked='true'] {
+.modeCard:has(input:checked) {
   background: var(--accent-soft);
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
-.modeCard:disabled {
+.modeCard:has(input:disabled) {
   background: var(--neutral-soft);
   color: var(--text-meta);
   opacity: 0.75;
@@ -83,11 +112,11 @@
   width: 17px;
 }
 
-.modeCard[aria-checked='true'] .radio {
+.modeCard:has(input:checked) .radio {
   border-color: var(--accent);
 }
 
-.modeCard[aria-checked='true'] .radio::after {
+.modeCard:has(input:checked) .radio::after {
   background: var(--accent);
   border-radius: 50%;
   content: '';
@@ -121,6 +150,7 @@
 }
 
 .scopeButton {
+  text-align: center;
   background: transparent;
   border: 0;
   border-radius: 2px;
@@ -128,7 +158,7 @@
   padding: 7px 12px;
 }
 
-.scopeButton[aria-checked='true'] {
+.scopeButton:has(input:checked) {
   background: var(--bg-surface);
   box-shadow: 0 1px 3px oklch(0.2 0.01 250 / 0.08);
   color: var(--accent-soft-text);

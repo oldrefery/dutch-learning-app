@@ -11,8 +11,7 @@ async function selectStableReviewMode(modeRadio: Locator): Promise<void> {
   await expect
     .poll(
       async () => {
-        const isChecked =
-          (await modeRadio.getAttribute('aria-checked')) === 'true'
+        const isChecked = await modeRadio.isChecked()
         if (!isChecked) {
           consecutiveCheckedStates = 0
           await modeRadio.click()
@@ -103,15 +102,22 @@ test('@smoke covers collection CRUD, word analysis, search, history, and SRS', a
   await page.goto(
     `/app/review?scope=collection-due&collectionId=${collectionId}`
   )
-  await selectStableReviewMode(
-    page.getByRole('radio', { name: /Meaning recall/ })
-  )
-  await expect(
-    page.getByRole('radio', { name: /One collection/ })
-  ).toHaveAttribute('aria-checked', 'true')
-  await expect(page.getByLabel('Collection', { exact: true })).toHaveValue(
-    collectionId
-  )
+  const recall = page.getByRole('radio', { name: /Meaning recall/ })
+  const production = page.getByRole('radio', { name: /Dutch production/ })
+  const scope = page.getByRole('radio', { name: /One collection/ })
+  const collection = page.getByLabel('Collection', { exact: true })
+  await selectStableReviewMode(recall)
+  await recall.press('ArrowRight')
+  await expect(production).toBeFocused()
+  await expect(production).toBeChecked()
+  await production.press('ArrowLeft')
+  await expect(recall).toBeChecked()
+  await recall.press('Tab')
+  await expect(scope).toBeFocused()
+  await expect(scope).toBeChecked()
+  await scope.press('Tab')
+  await expect(collection).toBeFocused()
+  await expect(collection).toHaveValue(collectionId)
   const startButton = page.getByRole('button', { name: /Start ·/ })
   await expect(
     startButton,

@@ -1,5 +1,6 @@
 import { quickReviewLabel } from '@woordenaar/domain'
 import Link from 'next/link'
+import { useId } from 'react'
 import { Headphones, Play } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -82,6 +83,7 @@ export function ReviewSetup({
   ready = true,
   scope,
 }: ReviewSetupProps) {
+  const groupId = useId()
   const sessionSize = batchSize ?? dueCount
   const estimateMinutes = Math.max(1, Math.ceil(sessionSize * 0.35))
 
@@ -127,15 +129,16 @@ export function ReviewSetup({
             const disabled =
               option.value === 'adaptive' && !adaptiveReviewEnabled
             return (
-              <button
-                aria-checked={mode === option.value}
-                className={styles.modeCard}
-                disabled={disabled || !ready}
-                key={option.value}
-                onClick={() => onModeChange(option.value)}
-                role="radio"
-                type="button"
-              >
+              <label className={styles.modeCard} key={option.value}>
+                <input
+                  checked={mode === option.value}
+                  className={styles.choiceInput}
+                  disabled={disabled || !ready}
+                  name={`${groupId}-mode`}
+                  onChange={() => onModeChange(option.value)}
+                  type="radio"
+                  value={option.value}
+                />
                 <span className={styles.modeTop}>
                   <span aria-hidden="true" className={styles.radio} />
                   <span className={styles.modeName}>{option.label}</span>
@@ -151,7 +154,7 @@ export function ReviewSetup({
                 <span className={styles.modeDescription}>
                   {option.description}
                 </span>
-              </button>
+              </label>
             )
           })}
         </div>
@@ -167,15 +170,16 @@ export function ReviewSetup({
           role="radiogroup"
         >
           {SCOPE_OPTIONS.map(option => (
-            <button
-              aria-checked={scope === option.value}
-              disabled={!ready}
-              className={styles.scopeButton}
-              key={option.value}
-              onClick={() => onScopeChange(option.value)}
-              role="radio"
-              type="button"
-            >
+            <label className={styles.scopeButton} key={option.value}>
+              <input
+                checked={scope === option.value}
+                className={styles.choiceInput}
+                disabled={!ready}
+                name={`${groupId}-scope`}
+                onChange={() => onScopeChange(option.value)}
+                type="radio"
+                value={option.value}
+              />
               {option.label}
               <span className={styles.scopeCount}>
                 {scope === option.value && !batchLoading && !batchFailed
@@ -183,7 +187,7 @@ export function ReviewSetup({
                   : '—'}{' '}
                 due
               </span>
-            </button>
+            </label>
           ))}
         </div>
 

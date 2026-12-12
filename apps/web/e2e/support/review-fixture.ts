@@ -76,7 +76,7 @@ export async function startReview(
   )
   const mode = page.getByRole('radio', { name: /Meaning recall/ })
   await mode.click()
-  await expect(mode).toHaveAttribute('aria-checked', 'true')
+  await expect(mode).toBeChecked()
   await page.getByRole('button', { name: /Start ·/ }).click()
   await page.getByRole('button', { name: /Reveal answer/ }).click()
   await expect(page.getByRole('button', { name: /Easy/ })).toBeEnabled()
