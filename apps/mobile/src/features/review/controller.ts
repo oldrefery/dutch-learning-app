@@ -7,6 +7,7 @@ import {
   setReviewForeground,
   settleReviewSubmission,
   closeReviewFlow,
+  closeReviewDetails,
   type ReviewFlowState,
   type ReviewFlowActive,
 } from '@woordenaar/domain'
@@ -140,9 +141,19 @@ export function createNativeReviewController(
     selectOption: (id: string) => {
       const active = flow.active
       if (!active || writesBlocked) return
-      transition(state =>
-        selectReviewOption(state, active.question.id, id, Date.now())
-      )
+      transition(state => {
+        const answered = selectReviewOption(
+          state,
+          active.question.id,
+          id,
+          Date.now()
+        )
+        // Mobile has a compact answer. Full details stay available on demand.
+        return answered !== state &&
+          answered.active?.answeredCorrectly === false
+          ? closeReviewDetails(answered)
+          : answered
+      })
       if (getAutomaticReviewAssessment(flow)) void submit('good', false)
     },
     setForeground: (foreground: boolean) =>

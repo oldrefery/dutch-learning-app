@@ -66,9 +66,16 @@ export function NativeReviewSession({
     historyIndex === null ? flow.active : flow.history[historyIndex].question
   const displayedId = displayed?.question.id
   const viewKind = flow.view.kind
+  const showingDetails =
+    flow.view.kind === 'details' ||
+    (flow.view.kind === 'history' && flow.view.details)
+  const showingAnswer =
+    !!displayed?.revealed &&
+    (displayed.question.mode !== 'recognition' ||
+      displayed.answeredCorrectly === false)
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false })
-  }, [displayedId, viewKind])
+  }, [displayedId, viewKind, showingDetails, showingAnswer])
   const play = useCallback(
     (url?: string) => {
       const word = displayed?.question.payload.word
@@ -89,9 +96,6 @@ export function NativeReviewSession({
       useApplicationStore.getState().endReviewSession()
     }
   }
-  const showingDetails =
-    flow.view.kind === 'details' ||
-    (flow.view.kind === 'history' && flow.view.details)
   const starterWordIds =
     session.config.scope === 'starter-practice' ? session.config.wordIds : null
   const starterPracticeFinished = useApplicationStore(
@@ -148,7 +152,13 @@ export function NativeReviewSession({
           )}
           {displayed && (
             <ReviewFlowButton
-              label={showingDetails ? 'Back to question' : 'Full details'}
+              label={
+                showingDetails
+                  ? showingAnswer
+                    ? 'Back to answer'
+                    : 'Back to question'
+                  : 'Full details'
+              }
               onPress={() =>
                 controller.transition(
                   showingDetails ? closeReviewDetails : openReviewDetails
@@ -158,6 +168,8 @@ export function NativeReviewSession({
           )}
         </ViewThemed>
         <ReviewFlowContent
+          showingAnswer={showingAnswer}
+          showingDetails={showingDetails}
           flow={flow}
           controller={controller}
           playAudio={play}

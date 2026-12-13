@@ -9,11 +9,13 @@ export function ReviewFlowButton({
   onPress,
   disabled = false,
   testID,
+  expanded,
 }: {
   label: string
   onPress: () => void
   disabled?: boolean
   testID?: string
+  expanded?: boolean
 }) {
   const theme = Colors[useNormalizedColorScheme()]
   return (
@@ -23,7 +25,7 @@ export function ReviewFlowButton({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, expanded }}
       style={({ pressed }) => [
         styles.button,
         {

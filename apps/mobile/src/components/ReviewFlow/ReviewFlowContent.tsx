@@ -10,6 +10,7 @@ import type {
   NativeReviewController,
   NativeReviewFlow,
 } from '@/features/review/controller'
+import { ReviewAnswer } from './ReviewAnswer'
 import { reviewFlowStyles as styles } from './styles'
 
 const fullCardConfig = {
@@ -17,39 +18,16 @@ const fullCardConfig = {
   enableImageChange: false,
   showHeader: false,
 }
-export function ReviewFlowContent({
-  flow,
-  controller,
-  playAudio,
-  isPlaying,
+
+function ReviewFeedback({
+  active,
+  history,
 }: {
-  flow: NativeReviewFlow
-  controller: NativeReviewController
-  playAudio: (url?: string) => void
-  isPlaying: boolean
+  active: NonNullable<NativeReviewFlow['active']>
+  history: boolean
 }) {
-  const history =
-    flow.view.kind === 'history' ? flow.history[flow.view.index] : null
-  const active = history?.question ?? flow.active
-  if (!active) return null
-  const question = active.question
-  const { word, translation, explanation } = question.payload
-  const details =
-    flow.view.kind === 'details' ||
-    (flow.view.kind === 'history' && flow.view.details) ||
-    (question.mode !== 'recognition' && active.revealed)
   return (
     <>
-      {explanation && (
-        <TextThemed style={styles.note}>{explanation}</TextThemed>
-      )}
-      {history && (
-        <TextThemed accessibilityLiveRegion="polite">
-          {history.result.kind === 'skipped'
-            ? 'Skipped without rating'
-            : `Recorded: ${history.result.assessment}`}
-        </TextThemed>
-      )}
       {active.answeredCorrectly === true && (
         <ViewThemed
           style={[styles.feedback, { borderColor: Colors.success.DEFAULT }]}
@@ -76,7 +54,45 @@ export function ReviewFlowContent({
           {!history && ' Choose Again or skip without rating.'}
         </TextThemed>
       )}
-      {details ? (
+    </>
+  )
+}
+
+export function ReviewFlowContent({
+  flow,
+  showingAnswer,
+  showingDetails,
+  controller,
+  playAudio,
+  isPlaying,
+}: {
+  flow: NativeReviewFlow
+  showingAnswer: boolean
+  showingDetails: boolean
+  controller: NativeReviewController
+  playAudio: (url?: string) => void
+  isPlaying: boolean
+}) {
+  const history =
+    flow.view.kind === 'history' ? flow.history[flow.view.index] : null
+  const active = history?.question ?? flow.active
+  if (!active) return null
+  const question = active.question
+  const { word, translation, explanation } = question.payload
+  return (
+    <>
+      {explanation && (
+        <TextThemed style={styles.note}>{explanation}</TextThemed>
+      )}
+      {history && (
+        <TextThemed accessibilityLiveRegion="polite">
+          {history.result.kind === 'skipped'
+            ? 'Skipped without rating'
+            : `Recorded: ${history.result.assessment}`}
+        </TextThemed>
+      )}
+      <ReviewFeedback active={active} history={Boolean(history)} />
+      {showingDetails ? (
         <>
           <TextThemed
             accessibilityRole="header"
@@ -92,6 +108,14 @@ export function ReviewFlowContent({
             onPlayPronunciation={playAudio}
           />
         </>
+      ) : showingAnswer ? (
+        <ReviewAnswer
+          key={question.id}
+          word={word}
+          userId={flow.userId}
+          isPlaying={isPlaying}
+          playAudio={playAudio}
+        />
       ) : question.mode === 'recognition' ? (
         <RecognitionCard
           word={word}

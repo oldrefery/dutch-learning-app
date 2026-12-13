@@ -61,11 +61,12 @@ describe('native review controller', () => {
     expect(controller.getSnapshot().history).toHaveLength(1)
   })
 
-  it('opens the full card after a wrong answer and records Again only on Continue', async () => {
+  it('reveals the answer after a wrong choice and records Again only on Continue', async () => {
     const persist = jest.fn().mockResolvedValue(undefined)
     const controller = makeController(persist)
     controller.selectOption('word-1')
-    expect(controller.getSnapshot().view.kind).toBe('details')
+    expect(controller.getSnapshot().view.kind).toBe('current')
+    expect(controller.getSnapshot().active?.revealed).toBe(true)
     expect(persist).not.toHaveBeenCalled()
     await controller.submit('easy')
     expect(persist).not.toHaveBeenCalled()

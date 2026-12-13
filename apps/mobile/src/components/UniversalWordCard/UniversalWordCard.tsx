@@ -1,9 +1,8 @@
 import React from 'react'
 import { ScrollView } from 'react-native'
-import { isGeneratedWordIllustrationUrl } from '@woordenaar/domain'
 import { ViewThemed } from '@/components/Themed'
 import { styles } from './styles'
-import { getMnemonicIllustration } from './mnemonicIllustrations'
+import { getWordCardImage } from './mnemonicIllustrations'
 import type {
   UniversalWordCardProps,
   WordCardConfig,
@@ -66,14 +65,7 @@ export function UniversalWordCard({
   // Merge with full config
   const finalConfig = { ...FULL_CONFIG, ...config }
   const finalActions = { ...DEFAULT_ACTIONS, ...actions }
-  const illustration =
-    finalConfig.showImage && !word.image_url
-      ? getMnemonicIllustration(word)
-      : undefined
-  const generated = isGeneratedWordIllustrationUrl(
-    word.image_url,
-    process.env.EXPO_PUBLIC_SUPABASE_URL
-  )
+  const { illustration, generated } = getWordCardImage(word)
   const showImageAfterTranslations = Boolean(illustration || generated)
 
   const sectionProps = {

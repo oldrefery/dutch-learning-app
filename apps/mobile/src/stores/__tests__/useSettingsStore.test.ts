@@ -25,6 +25,14 @@ describe('useSettingsStore', () => {
   })
 
   describe('initial state', () => {
+    it('restores only supported review languages for each account', () => {
+      const restored = migrateSettingsState(
+        { reviewLanguageByUser: { a: 'en', b: 'ru', c: 'unknown' } },
+        SETTINGS_STORAGE_VERSION
+      )
+      expect(restored.reviewLanguageByUser).toEqual({ a: 'en', b: 'ru' })
+    })
+
     it('keeps manual Recognition opt-in separate for each account', () => {
       useSettingsStore.setState({ manualRecognitionByUser: {} })
       useSettingsStore.getState().setManualRecognition('qa-a', true)
@@ -174,6 +182,7 @@ describe('useSettingsStore', () => {
       )
 
       expect(migrated).toEqual({
+        reviewLanguageByUser: {},
         manualRecognitionByUser: {},
         autoPlayPronunciation: true,
         adaptiveReviewEnabled: false,
