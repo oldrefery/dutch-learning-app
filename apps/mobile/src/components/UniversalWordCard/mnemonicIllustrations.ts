@@ -1,5 +1,6 @@
 import {
   findMnemonicIllustration,
+  isGeneratedWordIllustrationUrl,
   type MnemonicIllustration,
 } from '@woordenaar/domain'
 import type { ImageSourcePropType } from 'react-native'
@@ -31,4 +32,14 @@ export function getMnemonicIllustration(
       source: images[illustration.id],
       description: illustration.description,
     }
+}
+
+export function getWordCardImage(word: WordCardData) {
+  return {
+    illustration: word.image_url ? undefined : getMnemonicIllustration(word),
+    generated: isGeneratedWordIllustrationUrl(
+      word.image_url,
+      process.env.EXPO_PUBLIC_SUPABASE_URL
+    ),
+  }
 }

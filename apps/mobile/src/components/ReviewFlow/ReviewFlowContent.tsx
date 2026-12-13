@@ -10,6 +10,7 @@ import type {
   NativeReviewController,
   NativeReviewFlow,
 } from '@/features/review/controller'
+import { ReviewAnswer } from './ReviewAnswer'
 import { reviewFlowStyles as styles } from './styles'
 
 const fullCardConfig = {
@@ -19,11 +20,15 @@ const fullCardConfig = {
 }
 export function ReviewFlowContent({
   flow,
+  showingAnswer,
+  showingDetails,
   controller,
   playAudio,
   isPlaying,
 }: {
   flow: NativeReviewFlow
+  showingAnswer: boolean
+  showingDetails: boolean
   controller: NativeReviewController
   playAudio: (url?: string) => void
   isPlaying: boolean
@@ -34,10 +39,6 @@ export function ReviewFlowContent({
   if (!active) return null
   const question = active.question
   const { word, translation, explanation } = question.payload
-  const details =
-    flow.view.kind === 'details' ||
-    (flow.view.kind === 'history' && flow.view.details) ||
-    (question.mode !== 'recognition' && active.revealed)
   return (
     <>
       {explanation && (
@@ -76,7 +77,7 @@ export function ReviewFlowContent({
           {!history && ' Choose Again or skip without rating.'}
         </TextThemed>
       )}
-      {details ? (
+      {showingDetails ? (
         <>
           <TextThemed
             accessibilityRole="header"
@@ -92,6 +93,14 @@ export function ReviewFlowContent({
             onPlayPronunciation={playAudio}
           />
         </>
+      ) : showingAnswer ? (
+        <ReviewAnswer
+          key={question.id}
+          word={word}
+          userId={flow.userId}
+          isPlaying={isPlaying}
+          playAudio={playAudio}
+        />
       ) : question.mode === 'recognition' ? (
         <RecognitionCard
           word={word}

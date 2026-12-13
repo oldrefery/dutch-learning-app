@@ -9,7 +9,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { REVIEW_MODE, REVIEW_SESSION_MODE } from '@/constants/ReviewConstants'
 import type { ReviewSessionMode } from '@/types/ReviewTypes'
 
+export type ReviewLanguage = 'en' | 'ru'
+
 interface SettingsState {
+  reviewLanguageByUser: Partial<Record<string, ReviewLanguage>>
   manualRecognitionByUser: Partial<Record<string, boolean>>
   autoPlayPronunciation: boolean
   adaptiveReviewEnabled: boolean
@@ -19,6 +22,7 @@ interface SettingsState {
 }
 
 interface SettingsActions {
+  setReviewLanguage: (userId: string, language: ReviewLanguage) => void
   setManualRecognition: (userId: string, enabled: boolean) => void
   setAutoPlayPronunciation: (enabled: boolean) => void
   setAdaptiveReviewEnabled: (enabled: boolean) => void
@@ -35,6 +39,7 @@ export type PersistedSettingsState = SettingsState
 export const SETTINGS_STORAGE_VERSION = 1
 
 const DEFAULT_SETTINGS_STATE: SettingsState = {
+  reviewLanguageByUser: {},
   manualRecognitionByUser: {},
   autoPlayPronunciation: false,
   adaptiveReviewEnabled: true,
@@ -62,6 +67,14 @@ export const migrateSettingsState = (
   const state = isRecord(persistedState) ? persistedState : {}
 
   return {
+    reviewLanguageByUser: isRecord(state.reviewLanguageByUser)
+      ? Object.fromEntries(
+          Object.entries(state.reviewLanguageByUser).filter(
+            (entry): entry is [string, ReviewLanguage] =>
+              entry[1] === 'en' || entry[1] === 'ru'
+          )
+        )
+      : {},
     manualRecognitionByUser: isRecord(state.manualRecognitionByUser)
       ? (Object.fromEntries(
           Object.entries(state.manualRecognitionByUser).filter(
@@ -99,6 +112,14 @@ export const useSettingsStore = create<SettingsStore>()(
       ...DEFAULT_SETTINGS_STATE,
 
       // Actions
+      setReviewLanguage: (userId, language) => {
+        set(state => ({
+          reviewLanguageByUser: {
+            ...state.reviewLanguageByUser,
+            [userId]: language,
+          },
+        }))
+      },
       setManualRecognition: (userId, enabled) => {
         set(state => ({
           manualRecognitionByUser: {
@@ -148,6 +169,7 @@ export const useSettingsStore = create<SettingsStore>()(
         ...migrateSettingsState(persisted, SETTINGS_STORAGE_VERSION),
       }),
       partialize: state => ({
+        reviewLanguageByUser: state.reviewLanguageByUser,
         manualRecognitionByUser: state.manualRecognitionByUser,
         autoPlayPronunciation: state.autoPlayPronunciation,
         adaptiveReviewEnabled: state.adaptiveReviewEnabled,

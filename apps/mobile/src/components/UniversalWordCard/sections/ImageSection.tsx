@@ -33,9 +33,11 @@ export function ImageSection({
   onChangeImage,
   illustration,
   generated = false,
+  imageOnly = false,
 }: WordSectionProps & {
   illustration?: WordCardIllustration
   generated?: boolean
+  imageOnly?: boolean
 }) {
   if (!config.showImage) return null
 
@@ -48,6 +50,24 @@ export function ImageSection({
     onChangeImage
   if (!imageSource && !changeImage) return null
   const fitIllustration = Boolean(illustration || generated)
+  const image = imageSource && (
+    <Image
+      source={imageSource}
+      style={
+        fitIllustration
+          ? styles.illustration
+          : [styles.wordImage, config.compact && styles.compactWordImage]
+      }
+      resizeMode={fitIllustration ? 'contain' : 'cover'}
+      accessible={fitIllustration ? true : undefined}
+      accessibilityLabel={
+        illustration?.description ??
+        (generated ? `Illustration for ${word.dutch_lemma}` : undefined)
+      }
+    />
+  )
+  if (imageOnly)
+    return <ViewThemed style={styles.imageContainer}>{image}</ViewThemed>
 
   return (
     <ViewThemed
@@ -64,23 +84,7 @@ export function ImageSection({
       </TextThemed>
 
       <ViewThemed style={styles.imageContainer}>
-        {imageSource && (
-          <Image
-            source={imageSource}
-            style={
-              fitIllustration
-                ? styles.illustration
-                : [styles.wordImage, config.compact && styles.compactWordImage]
-            }
-            resizeMode={fitIllustration ? 'contain' : 'cover'}
-            accessible={fitIllustration ? true : undefined}
-            accessibilityLabel={
-              illustration?.description ??
-              (generated ? `Illustration for ${word.dutch_lemma}` : undefined)
-            }
-          />
-        )}
-
+        {image}
         {changeImage && (
           <NonSwipeableArea>
             <ChangeImageButton

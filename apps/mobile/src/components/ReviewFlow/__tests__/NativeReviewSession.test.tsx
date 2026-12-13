@@ -52,7 +52,10 @@ beforeEach(() => {
   persist.mockReset().mockResolvedValue(undefined)
   jest.mocked(createNativeCorrectionTransport).mockReset()
   jest.mocked(createNativeReviewPersistence).mockReturnValue(persist)
-  useSettingsStore.setState({ manualRecognitionByUser: {} })
+  useSettingsStore.setState({
+    manualRecognitionByUser: {},
+    reviewLanguageByUser: {},
+  })
   useApplicationStore.setState({ currentUserId: userId, words: vocabulary })
 })
 afterEach(() => jest.useRealTimers())
@@ -130,11 +133,12 @@ describe.each(['light', 'dark'] as const)(
   }
 )
 
-it('reveals the entire card after an incorrect answer and requires Continue', async () => {
+it('reveals the compact answer after an incorrect choice and requires Continue', async () => {
   const screen = await render(
     <NativeReviewSession session={makeSession()} userId={userId} />
   )
   await fireEvent.press(screen.getByLabelText('chair'))
+  expect(screen.getByTestId('review-answer')).toBeTruthy()
   expect(screen.getByText('het woord-0')).toBeTruthy()
   expect(screen.getByText(EXAMPLE_TRANSLATION)).toBeTruthy()
   expect(persist).not.toHaveBeenCalled()
@@ -270,4 +274,76 @@ it('reveals recall by tapping the card without treating it as an assisted peek',
       answeredCorrectly: null,
     })
   )
+})
+
+it('keeps both translations available when switching languages and opening details', async () => {
+  const word = {
+    ...vocabulary[0],
+    dutch_lemma: 'het zwarte schaap',
+    translations: { en: ['the black sheep', 'outcast'], ru: ['белая ворона'] },
+    examples: [
+      {
+        nl: 'Hij is het zwarte schaap.',
+        en: 'He is the black sheep.',
+        ru: 'Он белая ворона.',
+      },
+      { nl: 'Zij is anders.', en: 'She is different.' },
+    ],
+    cefr_level: 'B1' as const,
+    cefr_status: 'estimated' as const,
+  }
+  useSettingsStore.setState({ reviewLanguageByUser: { another: 'en' } })
+  const screen = await render(
+    <NativeReviewSession
+      session={{
+        ...makeSession('meaning-recall'),
+        words: [word, vocabulary[1]],
+      }}
+      userId={userId}
+    />
+  )
+  await fireEvent.press(screen.getByLabelText('Show Answer'))
+  expect(screen.getByText('het zwarte schaap')).toBeTruthy()
+  expect(screen.getByLabelText('B1, estimated')).toBeTruthy()
+  expect(screen.queryByText('белая ворона')).toBeNull()
+  expect(screen.queryByText(/Zij is anders/)).toBeNull()
+  await fireEvent.press(screen.getByLabelText('Show Russian'))
+  expect(screen.getByText('Он белая ворона.')).toBeTruthy()
+  await fireEvent.press(screen.getByLabelText('Use Russian first'))
+  expect(useSettingsStore.getState().reviewLanguageByUser).toEqual({
+    another: 'en',
+    [userId]: 'ru',
+  })
+  expect(screen.getByText('the black sheep')).toBeTruthy()
+  await fireEvent.press(screen.getByLabelText('Hide English'))
+  expect(screen.getByText('белая ворона')).toBeTruthy()
+  expect(screen.queryByText('the black sheep')).toBeNull()
+  await fireEvent.press(screen.getByLabelText('Full details'))
+  expect(screen.getByText(/Zij is anders/)).toBeTruthy()
+  await fireEvent.press(screen.getByLabelText('Back to answer'))
+  expect(screen.getByText('Он белая ворона.')).toBeTruthy()
+  expect(persist).not.toHaveBeenCalled()
+  await fireEvent.press(screen.getByTestId(GOOD_BUTTON))
+  await fireEvent.press(screen.getByLabelText('Show Answer'))
+  expect(screen.getByText('chair')).toBeTruthy()
+  expect(screen.queryByLabelText('Show Russian')).toBeNull()
+  expect(persist).toHaveBeenCalledTimes(1)
+})
+
+it('falls back to Russian on a production card without English or examples', async () => {
+  const word = {
+    ...vocabulary[0],
+    translations: { en: ['  '], ru: ['дом'] },
+    examples: null,
+  }
+  const screen = await render(
+    <NativeReviewSession
+      session={{ ...makeSession('dutch-production'), words: [word] }}
+      userId={userId}
+    />
+  )
+  await fireEvent.press(screen.getByLabelText('Show Answer'))
+  expect(screen.getByText('дом')).toBeTruthy()
+  expect(screen.queryByLabelText('Show English')).toBeNull()
+  expect(screen.getByTestId(GOOD_BUTTON)).toBeEnabled()
 })
