@@ -1,0 +1,295 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { after, before, test } from 'node:test'
+import { createWordIllustrationHandler } from '../../supabase/functions/word-illustration/handler.ts'
+import { sharedIllustrations } from '../../supabase/functions/word-illustration/shared.ts'
+import { overlap } from './concurrency-fixtures.mjs'
+import { createCluster } from './cluster.mjs'
+import {
+  asUser,
+  literal,
+  other,
+  owner,
+  seedUsers,
+  seedWord,
+  state,
+} from './fixtures.mjs'
+
+let db
+const image = digit => digit.repeat(64) + '.png'
+const json = async sql => JSON.parse((await db.sql(sql)) || 'null')
+const read = (actor, words) =>
+  json(
+    asUser(
+      actor,
+      `SELECT public.get_shared_illustrations_v1(ARRAY[${words.map(literal)}]::uuid[]);`
+    )
+  )
+const prepare = (user, word) =>
+  json(
+    `SET ROLE service_role; SELECT public.prepare_shared_illustration_v1('${user}','${word}');`
+  )
+const publishSql = (sense, actor, word, version, file) =>
+  `SET ROLE service_role; SELECT public.publish_shared_illustration_v1('${actor}','${word}','${sense.entry}','${sense.revision}',${version},${literal(file)});`
+const publish = (...args) => json(publishSql(...args))
+const restore = (entry, from, to, actor = owner) =>
+  json(
+    asUser(
+      actor,
+      `SELECT public.rollback_shared_illustration_v1('${entry}',${from},${to},'restore approved image');`
+    )
+  )
+
+async function addRevision(entry, meaning, number = 1) {
+  const revision = randomUUID(),
+    source = randomUUID()
+  const content = {
+    dutch_lemma: 'bank',
+    translations: { en: [meaning], ru: [] },
+    examples: [],
+  }
+  await db.sql(`INSERT INTO private.dictionary_sources(source_id,source_kind,provenance_locator,review_state,reviewed_by,reviewed_at,approved_content_sha256)
+ VALUES ('${source}','editorial','fixture://picture/${source}','approved','${owner}',now(),'${'a'.repeat(64)}');
+ INSERT INTO public.dictionary_revisions(revision_id,entry_id,revision_no,schema_version,content,content_sha256,cefr_input_sha256,source_id,review_status,reviewed_at,published_at)
+ VALUES ('${revision}','${entry}',${number},1,${literal(JSON.stringify(content))}::jsonb,'${'a'.repeat(64)}','${'b'.repeat(64)}','${source}','published',now(),now());`)
+  return revision
+}
+
+async function makeSense(meaning = 'bench') {
+  const entry = randomUUID()
+  await db.sql(`INSERT INTO public.dictionary_entries(entry_id,language_code,lemma,part_of_speech,article,sense_key)
+ VALUES ('${entry}','nl','bank','noun','de','${entry}');`)
+  const revision = await addRevision(entry, meaning)
+  await db.sql(`INSERT INTO public.dictionary_entry_heads(entry_id,revision_id) VALUES ('${entry}','${revision}');
+ UPDATE public.dictionary_entries SET state='published' WHERE entry_id='${entry}';`)
+  const words = []
+  const personal = {
+    image_url: { op: 'set', value: 'https://example.invalid/personal.jpg' },
+  }
+  for (const actor of [owner, other]) {
+    const word = await seedWord(db, actor, { repetitionCount: 7 })
+    await db.sql(`BEGIN;
+ UPDATE public.words SET dictionary_entry_id='${entry}',dictionary_revision_id='${revision}',
+ dictionary_content_mode='${actor === owner ? 'legacy' : 'follow'}' WHERE word_id='${word}';
+ INSERT INTO public.word_content_state(word_id,user_id,content_version,overrides)
+ VALUES ('${word}','${actor}',3,${literal(JSON.stringify(actor === owner ? personal : {}))}); COMMIT;`)
+    words.push(word)
+  }
+  return { entry, revision, first: words[0], second: words[1] }
+}
+before(async () => {
+  db = await createCluster()
+  await seedUsers(db)
+  await db.sql(`UPDATE private.dictionary_content_runtime SET reads_enabled=true, following_reads_enabled=true,
+    operations_enabled=true, legacy_guard_enabled=true WHERE singleton;
+    UPDATE public.user_access_levels SET access_level='full_access';
+    INSERT INTO private.dictionary_administrators(user_id,audit_reference) VALUES ('${owner}','fixture');`)
+})
+after(async () => {
+  await db?.close()
+})
+
+test('links by sense, preserves personal content and SRS and survives card deletion', async () => {
+  const s = await makeSense(),
+    homonym = await makeSense('financial institution')
+  const unlinked = await seedWord(db)
+  assert.equal(await prepare(owner, unlinked), null)
+  assert.equal(await prepare(other, s.first), null)
+  const target = await prepare(owner, s.first)
+  assert.deepEqual(target, {
+    entryId: s.entry,
+    revisionId: s.revision,
+    dutchLemma: 'bank',
+    translation: 'bench',
+    objectName: null,
+    version: 0,
+  })
+  const prior = await state(db, s.first)
+  const result = await publish(s, owner, s.first, 0, image('a'))
+  assert.equal(result.status, 'published')
+  assert.deepEqual(await publish(s, owner, s.first, 0, image('a')), result)
+  assert.deepEqual(await state(db, s.first), prior)
+  assert.equal(
+    await db.sql(
+      `SELECT overrides#>>'{image_url,value}' FROM public.word_content_state WHERE word_id='${s.first}';`
+    ),
+    'https://example.invalid/personal.jpg'
+  )
+  assert.equal((await read(owner, [s.first]))[0].imageOverride, 'set')
+  assert.deepEqual(await read(other, [s.first, s.second, unlinked]), [
+    {
+      entryId: s.entry,
+      revisionId: s.revision,
+      wordId: s.second,
+      version: 1,
+      imageOverride: null,
+      objectName: image('a'),
+    },
+  ])
+  assert.equal((await read(owner, [homonym.first]))[0].objectName, null)
+  assert.equal(
+    (await prepare(owner, homonym.first)).translation,
+    'financial institution'
+  )
+  assert.equal(await publish(s, owner, homonym.first, 1, image('b')), null)
+  await db.sql(
+    `UPDATE public.words SET deleted_at=now() WHERE word_id='${s.first}';`
+  )
+  assert.equal(await publish(s, owner, s.first, 1, image('b')), null)
+  assert.deepEqual(await read(owner, [s.first]), [])
+  assert.equal((await read(other, [s.second]))[0].objectName, image('a'))
+})
+test('concurrent confirmations serialize and stale confirmations cannot undo a rollback', async () => {
+  const s = await makeSense()
+  const original = image('b')
+  const loser = JSON.parse(
+    await overlap(
+      db,
+      publishSql(s, owner, s.first, 0, original),
+      publishSql(s, other, s.second, 0, image('c'))
+    )
+  )
+  assert.equal(loser.status, 'conflict')
+  assert.equal(loser.current.objectName, original)
+  assert.equal(loser.current.version, 1)
+  await publish(s, other, s.second, 1, image('d'))
+  await assert.rejects(restore(s.entry, 2, 1, other), /42501/)
+  await assert.rejects(restore(s.entry, 1, 0), /40001/)
+  const rollback = await restore(s.entry, 2, 1)
+  assert.deepEqual(rollback, { version: 3, objectName: original })
+  assert.deepEqual(await restore(s.entry, 2, 1), rollback)
+  assert.equal(
+    (await publish(s, other, s.second, 1, image('d'))).status,
+    'conflict'
+  )
+  assert.deepEqual(await restore(s.entry, 3, 0), {
+    version: 4,
+    objectName: null,
+  })
+  assert.equal((await read(other, [s.second]))[0].version, 4)
+  await assert.rejects(
+    db.sql(
+      `DELETE FROM private.dictionary_illustration_versions WHERE entry_id='${s.entry}';`
+    ),
+    /immutable/
+  )
+  assert.equal(
+    await db.sql(
+      `SELECT count(*) FROM private.dictionary_illustration_versions WHERE entry_id='${s.entry}'`
+    ),
+    '4'
+  )
+})
+test('rechecks the current revision, permissions and owner before publishing', async () => {
+  const s = await makeSense()
+  const next = await addRevision(s.entry, 'a seat', 2)
+  await db.sql(
+    `UPDATE public.dictionary_entry_heads SET revision_id='${next}' WHERE entry_id='${s.entry}';`
+  )
+  const stale = await publish(s, owner, s.first, 0, image('c'))
+  assert.equal(stale.status, 'conflict')
+  assert.equal(stale.current.revisionId, next)
+  assert.equal(stale.current.version, 0)
+  await db.sql(
+    `UPDATE public.user_access_levels SET access_level='read_only' WHERE user_id='${other}';`
+  )
+  assert.equal(await prepare(other, s.second), null)
+  assert.equal(
+    await publish({ ...s, revision: next }, other, s.second, 0, image('a')),
+    null
+  )
+  assert.equal((await read(other, [s.second])).length, 1)
+  await assert.rejects(read(owner, Array(201).fill(s.first)), /22023/)
+  await assert.rejects(
+    db.sql(
+      asUser(
+        owner,
+        `SELECT public.publish_shared_illustration_v1('${owner}','${s.first}','${s.entry}','${next}',0,'${image('a')}');`
+      )
+    ),
+    /42501/
+  )
+  await assert.rejects(
+    db.sql(
+      asUser(other, 'SELECT * FROM private.dictionary_illustration_versions;')
+    ),
+    /42501/
+  )
+  await assert.rejects(
+    db.sql("SET ROLE anon; SELECT public.get_shared_illustrations_v1('{}');"),
+    /42501/
+  )
+  await assert.rejects(
+    publish(s, owner, s.first, 0, 'https://example.invalid/image.jpg'),
+    /22023/
+  )
+  assert.ok(
+    Number(
+      await db.sql(
+        "SELECT sum(cards) FROM private.dictionary_illustration_impact WHERE image_source='personal' AND link_status='linked';"
+      )
+    ) >= 1
+  )
+})
+
+test('the real Edge handler and SQL contract agree on publication, retry and second-account delivery', async () => {
+  const s = await makeSense()
+  const stored = new Set()
+  const rpc = async (name, args) => {
+    assert.ok(
+      [
+        'prepare_shared_illustration_v1',
+        'publish_shared_illustration_v1',
+      ].includes(name)
+    )
+    const params = Object.entries(args).map(([field, value]) => {
+      assert.match(field, /^p_[a-z_]+$/)
+      return field + ' => ' + literal(value)
+    })
+    return {
+      data: await json(
+        `SET ROLE service_role; SELECT public.${name}(${params.join(',')});`
+      ),
+      error: null,
+    }
+  }
+  const handle = createWordIllustrationHandler({
+    signingSecret: 'local-only-test-key',
+    authorize: async () => ({ ok: true, userId: owner }),
+    shared: sharedIllustrations(rpc),
+    consumeQuota: async () => ({ ok: true, remaining: 9 }),
+    generate: async subject => {
+      assert.deepEqual(subject, { dutchLemma: 'bank', translation: 'bench' })
+      return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jC1sAAAAASUVORK5CYII='
+    },
+    store: async name => {
+      stored.add(name)
+    },
+  })
+  const send = async body => {
+    const response = await handle(
+      new Request('https://edge.test', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      })
+    )
+    assert.equal(response.status, 200)
+    return response.json()
+  }
+  const draft = await send({
+    action: 'generate-shared',
+    wordId: s.first,
+    translation: 'private text',
+  })
+  assert.equal(draft.target.entryId, s.entry)
+  assert.equal(stored.size, 0)
+  assert.equal((await read(other, [s.second]))[0].objectName, null)
+  const request = { action: 'publish-shared', ...draft }
+  const published = await send(request)
+  assert.deepEqual(await send(request), published)
+  const [delivery] = await read(other, [s.second])
+  assert.equal(delivery.version, 1)
+  assert.equal(delivery.objectName, published.current.objectName)
+  assert.ok(stored.has(delivery.objectName))
+  assert.equal(stored.size, 1)
+})

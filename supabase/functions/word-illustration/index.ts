@@ -3,6 +3,7 @@ import { WORD_ILLUSTRATION_BUCKET } from '../../../packages/domain/src/word-illu
 import { authorizeFullAccessRequest } from '../_shared/authorizeFullAccess.ts'
 import { consumeRequestQuotaWithServiceRole } from '../_shared/requestQuota.ts'
 import { generateIllustration } from './gemini.ts'
+import { sharedIllustrations } from './shared.ts'
 import { createWordIllustrationHandler } from './handler.ts'
 
 const serviceRole = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -14,6 +15,7 @@ const storage = client.storage.from(WORD_ILLUSTRATION_BUCKET)
 Deno.serve(
   createWordIllustrationHandler({
     authorize: authorizeFullAccessRequest,
+    shared: sharedIllustrations((name, params) => client.rpc(name, params)),
     consumeQuota: userId =>
       consumeRequestQuotaWithServiceRole(
         userId,
