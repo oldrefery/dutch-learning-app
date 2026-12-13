@@ -18,6 +18,46 @@ const fullCardConfig = {
   enableImageChange: false,
   showHeader: false,
 }
+
+function ReviewFeedback({
+  active,
+  history,
+}: {
+  active: NonNullable<NativeReviewFlow['active']>
+  history: boolean
+}) {
+  return (
+    <>
+      {active.answeredCorrectly === true && (
+        <ViewThemed
+          style={[styles.feedback, { borderColor: Colors.success.DEFAULT }]}
+        >
+          <TextThemed accessibilityLiveRegion="polite">
+            ✓ Correct
+            {!history &&
+              (active.manualRecognition
+                ? ' — choose a rating below.'
+                : ' — Good by default.')}
+          </TextThemed>
+        </ViewThemed>
+      )}
+      {active.answeredCorrectly === false && (
+        <TextThemed accessibilityRole="alert">
+          {history
+            ? 'Incorrect answer'
+            : 'Incorrect — read the card, then Continue to record Again.'}
+        </TextThemed>
+      )}
+      {active.assisted && (
+        <TextThemed accessibilityRole="alert">
+          Answer viewed before responding.
+          {!history && ' Choose Again or skip without rating.'}
+        </TextThemed>
+      )}
+    </>
+  )
+}
+
 export function ReviewFlowContent({
   flow,
   showingAnswer,
@@ -51,32 +91,7 @@ export function ReviewFlowContent({
             : `Recorded: ${history.result.assessment}`}
         </TextThemed>
       )}
-      {active.answeredCorrectly === true && (
-        <ViewThemed
-          style={[styles.feedback, { borderColor: Colors.success.DEFAULT }]}
-        >
-          <TextThemed accessibilityLiveRegion="polite">
-            ✓ Correct
-            {!history &&
-              (active.manualRecognition
-                ? ' — choose a rating below.'
-                : ' — Good by default.')}
-          </TextThemed>
-        </ViewThemed>
-      )}
-      {active.answeredCorrectly === false && (
-        <TextThemed accessibilityRole="alert">
-          {history
-            ? 'Incorrect answer'
-            : 'Incorrect — read the card, then Continue to record Again.'}
-        </TextThemed>
-      )}
-      {active.assisted && (
-        <TextThemed accessibilityRole="alert">
-          Answer viewed before responding.
-          {!history && ' Choose Again or skip without rating.'}
-        </TextThemed>
-      )}
+      <ReviewFeedback active={active} history={Boolean(history)} />
       {showingDetails ? (
         <>
           <TextThemed

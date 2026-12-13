@@ -45,6 +45,9 @@ const persist = jest.fn()
 const SECOND_WORD = 'Word 2 / 3'
 const EXAMPLE_TRANSLATION = /The house is big\./
 const GOOD_BUTTON = 'srs-good-button'
+const FULL_DETAILS = 'Full details'
+const SHOW_ANSWER = 'Show Answer'
+const SHEEP = 'het zwarte schaap'
 const PREVIOUS_WORD = 'Previous word'
 beforeEach(() => {
   jest.useFakeTimers().setSystemTime(new Date('2026-09-06T12:00:00Z'))
@@ -121,7 +124,7 @@ describe.each(['light', 'dark'] as const)(
       expect(screen.getByText(SECOND_WORD)).toBeTruthy()
       await fireEvent.press(screen.getByLabelText(PREVIOUS_WORD))
       expect(screen.getByText('History 1 / 1')).toBeTruthy()
-      await fireEvent.press(screen.getByLabelText('Full details'))
+      await fireEvent.press(screen.getByLabelText(FULL_DETAILS))
       expect(screen.getByText(EXAMPLE_TRANSLATION)).toBeTruthy()
       expect(screen.queryByTestId(GOOD_BUTTON)).toBeNull()
       await fireEvent.press(screen.getByLabelText('Return to current question'))
@@ -164,7 +167,7 @@ it.each([
   async ({ url, label }) => {
     const sheep = {
       ...vocabulary[0],
-      dutch_lemma: 'het zwarte schaap',
+      dutch_lemma: SHEEP,
       article: 'het' as const,
       is_expression: true,
       image_url: url,
@@ -178,7 +181,7 @@ it.each([
     )
 
     expect(screen.queryByLabelText(label)).toBeNull()
-    await fireEvent.press(screen.getByLabelText('Show Answer'))
+    await fireEvent.press(screen.getByLabelText(SHOW_ANSWER))
     const illustration = screen.getByLabelText(label)
     expect(illustration).toHaveProp('resizeMode', 'contain')
     expect(illustration).toHaveStyle({ width: 200, height: 200 })
@@ -204,7 +207,7 @@ it('retains the saved photo for vocabulary outside the mnemonic set', async () =
     />
   )
 
-  await fireEvent.press(screen.getByLabelText('Show Answer'))
+  await fireEvent.press(screen.getByLabelText(SHOW_ANSWER))
   const [image] = screen.container.queryAll(
     node => node.props.source?.uri === photo
   )
@@ -215,7 +218,7 @@ it('offers only Again or Skip after an early full-card peek', async () => {
   const screen = await render(
     <NativeReviewSession session={makeSession()} userId={userId} />
   )
-  await fireEvent.press(screen.getByLabelText('Full details'))
+  await fireEvent.press(screen.getByLabelText(FULL_DETAILS))
   expect(screen.queryByTestId(GOOD_BUTTON)).toBeNull()
   expect(screen.getByTestId('srs-again-button')).toBeTruthy()
   await fireEvent.press(screen.getByLabelText('Skip without rating'))
@@ -259,7 +262,7 @@ it('keeps a session across a route remount without recording another answer', as
 it('reveals recall by tapping the card without treating it as an assisted peek', async () => {
   const screen = await render(
     <NativeReviewSession
-      session={makeSession('meaning-recall')}
+      session={makeSession(REVIEW_MODE.MEANING_RECALL)}
       userId={userId}
     />
   )
@@ -270,22 +273,23 @@ it('reveals recall by tapping the card without treating it as an assisted peek',
   expect(persist).toHaveBeenCalledWith(
     expect.objectContaining({
       assessment: 'good',
-      reviewMode: 'meaning-recall',
+      reviewMode: REVIEW_MODE.MEANING_RECALL,
       answeredCorrectly: null,
     })
   )
 })
 
 it('keeps both translations available when switching languages and opening details', async () => {
+  const russianExample = 'Он белая ворона.'
   const word = {
     ...vocabulary[0],
-    dutch_lemma: 'het zwarte schaap',
+    dutch_lemma: SHEEP,
     translations: { en: ['the black sheep', 'outcast'], ru: ['белая ворона'] },
     examples: [
       {
         nl: 'Hij is het zwarte schaap.',
         en: 'He is the black sheep.',
-        ru: 'Он белая ворона.',
+        ru: russianExample,
       },
       { nl: 'Zij is anders.', en: 'She is different.' },
     ],
@@ -296,35 +300,35 @@ it('keeps both translations available when switching languages and opening detai
   const screen = await render(
     <NativeReviewSession
       session={{
-        ...makeSession('meaning-recall'),
+        ...makeSession(REVIEW_MODE.MEANING_RECALL),
         words: [word, vocabulary[1]],
       }}
       userId={userId}
     />
   )
-  await fireEvent.press(screen.getByLabelText('Show Answer'))
-  expect(screen.getByText('het zwarte schaap')).toBeTruthy()
+  await fireEvent.press(screen.getByLabelText(SHOW_ANSWER))
+  expect(screen.getByText(SHEEP)).toBeTruthy()
   expect(screen.getByLabelText('B1, estimated')).toBeTruthy()
-  expect(screen.queryByText('белая ворона')).toBeNull()
-  expect(screen.queryByText(/Zij is anders/)).toBeNull()
+  expect(screen.queryByText(word.translations.ru[0])).toBeNull()
+  expect(screen.queryByText(word.examples[1].nl)).toBeNull()
   await fireEvent.press(screen.getByLabelText('Show Russian'))
-  expect(screen.getByText('Он белая ворона.')).toBeTruthy()
+  expect(screen.getByText(russianExample)).toBeTruthy()
   await fireEvent.press(screen.getByLabelText('Use Russian first'))
   expect(useSettingsStore.getState().reviewLanguageByUser).toEqual({
     another: 'en',
     [userId]: 'ru',
   })
-  expect(screen.getByText('the black sheep')).toBeTruthy()
+  expect(screen.getByText(word.translations.en[0])).toBeTruthy()
   await fireEvent.press(screen.getByLabelText('Hide English'))
-  expect(screen.getByText('белая ворона')).toBeTruthy()
-  expect(screen.queryByText('the black sheep')).toBeNull()
-  await fireEvent.press(screen.getByLabelText('Full details'))
-  expect(screen.getByText(/Zij is anders/)).toBeTruthy()
+  expect(screen.getByText(word.translations.ru[0])).toBeTruthy()
+  expect(screen.queryByText(word.translations.en[0])).toBeNull()
+  await fireEvent.press(screen.getByLabelText(FULL_DETAILS))
+  expect(screen.getByText(word.examples[1].nl)).toBeTruthy()
   await fireEvent.press(screen.getByLabelText('Back to answer'))
-  expect(screen.getByText('Он белая ворона.')).toBeTruthy()
+  expect(screen.getByText(russianExample)).toBeTruthy()
   expect(persist).not.toHaveBeenCalled()
   await fireEvent.press(screen.getByTestId(GOOD_BUTTON))
-  await fireEvent.press(screen.getByLabelText('Show Answer'))
+  await fireEvent.press(screen.getByLabelText(SHOW_ANSWER))
   expect(screen.getByText('chair')).toBeTruthy()
   expect(screen.queryByLabelText('Show Russian')).toBeNull()
   expect(persist).toHaveBeenCalledTimes(1)
@@ -342,7 +346,7 @@ it('falls back to Russian on a production card without English or examples', asy
       userId={userId}
     />
   )
-  await fireEvent.press(screen.getByLabelText('Show Answer'))
+  await fireEvent.press(screen.getByLabelText(SHOW_ANSWER))
   expect(screen.getByText('дом')).toBeTruthy()
   expect(screen.queryByLabelText('Show English')).toBeNull()
   expect(screen.getByTestId(GOOD_BUTTON)).toBeEnabled()
