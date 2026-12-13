@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261209100000_preposition_practice_v2.sql.
+// Generated from local migrations through 20261213215000_shared_word_illustrations.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1454,6 +1454,10 @@ export type Database = {
         Args: { p_share_token: string }
         Returns: Json
       }
+      get_shared_illustrations_v1: {
+        Args: { p_word_ids: string[] }
+        Returns: Json
+      }
       get_user_access_level: { Args: { user_uuid: string }; Returns: string }
       get_valid_cache_entry: {
         Args: { lemma: string }
@@ -1775,6 +1779,10 @@ export type Database = {
         Args: { p_entry: string; p_revision: string }
         Returns: string
       }
+      prepare_shared_illustration_v1: {
+        Args: { p_actor: string; p_word_id: string }
+        Returns: Json
+      }
       promote_official_content_pack_version: {
         Args: { p_pack_id: string; p_promoted_at: string; p_version: string }
         Returns: undefined
@@ -1803,6 +1811,17 @@ export type Database = {
           p_reviewed_at: string
         }
         Returns: undefined
+      }
+      publish_shared_illustration_v1: {
+        Args: {
+          p_actor: string
+          p_entry_id: string
+          p_expected_version: number
+          p_object_name: string
+          p_revision_id: string
+          p_word_id: string
+        }
+        Returns: Json
       }
       read_dictionary_import_recovery_v1: {
         Args: { p_intent: Json }
@@ -2005,6 +2024,15 @@ export type Database = {
         Returns: Json
       }
       rollback_dictionary_entry_v2: { Args: { p_command: Json }; Returns: Json }
+      rollback_shared_illustration_v1: {
+        Args: {
+          p_entry_id: string
+          p_expected_version: number
+          p_reason: string
+          p_restore_version: number
+        }
+        Returns: Json
+      }
       settle_dictionary_cefr_job_v1: {
         Args: {
           p_attempt: number

@@ -471,6 +471,7 @@ function AccountReviewWorkspace({
           />
         ) : (
           <ReviewCard
+            userId={userId}
             interactionBlocked={Boolean(session.correction)}
             adaptiveMessage={session.adaptiveMessage}
             answer={session.answer}

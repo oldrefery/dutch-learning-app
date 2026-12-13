@@ -210,6 +210,8 @@ export default function CollectionDetailScreen() {
 
       {selectedWord && canUseAiFeatures && (
         <ImageSelector
+          word={selectedWord}
+          sharedOnly={selectedWord.dictionary_content_state?.mode === 'follow'}
           key={selectedWord.word_id}
           visible={showImageSelector}
           onClose={closeImageSelector}

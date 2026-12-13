@@ -64,7 +64,11 @@ export default async function WordDetailPage({
             allowStart={!canRefreshShared}
           />
         ) : (
-          <WordDetailCard headingLevel="h1" word={data.word} />
+          <WordDetailCard
+            userId={auth.userId}
+            headingLevel="h1"
+            word={data.word}
+          />
         )}
       </div>
 
@@ -75,19 +79,19 @@ export default async function WordDetailPage({
           </p>
         )}
 
-      {auth.accessLevel === 'full_access' &&
-        data.word.dictionary?.mode !== 'follow' && (
-          <section className={styles.management}>
-            <div className={styles.managementTitle}>
-              <span className="dw-label">Image</span>
-            </div>
-            <WordImageManager
-              key={`${data.word.id}:${data.word.dictionary?.contentVersion ?? 'legacy'}`}
-              collectionId={data.collection.id}
-              word={data.word}
-            />
-          </section>
-        )}
+      {auth.accessLevel === 'full_access' && (
+        <section className={styles.management}>
+          <div className={styles.managementTitle}>
+            <span className="dw-label">Image</span>
+          </div>
+          <WordImageManager
+            userId={auth.userId}
+            key={`${auth.userId}:${data.word.id}:${data.word.dictionary?.contentVersion ?? 'legacy'}`}
+            collectionId={data.collection.id}
+            word={data.word}
+          />
+        </section>
+      )}
 
       <section className={styles.management}>
         <div className={styles.managementTitle}>

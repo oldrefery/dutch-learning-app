@@ -1,3 +1,4 @@
+import { useIllustratedWord } from '@/hooks/useSharedIllustration'
 import React from 'react'
 import { StyleSheet, Image } from 'react-native'
 import { TextThemed, ViewThemed } from '@/components/Themed'
@@ -6,9 +7,10 @@ import { Colors } from '@/constants/Colors'
 import type { ImageSectionProps } from './types'
 
 export function ImageSection({
-  currentWord,
+  currentWord: original,
   onChangeImage,
 }: ImageSectionProps) {
+  const currentWord = useIllustratedWord(original)
   if (!currentWord.image_url) return null
 
   return (

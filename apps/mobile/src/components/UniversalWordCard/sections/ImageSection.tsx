@@ -9,20 +9,40 @@ import { isWordFromDB } from '../types'
 
 // Change the image button component following HIG guidelines
 interface ChangeImageButtonProps {
+  sharedOnly: boolean
   hasImage: boolean
   onPress: () => void
 }
 
-function ChangeImageButton({ hasImage, onPress }: ChangeImageButtonProps) {
+function ChangeImageButton({
+  hasImage,
+  onPress,
+  sharedOnly,
+}: ChangeImageButtonProps) {
+  const label = sharedOnly
+    ? 'Shared illustration'
+    : hasImage
+      ? 'Change Image'
+      : 'Add Image'
   return (
     <GlassCapsuleButton
       icon="images"
-      text={hasImage ? 'Change Image' : 'Add Image'}
+      text={label}
       onPress={onPress}
       variant="tinted"
       size="medium"
-      accessibilityLabel={hasImage ? 'Change image' : 'Add image'}
-      accessibilityHint="Opens image selector to choose a new image"
+      accessibilityLabel={
+        sharedOnly
+          ? 'Shared illustration'
+          : hasImage
+            ? 'Change image'
+            : 'Add image'
+      }
+      accessibilityHint={
+        sharedOnly
+          ? 'Preview an illustration for everyone learning this meaning'
+          : 'Opens image selector to choose a new image'
+      }
     />
   )
 }
@@ -44,10 +64,9 @@ export function ImageSection({
   const imageUrl = word.image_url
   const imageSource =
     illustration?.source ?? (imageUrl ? { uri: imageUrl } : null)
-  const changeImage =
-    config.enableImageChange &&
-    !(isWordFromDB(word) && word.dictionary_content_state?.mode === 'follow') &&
-    onChangeImage
+  const sharedOnly =
+    isWordFromDB(word) && word.dictionary_content_state?.mode === 'follow'
+  const changeImage = config.enableImageChange && onChangeImage
   if (!imageSource && !changeImage) return null
   const fitIllustration = Boolean(illustration || generated)
   const image = imageSource && (
@@ -88,6 +107,7 @@ export function ImageSection({
         {changeImage && (
           <NonSwipeableArea>
             <ChangeImageButton
+              sharedOnly={sharedOnly}
               hasImage={Boolean(imageSource)}
               onPress={changeImage}
             />

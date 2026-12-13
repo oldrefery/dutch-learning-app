@@ -75,3 +75,77 @@ export function readWordIllustrationUrl(
   }
   throw new Error('The saved illustration is unavailable. Try again.')
 }
+
+/** One version of one sense, as observed from a card owned by the caller. */
+export interface SharedIllustrationKey {
+  wordId: string
+  entryId: string
+  revisionId: string
+  version: number
+}
+
+export interface SharedIllustrationTarget
+  extends SharedIllustrationKey, WordIllustrationSubject {
+  objectName: string | null
+}
+
+export type SharedIllustrationRequest =
+  | { action: 'generate-shared'; wordId: string }
+  | ({
+      action: 'publish-shared'
+      target: SharedIllustrationKey
+    } & WordIllustrationDraft)
+
+export interface SharedIllustrationResult {
+  status: 'published' | 'conflict'
+  current: SharedIllustrationTarget
+}
+
+export const isIllustrationId = (id: unknown): id is string =>
+  typeof id === 'string' &&
+  /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)
+
+export function readSharedIllustrationKey(
+  data: unknown
+): SharedIllustrationKey | null {
+  if (!data || typeof data !== 'object') return null
+  const { wordId, entryId, revisionId, version } = data as Record<
+    string,
+    unknown
+  >
+  if (
+    !isIllustrationId(wordId) ||
+    !isIllustrationId(entryId) ||
+    !isIllustrationId(revisionId) ||
+    typeof version !== 'number' ||
+    !Number.isSafeInteger(version) ||
+    version < 0
+  )
+    return null
+  return { wordId, entryId, revisionId, version }
+}
+
+export function readSharedIllustrationTarget(
+  data: unknown
+): SharedIllustrationTarget {
+  const key = readSharedIllustrationKey(data)
+  if (!key) throw new Error('Invalid shared illustration key')
+  const { dutchLemma, translation, objectName } = data as Record<
+    string,
+    unknown
+  >
+  if (
+    typeof dutchLemma !== 'string' ||
+    !dutchLemma.trim() ||
+    dutchLemma.length > 200 ||
+    typeof translation !== 'string' ||
+    !translation.trim() ||
+    translation.length > 400 ||
+    !(
+      objectName === null ||
+      (typeof objectName === 'string' && objectNamePattern.test(objectName))
+    )
+  )
+    throw new Error('Invalid shared illustration target')
+  return { ...key, dutchLemma, translation, objectName }
+}

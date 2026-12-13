@@ -2,6 +2,7 @@ import React from 'react'
 import { ScrollView } from 'react-native'
 import { ViewThemed } from '@/components/Themed'
 import { styles } from './styles'
+import { useIllustratedWord } from '@/hooks/useSharedIllustration'
 import { getWordCardImage } from './mnemonicIllustrations'
 import type {
   UniversalWordCardProps,
@@ -47,7 +48,7 @@ const DEFAULT_ACTIONS: WordCardActionConfig = {
 }
 
 export function UniversalWordCard({
-  word,
+  word: original,
   config,
   actions = DEFAULT_ACTIONS,
   metadata,
@@ -58,6 +59,7 @@ export function UniversalWordCard({
   style,
   contentStyle,
 }: UniversalWordCardProps) {
+  const word = useIllustratedWord(original)
   if (!word) {
     return null
   }

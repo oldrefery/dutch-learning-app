@@ -84,6 +84,17 @@ const materialization: LocalDictionaryMaterialization = {
 }
 
 describe('dictionary word materialization', () => {
+  it('keeps an offline private image edit distinct from the shared layer', () => {
+    const result = applyDictionaryMaterialization(word, {
+      ...materialization,
+      has_image_override: true,
+    })
+    expect(result.dictionary_image_override).toBe(true)
+    expect(result.dictionary_image_entry_id).toBe(
+      materialization.reference?.entry_id
+    )
+    expect(result.image_url).toBe(materialization.effective.content?.image_url)
+  })
   it('projects effective content and CEFR without changing learning state', () => {
     const result = applyDictionaryMaterialization(word, materialization)
 

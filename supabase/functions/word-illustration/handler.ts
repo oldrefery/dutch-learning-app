@@ -1,6 +1,12 @@
-import type {
-  WordIllustrationDraft,
-  WordIllustrationSubject,
+import { compareTarget, type SharedIllustrations } from './shared.ts'
+import {
+  isIllustrationId,
+  readSharedIllustrationKey,
+  type SharedIllustrationKey,
+  type SharedIllustrationResult,
+  type SharedIllustrationTarget,
+  type WordIllustrationDraft,
+  type WordIllustrationSubject,
 } from '../../../packages/domain/src/word-illustration.ts'
 import type { FullAccessAuthorizationResult } from '../_shared/authorizeFullAccess.ts'
 import type { RequestQuotaResult } from '../_shared/requestQuota.ts'
@@ -14,6 +20,7 @@ interface Dependencies {
     image: Uint8Array<ArrayBuffer>,
     mime: string
   ) => Promise<void>
+  shared?: SharedIllustrations
   signingSecret: string
   now?: () => number
 }
@@ -117,10 +124,37 @@ function readDraft(
     : null
 }
 
-function signingPayload(userId: string, expiresAt: number, preview: string) {
+function signingPayload(
+  userId: string,
+  expiresAt: number,
+  preview: string,
+  target?: SharedIllustrationKey
+) {
+  if (target)
+    return encoder.encode(
+      JSON.stringify([
+        'shared-word-illustration-v1',
+        userId,
+        target.wordId,
+        target.entryId,
+        target.revisionId,
+        target.version,
+        expiresAt,
+        preview,
+      ])
+    )
   return encoder.encode(
     JSON.stringify(['word-illustration-v1', userId, expiresAt, preview])
   )
+}
+
+function sharedResponse(result: SharedIllustrationResult | null) {
+  if (!result)
+    return failure('Choose a linked dictionary meaning before publishing.', 403)
+  return Response.json(result, {
+    headers,
+    status: result.status === 'conflict' ? 409 : 200,
+  })
 }
 
 export function createWordIllustrationHandler(deps: Dependencies) {
@@ -135,7 +169,15 @@ export function createWordIllustrationHandler(deps: Dependencies) {
     )
 
   async function generate(body: Record<string, unknown>, userId: string) {
-    const subject = readSubject(body)
+    let target: SharedIllustrationTarget | undefined
+    if (body.action === 'generate-shared') {
+      if (!deps.shared || !isIllustrationId(body.wordId))
+        return failure('Choose a saved word.', 400)
+      target = (await deps.shared.prepare(userId, body.wordId)) ?? undefined
+      if (!target) return sharedResponse(null)
+    }
+    // Both paths whitelist the two public subject fields. Never pass the full row to Gemini.
+    const subject = readSubject(target ? { ...target } : body)
     if (!subject) return failure('A Dutch word or expression is required.', 400)
     const quota = await deps.consumeQuota(userId)
     if (!quota.ok) {
@@ -153,12 +195,12 @@ export function createWordIllustrationHandler(deps: Dependencies) {
     const signature = await crypto.subtle.sign(
       'HMAC',
       await key(),
-      signingPayload(userId, expiresAt, preview)
+      signingPayload(userId, expiresAt, preview, target)
     )
     const proof = Array.from(new Uint8Array(signature), byte =>
       byte.toString(16).padStart(2, '0')
     ).join('')
-    return Response.json({ preview, expiresAt, proof }, { headers })
+    return Response.json({ preview, expiresAt, proof, target }, { headers })
   }
 
   async function use(body: Record<string, unknown>, userId: string) {
@@ -169,15 +211,30 @@ export function createWordIllustrationHandler(deps: Dependencies) {
         400
       )
     }
+    const shared = body.action === 'publish-shared'
+    const target = shared ? readSharedIllustrationKey(body.target) : undefined
+    if (target === null || (shared && !deps.shared))
+      return failure('Invalid illustration target.', 400)
     const valid = await crypto.subtle.verify(
       'HMAC',
       await key(),
       Uint8Array.from(draft.proof.match(/../g)!, pair => parseInt(pair, 16)),
-      signingPayload(userId, draft.expiresAt, draft.preview)
+      signingPayload(userId, draft.expiresAt, draft.preview, target)
     )
     const image = valid ? decodeImage(draft.preview) : null
     if (!image) return failure('This illustration preview is invalid.', 400)
     const objectName = `${draft.proof}.${image.extension}`
+    if (target && deps.shared) {
+      const current = await deps.shared.prepare(userId, target.wordId)
+      if (!current) return sharedResponse(null)
+      const prior = compareTarget(target, current, objectName)
+      if (prior) return sharedResponse(prior)
+      // Retrying the same signed preview always writes the same bytes at the same path.
+      await deps.store(objectName, image.bytes, image.mime)
+      return sharedResponse(
+        await deps.shared.publish(userId, target, objectName)
+      )
+    }
     await deps.store(objectName, image.bytes, image.mime)
     return Response.json({ objectName }, { headers })
   }
@@ -190,8 +247,10 @@ export function createWordIllustrationHandler(deps: Dependencies) {
       if (!auth.ok) return failure(auth.message, auth.status)
       const body = await readBody(request)
       if (!body) return failure('Invalid illustration request.', 400)
-      if (body.action === 'generate') return await generate(body, auth.userId)
-      if (body.action === 'use') return await use(body, auth.userId)
+      if (body.action === 'generate' || body.action === 'generate-shared')
+        return await generate(body, auth.userId)
+      if (body.action === 'use' || body.action === 'publish-shared')
+        return await use(body, auth.userId)
       return failure('Invalid illustration request.', 400)
     } catch (error) {
       console.error(

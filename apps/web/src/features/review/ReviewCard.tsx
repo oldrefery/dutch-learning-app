@@ -2,7 +2,11 @@ import { CefrBadge } from '@/features/dictionary/CefrBadge'
 import { Volume2 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { findMnemonicIllustration } from '@woordenaar/domain'
+import { useSharedIllustration } from '@/features/words/useSharedIllustration'
+import {
+  illustrationForCard,
+  findMnemonicIllustration,
+} from '@woordenaar/domain'
 import { getHeadwordArticle } from '@/features/words/dutch-headword'
 import { MnemonicImage } from '@/features/words/MnemonicImage'
 import { SavedWordImage } from '@/features/words/SavedWordImage'
@@ -11,6 +15,7 @@ import type { RecognitionOption, ReviewMode, ReviewWord } from './types'
 import styles from './Review.module.css'
 
 interface ReviewCardProps {
+  userId?: string
   interactionBlocked?: boolean
   adaptiveMessage: string | null
   answer: string
@@ -28,6 +33,7 @@ interface ReviewCardProps {
 }
 
 export function ReviewCard({
+  userId,
   interactionBlocked = false,
   adaptiveMessage,
   answer,
@@ -45,10 +51,22 @@ export function ReviewCard({
 }: ReviewCardProps) {
   const prompt = mode === 'dutch-production' ? translation : word.dutchLemma
   const article = getHeadwordArticle(word.dutchLemma, word.article)
+  const record = useSharedIllustration(
+    userId
+      ? {
+          userId,
+          wordId: word.id,
+          entryId: word.dictionary?.reference?.entry_id,
+        }
+      : undefined
+  )
+  const imageUrl = illustrationForCard(
+    record,
+    word.imageUrl,
+    process.env.NEXT_PUBLIC_SUPABASE_URL
+  )
   const activeImageUrl =
-    revealed && word.imageUrl && canRenderWordImage(word.imageUrl)
-      ? word.imageUrl
-      : null
+    revealed && imageUrl && canRenderWordImage(imageUrl) ? imageUrl : null
   const illustration =
     revealed && !activeImageUrl ? findMnemonicIllustration(word) : undefined
 

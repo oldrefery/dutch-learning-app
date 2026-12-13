@@ -134,6 +134,10 @@ const ImageOptions = ({
         </Button>
       </div>
 
+      <p className="text-sm">
+        This image is personal. Save and link the word to a dictionary meaning
+        to share an illustration.
+      </p>
       <WordIllustrationPicker
         disabled={saving}
         dutchLemma={analysis.dutchLemma}

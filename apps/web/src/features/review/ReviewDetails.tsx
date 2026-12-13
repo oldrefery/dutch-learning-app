@@ -121,6 +121,7 @@ export function ReviewDetails({
   return (
     <div>
       <WordDetailCard
+        userId={userId}
         word={result.word}
         showSavedImage={!forPractice}
         showProgress={!forPractice}
