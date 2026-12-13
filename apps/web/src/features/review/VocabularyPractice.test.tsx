@@ -31,7 +31,9 @@ test('shows the gap, checks the saved article and records an attempt apart from 
       />
     )
     fireEvent.click(screen.getByRole('button', { name: 'Practise de and het' }))
-    expect(screen.getByRole('heading', { name: '… huis' })).toBeVisible()
+    expect(
+      screen.getByRole('heading', { name: '[ontbrekend lidwoord] huis' })
+    ).toBeVisible()
     expect(screen.queryByText('het huis')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'het' }))
     expect(screen.getByRole('status')).toHaveTextContent('Correct. het huis')

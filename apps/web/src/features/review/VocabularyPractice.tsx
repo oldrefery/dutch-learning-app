@@ -1,7 +1,9 @@
 'use client'
 
 import {
-  recordVocabularyPracticeAttempt,
+  preparePracticeSave,
+  readPracticeHistory,
+  type PracticeAnswer,
   selectVocabularyPracticeDeck,
   summarizeVocabularyPractice,
   toLocalDateKey,
@@ -10,10 +12,14 @@ import {
   type VocabularyPracticeKind,
   type VocabularyPracticeQuestion,
 } from '@woordenaar/domain'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PrepositionPractice } from './PrepositionPractice'
 import { Button } from '@/components/ui/Button'
-import { ReviewContent } from './ReviewContent'
+import {
+  PracticeHeading,
+  PracticeFeedback,
+  PracticeError,
+} from './PracticeFeedback'
 import { syncVocabularyPracticeMetrics } from './vocabularyPracticeMetrics'
 
 export function VocabularyPractice({
@@ -33,7 +39,20 @@ export function VocabularyPractice({
   const [index, setIndex] = useState(0)
   const [answer, setAnswer] = useState<string | null>(null)
   const [correct, setCorrect] = useState(0)
-  const [storageError, setStorageError] = useState(false)
+  const [failedRead, setFailedRead] = useState<VocabularyPracticeKind | null>(
+    null
+  )
+  const [failedAnswer, setFailedAnswer] = useState<PracticeAnswer | null>(null)
+  const returnTo = useRef<VocabularyPracticeKind | null>(null)
+  const chooser = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!kind && !failedRead && returnTo.current) {
+      chooser.current
+        ?.querySelector<HTMLButtonElement>(`[data-kind="${returnTo.current}"]`)
+        ?.focus()
+      returnTo.current = null
+    }
+  }, [kind, failedRead])
   const storageKey = `woordenaar:vocabulary-practice:${userId}`
   const question = deck[index]
 
@@ -45,13 +64,14 @@ export function VocabularyPractice({
   }, [storageKey, userId])
 
   const start = (selected: VocabularyPracticeKind) => {
-    let restored = history
+    let restored: VocabularyPracticeHistory
     try {
-      const saved = localStorage.getItem(storageKey)
-      if (saved) restored = JSON.parse(saved) as VocabularyPracticeHistory
+      restored = readPracticeHistory(localStorage.getItem(storageKey))
     } catch {
-      setStorageError(true)
+      setFailedRead(selected)
+      return
     }
+    setFailedRead(null)
     setHistory(restored)
     setKind(selected)
     setDeck(
@@ -66,25 +86,54 @@ export function VocabularyPractice({
     setCorrect(0)
   }
 
+  const save = (pending: PracticeAnswer) => {
+    try {
+      const { next, changed, paired } = preparePracticeSave(
+        localStorage.getItem(storageKey),
+        pending
+      )
+      if (changed) localStorage.setItem(storageKey, JSON.stringify(next))
+      setHistory(next)
+      setFailedAnswer(null)
+      if (paired) void syncVocabularyPracticeMetrics(userId, storageKey)
+    } catch {
+      setFailedAnswer(pending)
+    }
+  }
+
   const choose = (option: string) => {
     if (!question || answer !== null) return
     setAnswer(option)
     const isCorrect = option === question.answer
     if (isCorrect) setCorrect(value => value + 1)
-    const next = recordVocabularyPracticeAttempt(history, question.id, {
-      correct: isCorrect,
-      date: toLocalDateKey(new Date()),
+    save({
+      questionId: question.id,
+      attempt: { correct: isCorrect, date: toLocalDateKey(new Date()) },
     })
-    setHistory(next)
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next))
-      if (!history[question.id]?.afterWeek && next[question.id]?.afterWeek) {
-        void syncVocabularyPracticeMetrics(userId, storageKey)
-      }
-    } catch {
-      setStorageError(true)
-    }
   }
+
+  const back = () => {
+    returnTo.current = failedRead ?? kind
+    setFailedRead(null)
+    setFailedAnswer(null)
+    setKind(null)
+  }
+
+  if (failedRead || failedAnswer)
+    return (
+      <div className="dw-surface mt-4 grid gap-3 p-5">
+        <PracticeError
+          problem={failedAnswer ? 'answer' : 'read'}
+          onRetry={() => {
+            if (failedAnswer) save(failedAnswer)
+            else if (failedRead) start(failedRead)
+          }}
+        />
+        <Button type="button" variant="ghost" onClick={back}>
+          {failedAnswer ? 'Leave without saving' : 'Choose another practice'}
+        </Button>
+      </div>
+    )
 
   if (kind === 'prepositions' && material)
     return (
@@ -92,19 +141,24 @@ export function VocabularyPractice({
         userId={userId}
         material={material}
         canAdd={canAdd}
-        onBack={() => setKind(null)}
+        onBack={back}
       />
     )
 
   if (!kind)
     return (
-      <div className="dw-surface mt-4 grid gap-3 p-5">
+      <div ref={chooser} className="dw-surface mt-4 grid gap-3 p-5">
         <p>Use words from your collections to practise a specific skill.</p>
-        <Button type="button" onClick={() => start('articles')}>
+        <Button
+          type="button"
+          data-kind="articles"
+          onClick={() => start('articles')}
+        >
           Practise de and het
         </Button>
         <Button
           type="button"
+          data-kind="prepositions"
           onClick={() =>
             material ? setKind('prepositions') : start('prepositions')
           }
@@ -118,20 +172,30 @@ export function VocabularyPractice({
   return (
     <div className="dw-surface mt-4 grid gap-4 p-5">
       {question ? (
-        <ReviewContent focusKey={question.id} className="min-w-0">
+        <div className="grid min-w-0 gap-3">
           <p className="dw-support">
             Question {index + 1} of {deck.length}
           </p>
-          <h2 className="my-3 text-2xl font-semibold" lang="nl">
+          <PracticeHeading
+            step={question.id}
+            label={question.prompt.replace(
+              '___',
+              kind === 'articles'
+                ? '[ontbrekend lidwoord]'
+                : '[ontbrekend voorzetsel]'
+            )}
+            lang="nl"
+          >
             {question.prompt.replace('___', '…')}
-          </h2>
+          </PracticeHeading>
           <div className="flex flex-wrap gap-2">
             {question.options.map(option => (
               <Button
                 key={option}
                 type="button"
                 aria-pressed={answer === option}
-                aria-disabled={answer !== null}
+                disabled={answer !== null}
+                lang="nl"
                 onClick={() => choose(option)}
                 variant={answer === option ? 'primary' : 'secondary'}
               >
@@ -141,10 +205,10 @@ export function VocabularyPractice({
           </div>
           {answer !== null && (
             <div className="mt-4">
-              <p role="status">
-                {answer === question.answer ? 'Correct.' : 'Incorrect.'}{' '}
-                <span lang="nl">{question.explanation}</span>
-              </p>
+              <PracticeFeedback
+                correct={answer === question.answer}
+                sentence={question.explanation}
+              />
               <Button
                 className="mt-3"
                 type="button"
@@ -157,14 +221,16 @@ export function VocabularyPractice({
               </Button>
             </div>
           )}
-        </ReviewContent>
+        </div>
       ) : (
         <>
-          <p role="status">
-            {deck.length
-              ? `${correct} of ${deck.length} correct`
-              : 'No saved words match this practice yet.'}
-          </p>
+          <div role="status">
+            <PracticeHeading step="results">
+              {deck.length
+                ? `${correct} of ${deck.length} correct`
+                : 'No saved words match this practice yet.'}
+            </PracticeHeading>
+          </div>
           {progress.total > 0 && (
             <p>
               On the same words after a week · {progress.first}/{progress.total}{' '}
@@ -178,10 +244,7 @@ export function VocabularyPractice({
           )}
         </>
       )}
-      {storageError && (
-        <p role="status">Practice results could not be saved on this device.</p>
-      )}
-      <Button type="button" variant="ghost" onClick={() => setKind(null)}>
+      <Button type="button" variant="ghost" onClick={back}>
         Choose another practice
       </Button>
     </div>

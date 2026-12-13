@@ -1,5 +1,6 @@
 import {
   buildVocabularyPracticeQuestions,
+  preparePracticeSave,
   recordVocabularyPracticeAttempt,
   selectVocabularyPracticeDeck,
   summarizeVocabularyPractice,
@@ -116,4 +117,22 @@ test('compares the first attempt with the first attempt at least a week later', 
     { kind: 'articles', first: 0, afterWeek: 1, total: 1 },
     { kind: 'prepositions', first: 0, afterWeek: 0, total: 0 },
   ])
+})
+
+test('keeps the original practice date and pairs a delayed retry only once', () => {
+  const saved = { date: '2026-12-01', correct: false }
+  const prior = JSON.stringify({ house: { first: saved, latest: saved } })
+  const answer = {
+    questionId: 'house',
+    attempt: { date: '2026-12-08', correct: true },
+  }
+  const recovered = preparePracticeSave(prior, answer)
+  expect(recovered.paired).toBe(true)
+  expect(recovered.next.house.afterWeek).toEqual(answer.attempt)
+  const replay = preparePracticeSave(JSON.stringify(recovered.next), answer)
+  expect(replay).toEqual({
+    next: recovered.next,
+    changed: false,
+    paired: false,
+  })
 })

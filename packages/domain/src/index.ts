@@ -18,6 +18,7 @@ export * from './dictionary-import'
 export * from './dictionary-import-recovery'
 export * from './srs'
 export * from './vocabulary-practice'
+export * from './practice-feedback'
 export * from './preposition-catalog'
 export * from './preposition-practice'
 export {

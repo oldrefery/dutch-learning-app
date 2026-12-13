@@ -345,3 +345,46 @@ test('pilot QA sync requires an explicit mode and the exact signed-in QA account
     )
   ).toBe('local')
 })
+
+test('keeps unsynced progress visible through local saves, distinguishes a failed answer, and retries once', async () => {
+  const values = new Map<string, string>()
+  const storage = {
+    read: async (key: string) => values.get(key) ?? null,
+    write: jest.fn(async (key: string, value: string) => {
+      values.set(key, value)
+    }),
+  }
+  let online = false
+  const session = new PrepositionSession(
+    'local-recovery',
+    preparePrepositionMaterial(mine),
+    storage,
+    'legacy',
+    () => 'recovery',
+    async (_owner, goals) => {
+      if (!online) throw new Error('offline')
+      return goals
+    }
+  )
+  await session.load()
+  expect(session.getSnapshot().offline).toBe(true)
+  await session.start()
+  expect(session.getSnapshot().offline).toBe(true)
+  storage.write.mockRejectedValueOnce(new Error('disk full'))
+  await session.answer('op')
+  expect(session.getSnapshot()).toMatchObject({
+    error: 'write',
+    unsavedAnswer: true,
+  })
+  const writes = storage.write.mock.calls.length
+  await Promise.all([session.retry(), session.retry()])
+  expect(storage.write).toHaveBeenCalledTimes(writes + 1)
+  expect(session.getSnapshot().offline).toBe(true)
+  expect(session.getSnapshot().error).toBeUndefined()
+  online = true
+  await session.sync()
+  expect(session.getSnapshot().offline).toBe(false)
+  expect(Object.keys(session.getSnapshot().lesson!.progress.completed)).toEqual(
+    ['recovery/0']
+  )
+})

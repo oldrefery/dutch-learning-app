@@ -189,3 +189,39 @@ export function summarizeVocabularyPracticeMetrics(
     ),
   }))
 }
+
+// A read failure must never turn an existing history into an empty one.
+export function readPracticeHistory(
+  value: string | null
+): VocabularyPracticeHistory {
+  if (value === null) return {}
+  const history = JSON.parse(value)
+  if (!history || typeof history !== 'object' || Array.isArray(history))
+    throw new Error('Invalid practice history')
+  for (const entry of Object.values(history as VocabularyPracticeHistory)) {
+    if (!entry?.first || typeof entry.latest?.date !== 'string')
+      throw new Error('Invalid practice attempt')
+  }
+  return history
+}
+
+export interface PracticeAnswer {
+  questionId: string
+  attempt: PracticeAttempt
+}
+
+// Reapply only this attempt to the latest history, even after midnight or a retry.
+export function preparePracticeSave(
+  saved: string | null,
+  answer: PracticeAnswer
+) {
+  const history = readPracticeHistory(saved)
+  const { questionId, attempt } = answer
+  const next = recordVocabularyPracticeAttempt(history, questionId, attempt)
+  return {
+    next,
+    changed: next !== history,
+    paired:
+      !history[questionId]?.afterWeek && Boolean(next[questionId]?.afterWeek),
+  }
+}

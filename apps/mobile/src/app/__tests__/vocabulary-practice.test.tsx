@@ -3,6 +3,7 @@ import { vocabularyPracticeStorageKey } from '@/services/vocabularyPracticeMetri
 import { prepositionSessionKey, toLocalDateKey } from '@woordenaar/domain'
 import { supabase } from '@/lib/supabaseClient'
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -27,11 +28,13 @@ jest.mock('@/contexts/AudioContext', () => ({
   useAudio: () => ({ playWord: jest.fn(), stopAudio: jest.fn() }),
 }))
 
+const PERFECT_SCORE = '1 of 1 correct'
 const PERSONAL_BUTTON = 'Practise my expressions · 1'
 const RESULTS_BUTTON = 'See results'
 const PREPOSITIONS_BUTTON = 'Practise prepositions'
 
 test('practises the owned article without changing the saved word', async () => {
+  jest.mocked(AsyncStorage.getItem).mockResolvedValue(null)
   const word = createMockWord({
     user_id: 'vocabulary-owner',
     dutch_lemma: 'het huis',
@@ -58,12 +61,14 @@ test('practises the owned article without changing the saved word', async () => 
     )
     expect(await screen.findByText('… huis')).toBeVisible()
     await fireEvent.press(screen.getByRole('button', { name: 'het' }))
-    expect(screen.getByText('Correct. het huis')).toBeVisible()
+    expect(await screen.findByText('Correct. het huis')).toBeVisible()
     await fireEvent.press(screen.getByRole('button', { name: RESULTS_BUTTON }))
-    expect(screen.getByText('1 of 1 correct')).toBeVisible()
+    expect(screen.getByText(PERFECT_SCORE)).toBeVisible()
     expect(useApplicationStore.getState().words[0].repetition_count).toBe(2)
   } finally {
-    useApplicationStore.setState(previous)
+    await act(async () => {
+      useApplicationStore.setState(previous)
+    })
   }
 })
 
@@ -107,10 +112,12 @@ test('offers personal prepositions and resumes the same answered question on reo
     await press('Choose another practice')
     await press(PREPOSITIONS_BUTTON)
     await press(RESULTS_BUTTON)
-    expect(await screen.findByText('1 of 1 correct')).toBeVisible()
+    expect(await screen.findByText(PERFECT_SCORE)).toBeVisible()
     expect([...data.keys()]).toEqual([prepositionSessionKey(word.user_id)])
   } finally {
-    useApplicationStore.setState(previous)
+    await act(async () => {
+      useApplicationStore.setState(previous)
+    })
     jest.mocked(AsyncStorage.getItem).mockReset()
     jest.mocked(AsyncStorage.setItem).mockReset()
   }
@@ -158,9 +165,20 @@ test('accepts the native keyboard submit text when the last change has not rende
     expect(screen.queryByRole('button', { name: 'op' })).toBeNull()
     await fireEvent(field, 'submitEditing', { nativeEvent: { text: ' OP ' } })
     expect(await screen.findByText('Answered without a hint.')).toBeVisible()
-    expect(await screen.findByText(/^Correct\./)).toBeVisible()
+    expect(
+      await screen.findByRole('header', {
+        name: /Correct.*Answered without a hint/,
+      })
+    ).toBeVisible()
+    await fireEvent.press(screen.getByRole('button', { name: RESULTS_BUTTON }))
+    expect(
+      await screen.findByText('Without hints · 1 of 1 correct')
+    ).toBeVisible()
+    expect(screen.queryByText(/With hints/)).toBeNull()
   } finally {
-    useApplicationStore.setState(previous)
+    await act(async () => {
+      useApplicationStore.setState(previous)
+    })
     jest.mocked(AsyncStorage.getItem).mockReset()
     jest.mocked(AsyncStorage.setItem).mockReset()
   }
@@ -218,7 +236,9 @@ test('keeps the existing preposition exercise and storage contract on the pilot 
     else process.env.EXPO_PUBLIC_PREPOSITION_PRACTICE_MODE = priorMode
     if (priorUrl === undefined) delete process.env.EXPO_PUBLIC_SUPABASE_URL
     else process.env.EXPO_PUBLIC_SUPABASE_URL = priorUrl
-    useApplicationStore.setState(previous)
+    await act(async () => {
+      useApplicationStore.setState(previous)
+    })
     jest.mocked(AsyncStorage.getItem).mockReset()
     jest.mocked(AsyncStorage.setItem).mockReset()
   }
@@ -303,11 +323,54 @@ test('sync mode restores a weekly check to the native input and records a typed 
     rpc.mockRestore()
     jest.mocked(AsyncStorage.getItem).mockReset()
     jest.mocked(AsyncStorage.setItem).mockReset()
-    useApplicationStore.setState(previous)
+    await act(async () => {
+      useApplicationStore.setState(previous)
+    })
     if (oldMode === undefined)
       delete process.env.EXPO_PUBLIC_PREPOSITION_PRACTICE_MODE
     else process.env.EXPO_PUBLIC_PREPOSITION_PRACTICE_MODE = oldMode
     if (oldUrl === undefined) delete process.env.EXPO_PUBLIC_SUPABASE_URL
     else process.env.EXPO_PUBLIC_SUPABASE_URL = oldUrl
+  }
+})
+
+test('retries saving an article after a read and a write failure without double scoring', async () => {
+  const previous = useApplicationStore.getState()
+  const word = createMockWord({
+    user_id: 'practice-retry-owner',
+    dutch_lemma: 'huis',
+    part_of_speech: 'noun',
+    article: 'het',
+  })
+  const read = jest.mocked(AsyncStorage.getItem)
+  const write = jest.mocked(AsyncStorage.setItem)
+  read.mockRejectedValueOnce(new Error('read failed')).mockResolvedValue(null)
+  write.mockRejectedValueOnce(new Error('write failed')).mockResolvedValue()
+  useApplicationStore.setState({
+    currentUserId: word.user_id,
+    words: [word],
+    wordsLoading: false,
+  })
+  const press = async (name: string) =>
+    fireEvent.press(await screen.findByRole('button', { name }))
+  try {
+    await render(<VocabularyPracticeScreen />)
+    await press('Practise de and het')
+    await press('Retry loading')
+    await press('het')
+    expect(await screen.findByText(/answer hasn’t been saved/)).toBeVisible()
+    await press('Retry saving')
+    expect(await screen.findByText('Correct. het huis')).toBeVisible()
+    expect(write.mock.calls.at(-1)).toEqual(write.mock.calls.at(-2))
+    await press(RESULTS_BUTTON)
+    expect(
+      await screen.findByRole('header', { name: PERFECT_SCORE })
+    ).toBeVisible()
+  } finally {
+    await act(async () => {
+      useApplicationStore.setState(previous)
+    })
+    read.mockReset()
+    write.mockReset()
   }
 })

@@ -2,7 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   buildVocabularyPracticeQuestions,
   preparePrepositionMaterial,
-  recordVocabularyPracticeAttempt,
+  preparePracticeSave,
+  readPracticeHistory,
+  type PracticeAnswer,
   selectVocabularyPracticeDeck,
   summarizeVocabularyPractice,
   toLocalDateKey,
@@ -11,6 +13,11 @@ import {
   type VocabularyPracticeQuestion,
 } from '@woordenaar/domain'
 import { useMemo, useRef, useState } from 'react'
+import {
+  PracticeHeading,
+  PracticeFeedback,
+  PracticeError,
+} from '@/components/ReviewFlow/PracticeFeedback'
 import { PrepositionPractice } from '@/components/ReviewFlow/PrepositionPractice'
 import { APPLICATION_STORE_CONSTANTS } from '@/constants/ApplicationStoreConstants'
 import { isDictionaryFollowingEnabled } from '@/constants/dictionaryContent'
@@ -63,9 +70,12 @@ function Practice({ userId }: { userId: string }) {
   const [index, setIndex] = useState(0)
   const [answer, setAnswer] = useState<string | null>(null)
   const [correct, setCorrect] = useState(0)
-  const [storageError, setStorageError] = useState(false)
+  const [failedRead, setFailedRead] = useState<VocabularyPracticeKind | null>(
+    null
+  )
+  const [failedAnswer, setFailedAnswer] = useState<PracticeAnswer | null>(null)
   const [loading, setLoading] = useState(false)
-  const pendingWrite = useRef<Promise<void>>(Promise.resolve())
+  const writing = useRef(false)
   const storageKey = vocabularyPracticeStorageKey(userId)
   const question = deck[index]
   const questions = useMemo(() => {
@@ -87,14 +97,15 @@ function Practice({ userId }: { userId: string }) {
 
   const start = async (selected: VocabularyPracticeKind) => {
     setLoading(true)
-    let restored = history
+    let restored: VocabularyPracticeHistory
     try {
-      await pendingWrite.current
-      const saved = await AsyncStorage.getItem(storageKey)
-      if (saved) restored = JSON.parse(saved) as VocabularyPracticeHistory
+      restored = readPracticeHistory(await AsyncStorage.getItem(storageKey))
     } catch {
-      setStorageError(true)
+      setFailedRead(selected)
+      setLoading(false)
+      return
     }
+    setFailedRead(null)
     if (useApplicationStore.getState().currentUserId !== userId) return
     setHistory(restored)
     setKind(selected)
@@ -111,50 +122,69 @@ function Practice({ userId }: { userId: string }) {
     setLoading(false)
   }
 
+  const save = async (pending: PracticeAnswer) => {
+    if (writing.current) return
+    writing.current = true
+    setLoading(true)
+    try {
+      const { next, changed, paired } = preparePracticeSave(
+        await AsyncStorage.getItem(storageKey),
+        pending
+      )
+      if (changed) await AsyncStorage.setItem(storageKey, JSON.stringify(next))
+      setHistory(next)
+      setFailedAnswer(null)
+      if (paired) void syncVocabularyPracticeMetrics(userId)
+    } catch {
+      setFailedAnswer(pending)
+    } finally {
+      writing.current = false
+      setLoading(false)
+    }
+  }
+
   const choose = (option: string) => {
-    if (!question || answer !== null) return
+    if (!question || answer !== null || writing.current) return
     setAnswer(option)
     const isCorrect = option === question.answer
     if (isCorrect) setCorrect(value => value + 1)
-    const next = recordVocabularyPracticeAttempt(history, question.id, {
-      correct: isCorrect,
-      date: toLocalDateKey(new Date()),
+    void save({
+      questionId: question.id,
+      attempt: { correct: isCorrect, date: toLocalDateKey(new Date()) },
     })
-    setHistory(next)
-    pendingWrite.current = pendingWrite.current
-      .then(() => AsyncStorage.setItem(storageKey, JSON.stringify(next)))
-      .then(() => {
-        if (!history[question.id]?.afterWeek && next[question.id]?.afterWeek) {
-          void syncVocabularyPracticeMetrics(userId)
-        }
-      })
-      .catch(() => setStorageError(true))
   }
+
+  if (failedRead || failedAnswer)
+    return (
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={styles.scroll}
+      >
+        <PracticeError
+          problem={failedAnswer ? 'answer' : 'read'}
+          busy={loading}
+          onRetry={() => {
+            if (failedAnswer) void save(failedAnswer)
+            else if (failedRead) void start(failedRead)
+          }}
+        />
+        <ReviewFlowButton
+          label={
+            failedAnswer ? 'Leave without saving' : 'Choose another practice'
+          }
+          disabled={loading}
+          onPress={() => {
+            setFailedRead(null)
+            setFailedAnswer(null)
+            setKind(null)
+          }}
+        />
+      </ScrollView>
+    )
 
   if (material) {
     if (wordsLoading || wordError)
-      return (
-        <ScrollView
-          contentInsetAdjustmentBehavior="automatic"
-          contentContainerStyle={styles.scroll}
-        >
-          <TextThemed>
-            {wordsLoading
-              ? 'Loading your expressions…'
-              : 'Your expressions could not be loaded.'}
-          </TextThemed>
-          {!wordsLoading && (
-            <ReviewFlowButton
-              label="Retry"
-              onPress={() => {
-                const store = useApplicationStore.getState()
-                store.clearError()
-                void store.fetchWords()
-              }}
-            />
-          )}
-        </ScrollView>
-      )
+      return <ExpressionLoadStatus wordsLoading={wordsLoading} />
     return (
       <PrepositionPractice
         userId={userId}
@@ -171,7 +201,9 @@ function Practice({ userId }: { userId: string }) {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.scroll}
       >
-        <TextThemed style={styles.title}>Articles and prepositions</TextThemed>
+        <PracticeHeading step="chooser">
+          Articles and prepositions
+        </PracticeHeading>
         <TextThemed>Practise with words from your collections.</TextThemed>
         <ReviewFlowButton
           label="Practise de and het"
@@ -200,9 +232,18 @@ function Practice({ userId }: { userId: string }) {
           <TextThemed accessibilityLiveRegion="polite">
             Question {index + 1} of {deck.length}
           </TextThemed>
-          <TextThemed style={styles.title}>
+          <PracticeHeading
+            step={question.id}
+            label={question.prompt.replace(
+              '___',
+              kind === 'articles'
+                ? '[ontbrekend lidwoord]'
+                : '[ontbrekend voorzetsel]'
+            )}
+            language="nl-NL"
+          >
             {question.prompt.replace('___', '…')}
-          </TextThemed>
+          </PracticeHeading>
           <ViewThemed style={styles.row}>
             {question.options.map(option => (
               <ReviewFlowButton
@@ -215,11 +256,12 @@ function Practice({ userId }: { userId: string }) {
           </ViewThemed>
           {answer !== null && (
             <>
-              <TextThemed accessibilityLiveRegion="polite">
-                {answer === question.answer ? 'Correct.' : 'Incorrect.'}{' '}
-                {question.explanation}
-              </TextThemed>
+              <PracticeFeedback
+                correct={answer === question.answer}
+                sentence={question.explanation}
+              />
               <ReviewFlowButton
+                disabled={loading}
                 label={
                   index + 1 === deck.length ? 'See results' : 'Next question'
                 }
@@ -232,31 +274,13 @@ function Practice({ userId }: { userId: string }) {
           )}
         </>
       ) : (
-        <>
-          <TextThemed style={styles.title}>
-            {deck.length
-              ? `${correct} of ${deck.length} correct`
-              : 'No saved words match this practice yet.'}
-          </TextThemed>
-          {progress.total > 0 && (
-            <TextThemed>
-              On the same words after a week · {progress.first}/{progress.total}{' '}
-              at first, {progress.afterWeek}/{progress.total} after a week
-            </TextThemed>
-          )}
-          {deck.length > 0 && (
-            <ReviewFlowButton
-              label="Start another practice"
-              disabled={loading}
-              onPress={() => void start(kind)}
-            />
-          )}
-        </>
-      )}
-      {storageError && (
-        <TextThemed>
-          Practice results could not be saved on this device.
-        </TextThemed>
+        <PracticeSummary
+          correct={correct}
+          total={deck.length}
+          progress={progress}
+          loading={loading}
+          onStart={() => void start(kind)}
+        />
       )}
       <ReviewFlowButton
         label="Choose another practice"
@@ -264,5 +288,67 @@ function Practice({ userId }: { userId: string }) {
         onPress={() => setKind(null)}
       />
     </ScrollView>
+  )
+}
+
+function ExpressionLoadStatus({ wordsLoading }: { wordsLoading: boolean }) {
+  return (
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={styles.scroll}
+    >
+      <PracticeHeading step={wordsLoading ? 'loading' : 'error'} compact>
+        {wordsLoading
+          ? 'Loading your expressions…'
+          : 'Your expressions could not be loaded.'}
+      </PracticeHeading>
+      {!wordsLoading && (
+        <ReviewFlowButton
+          label="Retry"
+          onPress={() => {
+            const store = useApplicationStore.getState()
+            store.clearError()
+            void store.fetchWords()
+          }}
+        />
+      )}
+    </ScrollView>
+  )
+}
+
+function PracticeSummary({
+  correct,
+  total,
+  progress,
+  loading,
+  onStart,
+}: {
+  correct: number
+  total: number
+  progress: ReturnType<typeof summarizeVocabularyPractice>
+  loading: boolean
+  onStart: () => void
+}) {
+  return (
+    <>
+      <PracticeHeading step="results">
+        {total
+          ? `${correct} of ${total} correct`
+          : 'No saved words match this practice yet.'}
+      </PracticeHeading>
+      {progress.total > 0 && (
+        <TextThemed>
+          On the same words after a week · {progress.first}/{progress.total} at
+          first, {progress.afterWeek}/{progress.total} after a week
+        </TextThemed>
+      )}
+      {total > 0 && (
+        <ReviewFlowButton
+          label="Start another practice"
+          disabled={loading}
+          onPress={onStart}
+        />
+      )}
+    </>
   )
 }
