@@ -9,7 +9,7 @@ export function createSupabaseFetch(
 ): typeof fetch {
   const authPrefix = `${supabaseUrl.replace(/\/$/, '')}/auth/v1/`
   const durableUrls = new Set(
-    ['dictionary-analysis', 'dictionary-creation'].map(
+    ['dictionary-analysis', 'dictionary-creation', 'word-illustration'].map(
       name => `${supabaseUrl.replace(/\/$/, '')}/functions/v1/${name}`
     )
   )

@@ -44,6 +44,8 @@ export const applyDictionaryMaterialization = (
   }
   const content = materialization.effective.content
   const metadata = {
+    dictionary_image_override: materialization.has_image_override,
+    dictionary_image_entry_id: materialization.reference?.entry_id,
     cefr_level: materialization.cefr.level,
     cefr_status: materialization.cefr.status,
     cefr_confidence: null,

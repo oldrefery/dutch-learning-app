@@ -182,7 +182,7 @@ export function FollowingWordDetail({
   const resolution = dictionaryAnalysisResolutionMessage(state.operation)
   return (
     <>
-      <WordDetailCard headingLevel="h1" word={displayWord} />
+      <WordDetailCard userId={userId} headingLevel="h1" word={displayWord} />
       {visible && (
         <section
           aria-label="Shared analysis"

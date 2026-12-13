@@ -370,6 +370,7 @@ describe('dictionary content storage on SQLite', () => {
 
     expect(materialized.size).toBe(1)
     expect(materialized.get(wordId)).toMatchObject({
+      has_image_override: true,
       word_id: wordId,
       content_version: 1,
       dependency_status: 'ready',

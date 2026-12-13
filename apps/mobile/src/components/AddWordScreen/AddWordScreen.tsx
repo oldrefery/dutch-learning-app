@@ -745,7 +745,7 @@ export function LegacyAddWordScreen({
       {analysisResult && (
         <ViewThemed style={{ flex: 1 }}>
           <UniversalWordCard
-            word={analysisResult}
+            word={savedWord ?? analysisResult}
             metadata={analysisMetadata}
             actions={{
               ...WordCardPresets.analysis.actions,
@@ -754,7 +754,7 @@ export function LegacyAddWordScreen({
             }}
             isPlayingAudio={isPlayingAudio}
             onPlayPronunciation={playPronunciation}
-            onChangeImage={savedWord ? undefined : openImageSelector}
+            onChangeImage={openImageSelector}
             onForceRefresh={handleForceRefresh}
             style={{ flex: 1 }}
             config={WordCardPresets.analysis.config}
@@ -798,6 +798,8 @@ export function LegacyAddWordScreen({
 
       {analysisResult && (
         <ImageSelector
+          word={savedWord ?? undefined}
+          sharedOnly={Boolean(savedWord)}
           visible={showImageSelector}
           onClose={closeImageSelector}
           onSelect={handleImageChange}

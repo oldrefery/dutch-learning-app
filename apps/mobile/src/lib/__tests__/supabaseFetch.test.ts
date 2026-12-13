@@ -116,6 +116,17 @@ describe('native Supabase transport', () => {
     }
   )
 
+  it('does not spend a second generation on an ambiguous illustration failure', async () => {
+    const failure = { status: 503, ok: false } as Response
+    transport.mockResolvedValue(failure)
+    await expect(
+      request(`${base}/functions/v1/word-illustration`, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'generate-shared' }),
+      })
+    ).resolves.toBe(failure)
+    expect(transport).toHaveBeenCalledTimes(1)
+  })
   it('preserves a failed actual FunctionsClient invocation without any transport retry', async () => {
     transport.mockResolvedValue(
       new Response('{}', {

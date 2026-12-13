@@ -19,7 +19,19 @@ import { Sentry } from '@/lib/sentry'
 import { useNormalizedColorScheme } from '@/hooks/useNormalizedColorScheme'
 import { WordIllustrationPicker } from './WordIllustrationPicker'
 
+function selectorHint(
+  sharedOnly: boolean | undefined,
+  word: ImageSelectorProps['word']
+) {
+  return sharedOnly
+    ? 'Shared illustration'
+    : word
+      ? 'Choosing a photo changes only your card.'
+      : 'This image is personal. Save and link the word to a dictionary meaning to share an illustration.'
+}
 export default function ImageSelector({
+  word,
+  sharedOnly,
   visible,
   onClose,
   onSelect,
@@ -29,6 +41,7 @@ export default function ImageSelector({
   partOfSpeech,
   examples,
 }: ImageSelectorProps) {
+  const searchVisible = visible && !sharedOnly
   const [images, setImages] = useState<ImageOption[]>([])
   const [loading, setLoading] = useState(visible)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -43,7 +56,7 @@ export default function ImageSelector({
     englishTranslation,
   })
   const [request, setRequest] = useState(
-    visible ? { query: englishTranslation, partOfSpeech, examples } : null
+    searchVisible ? { query: englishTranslation, partOfSpeech, examples } : null
   )
   if (
     previousProps.visible !== visible ||
@@ -61,7 +74,7 @@ export default function ImageSelector({
     setLoading(visible && Boolean(query.trim()))
     setLoadingMore(false)
     setRequest(
-      visible && query.trim() ? { query, partOfSpeech, examples } : null
+      searchVisible && query.trim() ? { query, partOfSpeech, examples } : null
     )
   }
   const colorScheme = useNormalizedColorScheme()
@@ -184,7 +197,7 @@ export default function ImageSelector({
   }
 
   const handleClose = () => {
-    if (!selectionInProgress.current) onClose()
+    if (!selectionInProgress.current && !usingIllustration) onClose()
   }
 
   const renderLoadingState = () => (
@@ -282,7 +295,9 @@ export default function ImageSelector({
         <ViewThemed style={styles.header}>
           <TextThemed style={styles.title}>Choose Image</TextThemed>
           <TouchableOpacity
-            disabled={selectingImage}
+            disabled={selectingImage || usingIllustration}
+            accessibilityLabel="Close image selector"
+            accessibilityRole="button"
             onPress={handleClose}
             style={styles.closeButton}
           >
@@ -303,12 +318,31 @@ export default function ImageSelector({
           showsVerticalScrollIndicator={false}
         >
           <TextThemed style={styles.subtitle}>
-            Select a better image for &quot;{englishTranslation}&quot;
+            {selectorHint(sharedOnly, word)}
           </TextThemed>
 
           {visible && (
             <WordIllustrationPicker
-              key={JSON.stringify([dutchLemma, englishTranslation])}
+              personalChoice={word?.dictionary_image_override}
+              currentImageUrl={currentImageUrl}
+              card={
+                word
+                  ? {
+                      userId: word.user_id,
+                      wordId: word.word_id,
+                      entryId:
+                        word.dictionary_content_state?.reference?.entry_id ??
+                        word.dictionary_image_entry_id,
+                    }
+                  : undefined
+              }
+              sharedOnly={sharedOnly}
+              key={JSON.stringify([
+                word?.user_id,
+                word?.word_id,
+                dutchLemma,
+                englishTranslation,
+              ])}
               disabled={selectingImage}
               dutchLemma={dutchLemma}
               translation={englishTranslation}
@@ -317,50 +351,53 @@ export default function ImageSelector({
             />
           )}
 
-          <ViewThemed style={styles.searchContainer}>
-            <TextInput
-              style={[
-                styles.searchInput,
-                {
-                  color:
+          {!sharedOnly && (
+            <>
+              <ViewThemed style={styles.searchContainer}>
+                <TextInput
+                  style={[
+                    styles.searchInput,
+                    {
+                      color:
+                        colorScheme === 'dark'
+                          ? Colors.dark.text
+                          : Colors.light.text,
+                      backgroundColor:
+                        colorScheme === 'dark'
+                          ? Colors.dark.backgroundSecondary
+                          : Colors.light.backgroundSecondary,
+                      borderColor:
+                        colorScheme === 'dark'
+                          ? Colors.dark.border
+                          : Colors.light.border,
+                    },
+                  ]}
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  placeholder="Change search query..."
+                  placeholderTextColor={
                     colorScheme === 'dark'
-                      ? Colors.dark.text
-                      : Colors.light.text,
-                  backgroundColor:
-                    colorScheme === 'dark'
-                      ? Colors.dark.backgroundSecondary
-                      : Colors.light.backgroundSecondary,
-                  borderColor:
-                    colorScheme === 'dark'
-                      ? Colors.dark.border
-                      : Colors.light.border,
-                },
-              ]}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholder="Change search query..."
-              placeholderTextColor={
-                colorScheme === 'dark'
-                  ? Colors.dark.textSecondary
-                  : Colors.light.textSecondary
-              }
-              returnKeyType="search"
-              onSubmitEditing={loadImages}
-            />
-            <TouchableOpacity
-              style={styles.searchButton}
-              onPress={loadImages}
-              disabled={loading}
-            >
-              <Ionicons
-                name="search"
-                size={20}
-                color={Colors.background.primary}
-              />
-            </TouchableOpacity>
-          </ViewThemed>
-
-          {renderContent()}
+                      ? Colors.dark.textSecondary
+                      : Colors.light.textSecondary
+                  }
+                  returnKeyType="search"
+                  onSubmitEditing={loadImages}
+                />
+                <TouchableOpacity
+                  style={styles.searchButton}
+                  onPress={loadImages}
+                  disabled={loading}
+                >
+                  <Ionicons
+                    name="search"
+                    size={20}
+                    color={Colors.background.primary}
+                  />
+                </TouchableOpacity>
+              </ViewThemed>
+              {renderContent()}
+            </>
+          )}
         </ScrollView>
       </ViewThemed>
     </Modal>

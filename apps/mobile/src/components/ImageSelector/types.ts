@@ -4,6 +4,8 @@ export interface ImageOption {
 }
 
 export interface ImageSelectorProps {
+  word?: import('@/types/database').Word
+  sharedOnly?: boolean
   visible: boolean
   onClose: () => void
   onSelect: (imageUrl: string) => void | boolean | Promise<void | boolean>

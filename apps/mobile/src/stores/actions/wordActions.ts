@@ -460,6 +460,7 @@ export const createWordActions = (
         updatedWords[wordIndex] = {
           ...updatedWords[wordIndex],
           image_url: imageUrl,
+          dictionary_image_override: true,
           updated_at: new Date().toISOString(),
         }
         set({ words: updatedWords })

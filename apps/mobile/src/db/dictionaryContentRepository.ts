@@ -42,6 +42,7 @@ export interface LocalDictionaryMaterialization {
   content_version: number
   reference: DictionaryReference | null
   dependency_status: 'ready' | 'missing-revision'
+  has_image_override?: boolean
   effective: EffectiveDictionaryContent
   cefr: InheritedCefrResult
   has_conflict?: boolean
@@ -789,6 +790,7 @@ export class DictionaryContentRepository {
     return {
       word_id: row.word_id,
       has_conflict: Boolean(row.has_conflict),
+      ...(overrides.image_url ? { has_image_override: true } : {}),
       content_version: row.content_version,
       reference,
       dependency_status:

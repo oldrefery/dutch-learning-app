@@ -1,3 +1,7 @@
+'use client'
+
+import { useSharedIllustration } from './useSharedIllustration'
+import { illustrationForCard } from '@woordenaar/domain'
 import { CefrBadge } from '@/features/dictionary/CefrBadge'
 import {
   additionalPreposition,
@@ -234,11 +238,13 @@ function Progress({ word }: { word: WordDetail }) {
 }
 
 export function WordDetailCard({
+  userId,
   headingLevel = 'h2',
   showSavedImage = true,
   showProgress = true,
   word,
 }: {
+  userId?: string
   headingLevel?: 'h1' | 'h2'
   showSavedImage?: boolean
   showProgress?: boolean
@@ -258,10 +264,22 @@ export function WordDetailCard({
     word.isIrregular ? 'Irregular' : null,
     word.isExpression ? (word.expressionType ?? 'Expression') : null,
   ].filter((value): value is string => Boolean(value))
+  const record = useSharedIllustration(
+    userId
+      ? {
+          userId,
+          wordId: word.id,
+          entryId: word.dictionary?.reference?.entry_id,
+        }
+      : undefined
+  )
+  const imageUrl = illustrationForCard(
+    record,
+    word.imageUrl,
+    process.env.NEXT_PUBLIC_SUPABASE_URL
+  )
   const savedImageUrl =
-    showSavedImage || isStoredWordIllustration(word.imageUrl)
-      ? word.imageUrl
-      : null
+    showSavedImage || isStoredWordIllustration(imageUrl) ? imageUrl : null
   const activeImageUrl =
     savedImageUrl && canRenderWordImage(savedImageUrl) ? savedImageUrl : null
   const illustration = activeImageUrl

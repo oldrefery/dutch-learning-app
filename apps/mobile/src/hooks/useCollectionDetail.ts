@@ -161,7 +161,7 @@ export function useCollectionDetail(collectionId: string) {
       }
       setSelectedWord(current =>
         current?.word_id === selectedWord.word_id
-          ? { ...current, image_url: imageUrl }
+          ? { ...current, image_url: imageUrl, dictionary_image_override: true }
           : current
       )
       ToastService.show('Image updated', ToastType.SUCCESS)

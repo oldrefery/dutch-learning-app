@@ -15,9 +15,11 @@ import { updateWordImage } from './actions'
 import { INITIAL_WORD_ACTION_STATE } from './form-state'
 
 export function WordImageManager({
+  userId,
   collectionId,
   word,
 }: {
+  userId: string
   collectionId: string
   word: WordDetail
 }) {
@@ -69,13 +71,29 @@ export function WordImageManager({
     }
   }
 
+  const card = {
+    userId,
+    wordId: word.id,
+    entryId: word.dictionary?.reference?.entry_id,
+  }
+  if (word.dictionary?.mode === 'follow')
+    return (
+      <WordIllustrationPicker
+        card={card}
+        currentImageUrl={word.imageUrl}
+        sharedOnly
+        dutchLemma={word.dutchLemma}
+        translation={word.translations.en[0] ?? ''}
+        onUse={useIllustration}
+      />
+    )
   return (
     <section className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold">Change image</h2>
           <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-            Search for alternatives using the current translation and examples.
+            Choosing a photo changes only your card.
           </p>
         </div>
         <button
@@ -89,6 +107,8 @@ export function WordImageManager({
       </div>
 
       <WordIllustrationPicker
+        card={card}
+        currentImageUrl={word.imageUrl}
         disabled={pending}
         dutchLemma={word.dutchLemma}
         onUse={useIllustration}

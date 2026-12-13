@@ -92,6 +92,8 @@ export interface Word {
   cefr_level?: CefrLevel | null
   cefr_status?: CefrAssessmentStatus
   cefr_confidence?: number | null
+  dictionary_image_override?: boolean
+  dictionary_image_entry_id?: string
   dictionary_content_source?: DictionaryContentSource | 'following'
   dictionary_content_state?: {
     protocol_version: 2

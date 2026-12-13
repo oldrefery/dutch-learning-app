@@ -1,3 +1,4 @@
+import { useIllustratedWord } from '@/hooks/useSharedIllustration'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { formatDutchHeadword, phraseAudioUrl } from '@woordenaar/domain'
@@ -31,6 +32,7 @@ export function ReviewAnswer({
     state => state.reviewLanguageByUser[userId] ?? 'en'
   )
   const setLanguage = useSettingsStore(state => state.setReviewLanguage)
+  const illustratedWord = useIllustratedWord(word)
   const [expanded, setExpanded] = useState(false)
   const translations = {
     en: word.translations.en.find(text => text.trim())?.trim(),
@@ -100,9 +102,9 @@ export function ReviewAnswer({
         </ViewThemed>
       )}
       <ImageSection
-        word={word}
+        word={illustratedWord}
         config={{ showImage: true }}
-        {...getWordCardImage(word)}
+        {...getWordCardImage(illustratedWord)}
         imageOnly
       />
       {translations[other] && (

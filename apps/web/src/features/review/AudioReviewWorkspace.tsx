@@ -26,6 +26,7 @@ const toWordDetail = (
   examples: [],
   expressionType: null,
   id: word.id,
+  dictionary: word.dictionary,
   imageUrl: word.imageUrl,
   intervalDays: word.intervalDays,
   isExpression: false,
@@ -353,7 +354,10 @@ export function AudioReviewWorkspace({
       </article>
       {session.revealed && (
         <div aria-live="polite" className="mt-5">
-          <WordDetailCard word={toWordDetail(currentWord, translation)} />
+          <WordDetailCard
+            userId={userId}
+            word={toWordDetail(currentWord, translation)}
+          />
         </div>
       )}
     </section>
