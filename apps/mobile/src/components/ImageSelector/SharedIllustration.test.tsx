@@ -128,16 +128,35 @@ it('uses the server meaning, preserves the preview on a lost response and refres
   const label = 'Illustration for ' + target.dutchLemma
   expect(screen.getByLabelText(label)).toHaveProp('source', { uri })
   expect(screen.queryByLabelText(/black sheep stands apart/i)).toBeNull()
+  // The previous read may still be waiting on a connection that was lost.
+  let releaseRead!: () => void
+  const delayed = new Promise<void>(resolve => {
+    releaseRead = resolve
+  })
+  rpc.mockClear()
+  rpc.mockReturnValueOnce(
+    delayed.then(() => ({
+      data: [current],
+      error: null,
+    })) as unknown as ReturnType<typeof rpc>
+  )
+  const reconnect = async () => {
+    await act(async () => {
+      for (const listener of mockListeners) {
+        listener({ isConnected: false })
+        listener({ isConnected: true })
+      }
+    })
+  }
+  await reconnect()
+  expect(rpc).toHaveBeenCalledTimes(1)
   rpc.mockResolvedValue({
     data: [{ ...row, version: 2 }],
     error: null,
   } as Awaited<ReturnType<typeof rpc>>)
-  await act(async () => {
-    for (const listener of mockListeners) {
-      listener({ isConnected: false })
-      listener({ isConnected: true })
-    }
-  })
+  await reconnect()
+  expect(rpc).toHaveBeenCalledTimes(2)
   await waitFor(() => expect(screen.queryByLabelText(label)).toBeNull())
+  await act(async () => releaseRead())
   expect(screen.getByLabelText(/black sheep stands apart/i)).toBeTruthy()
 })

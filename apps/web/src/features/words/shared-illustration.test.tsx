@@ -227,6 +227,32 @@ it('keeps cache entries separate by owner and sense, ignores a late request, and
   expect(storage.size).toBe(0)
 })
 
+it('revalidates once per resume even when an older read has not settled', async () => {
+  let release!: () => void
+  const delayed = new Promise<void>(resolve => {
+    release = resolve
+  })
+  const load = jest
+    .fn()
+    .mockReturnValueOnce(delayed.then(() => []))
+    .mockResolvedValueOnce([{ ...row, version: 1, objectName }])
+  const cache = createIllustrationCache({
+    host: () => host,
+    load,
+    read: async () => null,
+    save: async () => {},
+  })
+  const old = cache.refresh(card)
+  const fresh = cache.revalidate(card)
+  expect(cache.revalidate(card)).toBe(fresh)
+  expect(load).toHaveBeenCalledTimes(2)
+  await fresh
+  expect(cache.get(card)?.objectName).toBe(objectName)
+  release()
+  await old
+  expect(cache.get(card)?.objectName).toBe(objectName)
+})
+
 it('receives a mobile publication on web and keeps a second meaning unchanged', async () => {
   const phone = { userId: uuid(20), wordId: uuid(21), entryId: row.entryId }
   const homonym = { ...card, wordId: uuid(23), entryId: uuid(24) }

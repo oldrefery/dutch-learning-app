@@ -72,6 +72,7 @@ export function createIllustrationCache(options: CacheOptions) {
   const records = new Map<string, IllustrationRecord | null>()
   const listeners = new Map<string, Set<() => void>>()
   const pending = new Map<string, Promise<void>>()
+  const resuming = new Set<string>()
   const keyOf = (card: IllustrationCard) =>
     ['illustration-v1', options.host(), card.userId, card.wordId].join(':')
   function notify(key: string, record: IllustrationRecord | null) {
@@ -146,6 +147,17 @@ export function createIllustrationCache(options: CacheOptions) {
     return job
   }
 
+  // Reads started before a reconnect or resume can hang or return stale data.
+  // All subscribers handling the same event share one fresh read.
+  function revalidate(card: IllustrationCard) {
+    const key = keyOf(card)
+    if (resuming.has(key)) return pending.get(key)
+    resuming.add(key)
+    void Promise.resolve().then(() => resuming.delete(key))
+    pending.delete(key)
+    return refresh(card)
+  }
+
   function subscribe(card: IllustrationCard, listener: () => void) {
     const key = keyOf(card)
     const group = listeners.get(key) ?? new Set()
@@ -169,7 +181,7 @@ export function createIllustrationCache(options: CacheOptions) {
     pending.delete(key)
     update(key, { ...current, imageOverride: known.imageOverride })
   }
-  return { get, refresh, subscribe, apply }
+  return { get, refresh, revalidate, subscribe, apply }
 }
 
 export function illustrationPreview(

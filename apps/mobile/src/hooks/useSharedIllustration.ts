@@ -56,17 +56,17 @@ export function useSharedIllustration(input?: IllustrationCard) {
   )
   useEffect(() => {
     if (!card) return
-    const refresh = () => {
-      void illustrationCache.refresh(card)
+    void illustrationCache.refresh(card)
+    const revalidate = () => {
+      void illustrationCache.revalidate(card)
     }
-    refresh()
     const subscription = AppState.addEventListener('change', state => {
-      if (state === 'active') refresh()
+      if (state === 'active') revalidate()
     })
     let offline = false
     const unsubscribe = NetInfo.addEventListener(state => {
       const connected = state.isConnected && state.isInternetReachable !== false
-      if (connected && offline) refresh()
+      if (connected && offline) revalidate()
       offline = !connected
     })
     return () => {

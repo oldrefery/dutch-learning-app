@@ -53,15 +53,15 @@ export function useSharedIllustration(input?: IllustrationCard) {
   )
   useEffect(() => {
     if (!card) return
-    const refresh = () => {
-      void illustrationCache.refresh(card)
+    void illustrationCache.refresh(card)
+    const revalidate = () => {
+      void illustrationCache.revalidate(card)
     }
-    refresh()
-    window.addEventListener('online', refresh)
-    window.addEventListener('focus', refresh)
+    window.addEventListener('online', revalidate)
+    window.addEventListener('focus', revalidate)
     return () => {
-      window.removeEventListener('online', refresh)
-      window.removeEventListener('focus', refresh)
+      window.removeEventListener('online', revalidate)
+      window.removeEventListener('focus', revalidate)
     }
   }, [card])
   return record
