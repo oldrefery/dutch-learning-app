@@ -42,6 +42,7 @@ interface Snapshot {
   lesson?: Lesson
   busy: boolean
   offline?: boolean
+  unsavedAnswer?: boolean
   error?: 'read' | 'write' | 'changed'
 }
 interface Storage {
@@ -158,7 +159,7 @@ export class PrepositionSession {
           { ...lesson, visit: event, uploadId: this.makeId() },
           event
         ),
-        false
+        'visit'
       )
     }
     await this.sync()
@@ -206,7 +207,7 @@ export class PrepositionSession {
             : { ...lesson.progress, goals },
         }
         if (JSON.stringify(merged) !== this.stored)
-          await this.save(merged, false)
+          await this.save(merged, 'sync')
         else if (this.snapshot.offline)
           this.update({ ...this.snapshot, offline: false })
         if (Object.keys(pending).length && !this.snapshot.error)
@@ -214,27 +215,41 @@ export class PrepositionSession {
       } catch {
         if (this.snapshot.lesson)
           this.update({ ...this.snapshot, offline: true })
-        return
+        // A retry or a newer local save may have arrived while this request
+        // was in flight. Drain that request once, even if the old one failed.
       }
     } while (this.dirty)
   }
 
-  private async save(lesson: Lesson, send = true) {
+  private async save(
+    lesson: Lesson,
+    source: 'action' | 'visit' | 'sync' = 'action'
+  ) {
+    const send = source === 'action'
     if (send && this.exchange) lesson = { ...lesson, uploadId: this.makeId() }
+    const previous = this.snapshot.lesson?.progress.active
     this.retrySave = lesson
-    this.update({ ...this.snapshot, busy: true, error: undefined })
+    this.update({ ...this.snapshot, busy: true })
     try {
       const commit = async () => {
         if ((await this.storage.read(this.key)) !== this.stored) {
           this.retrySave = undefined
-          this.update({ ...this.snapshot, busy: false, error: 'changed' })
+          this.update({
+            lesson: this.snapshot.lesson,
+            busy: false,
+            error: 'changed',
+          })
           return
         }
         const value = JSON.stringify(lesson)
         await this.storage.write(this.key, value)
         this.stored = value
         this.retrySave = undefined
-        this.update({ lesson, busy: false })
+        this.update({
+          lesson,
+          busy: false,
+          offline: source !== 'sync' && this.snapshot.offline,
+        })
       }
       await serialize(this.key, () =>
         this.storage.exclusive
@@ -243,10 +258,21 @@ export class PrepositionSession {
       )
       if (send && !this.snapshot.error) void this.sync()
     } catch {
-      this.update({ ...this.snapshot, busy: false, error: 'write' })
+      const active = lesson.progress.active
+      this.update({
+        ...this.snapshot,
+        busy: false,
+        error: 'write',
+        unsavedAnswer: Boolean(
+          active?.result && previous?.id === active.id && !previous.result
+        ),
+      })
     }
   }
-  retry = () => (this.retrySave ? this.save(this.retrySave) : this.load())
+  retry = () => {
+    if (this.snapshot.busy || !this.snapshot.error) return
+    return this.retrySave ? this.save(this.retrySave) : this.load()
+  }
   private available() {
     return this.snapshot.busy || this.snapshot.error
       ? undefined
@@ -365,6 +391,8 @@ export function prepositionResults(lesson: Lesson) {
     total: results.length,
     typed: results.filter(r => r?.method === 'typed' && r.correct).length,
     typedTotal: results.filter(r => r?.method === 'typed').length,
+    hintedCorrect: results.filter(r => r?.method === 'hint' && r.correct)
+      .length,
     hinted: results.filter(r => r?.method === 'hint').length,
   }
 }

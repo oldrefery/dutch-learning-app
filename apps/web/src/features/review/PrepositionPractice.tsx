@@ -4,6 +4,11 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import {
   PrepositionSession,
+  hintHelp,
+  hintNotice,
+  practiceMethod,
+  practiceSyncPending,
+  recallBreakdown,
   prepositionExpression,
   prepositionCatalog,
   prepositionResults,
@@ -14,7 +19,11 @@ import {
 import { exchangePractice, practiceStorage } from './prepositionExchange'
 import { webPracticeDelivery } from './prepositionDelivery'
 import { Button } from '@/components/ui/Button'
-import { ReviewContent } from './ReviewContent'
+import {
+  PracticeHeading,
+  PracticeFeedback,
+  PracticeError,
+} from './PracticeFeedback'
 
 export function PrepositionPractice({
   userId,
@@ -39,7 +48,7 @@ export function PrepositionPractice({
       ),
     [userId, material]
   )
-  const { lesson, busy, error, offline } = useSyncExternalStore(
+  const { lesson, busy, error, offline, unsavedAnswer } = useSyncExternalStore(
     session.subscribe,
     session.getSnapshot,
     session.getSnapshot
@@ -69,9 +78,9 @@ export function PrepositionPractice({
   )
   const back = (
     <>
-      {offline && (
-        <div role="status">
-          Progress is saved on this device.{' '}
+      {offline && !error && (
+        <div>
+          <p role="status">{practiceSyncPending}</p>
           <Button
             type="button"
             variant="ghost"
@@ -83,7 +92,7 @@ export function PrepositionPractice({
         </div>
       )}
       <Button type="button" variant="ghost" disabled={busy} onClick={onBack}>
-        Choose another practice
+        {error === 'write' ? 'Leave without saving' : 'Choose another practice'}
       </Button>
     </>
   )
@@ -103,17 +112,12 @@ export function PrepositionPractice({
   )
   if (error)
     return (
-      <div role="alert" className="dw-surface grid gap-3 p-5">
-        <p>
-          {error === 'write'
-            ? 'Your last action could not be saved on this device.'
-            : error === 'changed'
-              ? 'Practice changed in another window. Reload to continue.'
-              : 'Your saved practice could not be loaded.'}
-        </p>
-        <Button disabled={busy} onClick={() => void session.retry()}>
-          Retry
-        </Button>
+      <div className="dw-surface grid gap-3 p-5">
+        <PracticeError
+          problem={unsavedAnswer ? 'answer' : error}
+          busy={busy}
+          onRetry={() => void session.retry()}
+        />
         {back}
       </div>
     )
@@ -121,7 +125,7 @@ export function PrepositionPractice({
   if (!run)
     return (
       <div className="dw-surface grid gap-4 p-5">
-        <h2 className="text-xl font-semibold">My expressions</h2>
+        <PracticeHeading step="setup">My expressions</PracticeHeading>
         <p>
           {count
             ? `${count} personal ${count === 1 ? 'expression' : 'expressions'} available.`
@@ -157,16 +161,13 @@ export function PrepositionPractice({
   if (!q) {
     const summary = prepositionResults(lesson)
     return (
-      <ReviewContent focusKey="results" className="dw-surface grid gap-4 p-5">
-        <h2>
+      <div className="dw-surface grid gap-4 p-5">
+        <PracticeHeading step="results">
           {summary.correct} of {summary.total} correct
-        </h2>
-        {summary.typedTotal + summary.hinted > 0 && (
-          <p>
-            New contexts · {summary.typed} of {summary.typedTotal} correct
-            without hints · {summary.hinted} with hints
-          </p>
-        )}
+        </PracticeHeading>
+        {recallBreakdown(summary).map(line => (
+          <p key={line}>{line}</p>
+        ))}
         {canAdd &&
           run.questions
             .filter(x => x.source === 'theme')
@@ -176,26 +177,32 @@ export function PrepositionPractice({
         </Button>
         <Link href="/app/collections">Back to collections</Link>
         {back}
-      </ReviewContent>
+      </div>
     )
   }
   if (!active) return null
   return (
-    <ReviewContent
-      focusKey={
-        active.id +
-        (active.result ? '/result' : active.hinted ? '/options' : '')
-      }
-      className="dw-surface grid min-w-0 gap-4 p-5"
-    >
+    <div className="dw-surface grid min-w-0 gap-4 p-5">
       <p className="dw-support">
         Question {run.index + 1} of {run.questions.length} ·{' '}
         {q.source === 'theme' ? 'Topic example' : 'My expressions'}
         {q.mode === 'recall' ? ' · New context' : ''}
       </p>
-      <h2 className="break-words text-2xl font-semibold" lang="nl">
-        {q.prompt.replace('___', '…')}
-      </h2>
+      {active.result ? (
+        <PracticeFeedback
+          correct={active.result.correct}
+          sentence={q.sentence}
+          method={practiceMethod(active.result.method)}
+        />
+      ) : (
+        <PracticeHeading
+          step={active.id}
+          label={q.prompt.replace('___', ' [ontbrekend voorzetsel] ')}
+          lang="nl"
+        >
+          {q.prompt.replace('___', '…')}
+        </PracticeHeading>
+      )}
       <div>
         <p lang={lang}>{q.meaning[lang]}</p>
         <button
@@ -208,16 +215,19 @@ export function PrepositionPractice({
       </div>
       {active.result ? (
         <>
-          <p role="status">
-            {active.result.correct ? 'Correct.' : 'Incorrect.'}{' '}
-            <strong lang="nl">{q.sentence}</strong>{' '}
-            {active.result.method === 'typed'
-              ? 'Answered without a hint.'
-              : active.result.method === 'hint'
-                ? 'Answered with a hint.'
-                : ''}
-          </p>
           <p lang={lang}>{explanation}</p>
+          <Button
+            disabled={busy}
+            onClick={() => {
+              window.speechSynthesis?.cancel()
+              setInput('')
+              void session.next()
+            }}
+          >
+            {run.index + 1 === run.questions.length
+              ? 'See results'
+              : 'Next question'}
+          </Button>
           {q.contextSource !== 'saved-example' &&
             'speechSynthesis' in window && (
               <Button
@@ -232,25 +242,13 @@ export function PrepositionPractice({
                 Listen to sentence
               </Button>
             )}
-          <Button
-            disabled={busy}
-            onClick={() => {
-              window.speechSynthesis?.cancel()
-              setInput('')
-              void session.next()
-            }}
-          >
-            {run.index + 1 === run.questions.length
-              ? 'See results'
-              : 'Next question'}
-          </Button>
         </>
       ) : q.mode === 'recall' && !active.hinted ? (
         <form
           className="grid gap-3"
           onSubmit={e => {
             e.preventDefault()
-            void session.answer(input)
+            if (!busy && input.trim()) void session.answer(input)
           }}
         >
           <label>
@@ -268,31 +266,41 @@ export function PrepositionPractice({
           <Button type="submit" disabled={busy || !input.trim()}>
             Check answer
           </Button>
+          <p id="hint-description" className="dw-support">
+            {hintHelp}
+          </p>
           <Button
             type="button"
             variant="secondary"
             disabled={busy}
+            aria-describedby="hint-description"
             onClick={() => void session.hint()}
           >
             Show options
           </Button>
         </form>
       ) : (
-        <div className="flex flex-wrap gap-2">
-          {q.options.map(option => (
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={busy}
-              key={option}
-              onClick={() => void session.answer(option)}
-            >
-              {option}
-            </Button>
-          ))}
-        </div>
+        <>
+          {active.hinted && (
+            <PracticeHeading step="hint">{hintNotice}</PracticeHeading>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {q.options.map(option => (
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={busy}
+                lang="nl"
+                key={option}
+                onClick={() => void session.answer(option)}
+              >
+                {option}
+              </Button>
+            ))}
+          </div>
+        </>
       )}
       {back}
-    </ReviewContent>
+    </div>
   )
 }

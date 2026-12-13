@@ -1,8 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { randomUUID } from 'expo-crypto'
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import {
-  AccessibilityInfo,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import {
   AppState,
   Keyboard,
   KeyboardAvoidingView,
@@ -12,6 +17,11 @@ import {
 } from 'react-native'
 import {
   PrepositionSession,
+  hintHelp,
+  hintNotice,
+  practiceMethod,
+  practiceSyncPending,
+  recallBreakdown,
   type PrepositionExchange,
   prepositionExpression,
   prepositionCatalog,
@@ -25,6 +35,12 @@ import { TextThemed, ViewThemed, useThemeColor } from '@/components/Themed'
 import { ReviewFlowButton as Button } from './ReviewFlowButton'
 import { subscribeToNetworkChanges } from '@/utils/network'
 import { reviewFlowStyles as styles } from './styles'
+
+import {
+  PracticeHeading,
+  PracticeFeedback,
+  PracticeError,
+} from './PracticeFeedback'
 
 const storage = {
   read: (key: string) => AsyncStorage.getItem(key),
@@ -67,7 +83,7 @@ export function PrepositionLesson({
       ),
     [userId, material, legacyKey, exchange]
   )
-  const { lesson, busy, error, offline } = useSyncExternalStore(
+  const { lesson, busy, error, offline, unsavedAnswer } = useSyncExternalStore(
     session.subscribe,
     session.getSnapshot
   )
@@ -103,20 +119,11 @@ export function PrepositionLesson({
   let content
   if (error)
     content = (
-      <>
-        <TextThemed accessibilityRole="alert">
-          {error === 'write'
-            ? 'Your last action could not be saved on this device.'
-            : error === 'changed'
-              ? 'Practice changed. Reload to continue.'
-              : 'Your saved practice could not be loaded.'}
-        </TextThemed>
-        <Button
-          label="Retry"
-          disabled={busy}
-          onPress={() => void session.retry()}
-        />
-      </>
+      <PracticeError
+        problem={unsavedAnswer ? 'answer' : error}
+        busy={busy}
+        onRetry={() => void session.retry()}
+      />
     )
   else if (!lesson) content = <TextThemed>Loading your practice…</TextThemed>
   else if (!run)
@@ -131,15 +138,12 @@ export function PrepositionLesson({
     const summary = prepositionResults(lesson)
     content = (
       <>
-        <TextThemed style={styles.title} accessibilityRole="header">
+        <PracticeHeading step="results">
           {summary.correct} of {summary.total} correct
-        </TextThemed>
-        {summary.typedTotal + summary.hinted > 0 && (
-          <TextThemed>
-            New contexts · {summary.typed} of {summary.typedTotal} correct
-            without hints · {summary.hinted} with hints
-          </TextThemed>
-        )}
+        </PracticeHeading>
+        {recallBreakdown(summary).map(line => (
+          <TextThemed key={line}>{line}</TextThemed>
+        ))}
         {canAdd &&
           run.questions
             .filter(x => x.source === 'theme')
@@ -179,16 +183,18 @@ export function PrepositionLesson({
     )
   const scroll = (
     <ScrollView
-      key={run?.index ?? 'setup'}
+      key={error ?? run?.index ?? 'setup'}
       contentInsetAdjustmentBehavior="automatic"
       automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={styles.scroll}
     >
       {content}
-      {offline && (
+      {offline && !error && (
         <>
-          <TextThemed>Progress is saved on this device.</TextThemed>
+          <TextThemed accessibilityLiveRegion="polite">
+            {practiceSyncPending}
+          </TextThemed>
           <Button
             label="Retry sync"
             disabled={busy}
@@ -197,7 +203,9 @@ export function PrepositionLesson({
         </>
       )}
       <Button
-        label="Choose another practice"
+        label={
+          error === 'write' ? 'Leave without saving' : 'Choose another practice'
+        }
         disabled={busy}
         onPress={onBack}
       />
@@ -224,9 +232,7 @@ function LessonSetup({
 }) {
   return (
     <>
-      <TextThemed style={styles.title} accessibilityRole="header">
-        My expressions
-      </TextThemed>
+      <PracticeHeading step="setup">My expressions</PracticeHeading>
       <TextThemed>
         {count
           ? `${count} personal ${count === 1 ? 'expression' : 'expressions'} available.`
@@ -282,20 +288,15 @@ function LessonQuestion({
   stopAudio: () => void
 }) {
   const q = active.question
+  const field = useRef<React.ComponentRef<typeof TextInput>>(null)
   const [input, setInput] = useState('')
   const color = useThemeColor({}, 'text')
   const borderColor = useThemeColor({}, 'border')
   const explanation = prepositionCatalog.find(goal => goal.id === q?.goalId)
     ?.explanation[lang]
-  const feedback = active.result
-    ? (active.result.correct ? 'Correct. ' : 'Incorrect. ') + q.sentence
-    : ''
   useEffect(() => {
-    if (feedback) {
-      Keyboard.dismiss()
-      AccessibilityInfo.announceForAccessibility(feedback)
-    }
-  }, [feedback])
+    if (active.result) Keyboard.dismiss()
+  }, [active.result])
   return (
     <>
       <TextThemed>
@@ -303,13 +304,21 @@ function LessonQuestion({
         {q.source === 'theme' ? 'Topic example' : 'My expressions'}
         {q.mode === 'recall' ? ' · New context' : ''}
       </TextThemed>
-      <TextThemed
-        style={styles.title}
-        accessibilityRole="header"
-        accessibilityLanguage="nl-NL"
-      >
-        {q.prompt.replace('___', '…')}
-      </TextThemed>
+      {active.result ? (
+        <PracticeFeedback
+          correct={active.result.correct}
+          sentence={q.sentence}
+          method={practiceMethod(active.result.method)}
+        />
+      ) : (
+        <PracticeHeading
+          step={active.id}
+          label={q.prompt.replace('___', ' [ontbrekend voorzetsel] ')}
+          language="nl-NL"
+        >
+          {q.prompt.replace('___', '…')}
+        </PracticeHeading>
+      )}
       <TextThemed accessibilityLanguage={lang}>{q.meaning[lang]}</TextThemed>
       <Button
         label={lang === 'en' ? 'По-русски' : 'In English'}
@@ -317,21 +326,7 @@ function LessonQuestion({
       />
       {active.result ? (
         <>
-          <TextThemed style={styles.label}>{feedback}</TextThemed>
           <TextThemed accessibilityLanguage={lang}>{explanation}</TextThemed>
-          {active.result.method !== 'choice' && (
-            <TextThemed>
-              {active.result.method === 'typed'
-                ? 'Answered without a hint.'
-                : 'Answered with a hint.'}
-            </TextThemed>
-          )}
-          {q.contextSource !== 'saved-example' && (
-            <Button
-              label="Listen to sentence"
-              onPress={() => onListen(q.sentence)}
-            />
-          )}
           <Button
             label={number === total ? 'See results' : 'Next question'}
             disabled={busy}
@@ -340,11 +335,25 @@ function LessonQuestion({
               void session.next()
             }}
           />
+          {q.contextSource !== 'saved-example' && (
+            <Button
+              label="Listen to sentence"
+              onPress={() => onListen(q.sentence)}
+            />
+          )}
         </>
       ) : q.mode === 'recall' && !active.hinted ? (
         <>
-          <TextThemed>Your preposition</TextThemed>
+          <TextThemed
+            accessible={false}
+            importantForAccessibility="no"
+            onPress={() => field.current?.focus()}
+          >
+            Your preposition
+          </TextThemed>
           <TextInput
+            ref={field}
+            testID="preposition-input"
             accessibilityLabel="Your preposition"
             style={[styles.button, { color, borderColor, fontSize: 18 }]}
             autoCapitalize="none"
@@ -363,8 +372,10 @@ function LessonQuestion({
             disabled={busy || !input.trim()}
             onPress={() => void session.answer(input)}
           />
+          <TextThemed>{hintHelp}</TextThemed>
           <Button
             label="Show options"
+            hint={hintHelp}
             disabled={busy}
             onPress={() => {
               Keyboard.dismiss()
@@ -373,16 +384,23 @@ function LessonQuestion({
           />
         </>
       ) : (
-        <ViewThemed style={styles.row}>
-          {q.options.map(option => (
-            <Button
-              label={option}
-              key={option}
-              disabled={busy}
-              onPress={() => void session.answer(option)}
-            />
-          ))}
-        </ViewThemed>
+        <>
+          {active.hinted && (
+            <PracticeHeading step="hint" compact>
+              {hintNotice}
+            </PracticeHeading>
+          )}
+          <ViewThemed style={styles.row}>
+            {q.options.map(option => (
+              <Button
+                label={option}
+                key={option}
+                disabled={busy}
+                onPress={() => void session.answer(option)}
+              />
+            ))}
+          </ViewThemed>
+        </>
       )}
     </>
   )
