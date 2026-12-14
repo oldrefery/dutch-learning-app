@@ -34,6 +34,11 @@ const projected = section(
   'CASE WHEN NOT unresolved',
   ' END FROM fields;'
 )
+const alternatives = section(
+  migration,
+  'CASE WHEN unresolved AND bilingual',
+  ' END AS alternatives,'
+)
 
 const common = `WITH ${resolved}
 source AS MATERIALIZED (
@@ -42,6 +47,7 @@ source AS MATERIALIZED (
   WHERE dictionary_content_mode='legacy' AND dictionary_revision_id IS NULL
 ), ${fields}, decisions AS MATERIALIZED (
   SELECT word_id, unresolved, disjoint, en, ru, same_prompt, screened_exact,
+    bilingual, bounded, ${alternatives} END AS alternatives,
     jsonb_array_length(CASE WHEN jsonb_typeof(content#>'{translations,en}')='array'
       THEN content#>'{translations,en}' ELSE '[]' END) AS en_count,
     jsonb_array_length(CASE WHEN jsonb_typeof(content#>'{translations,ru}')='array'
@@ -93,7 +99,7 @@ const differences = otherFields
     field => `'${field}',count(*) FILTER (WHERE '${field}' = ANY(u.changed))`
   )
   .join(',\n    ')
-export const reusePreview = `${common}, pairs AS (
+const matches = `${common}, pairs AS (
   SELECT l.word_id, p.screened, p.cefr_level, p.cefr_status,
     ARRAY(SELECT field FROM unnest(ARRAY['${otherFields.join("','")}']) field
       WHERE l.linguistic->field IS DISTINCT FROM p.linguistic->field) AS changed,
@@ -114,7 +120,8 @@ export const reusePreview = `${common}, pairs AS (
     AND ${samePrompt}
 ), unique_matches AS (
   SELECT * FROM pairs WHERE screened AND candidates=1
-)
+)`
+export const reusePreview = `${matches}
 SELECT CASE WHEN d.meaning IS NULL THEN 'deferred' ELSE 'prepared' END AS subgroup,
   count(*) AS cards,
   count(*) FILTER (WHERE d.same_prompt=1) AS screened_prompt,
@@ -136,3 +143,26 @@ SELECT CASE WHEN d.meaning IS NULL THEN 'deferred' ELSE 'prepared' END AS subgro
 FROM decisions d LEFT JOIN unique_matches u USING (word_id)
 GROUP BY 1 ORDER BY 1`
 assert.ok(!reusePreview.includes(';'))
+
+export const remainingPreview = `${matches}, remaining AS (
+  SELECT d.*,l.linguistic
+  FROM decisions d JOIN legacy l USING (word_id)
+  LEFT JOIN unique_matches u USING (word_id)
+  WHERE d.meaning IS NULL AND (d.disjoint OR NOT coalesce(
+    u.identical OR (u.default_register AND u.changed=ARRAY['register'] AND NOT u.has_state),false))
+)
+SELECT CASE WHEN disjoint THEN 'disjoint'
+    WHEN en IS NULL AND ru IS NULL THEN 'neither'
+    WHEN en IS NULL THEN 'only_ru' ELSE 'only_en' END AS selected,
+  count(*) AS cards,
+  count(*) FILTER(WHERE en_count=ru_count) AS same_size,
+  count(*) FILTER(WHERE bilingual) AS shared_evidence,
+  count(alternatives) AS second_pass,
+  count(*) FILTER(WHERE bilingual AND NOT bounded) AS outside_bounds,
+  count(*) FILTER(WHERE bilingual AND bounded AND alternatives IS NULL) AS other_blocked,
+  coalesce(sum(en_count+ru_count) FILTER(WHERE alternatives IS NOT NULL),0)::int AS glosses,
+  count(*) FILTER(WHERE jsonb_array_length(linguistic->'examples')>0) AS has_examples,
+  count(*) FILTER(WHERE en_count=0 OR ru_count=0) AS one_language,
+  count(*) FILTER(WHERE jsonb_array_length(linguistic->'examples')>=2) AS several_examples
+FROM remaining GROUP BY 1 ORDER BY 1`
+assert.ok(!remainingPreview.includes(';'))

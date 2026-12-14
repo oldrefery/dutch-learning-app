@@ -125,7 +125,7 @@ export function score(rows, fixture = sample) {
   }
 }
 
-function loadRun(dir, candidate) {
+export function loadRun(dir, candidate) {
   const digest = path =>
     createHash('sha256')
       .update(readFileSync(new URL(path, import.meta.url)))

@@ -1,0 +1,210 @@
+{
+  "qualified": false,
+  "sampleSize": 44,
+  "groups": {
+    "listA1toB1": {
+      "size": 24,
+      "original": {
+        "exact": 20,
+        "below": 4,
+        "above": 0,
+        "deferred": 0
+      },
+      "candidate": {
+        "exact": 16,
+        "below": 8,
+        "above": 0,
+        "deferred": 0
+      },
+      "originalAt95": {
+        "exact": 17,
+        "below": 4,
+        "above": 0,
+        "deferred": 3
+      },
+      "agreement": {
+        "exact": 16,
+        "below": 4,
+        "above": 0,
+        "deferred": 4
+      },
+      "raiseFromB1": {
+        "exact": 13,
+        "below": 4,
+        "above": 7,
+        "deferred": 0
+      },
+      "sharedErrors": ["case-09", "case-10", "case-15", "case-22"]
+    },
+    "listB2": {
+      "size": 8,
+      "original": {
+        "exact": 3,
+        "below": 5,
+        "above": 0,
+        "deferred": 0
+      },
+      "candidate": {
+        "exact": 2,
+        "below": 6,
+        "above": 0,
+        "deferred": 0
+      },
+      "originalAt95": {
+        "exact": 0,
+        "below": 4,
+        "above": 0,
+        "deferred": 4
+      },
+      "agreement": {
+        "exact": 2,
+        "below": 5,
+        "above": 0,
+        "deferred": 1
+      },
+      "raiseFromB1": {
+        "exact": 5,
+        "below": 0,
+        "above": 3,
+        "deferred": 0
+      },
+      "sharedErrors": ["case-25", "case-27", "case-30", "case-31", "case-32"]
+    },
+    "provisionalC1": {
+      "size": 2,
+      "original": {
+        "exact": 1,
+        "below": 1,
+        "above": 0,
+        "deferred": 0
+      },
+      "candidate": {
+        "exact": 0,
+        "below": 2,
+        "above": 0,
+        "deferred": 0
+      },
+      "originalAt95": {
+        "exact": 0,
+        "below": 0,
+        "above": 0,
+        "deferred": 2
+      },
+      "agreement": {
+        "exact": 0,
+        "below": 1,
+        "above": 0,
+        "deferred": 1
+      },
+      "raiseFromB1": {
+        "exact": 1,
+        "below": 0,
+        "above": 1,
+        "deferred": 0
+      },
+      "sharedErrors": ["case-34"]
+    },
+    "provisionalC2": {
+      "size": 2,
+      "original": {
+        "exact": 0,
+        "below": 2,
+        "above": 0,
+        "deferred": 0
+      },
+      "candidate": {
+        "exact": 0,
+        "below": 2,
+        "above": 0,
+        "deferred": 0
+      },
+      "originalAt95": {
+        "exact": 0,
+        "below": 1,
+        "above": 0,
+        "deferred": 1
+      },
+      "agreement": {
+        "exact": 0,
+        "below": 2,
+        "above": 0,
+        "deferred": 0
+      },
+      "raiseFromB1": {
+        "exact": 2,
+        "below": 0,
+        "above": 0,
+        "deferred": 0
+      },
+      "sharedErrors": ["case-35", "case-36"]
+    },
+    "idioms": {
+      "size": 4,
+      "original": {
+        "exact": 2,
+        "below": 2,
+        "above": 0,
+        "deferred": 0
+      },
+      "candidate": {
+        "exact": 2,
+        "below": 2,
+        "above": 0,
+        "deferred": 0
+      },
+      "originalAt95": {
+        "exact": 2,
+        "below": 0,
+        "above": 0,
+        "deferred": 2
+      },
+      "agreement": {
+        "exact": 2,
+        "below": 2,
+        "above": 0,
+        "deferred": 0
+      },
+      "raiseFromB1": {
+        "exact": 2,
+        "below": 0,
+        "above": 2,
+        "deferred": 0
+      },
+      "sharedErrors": ["case-37", "case-38"]
+    },
+    "senses": {
+      "size": 4,
+      "original": {
+        "exact": 2,
+        "below": 2,
+        "above": 0,
+        "deferred": 0
+      },
+      "candidate": {
+        "exact": 2,
+        "below": 1,
+        "above": 1,
+        "deferred": 0
+      },
+      "originalAt95": {
+        "exact": 2,
+        "below": 2,
+        "above": 0,
+        "deferred": 0
+      },
+      "agreement": {
+        "exact": 1,
+        "below": 1,
+        "above": 0,
+        "deferred": 2
+      },
+      "raiseFromB1": {
+        "exact": 3,
+        "below": 1,
+        "above": 0,
+        "deferred": 0
+      },
+      "sharedErrors": ["case-42"]
+    }
+  }
+}
