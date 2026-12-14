@@ -89,9 +89,21 @@ test('offline replay isolates the evidence check and cannot qualify the prompt',
   assert.equal(replay.usage.unmetered, 0)
   assert.equal(replay.readyForIndependentReview, false)
   assert.equal(replay.qualified, false)
+  assert.equal(replay.paired.sent, 44)
+  assert.deepEqual(replay.paired.changes, [])
+  assert.deepEqual(replay.paired.previousUsage, replay.usage)
   assert.throws(() => readRun(dir))
   const path = join(dir, 'part-0.json')
   const invalid = JSON.parse(readFileSync(path))
+  // A new correct answer and a regression can cancel in the aggregate.
+  invalid.observations.find(row => row.id === 'case-01').level = 'A2'
+  invalid.observations.find(row => row.id === 'case-09').level = 'A2'
+  writeFileSync(path, JSON.stringify(invalid))
+  const changed = readRun(dir, true)
+  assert.equal(changed.list.exact, baseline.list.exact)
+  assert.deepEqual(changed.paired.gained, ['case-09'])
+  assert.deepEqual(changed.paired.lost, ['case-01'])
+  assert.equal(changed.criteria.lowerLevels, false)
   invalid.observations[0] = {
     id: 'case-01',
     outcome: 'unknown',
@@ -111,4 +123,22 @@ test('an apparent B2 gain cannot hide a regression in the other slices', () => {
   assert.equal(compare(before, after).qualified, false)
   after.byReferenceLevel.A1.exact--
   assert.equal(compare(before, after).readyForIndependentReview, false)
+})
+
+test('the frozen live comparison reproduces against the same 44 provider inputs', () => {
+  const dir = join(baselineDir, 'candidate-v2')
+  const result = readRun(dir, true)
+  assert.deepEqual(
+    result,
+    JSON.parse(readFileSync(join(dir, 'summary.json'), 'utf8'))
+  )
+  assert.equal(result.paired.sent, 44)
+  assert.equal(result.local.length, 4)
+  assert.equal(result.usage.unmetered, 0)
+  assert.equal(result.paired.previousUsage.unmetered, 0)
+  assert.equal(result.paired.gained.length, 1)
+  assert.equal(result.paired.lost.length, 7)
+  assert.equal(result.list.exact, 18)
+  assert.equal(result.readyForIndependentReview, false)
+  assert.equal(result.qualified, false)
 })

@@ -1,0 +1,333 @@
+{
+  "sampleHash": "e05b72affd275ead44b67507f2459d196db37315f535c6f1baa13069bbae63ce",
+  "submittedWorkerHash": "86e9cf20f2048ba16eb14a3f79afd6714543d68377139b3b6ea72acdde7a39a4",
+  "workerHash": "86e9cf20f2048ba16eb14a3f79afd6714543d68377139b3b6ea72acdde7a39a4",
+  "qualified": false,
+  "reference": "external-lemma-list-only",
+  "list": {
+    "total": 32,
+    "estimated": 32,
+    "unknown": 0,
+    "failed": 0,
+    "exact": 18,
+    "adjacent": 14,
+    "severe": 0,
+    "higher": 0,
+    "lower": 14,
+    "coverage": 1,
+    "exactAmongEstimates": 0.5625,
+    "exactOverall": 0.5625,
+    "withinOneOverall": 1
+  },
+  "byReferenceLevel": {
+    "A1": {
+      "total": 8,
+      "estimated": 8,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 8,
+      "adjacent": 0,
+      "severe": 0,
+      "higher": 0,
+      "lower": 0,
+      "coverage": 1,
+      "exactAmongEstimates": 1,
+      "exactOverall": 1,
+      "withinOneOverall": 1
+    },
+    "A2": {
+      "total": 8,
+      "estimated": 8,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 4,
+      "adjacent": 4,
+      "severe": 0,
+      "higher": 0,
+      "lower": 4,
+      "coverage": 1,
+      "exactAmongEstimates": 0.5,
+      "exactOverall": 0.5,
+      "withinOneOverall": 1
+    },
+    "B1": {
+      "total": 8,
+      "estimated": 8,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 4,
+      "adjacent": 4,
+      "severe": 0,
+      "higher": 0,
+      "lower": 4,
+      "coverage": 1,
+      "exactAmongEstimates": 0.5,
+      "exactOverall": 0.5,
+      "withinOneOverall": 1
+    },
+    "B2": {
+      "total": 8,
+      "estimated": 8,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 2,
+      "adjacent": 6,
+      "severe": 0,
+      "higher": 0,
+      "lower": 6,
+      "coverage": 1,
+      "exactAmongEstimates": 0.25,
+      "exactOverall": 0.25,
+      "withinOneOverall": 1
+    }
+  },
+  "provisional": {
+    "total": 12,
+    "estimated": 12,
+    "unknown": 0,
+    "failed": 0,
+    "exact": 4,
+    "adjacent": 8,
+    "severe": 0,
+    "higher": 1,
+    "lower": 7,
+    "coverage": 1,
+    "exactAmongEstimates": 0.3333,
+    "exactOverall": 0.3333,
+    "withinOneOverall": 1
+  },
+  "byChallenge": {
+    "advanced": {
+      "total": 4,
+      "estimated": 4,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 0,
+      "adjacent": 4,
+      "severe": 0,
+      "higher": 0,
+      "lower": 4,
+      "coverage": 1,
+      "exactAmongEstimates": 0,
+      "exactOverall": 0,
+      "withinOneOverall": 1
+    },
+    "idiom": {
+      "total": 4,
+      "estimated": 4,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 2,
+      "adjacent": 2,
+      "severe": 0,
+      "higher": 0,
+      "lower": 2,
+      "coverage": 1,
+      "exactAmongEstimates": 0.5,
+      "exactOverall": 0.5,
+      "withinOneOverall": 1
+    },
+    "sense": {
+      "total": 4,
+      "estimated": 4,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 2,
+      "adjacent": 2,
+      "severe": 0,
+      "higher": 1,
+      "lower": 1,
+      "coverage": 1,
+      "exactAmongEstimates": 0.5,
+      "exactOverall": 0.5,
+      "withinOneOverall": 1
+    }
+  },
+  "listDisagreements": [
+    {
+      "id": "case-09",
+      "expected": "A2",
+      "level": "A1",
+      "confidence": 1
+    },
+    {
+      "id": "case-10",
+      "expected": "A2",
+      "level": "A1",
+      "confidence": 1
+    },
+    {
+      "id": "case-13",
+      "expected": "A2",
+      "level": "A1",
+      "confidence": 0.95
+    },
+    {
+      "id": "case-15",
+      "expected": "A2",
+      "level": "A1",
+      "confidence": 1
+    },
+    {
+      "id": "case-19",
+      "expected": "B1",
+      "level": "A2",
+      "confidence": 0.95
+    },
+    {
+      "id": "case-21",
+      "expected": "B1",
+      "level": "A2",
+      "confidence": 0.95
+    },
+    {
+      "id": "case-22",
+      "expected": "B1",
+      "level": "A2",
+      "confidence": 0.95
+    },
+    {
+      "id": "case-24",
+      "expected": "B1",
+      "level": "A2",
+      "confidence": 0.9
+    },
+    {
+      "id": "case-25",
+      "expected": "B2",
+      "level": "B1",
+      "confidence": 0.9
+    },
+    {
+      "id": "case-27",
+      "expected": "B2",
+      "level": "B1",
+      "confidence": 0.9
+    },
+    {
+      "id": "case-28",
+      "expected": "B2",
+      "level": "B1",
+      "confidence": 0.95
+    },
+    {
+      "id": "case-30",
+      "expected": "B2",
+      "level": "B1",
+      "confidence": 0.9
+    },
+    {
+      "id": "case-31",
+      "expected": "B2",
+      "level": "B1",
+      "confidence": 0.9
+    },
+    {
+      "id": "case-32",
+      "expected": "B2",
+      "level": "B1",
+      "confidence": 0.9
+    }
+  ],
+  "abstention": {
+    "total": 4,
+    "correct": 4,
+    "unexpectedLevel": 0,
+    "failed": 0
+  },
+  "usage": {
+    "input": 11259,
+    "outputIncludingThinking": 657,
+    "unmetered": 0,
+    "observedUsd": 0.005454,
+    "usdPerEstimate": 0.00012395
+  },
+  "pricedPerMillionUsd": {
+    "input": 0.375,
+    "output": 1.875
+  },
+  "candidateHash": "ab03281a43fd0e8c3e93d013fd254a3d1f1d122abc01cb074c2f631ae4a25e50",
+  "local": ["case-45", "case-47", "case-46", "case-48"],
+  "paired": {
+    "sent": 44,
+    "previousUsage": {
+      "input": 6111,
+      "outputIncludingThinking": 687,
+      "unmetered": 0,
+      "observedUsd": 0.00357975,
+      "usdPerEstimate": 0.00008136
+    },
+    "gained": ["case-44"],
+    "lost": [
+      "case-13",
+      "case-19",
+      "case-21",
+      "case-33",
+      "case-43",
+      "case-24",
+      "case-28"
+    ],
+    "changes": [
+      {
+        "id": "case-13",
+        "expected": "A2",
+        "from": "A2",
+        "to": "A1"
+      },
+      {
+        "id": "case-19",
+        "expected": "B1",
+        "from": "B1",
+        "to": "A2"
+      },
+      {
+        "id": "case-21",
+        "expected": "B1",
+        "from": "B1",
+        "to": "A2"
+      },
+      {
+        "id": "case-33",
+        "expected": "C1",
+        "from": "C1",
+        "to": "B2"
+      },
+      {
+        "id": "case-43",
+        "expected": "A2",
+        "from": "A2",
+        "to": "B1"
+      },
+      {
+        "id": "case-24",
+        "expected": "B1",
+        "from": "B1",
+        "to": "A2"
+      },
+      {
+        "id": "case-28",
+        "expected": "B2",
+        "from": "B2",
+        "to": "B1"
+      },
+      {
+        "id": "case-44",
+        "expected": "B2",
+        "from": "B1",
+        "to": "B2"
+      }
+    ]
+  },
+  "criteria": {
+    "allListEstimated": true,
+    "listExact": false,
+    "lowerLevels": false,
+    "b2": false,
+    "advanced": false,
+    "otherChallenges": true,
+    "noSevere": true,
+    "complete": true,
+    "rejection": true
+  },
+  "readyForIndependentReview": false
+}

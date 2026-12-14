@@ -125,7 +125,7 @@ export function score(rows, fixture = sample) {
   }
 }
 
-export function readRun(dir, candidate = false) {
+function loadRun(dir, candidate) {
   const digest = path =>
     createHash('sha256')
       .update(readFileSync(new URL(path, import.meta.url)))
@@ -172,8 +172,38 @@ export function readRun(dir, candidate = false) {
     workerHash,
     ...score(observations),
   }
+  return { summary, observations }
+}
+
+function paired(before, after) {
+  const prior = new Map(before.map(row => [row.id, row]))
+  const expected = new Map(sample.map(row => [row.id, row.expected]))
+  const sent = after.filter(row => !row.local)
+  const previous = sent.map(row => prior.get(row.id))
+  const changes = []
+  for (const row of sent) {
+    const old = prior.get(row.id)
+    if (old.level === row.level && old.outcome === row.outcome) continue
+    changes.push({
+      id: row.id,
+      expected: expected.get(row.id),
+      from: old.level ?? old.outcome,
+      to: row.level ?? row.outcome,
+    })
+  }
+  return {
+    sent: sent.length,
+    previousUsage: spend(previous),
+    gained: changes.filter(row => row.to === row.expected).map(row => row.id),
+    lost: changes.filter(row => row.from === row.expected).map(row => row.id),
+    changes,
+  }
+}
+
+export function readRun(dir, candidate = false) {
+  const { summary, observations } = loadRun(dir, candidate)
   if (!candidate) return summary
-  const baseline = readRun(
+  const baseline = loadRun(
     fileURLToPath(
       new URL('../../docs/evaluations/2026-12-14-cefr/', import.meta.url)
     )
@@ -182,7 +212,8 @@ export function readRun(dir, candidate = false) {
     ...summary,
     candidateHash,
     local: observations.filter(x => x.local).map(x => x.id),
-    ...compare(baseline, summary),
+    paired: paired(baseline.observations, observations),
+    ...compare(baseline.summary, summary),
   }
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
