@@ -1,0 +1,170 @@
+[
+  {
+    "lemma": "peper",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "A2",
+    "cefrNl": "A2"
+  },
+  {
+    "lemma": "temperatuur",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "A2",
+    "cefrNl": "A2"
+  },
+  {
+    "lemma": "recept",
+    "pos": "noun",
+    "article": "het",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "verband",
+    "pos": "noun",
+    "article": "het",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "college",
+    "pos": "noun",
+    "article": "het",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "kater",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "zender",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "aanslag",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "beker",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "vleugel",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "vertrek",
+    "pos": "noun",
+    "article": "het",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "tip",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "afnemen",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "aflopen",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "innemen",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "oproepen",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "ontslaan",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "oppakken",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "verklaren",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "verzetten",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "verslaan",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "verstoppen",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "opvolgen",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "uitpakken",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  }
+]

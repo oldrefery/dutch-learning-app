@@ -1,0 +1,7 @@
+{
+  "design": "nl-context-20261214-v1. Purposefully chosen new lemmas with two readings. The same three prompts as the previous pilot evaluation. Only synthetic examples in Dutch, no translations of sentences. Each isolated sentence is checked once and its decision is reused.",
+  "primary": "Offer a non-binding dictionary suggestion only where both base and strict checks pass the advisory rule and every distinct Dutch example passes its isolated check. A missing, failed or unknown result must not grant access. No production writes.",
+  "gate": "For nouns and verbs separately, require >=90% offered on one clear example and on two clear examples, zero offered if the examples include an incompatible reading (alone, first, last or middle) or all translations and the example use the alternate reading. Require >=90% base estimates on valid alternate readings. Require >=90% admitted per clear isolated example position and zero accepted alternate examples per part of speech. No failures or missing usage.",
+  "short": "Report separately a short underspecified sentence alone and after one clear sentence. A short sentence alone should not establish a match. Count lost suggestions vs one clear sentence. Short sentences may still suggest a reading, so do not equate every short acceptance to a proven semantic error. Do not qualify for rollout.",
+  "qualified": false
+}

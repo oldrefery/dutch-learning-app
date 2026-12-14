@@ -30,6 +30,10 @@ import { senseProfiles, semanticRun } from './semantic/panel.mjs'
 import { profiles as anchorProfiles, anchorRun } from './anchors/panel.mjs'
 import { profiles as nuanceProfiles, nuanceRun } from './nuance/panel.mjs'
 import { exampleProfile, exampleRun } from './nuance/example-panel.mjs'
+import {
+  profiles as contextProfiles,
+  contextRun,
+} from './context-check/panel.mjs'
 import { sample } from './sample.mjs'
 
 const [directory, action, profile = 'baseline'] = process.argv.slice(2)
@@ -53,6 +57,7 @@ assert.ok(
     ...senseProfiles,
     ...anchorProfiles,
     ...nuanceProfiles,
+    ...contextProfiles,
     exampleProfile,
   ].includes(profile)
 )
@@ -63,10 +68,12 @@ const defaultPrompt = [
   'sense-base',
   'anchor-base',
   'nuance-base',
+  'context-base',
 ].includes(profile)
 const current =
   bandProfiles.includes(profile) ||
   defaultPrompt ||
+  contextProfiles.includes(profile) ||
   profile === exampleProfile ||
   nuanceProfiles.includes(profile) ||
   anchorProfiles.includes(profile) ||
@@ -75,6 +82,7 @@ const workerHash = current ? bandWorker : historicalWorker
 const candidate = profile === 'candidate'
 const arm = profile.replace(/^confirm-/, '')
 function experiment() {
+  if (contextProfiles.includes(profile)) return contextRun(profile)
   if (profile === exampleProfile) return exampleRun()
   if (nuanceProfiles.includes(profile)) return nuanceRun(profile)
   if (anchorProfiles.includes(profile)) return anchorRun(profile)
