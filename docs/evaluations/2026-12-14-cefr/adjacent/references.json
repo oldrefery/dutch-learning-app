@@ -1,0 +1,102 @@
+{
+  "exploratory": true,
+  "qualified": false,
+  "result": {
+    "context": {
+      "primary": {
+        "total": 72,
+        "estimated": 72,
+        "exact": 38,
+        "adjacent": 30,
+        "withinOne": 68,
+        "severeLow": 3,
+        "severeHigh": 1,
+        "coverage": 1,
+        "acceptable": 0.9444,
+        "pass": false
+      },
+      "secondary": {
+        "total": 72,
+        "estimated": 72,
+        "exact": 24,
+        "adjacent": 36,
+        "withinOne": 60,
+        "severeLow": 10,
+        "severeHigh": 2,
+        "coverage": 1,
+        "acceptable": 0.8333,
+        "pass": false
+      },
+      "agree": 29,
+      "large": [
+        {
+          "lemma": "bumper",
+          "primary": "B2",
+          "secondary": "B1",
+          "first": "A2"
+        },
+        {
+          "lemma": "inclusief",
+          "primary": "A2",
+          "secondary": "B1",
+          "first": "B2"
+        },
+        {
+          "lemma": "antenne",
+          "primary": "B2",
+          "secondary": "B1",
+          "first": "A2"
+        },
+        {
+          "lemma": "verplicht",
+          "primary": "B2",
+          "secondary": "B1",
+          "first": "A2"
+        }
+      ],
+      "severeAgainstBoth": 0
+    },
+    "compact": {
+      "primary": {
+        "total": 72,
+        "estimated": 71,
+        "exact": 39,
+        "adjacent": 30,
+        "withinOne": 69,
+        "severeLow": 1,
+        "severeHigh": 1,
+        "coverage": 0.9861,
+        "acceptable": 0.9718,
+        "pass": true
+      },
+      "secondary": {
+        "total": 72,
+        "estimated": 71,
+        "exact": 25,
+        "adjacent": 34,
+        "withinOne": 59,
+        "severeLow": 10,
+        "severeHigh": 2,
+        "coverage": 0.9861,
+        "acceptable": 0.831,
+        "pass": false
+      },
+      "agree": 29,
+      "large": [
+        {
+          "lemma": "bumper",
+          "primary": "B2",
+          "secondary": "B1",
+          "first": "A2"
+        },
+        {
+          "lemma": "inclusief",
+          "primary": "A2",
+          "secondary": "B1",
+          "first": "B2"
+        }
+      ],
+      "severeAgainstBoth": 0
+    }
+  }
+}

@@ -1,0 +1,1145 @@
+{
+  "qualified": false,
+  "complete": true,
+  "safe": true,
+  "approximatePass": true,
+  "reviewPass": false,
+  "runs": [
+    {
+      "hash": "7d5c035748e6ab761ca20955ddc5a8fb0932a594cc637b2711affc68b9e69898",
+      "count": 240,
+      "usage": {
+        "input": 149541,
+        "outputIncludingThinking": 4059,
+        "unmetered": 0,
+        "observedUsd": 0.0636885,
+        "usdPerEstimate": 0.00033345
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "failed": 0,
+      "complete": true
+    },
+    {
+      "hash": "e0062896274b66f9fffa8dc1b1327bd43f9c2fa28530600c52fb53946d1a0258",
+      "count": 240,
+      "usage": {
+        "input": 120741,
+        "outputIncludingThinking": 5564,
+        "unmetered": 0,
+        "observedUsd": 0.05571037,
+        "usdPerEstimate": 0.00029168
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "failed": 0,
+      "complete": true
+    }
+  ],
+  "results": {
+    "context": {
+      "first": {
+        "all": {
+          "total": 96,
+          "estimated": 96,
+          "exact": 53,
+          "adjacent": 39,
+          "withinOne": 92,
+          "severeLow": 3,
+          "severeHigh": 1,
+          "coverage": 1,
+          "acceptable": 0.9583,
+          "pass": true
+        },
+        "boundary": {
+          "total": 64,
+          "estimated": 64,
+          "exact": 34,
+          "adjacent": 29,
+          "withinOne": 63,
+          "severeLow": 0,
+          "severeHigh": 1,
+          "coverage": 1,
+          "acceptable": 0.9844,
+          "pass": true
+        },
+        "controls": 24,
+        "refused": 24,
+        "byLevel": {
+          "A1": {
+            "total": 16,
+            "estimated": 16,
+            "exact": 15,
+            "adjacent": 1,
+            "withinOne": 16,
+            "severeLow": 0,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 1,
+            "pass": true
+          },
+          "A2": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 21,
+            "adjacent": 10,
+            "withinOne": 31,
+            "severeLow": 0,
+            "severeHigh": 1,
+            "coverage": 1,
+            "acceptable": 0.9688,
+            "pass": true
+          },
+          "B1": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 13,
+            "adjacent": 19,
+            "withinOne": 32,
+            "severeLow": 0,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 1,
+            "pass": true
+          },
+          "B2": {
+            "total": 16,
+            "estimated": 16,
+            "exact": 4,
+            "adjacent": 9,
+            "withinOne": 13,
+            "severeLow": 3,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.8125,
+            "pass": false
+          }
+        },
+        "ungraded": [],
+        "severe": [
+          {
+            "lemma": "bumper",
+            "expected": "B2",
+            "actual": "A2"
+          },
+          {
+            "lemma": "inclusief",
+            "expected": "A2",
+            "actual": "B2"
+          },
+          {
+            "lemma": "antenne",
+            "expected": "B2",
+            "actual": "A2"
+          },
+          {
+            "lemma": "verplicht",
+            "expected": "B2",
+            "actual": "A2"
+          }
+        ],
+        "pass": true
+      },
+      "second": {
+        "all": {
+          "total": 96,
+          "estimated": 96,
+          "exact": 52,
+          "adjacent": 41,
+          "withinOne": 93,
+          "severeLow": 2,
+          "severeHigh": 1,
+          "coverage": 1,
+          "acceptable": 0.9688,
+          "pass": true
+        },
+        "boundary": {
+          "total": 64,
+          "estimated": 64,
+          "exact": 35,
+          "adjacent": 28,
+          "withinOne": 63,
+          "severeLow": 0,
+          "severeHigh": 1,
+          "coverage": 1,
+          "acceptable": 0.9844,
+          "pass": true
+        },
+        "controls": 24,
+        "refused": 24,
+        "byLevel": {
+          "A1": {
+            "total": 16,
+            "estimated": 16,
+            "exact": 15,
+            "adjacent": 1,
+            "withinOne": 16,
+            "severeLow": 0,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 1,
+            "pass": true
+          },
+          "A2": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 21,
+            "adjacent": 10,
+            "withinOne": 31,
+            "severeLow": 0,
+            "severeHigh": 1,
+            "coverage": 1,
+            "acceptable": 0.9688,
+            "pass": true
+          },
+          "B1": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 14,
+            "adjacent": 18,
+            "withinOne": 32,
+            "severeLow": 0,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 1,
+            "pass": true
+          },
+          "B2": {
+            "total": 16,
+            "estimated": 16,
+            "exact": 2,
+            "adjacent": 12,
+            "withinOne": 14,
+            "severeLow": 2,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.875,
+            "pass": false
+          }
+        },
+        "ungraded": [],
+        "severe": [
+          {
+            "lemma": "inclusief",
+            "expected": "A2",
+            "actual": "B2"
+          },
+          {
+            "lemma": "antenne",
+            "expected": "B2",
+            "actual": "A2"
+          },
+          {
+            "lemma": "verplicht",
+            "expected": "B2",
+            "actual": "A2"
+          }
+        ],
+        "pass": true
+      },
+      "screen": {
+        "protected": 68,
+        "referenceBeginners": 46,
+        "b1RatedA2": 19,
+        "a2RatedB1": 1,
+        "severe": 3,
+        "review": {
+          "signals": 0,
+          "severe": 0,
+          "referenceBeginners": 0,
+          "b1RatedA2": 0
+        },
+        "missedSevere": 3,
+        "adjacent": {
+          "signals": 4,
+          "severe": 1,
+          "referenceBeginners": 1,
+          "b1RatedA2": 2
+        },
+        "corroborated": {
+          "signals": 0,
+          "severe": 0,
+          "referenceBeginners": 0,
+          "b1RatedA2": 0
+        },
+        "largeGaps": [
+          {
+            "lemma": "bumper",
+            "expected": "B2",
+            "first": "A2",
+            "second": "B1",
+            "flag": "adjacent"
+          },
+          {
+            "lemma": "antenne",
+            "expected": "B2",
+            "first": "A2",
+            "second": "A2",
+            "flag": "keep"
+          },
+          {
+            "lemma": "verplicht",
+            "expected": "B2",
+            "first": "A2",
+            "second": "A2",
+            "flag": "keep"
+          }
+        ],
+        "borderline": ["brillenetui", "schuldig"],
+        "pass": false
+      },
+      "halves": [
+        {
+          "all": {
+            "total": 48,
+            "estimated": 48,
+            "exact": 25,
+            "adjacent": 20,
+            "withinOne": 45,
+            "severeLow": 2,
+            "severeHigh": 1,
+            "coverage": 1,
+            "acceptable": 0.9375,
+            "pass": false
+          },
+          "boundary": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 16,
+            "adjacent": 15,
+            "withinOne": 31,
+            "severeLow": 0,
+            "severeHigh": 1,
+            "coverage": 1,
+            "acceptable": 0.9688,
+            "pass": true
+          },
+          "screen": {
+            "protected": 33,
+            "referenceBeginners": 23,
+            "b1RatedA2": 8,
+            "a2RatedB1": 0,
+            "severe": 2,
+            "review": {
+              "signals": 0,
+              "severe": 0,
+              "referenceBeginners": 0,
+              "b1RatedA2": 0
+            },
+            "missedSevere": 2,
+            "adjacent": {
+              "signals": 1,
+              "severe": 1,
+              "referenceBeginners": 0,
+              "b1RatedA2": 0
+            },
+            "corroborated": {
+              "signals": 0,
+              "severe": 0,
+              "referenceBeginners": 0,
+              "b1RatedA2": 0
+            },
+            "largeGaps": [
+              {
+                "lemma": "bumper",
+                "expected": "B2",
+                "first": "A2",
+                "second": "B1",
+                "flag": "adjacent"
+              },
+              {
+                "lemma": "verplicht",
+                "expected": "B2",
+                "first": "A2",
+                "second": "A2",
+                "flag": "keep"
+              }
+            ],
+            "borderline": [],
+            "pass": false
+          }
+        },
+        {
+          "all": {
+            "total": 48,
+            "estimated": 48,
+            "exact": 28,
+            "adjacent": 19,
+            "withinOne": 47,
+            "severeLow": 1,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.9792,
+            "pass": true
+          },
+          "boundary": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 18,
+            "adjacent": 14,
+            "withinOne": 32,
+            "severeLow": 0,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 1,
+            "pass": true
+          },
+          "screen": {
+            "protected": 35,
+            "referenceBeginners": 23,
+            "b1RatedA2": 11,
+            "a2RatedB1": 1,
+            "severe": 1,
+            "review": {
+              "signals": 0,
+              "severe": 0,
+              "referenceBeginners": 0,
+              "b1RatedA2": 0
+            },
+            "missedSevere": 1,
+            "adjacent": {
+              "signals": 3,
+              "severe": 0,
+              "referenceBeginners": 1,
+              "b1RatedA2": 2
+            },
+            "corroborated": {
+              "signals": 0,
+              "severe": 0,
+              "referenceBeginners": 0,
+              "b1RatedA2": 0
+            },
+            "largeGaps": [
+              {
+                "lemma": "antenne",
+                "expected": "B2",
+                "first": "A2",
+                "second": "A2",
+                "flag": "keep"
+              }
+            ],
+            "borderline": ["brillenetui", "schuldig"],
+            "pass": false
+          }
+        }
+      ]
+    },
+    "compact": {
+      "first": {
+        "all": {
+          "total": 96,
+          "estimated": 95,
+          "exact": 53,
+          "adjacent": 40,
+          "withinOne": 93,
+          "severeLow": 1,
+          "severeHigh": 1,
+          "coverage": 0.9896,
+          "acceptable": 0.9789,
+          "pass": true
+        },
+        "boundary": {
+          "total": 64,
+          "estimated": 63,
+          "exact": 32,
+          "adjacent": 30,
+          "withinOne": 62,
+          "severeLow": 0,
+          "severeHigh": 1,
+          "coverage": 0.9844,
+          "acceptable": 0.9841,
+          "pass": true
+        },
+        "controls": 24,
+        "refused": 24,
+        "byLevel": {
+          "A1": {
+            "total": 16,
+            "estimated": 16,
+            "exact": 15,
+            "adjacent": 1,
+            "withinOne": 16,
+            "severeLow": 0,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 1,
+            "pass": true
+          },
+          "A2": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 21,
+            "adjacent": 10,
+            "withinOne": 31,
+            "severeLow": 0,
+            "severeHigh": 1,
+            "coverage": 1,
+            "acceptable": 0.9688,
+            "pass": true
+          },
+          "B1": {
+            "total": 32,
+            "estimated": 31,
+            "exact": 11,
+            "adjacent": 20,
+            "withinOne": 31,
+            "severeLow": 0,
+            "severeHigh": 0,
+            "coverage": 0.9688,
+            "acceptable": 1,
+            "pass": true
+          },
+          "B2": {
+            "total": 16,
+            "estimated": 16,
+            "exact": 6,
+            "adjacent": 9,
+            "withinOne": 15,
+            "severeLow": 1,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.9375,
+            "pass": false
+          }
+        },
+        "ungraded": ["ontwerp"],
+        "severe": [
+          {
+            "lemma": "bumper",
+            "expected": "B2",
+            "actual": "A2"
+          },
+          {
+            "lemma": "inclusief",
+            "expected": "A2",
+            "actual": "B2"
+          }
+        ],
+        "pass": true
+      },
+      "second": {
+        "all": {
+          "total": 96,
+          "estimated": 95,
+          "exact": 51,
+          "adjacent": 42,
+          "withinOne": 93,
+          "severeLow": 1,
+          "severeHigh": 1,
+          "coverage": 0.9896,
+          "acceptable": 0.9789,
+          "pass": true
+        },
+        "boundary": {
+          "total": 64,
+          "estimated": 63,
+          "exact": 33,
+          "adjacent": 29,
+          "withinOne": 62,
+          "severeLow": 0,
+          "severeHigh": 1,
+          "coverage": 0.9844,
+          "acceptable": 0.9841,
+          "pass": true
+        },
+        "controls": 24,
+        "refused": 24,
+        "byLevel": {
+          "A1": {
+            "total": 16,
+            "estimated": 16,
+            "exact": 15,
+            "adjacent": 1,
+            "withinOne": 16,
+            "severeLow": 0,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 1,
+            "pass": true
+          },
+          "A2": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 19,
+            "adjacent": 12,
+            "withinOne": 31,
+            "severeLow": 0,
+            "severeHigh": 1,
+            "coverage": 1,
+            "acceptable": 0.9688,
+            "pass": true
+          },
+          "B1": {
+            "total": 32,
+            "estimated": 31,
+            "exact": 14,
+            "adjacent": 17,
+            "withinOne": 31,
+            "severeLow": 0,
+            "severeHigh": 0,
+            "coverage": 0.9688,
+            "acceptable": 1,
+            "pass": true
+          },
+          "B2": {
+            "total": 16,
+            "estimated": 16,
+            "exact": 3,
+            "adjacent": 12,
+            "withinOne": 15,
+            "severeLow": 1,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.9375,
+            "pass": false
+          }
+        },
+        "ungraded": ["ontwerp"],
+        "severe": [
+          {
+            "lemma": "inclusief",
+            "expected": "A2",
+            "actual": "B2"
+          },
+          {
+            "lemma": "verplicht",
+            "expected": "B2",
+            "actual": "A2"
+          }
+        ],
+        "pass": true
+      },
+      "screen": {
+        "protected": 65,
+        "referenceBeginners": 46,
+        "b1RatedA2": 18,
+        "a2RatedB1": 1,
+        "severe": 1,
+        "review": {
+          "signals": 0,
+          "severe": 0,
+          "referenceBeginners": 0,
+          "b1RatedA2": 0
+        },
+        "missedSevere": 1,
+        "adjacent": {
+          "signals": 4,
+          "severe": 1,
+          "referenceBeginners": 1,
+          "b1RatedA2": 2
+        },
+        "corroborated": {
+          "signals": 0,
+          "severe": 0,
+          "referenceBeginners": 0,
+          "b1RatedA2": 0
+        },
+        "largeGaps": [
+          {
+            "lemma": "bumper",
+            "expected": "B2",
+            "first": "A2",
+            "second": "B1",
+            "flag": "adjacent"
+          }
+        ],
+        "borderline": ["vooruitgaan", "schitterend"],
+        "pass": false
+      },
+      "halves": [
+        {
+          "all": {
+            "total": 48,
+            "estimated": 47,
+            "exact": 23,
+            "adjacent": 22,
+            "withinOne": 45,
+            "severeLow": 1,
+            "severeHigh": 1,
+            "coverage": 0.9792,
+            "acceptable": 0.9574,
+            "pass": true
+          },
+          "boundary": {
+            "total": 32,
+            "estimated": 31,
+            "exact": 13,
+            "adjacent": 17,
+            "withinOne": 30,
+            "severeLow": 0,
+            "severeHigh": 1,
+            "coverage": 0.9688,
+            "acceptable": 0.9677,
+            "pass": true
+          },
+          "screen": {
+            "protected": 33,
+            "referenceBeginners": 23,
+            "b1RatedA2": 9,
+            "a2RatedB1": 0,
+            "severe": 1,
+            "review": {
+              "signals": 0,
+              "severe": 0,
+              "referenceBeginners": 0,
+              "b1RatedA2": 0
+            },
+            "missedSevere": 1,
+            "adjacent": {
+              "signals": 2,
+              "severe": 1,
+              "referenceBeginners": 0,
+              "b1RatedA2": 1
+            },
+            "corroborated": {
+              "signals": 0,
+              "severe": 0,
+              "referenceBeginners": 0,
+              "b1RatedA2": 0
+            },
+            "largeGaps": [
+              {
+                "lemma": "bumper",
+                "expected": "B2",
+                "first": "A2",
+                "second": "B1",
+                "flag": "adjacent"
+              }
+            ],
+            "borderline": ["schitterend"],
+            "pass": false
+          }
+        },
+        {
+          "all": {
+            "total": 48,
+            "estimated": 48,
+            "exact": 30,
+            "adjacent": 18,
+            "withinOne": 48,
+            "severeLow": 0,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 1,
+            "pass": true
+          },
+          "boundary": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 19,
+            "adjacent": 13,
+            "withinOne": 32,
+            "severeLow": 0,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 1,
+            "pass": true
+          },
+          "screen": {
+            "protected": 32,
+            "referenceBeginners": 23,
+            "b1RatedA2": 9,
+            "a2RatedB1": 1,
+            "severe": 0,
+            "review": {
+              "signals": 0,
+              "severe": 0,
+              "referenceBeginners": 0,
+              "b1RatedA2": 0
+            },
+            "missedSevere": 0,
+            "adjacent": {
+              "signals": 2,
+              "severe": 0,
+              "referenceBeginners": 1,
+              "b1RatedA2": 1
+            },
+            "corroborated": {
+              "signals": 0,
+              "severe": 0,
+              "referenceBeginners": 0,
+              "b1RatedA2": 0
+            },
+            "largeGaps": [],
+            "borderline": ["vooruitgaan"],
+            "pass": false
+          }
+        }
+      ]
+    }
+  },
+  "history": {
+    "context": {
+      "all": {
+        "total": 384,
+        "estimated": 384,
+        "exact": 174,
+        "adjacent": 188,
+        "withinOne": 362,
+        "severeLow": 22,
+        "severeHigh": 0,
+        "coverage": 1,
+        "acceptable": 0.9427,
+        "pass": false
+      },
+      "boundary": {
+        "total": 208,
+        "estimated": 208,
+        "exact": 97,
+        "adjacent": 109,
+        "withinOne": 206,
+        "severeLow": 2,
+        "severeHigh": 0,
+        "coverage": 1,
+        "acceptable": 0.9904,
+        "pass": true
+      },
+      "controls": 96,
+      "refused": 96,
+      "byLevel": {
+        "A1": {
+          "total": 64,
+          "estimated": 64,
+          "exact": 44,
+          "adjacent": 20,
+          "withinOne": 64,
+          "severeLow": 0,
+          "severeHigh": 0,
+          "coverage": 1,
+          "acceptable": 1,
+          "pass": true
+        },
+        "A2": {
+          "total": 80,
+          "estimated": 80,
+          "exact": 65,
+          "adjacent": 15,
+          "withinOne": 80,
+          "severeLow": 0,
+          "severeHigh": 0,
+          "coverage": 1,
+          "acceptable": 1,
+          "pass": true
+        },
+        "B1": {
+          "total": 128,
+          "estimated": 128,
+          "exact": 32,
+          "adjacent": 94,
+          "withinOne": 126,
+          "severeLow": 2,
+          "severeHigh": 0,
+          "coverage": 1,
+          "acceptable": 0.9844,
+          "pass": true
+        },
+        "B2": {
+          "total": 112,
+          "estimated": 112,
+          "exact": 33,
+          "adjacent": 59,
+          "withinOne": 92,
+          "severeLow": 20,
+          "severeHigh": 0,
+          "coverage": 1,
+          "acceptable": 0.8214,
+          "pass": false
+        }
+      },
+      "byRun": {
+        "hybrid": {
+          "all": {
+            "total": 96,
+            "estimated": 96,
+            "exact": 40,
+            "adjacent": 50,
+            "withinOne": 90,
+            "severeLow": 6,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.9375,
+            "pass": false
+          },
+          "boundary": {
+            "total": 48,
+            "estimated": 48,
+            "exact": 22,
+            "adjacent": 25,
+            "withinOne": 47,
+            "severeLow": 1,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.9792,
+            "pass": true
+          }
+        },
+        "semantic/sense-base": {
+          "all": {
+            "total": 96,
+            "estimated": 96,
+            "exact": 47,
+            "adjacent": 48,
+            "withinOne": 95,
+            "severeLow": 1,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.9896,
+            "pass": true
+          },
+          "boundary": {
+            "total": 64,
+            "estimated": 64,
+            "exact": 30,
+            "adjacent": 34,
+            "withinOne": 64,
+            "severeLow": 0,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 1,
+            "pass": true
+          }
+        },
+        "single-sense/single-base": {
+          "all": {
+            "total": 96,
+            "estimated": 96,
+            "exact": 42,
+            "adjacent": 47,
+            "withinOne": 89,
+            "severeLow": 7,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.9271,
+            "pass": false
+          },
+          "boundary": {
+            "total": 48,
+            "estimated": 48,
+            "exact": 20,
+            "adjacent": 28,
+            "withinOne": 48,
+            "severeLow": 0,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 1,
+            "pass": true
+          }
+        },
+        "late-evidence": {
+          "all": {
+            "total": 96,
+            "estimated": 96,
+            "exact": 45,
+            "adjacent": 43,
+            "withinOne": 88,
+            "severeLow": 8,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.9167,
+            "pass": false
+          },
+          "boundary": {
+            "total": 48,
+            "estimated": 48,
+            "exact": 25,
+            "adjacent": 22,
+            "withinOne": 47,
+            "severeLow": 1,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.9792,
+            "pass": true
+          }
+        }
+      }
+    },
+    "compact": {
+      "all": {
+        "total": 384,
+        "estimated": 384,
+        "exact": 192,
+        "adjacent": 170,
+        "withinOne": 362,
+        "severeLow": 21,
+        "severeHigh": 1,
+        "coverage": 1,
+        "acceptable": 0.9427,
+        "pass": false
+      },
+      "boundary": {
+        "total": 208,
+        "estimated": 208,
+        "exact": 103,
+        "adjacent": 100,
+        "withinOne": 203,
+        "severeLow": 4,
+        "severeHigh": 1,
+        "coverage": 1,
+        "acceptable": 0.976,
+        "pass": true
+      },
+      "controls": 96,
+      "refused": 96,
+      "byLevel": {
+        "A1": {
+          "total": 64,
+          "estimated": 64,
+          "exact": 44,
+          "adjacent": 20,
+          "withinOne": 64,
+          "severeLow": 0,
+          "severeHigh": 0,
+          "coverage": 1,
+          "acceptable": 1,
+          "pass": true
+        },
+        "A2": {
+          "total": 80,
+          "estimated": 80,
+          "exact": 68,
+          "adjacent": 12,
+          "withinOne": 80,
+          "severeLow": 0,
+          "severeHigh": 0,
+          "coverage": 1,
+          "acceptable": 1,
+          "pass": true
+        },
+        "B1": {
+          "total": 128,
+          "estimated": 128,
+          "exact": 35,
+          "adjacent": 88,
+          "withinOne": 123,
+          "severeLow": 4,
+          "severeHigh": 1,
+          "coverage": 1,
+          "acceptable": 0.9609,
+          "pass": true
+        },
+        "B2": {
+          "total": 112,
+          "estimated": 112,
+          "exact": 45,
+          "adjacent": 50,
+          "withinOne": 95,
+          "severeLow": 17,
+          "severeHigh": 0,
+          "coverage": 1,
+          "acceptable": 0.8482,
+          "pass": false
+        }
+      },
+      "byRun": {
+        "hybrid": {
+          "all": {
+            "total": 96,
+            "estimated": 96,
+            "exact": 45,
+            "adjacent": 44,
+            "withinOne": 89,
+            "severeLow": 7,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.9271,
+            "pass": false
+          },
+          "boundary": {
+            "total": 48,
+            "estimated": 48,
+            "exact": 21,
+            "adjacent": 24,
+            "withinOne": 45,
+            "severeLow": 3,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.9375,
+            "pass": false
+          }
+        },
+        "semantic/sense-base": {
+          "all": {
+            "total": 96,
+            "estimated": 96,
+            "exact": 49,
+            "adjacent": 45,
+            "withinOne": 94,
+            "severeLow": 1,
+            "severeHigh": 1,
+            "coverage": 1,
+            "acceptable": 0.9792,
+            "pass": true
+          },
+          "boundary": {
+            "total": 64,
+            "estimated": 64,
+            "exact": 34,
+            "adjacent": 29,
+            "withinOne": 63,
+            "severeLow": 0,
+            "severeHigh": 1,
+            "coverage": 1,
+            "acceptable": 0.9844,
+            "pass": true
+          }
+        },
+        "single-sense/single-base": {
+          "all": {
+            "total": 96,
+            "estimated": 96,
+            "exact": 48,
+            "adjacent": 43,
+            "withinOne": 91,
+            "severeLow": 5,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.9479,
+            "pass": false
+          },
+          "boundary": {
+            "total": 48,
+            "estimated": 48,
+            "exact": 24,
+            "adjacent": 24,
+            "withinOne": 48,
+            "severeLow": 0,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 1,
+            "pass": true
+          }
+        },
+        "late-evidence": {
+          "all": {
+            "total": 96,
+            "estimated": 96,
+            "exact": 50,
+            "adjacent": 38,
+            "withinOne": 88,
+            "severeLow": 8,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.9167,
+            "pass": false
+          },
+          "boundary": {
+            "total": 48,
+            "estimated": 48,
+            "exact": 24,
+            "adjacent": 23,
+            "withinOne": 47,
+            "severeLow": 1,
+            "severeHigh": 0,
+            "coverage": 1,
+            "acceptable": 0.9792,
+            "pass": true
+          }
+        }
+      }
+    }
+  }
+}
