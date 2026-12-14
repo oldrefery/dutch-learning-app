@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
-import { preview } from '../cefr-coverage/private-preview.mjs'
+import { preview, reusePreview } from '../cefr-coverage/private-preview.mjs'
 import { createCluster } from './cluster.mjs'
 import { owner, other, seedUsers, seedWord } from './fixtures.mjs'
 
@@ -45,6 +45,11 @@ test('CEFR inventory is aggregate, read-only and requires a unique linguistic ma
     db.sql(`BEGIN READ ONLY;
     SELECT deferred_same_content, deferred_same_prompt FROM (${preview}) report;
     ROLLBACK;`)
+  const reuse = () =>
+    db.sql(`BEGIN READ ONLY;
+    SELECT unique_prompt, exact, notes_only, related_words_or_notes, other_differences,
+      exact_with_level FROM (${reusePreview}) r;
+    ROLLBACK;`)
   const change = async expr =>
     db.sql(`UPDATE public.words SET ${expr} WHERE word_id='${second}'`)
   await change("image_url='https://example.invalid/personal.jpg'")
@@ -78,6 +83,7 @@ test('CEFR inventory is aggregate, read-only and requires a unique linguistic ma
   assert.equal((await inventory()).cards, 1)
   await publish(db, card)
   assert.deepEqual((await inventory()).legacy, { ambiguous_exact: 1 })
+  assert.equal(await reuse(), '0|0|0|0|0|0')
   await db.sql(`INSERT INTO public.word_content_state(word_id,user_id,content_version,overrides,fallback_content)
    SELECT word_id,user_id,1,'{}',private.legacy_word_content(w) FROM public.words w WHERE word_id='${card}'`)
   assert.deepEqual((await inventory()).legacy, { private_state: 1 })
@@ -104,8 +110,14 @@ test('CEFR inventory is aggregate, read-only and requires a unique linguistic ma
   assert.equal(await projection(), '0|0')
   await publish(db, fresh)
   assert.equal(await projection(), '1|1')
+  assert.equal(await reuse(), '1|1|0|0|0|0')
+  await edit("analysis_notes='private'")
+  assert.equal(await reuse(), '1|0|1|0|0|0')
   await edit("synonyms=ARRAY['bankstel']")
   assert.equal(await projection(), '0|1')
+  assert.equal(await reuse(), '1|0|0|1|0|0')
+  await edit("plural='banken'")
+  assert.equal(await reuse(), '1|0|0|0|1|0')
   await edit(`translations='{"en":["seat","sofa"]}'`)
   assert.equal(await projection(), '0|0')
 })

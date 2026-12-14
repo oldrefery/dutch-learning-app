@@ -27,7 +27,7 @@ const resolved = section(
 )
 const fields = section(migration, 'fields AS (', '  SELECT encode(').replace(
   'SELECT content,',
-  'SELECT same_prompt, screened_exact, content,'
+  'SELECT word_id, same_prompt, screened_exact, content,'
 )
 const projected = section(
   migration,
@@ -35,20 +35,22 @@ const projected = section(
   ' END FROM fields;'
 )
 
-export const preview = `WITH ${resolved}
+const common = `WITH ${resolved}
 source AS MATERIALIZED (
-  SELECT linguistic AS content, same_prompt, screened_exact
+  SELECT word_id, linguistic AS content, same_prompt, screened_exact
   FROM legacy JOIN matches USING (word_id)
   WHERE dictionary_content_mode='legacy' AND dictionary_revision_id IS NULL
 ), ${fields}, decisions AS MATERIALIZED (
-  SELECT unresolved, disjoint, en, ru, same_prompt, screened_exact,
+  SELECT word_id, unresolved, disjoint, en, ru, same_prompt, screened_exact,
     jsonb_array_length(CASE WHEN jsonb_typeof(content#>'{translations,en}')='array'
       THEN content#>'{translations,en}' ELSE '[]' END) AS en_count,
     jsonb_array_length(CASE WHEN jsonb_typeof(content#>'{translations,ru}')='array'
       THEN content#>'{translations,ru}' ELSE '[]' END) AS ru_count,
     ${projected} END AS meaning
   FROM fields
-)
+)`
+
+export const preview = `${common}
 SELECT (SELECT count(*) FROM active) AS active_cards,
   (SELECT count(*) FROM resolved) AS unlinked,
   count(*) AS eligible_layout,
@@ -65,3 +67,72 @@ SELECT (SELECT count(*) FROM active) AS active_cards,
   round(avg(octet_length(meaning::text))) AS mean_prepared_bytes
 FROM decisions`
 assert.ok(!preview.includes(';'))
+
+// Count all published matches before screening by source or CEFR status.
+// Neither a missing grade nor an unapproved source resolves a homonym.
+const samePrompt =
+  section(inventory, 'ROW(p.linguistic', ')) AS same_prompt') + ')'
+const otherFields = [
+  'is_irregular',
+  'is_reflexive',
+  'is_expression',
+  'is_separable',
+  'prefix_part',
+  'root_verb',
+  'plural',
+  'register',
+  'synonyms',
+  'antonyms',
+  'conjugation',
+  'preposition',
+  'analysis_notes',
+  'usage_notes',
+]
+const differences = otherFields
+  .map(
+    field => `'${field}',count(*) FILTER (WHERE '${field}' = ANY(u.changed))`
+  )
+  .join(',\n    ')
+export const reusePreview = `${common}, pairs AS (
+  SELECT l.word_id, p.screened, p.cefr_level, p.cefr_status,
+    ARRAY(SELECT field FROM unnest(ARRAY['${otherFields.join("','")}']) field
+      WHERE l.linguistic->field IS DISTINCT FROM p.linguistic->field) AS changed,
+    l.linguistic=p.linguistic AS identical,
+    l.linguistic->'register'='null'::jsonb AND p.linguistic->>'register'='neutral'
+      AS default_register,
+    p.linguistic->'register'='null'::jsonb AND l.linguistic->>'register'='neutral'
+      AS reverse_default,
+    l.has_state,
+    l.linguistic - ARRAY['usage_notes','analysis_notes'] =
+      p.linguistic - ARRAY['usage_notes','analysis_notes'] AS same_except_notes,
+    l.linguistic - ARRAY['usage_notes','analysis_notes','synonyms','antonyms'] =
+      p.linguistic - ARRAY['usage_notes','analysis_notes','synonyms','antonyms'] AS same_grammar,
+    count(*) OVER (PARTITION BY l.word_id) AS candidates
+  FROM legacy l JOIN published p ON p.spelling=l.spelling
+    AND p.part_of_speech IS NOT DISTINCT FROM l.part_of_speech
+    AND p.article IS NOT DISTINCT FROM l.article
+    AND ${samePrompt}
+), unique_matches AS (
+  SELECT * FROM pairs WHERE screened AND candidates=1
+)
+SELECT CASE WHEN d.meaning IS NULL THEN 'deferred' ELSE 'prepared' END AS subgroup,
+  count(*) AS cards,
+  count(*) FILTER (WHERE d.same_prompt=1) AS screened_prompt,
+  count(u.word_id) AS unique_prompt,
+  count(*) FILTER (WHERE u.identical) AS exact,
+  count(*) FILTER (WHERE u.identical AND u.cefr_level IS NOT NULL
+    AND u.cefr_status IN ('estimated','reviewed')) AS exact_with_level,
+  count(*) FILTER (WHERE NOT u.identical AND u.same_except_notes) AS notes_only,
+  count(*) FILTER (WHERE NOT u.same_except_notes AND u.same_grammar) AS related_words_or_notes,
+  count(*) FILTER (WHERE NOT u.same_grammar) AS other_differences,
+  count(*) FILTER (WHERE u.identical AND d.disjoint) AS exact_disjoint,
+  count(*) FILTER (WHERE u.default_register) AS missing_private_register,
+  count(*) FILTER (WHERE u.reverse_default) AS missing_shared_register,
+  count(*) FILTER (WHERE u.default_register AND u.changed=ARRAY['register']) AS default_only,
+  count(*) FILTER (WHERE u.default_register AND u.changed=ARRAY['register']
+    AND NOT u.has_state AND NOT d.disjoint) AS default_only_plain,
+  count(*) FILTER (WHERE u.reverse_default AND u.changed=ARRAY['register']) AS reverse_default_only,
+  jsonb_build_object(${differences}) AS changed_fields
+FROM decisions d LEFT JOIN unique_matches u USING (word_id)
+GROUP BY 1 ORDER BY 1`
+assert.ok(!reusePreview.includes(';'))

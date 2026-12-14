@@ -61,7 +61,7 @@ export async function methodFixture(
 
 export async function entryFixture(
   db,
-  { state = 'published', badHash = false } = {}
+  { state = 'published', badHash = false, translations, examples } = {}
 ) {
   const entry = randomUUID()
   const content = JSON.parse(
@@ -70,7 +70,8 @@ export async function entryFixture(
         dutch_lemma: `synthetic-${entry}`,
         part_of_speech: 'noun',
         article: 'de',
-        translations: { en: ['synthetic meaning'] },
+        translations: translations ?? { en: ['synthetic meaning'] },
+        examples: examples ?? [],
       })})`
     )
   )

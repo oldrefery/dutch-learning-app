@@ -25,8 +25,8 @@ CREATE INDEX word_cefr_pending ON private.word_cefr_jobs (queued_at,job_id) WHER
 
 -- Only owner-bound, unlinked legacy words qualify. Hash all non-media fields locally.
 -- Never persist another copy of text. Project only typed linguistic scalars.
-CREATE FUNCTION private.word_cefr_input_v1(p_user uuid, p_word uuid)
-RETURNS TABLE(input_sha256 text, meaning jsonb)
+CREATE FUNCTION private.word_cefr_basis_v1(p_user uuid, p_word uuid)
+RETURNS TABLE(input_sha256 text, linguistic jsonb, disjoint_examples boolean, meaning jsonb)
 LANGUAGE sql STABLE SET search_path = '' AS $$
   WITH source AS MATERIALIZED (
     SELECT private.resolve_word_effective_content(w,s,NULL::public.dictionary_revisions)
@@ -110,6 +110,7 @@ LANGUAGE sql STABLE SET search_path = '' AS $$
   SELECT encode(extensions.digest(convert_to(private.dictionary_canonical_json(
     jsonb_build_object('version',1,'user',p_user,'word',p_word,'content',content)
   ),'UTF8'),'sha256'),'hex'),
+  content, disjoint,
   CASE WHEN NOT unresolved AND NOT disjoint
     AND coalesce(jsonb_typeof(content#>'{translations,en}'),'array')='array'
     AND coalesce(jsonb_typeof(content#>'{translations,ru}'),'array')='array'
@@ -128,6 +129,13 @@ LANGUAGE sql STABLE SET search_path = '' AS $$
   END FROM fields;
 $$;
 
+-- Only the narrow projection can be considered for future provider input.
+CREATE FUNCTION private.word_cefr_input_v1(p_user uuid, p_word uuid)
+RETURNS TABLE(input_sha256 text, meaning jsonb)
+LANGUAGE sql STABLE SET search_path = '' AS $$
+  SELECT b.input_sha256,b.meaning FROM private.word_cefr_basis_v1(p_user,p_word) b;
+$$;
+
 -- Writers lock the parent first. This also serializes insertion of a missing
 -- word_content_state row via its FK. Re-read the effective meaning after waiting.
 CREATE FUNCTION private.lock_word_cefr_input_v1(p_user uuid,p_word uuid)
@@ -141,7 +149,77 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION private.prepare_word_cefr_v1(p_user uuid,p_word uuid,p_method text)
+-- Read-only fallback for the current snapshot, never a link or a copied grade.
+-- The caller must pin the reviewed batch configuration digest. A null digest
+-- permits only an exact, locked editorial assessment. No client RPC or grants.
+CREATE FUNCTION private.word_cefr_reuse_v1(p_user uuid,p_word uuid,p_batch_sha256 text)
+RETURNS TABLE(level text,status text,confidence numeric,match_kind text,assessment_id uuid)
+LANGUAGE sql STABLE SET search_path = '' AS $$
+  WITH personal AS MATERIALIZED (
+    SELECT b.linguistic FROM private.word_cefr_basis_v1(p_user,p_word) b
+    WHERE NOT b.disjoint_examples AND NOT EXISTS (
+      SELECT FROM private.word_cefr_jobs j
+      WHERE j.user_id=p_user AND j.word_id=p_word AND j.input_sha256=b.input_sha256
+        AND (j.state IN ('reviewed','estimated','pending')
+          OR (j.state='needs_review' AND b.meaning IS NOT NULL))
+    )
+  ), candidates AS MATERIALIZED (
+    -- Check uniqueness before filtering by provenance or available grade.
+    SELECT r.entry_id,r.revision_id,r.cefr_input_sha256,r.content,
+      r.content - ARRAY['image_url','tts_url'] AS shared, p.linguistic,
+      count(*) OVER () AS matches
+    FROM personal p
+    JOIN public.dictionary_entries e ON e.language_code='nl' AND e.state='published'
+      AND lower(btrim(e.lemma))=lower(btrim(p.linguistic->>'dutch_lemma'))
+      AND e.part_of_speech IS NOT DISTINCT FROM p.linguistic->>'part_of_speech'
+      AND e.article IS NOT DISTINCT FROM p.linguistic->>'article'
+    JOIN public.dictionary_entry_heads h ON h.entry_id=e.entry_id
+    JOIN public.dictionary_revisions r ON r.entry_id=h.entry_id AND r.revision_id=h.revision_id
+    WHERE r.review_status='published' AND NOT EXISTS (
+      SELECT FROM unnest(ARRAY['dutch_lemma','dutch_original','part_of_speech','article',
+        'expression_type','translations','examples']) k
+      WHERE r.content->k IS DISTINCT FROM p.linguistic->k
+    )
+  )
+  SELECT a.cefr_level,a.status,a.confidence::numeric,
+    CASE WHEN c.shared=c.linguistic THEN 'exact' ELSE 'default_register' END,
+    a.assessment_id
+  FROM candidates c
+  JOIN public.dictionary_cefr_heads ch ON ch.entry_id=c.entry_id
+    AND ch.input_sha256=c.cefr_input_sha256
+  JOIN public.dictionary_cefr_assessments a ON a.assessment_id=ch.assessment_id
+    AND a.entry_id=ch.entry_id AND a.input_sha256=ch.input_sha256
+  JOIN private.dictionary_sources s ON s.source_id=a.source_id AND s.review_state='approved'
+  WHERE c.matches=1 AND octet_length(c.content::text)<=8192
+    AND private.dictionary_cefr_revision_eligible_v1(c.revision_id)
+    AND (
+      (c.shared=c.linguistic AND a.status='reviewed' AND a.locked
+        AND a.method='editorial' AND s.source_kind='editorial')
+      OR (
+        a.status='estimated' AND a.confidence BETWEEN 0.75 AND 1
+        AND a.method='gemini-batch' AND a.method_version='gemini-3.6-flash/cefr-estimate-v1'
+        AND s.approved_content_sha256=p_batch_sha256
+        AND private.dictionary_cefr_batch_source_eligible(a.source_id)
+        AND EXISTS (SELECT FROM private.dictionary_cefr_batch_settings cfg
+          WHERE cfg.enabled AND cfg.source_id=a.source_id AND cfg.pilot_entry_ids IS NULL)
+        AND EXISTS (
+          SELECT FROM private.dictionary_cefr_batch_items i
+          JOIN private.dictionary_cefr_batches b USING(batch_id)
+          WHERE i.entry_id=c.entry_id AND i.input_sha256=c.cefr_input_sha256
+            AND i.outcome='estimated' AND b.source_id=a.source_id AND b.finished_at IS NOT NULL
+        )
+        AND (c.shared=c.linguistic OR (
+          c.linguistic->'register'='null'::jsonb AND c.shared->>'register'='neutral'
+          AND c.shared - 'register'=c.linguistic - 'register'
+          AND NOT EXISTS (SELECT FROM public.word_content_state st
+            WHERE st.user_id=p_user AND st.word_id=p_word)
+        ))
+      )
+    );
+$$;
+
+CREATE FUNCTION private.prepare_word_cefr_v1(p_user uuid,p_word uuid,p_method text,
+  p_batch_sha256 text DEFAULT NULL)
 RETURNS uuid LANGUAGE plpgsql SET search_path = '' AS $$
 DECLARE current_input record; result uuid;
 BEGIN
@@ -150,6 +228,9 @@ BEGIN
     WHERE user_id=p_user AND word_id=p_word AND state='pending'
       AND input_sha256 IS DISTINCT FROM current_input.input_sha256;
   IF current_input.input_sha256 IS NULL THEN RETURN NULL; END IF;
+  IF EXISTS (SELECT FROM private.word_cefr_reuse_v1(p_user,p_word,p_batch_sha256)) THEN
+    RETURN NULL;
+  END IF;
   INSERT INTO private.word_cefr_jobs(user_id,word_id,input_sha256,method_sha256,state,finished_at)
     VALUES(p_user,p_word,current_input.input_sha256,p_method,
       CASE WHEN current_input.meaning IS NULL THEN 'needs_review' ELSE 'pending' END,
@@ -188,17 +269,21 @@ END;
 $$;
 
 -- Only current assessments may be used for future delivery. No access for clients.
-CREATE FUNCTION private.current_word_cefr_v1(p_user uuid,p_word uuid)
-RETURNS TABLE(level text,status text,confidence numeric)
+CREATE FUNCTION private.current_word_cefr_v1(p_user uuid,p_word uuid,p_batch_sha256 text DEFAULT NULL)
+RETURNS TABLE(level text,status text,confidence numeric,match_kind text,result_id uuid)
 LANGUAGE sql STABLE SET search_path = '' AS $$
-  SELECT j.level,j.state,j.confidence
+  SELECT j.level,j.state,j.confidence,'personal',j.job_id
   FROM private.word_cefr_input_v1(p_user,p_word) i
   JOIN private.word_cefr_jobs j USING (input_sha256)
-  WHERE j.user_id=p_user AND j.word_id=p_word AND j.state IN ('estimated','reviewed');
+  WHERE j.user_id=p_user AND j.word_id=p_word AND j.state IN ('estimated','reviewed')
+  UNION ALL
+  SELECT r.level,r.status,r.confidence,r.match_kind,r.assessment_id
+  FROM private.word_cefr_reuse_v1(p_user,p_word,p_batch_sha256) r;
 $$;
-REVOKE ALL ON FUNCTION private.word_cefr_input_v1(uuid,uuid),
-  private.lock_word_cefr_input_v1(uuid,uuid),private.prepare_word_cefr_v1(uuid,uuid,text),
-  private.finish_word_cefr_v1(uuid,uuid,text,text,numeric),private.current_word_cefr_v1(uuid,uuid)
+REVOKE ALL ON FUNCTION private.word_cefr_basis_v1(uuid,uuid),
+  private.word_cefr_reuse_v1(uuid,uuid,text),private.word_cefr_input_v1(uuid,uuid),
+  private.lock_word_cefr_input_v1(uuid,uuid),private.prepare_word_cefr_v1(uuid,uuid,text,text),
+  private.finish_word_cefr_v1(uuid,uuid,text,text,numeric),private.current_word_cefr_v1(uuid,uuid,text)
   FROM PUBLIC,anon,authenticated,service_role;
 
 COMMIT;
