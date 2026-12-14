@@ -1,0 +1,51 @@
+{
+  "qualified": false,
+  "basePassed": false,
+  "anchoredPassed": false,
+  "gained": 5,
+  "lost": 1,
+  "changed": [
+    {
+      "id": "2cfb9ae053fe9b1b",
+      "lemma": "bagatelliseren",
+      "expected": "C1",
+      "base": "B2",
+      "anchored": "C1"
+    },
+    {
+      "id": "8540a3aa979cbb8a",
+      "lemma": "desondanks",
+      "expected": "B2",
+      "base": "B1",
+      "anchored": "B2"
+    },
+    {
+      "id": "cafb52ceee423d9b",
+      "lemma": "handdoek",
+      "expected": "A2",
+      "base": "A1",
+      "anchored": "A2"
+    },
+    {
+      "id": "1ea76d9dd8ae87b0",
+      "lemma": "de handen uit de mouwen steken",
+      "expected": "B2",
+      "base": "B1",
+      "anchored": "B2"
+    },
+    {
+      "id": "5f9aac90f39e817b",
+      "lemma": "druk",
+      "expected": "A2",
+      "base": "A1",
+      "anchored": "A2"
+    },
+    {
+      "id": "f56bad736781fa0d",
+      "lemma": "muis",
+      "expected": null,
+      "base": null,
+      "anchored": "A2"
+    }
+  ]
+}

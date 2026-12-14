@@ -4,13 +4,41 @@ import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync, writeFileSync, statSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { runBatch } from '../../supabase/functions/dictionary-cefr-batch/worker.ts'
+import {
+  instruction as automaticInstruction,
+  frozenHash,
+  frozenSeries,
+} from './automatic/series.mjs'
 import { instruction, hasEvidence } from './candidate.mjs'
 import { candidateHash, sampleHash, original, workerHash } from './baseline.mjs'
+import { paired } from './automatic/fresh.mjs'
 import { sample } from './sample.mjs'
 
 const [directory, action, profile = 'baseline'] = process.argv.slice(2)
-assert.ok(['candidate', 'baseline'].includes(profile))
+assert.ok(
+  [
+    'candidate',
+    'baseline',
+    'automatic',
+    'base',
+    'anchored',
+    'confirm-base',
+    'confirm-anchored',
+  ].includes(profile)
+)
 const candidate = profile === 'candidate'
+const arm = profile.replace(/^confirm-/, '')
+const pair = ['base', 'anchored'].includes(arm)
+  ? paired(arm, profile !== arm)
+  : null
+const automatic = profile === 'automatic' || pair !== null
+const groups =
+  pair?.groups ??
+  (automatic
+    ? frozenSeries()
+    : [0, 1].map(index => sample.filter((_, i) => i % 2 === index)))
+const eligible = item =>
+  automatic ? !item.local : !candidate || hasEvidence(item.meaning)
 const preview = action === 'preview'
 assert.ok(directory && statSync(directory).isDirectory())
 assert.ok(['submit', 'poll', 'preview'].includes(action))
@@ -21,7 +49,16 @@ const digest = path =>
     .digest('hex')
 assert.equal(digest('./sample.mjs'), sampleHash)
 if (candidate) assert.equal(digest('./candidate.mjs'), candidateHash)
-const variant = candidate ? { candidateHash } : {}
+const variant = automatic
+  ? { automaticHash: pair?.hash ?? frozenHash }
+  : candidate
+    ? { candidateHash }
+    : {}
+function checkVariant(run) {
+  assert.equal(run.candidateHash, variant.candidateHash)
+  assert.equal(run.automaticHash, variant.automaticHash)
+  assert.equal(run.sampleHash, sampleHash)
+}
 assert.equal(
   digest('../../supabase/functions/dictionary-cefr-batch/worker.ts'),
   workerHash
@@ -43,14 +80,21 @@ function preparePayload(options, items) {
       items[i].meaning
     )
     assert.equal(row.request.generationConfig.maxOutputTokens, 256)
-    if (candidate)
-      row.request.systemInstruction = { parts: [{ text: instruction }] }
+    if (candidate || automatic)
+      row.request.systemInstruction = {
+        parts: [
+          {
+            text: automatic
+              ? (pair?.prompt ?? automaticInstruction)
+              : instruction,
+          },
+        ],
+      }
   }
   options.body = JSON.stringify(payload)
 }
-for (const index of [0, 1]) {
-  const group = sample.filter((_, i) => i % 2 === index)
-  const items = candidate ? group.filter(x => hasEvidence(x.meaning)) : group
+for (const [index, group] of groups.entries()) {
+  const items = group.filter(eligible)
   assert.equal(items.length, candidate ? 22 : 24)
   const requests = items.map(({ id, meaning }) => ({ entry_id: id, meaning }))
   const prefix = join(directory, 'part-' + index)
@@ -58,18 +102,23 @@ for (const index of [0, 1]) {
     receipt = prefix + '.receipt',
     result = prefix + '.json'
   if (!preview && existsSync(result)) {
-    assert.equal(read(result).candidateHash, variant.candidateHash)
+    checkVariant(read(result))
     continue
   }
   const fresh = { batch_id: randomUUID(), workerHash, sampleHash, ...variant }
+  if (action === 'submit' && existsSync(receipt)) {
+    checkVariant(read(lock))
+    assert.equal(read(receipt).batch_id, read(lock).batch_id)
+    console.log('part', index, 'already submitted')
+    continue
+  }
   if (action === 'submit') write(lock, fresh)
   const run = preview ? fresh : read(lock)
-  assert.equal(run.candidateHash, variant.candidateHash)
+  checkVariant(run)
   assert.ok(
     run.workerHash === workerHash ||
       (action === 'poll' && run.workerHash === original)
   )
-  assert.equal(run.sampleHash, sampleHash)
   const batch_id = run.batch_id
   if (action === 'poll') assert.equal(read(receipt).batch_id, batch_id)
   const task =
@@ -128,15 +177,16 @@ for (const index of [0, 1]) {
       },
       finish: async (id, values) => {
         assert.equal(id, batch_id)
-        const observations = group.map(({ id, meaning }) =>
-          candidate && !hasEvidence(meaning)
+        const observations = group.map(item => {
+          const { id } = item
+          return !eligible(item)
             ? { id, outcome: 'unknown', local: true, usage: null }
             : {
                 id,
                 ...values[id],
                 usage: metering.get(id) ?? null,
               }
-        )
+        })
         write(result, {
           ...variant,
           submittedWorkerHash: run.workerHash,
