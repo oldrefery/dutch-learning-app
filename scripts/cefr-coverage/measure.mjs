@@ -43,6 +43,7 @@ import {
   profiles as confirmationProfiles,
   confirmationRun,
 } from './confirm-context/panel.mjs'
+import { singleProfiles, singleRun } from './single-sense/panel.mjs'
 import { profiles as dualProfiles, dualRun } from './dual-sense/panel.mjs'
 import { sample } from './sample.mjs'
 
@@ -70,6 +71,7 @@ assert.ok(
     ...contextProfiles,
     ...confirmationProfiles,
     ...dualProfiles,
+    ...singleProfiles,
     evidenceProfile,
     exampleProfile,
   ].includes(profile)
@@ -83,10 +85,12 @@ const defaultPrompt = [
   'nuance-base',
   'context-base',
   'verify-base',
+  'single-base',
 ].includes(profile)
 const current =
   bandProfiles.includes(profile) ||
   defaultPrompt ||
+  singleProfiles.includes(profile) ||
   dualProfiles.includes(profile) ||
   confirmationProfiles.includes(profile) ||
   profile === evidenceProfile ||
@@ -98,9 +102,14 @@ const current =
 const workerHash = current ? bandWorker : historicalWorker
 const candidate = profile === 'candidate'
 const arm = profile.replace(/^confirm-/, '')
+const comparisonRuns = [
+  [singleProfiles, singleRun],
+  [dualProfiles, dualRun],
+  [confirmationProfiles, confirmationRun],
+]
 function experiment() {
-  if (dualProfiles.includes(profile)) return dualRun(profile)
-  if (confirmationProfiles.includes(profile)) return confirmationRun(profile)
+  const match = comparisonRuns.find(([options]) => options.includes(profile))
+  if (match) return match[1](profile)
   if (profile === evidenceProfile) return evidenceRun()
   if (contextProfiles.includes(profile)) return contextRun(profile)
   if (profile === exampleProfile) return exampleRun()

@@ -1,0 +1,8 @@
+{
+  "method": "nl-single-sense-20261214-v1",
+  "target": "Kardamone headwords, 16 A1, 16 A2, 32 B1 and 32 B2. Same stratification as hybrid v1. CEFR.nl labels are hidden and not used for grading. No filtering by NT2Lex coverage. Two disjoint halves, two formats. One authored reading per headword. Twelve controls per format with each language separately corrupted.",
+  "primary": "Compare frozen hybrid v1 and single-sense on the same initial Gemini responses. Recheck all inputs blind for diagnostics. Only use the recheck on supported single-translation B1 inputs. Preserve earlier late-usage candidates when the review yields a valid B1 or B2 rating. Additional B2 votes require >=0.90 confidence and either B2 dominance over A2+B1 with no A1 and at least two B2 observations, or a separately reported semantic-only choice for sparse or missing evidence. Never infer B2 from missing data. No change on ambiguous corpus matches.",
+  "safety": "Never change initial A1/A2, refusals or failures. No correction on a reference beginner. No estimates on translation conflicts. No failures or unmetered replies. Report errors locked at beginner levels. All outputs are diagnostic only.",
+  "checks": "Apply the original hybrid checks per half and format including >=90% coverage, >=65% exact and >=95% adjacent among accepted B1-B2, >=50% exact separately on B1 and B2. In each format require strictly more correct B2 and no loss in the B1 total compared with both vanilla and protected hybrid. Report raw second pass and ablation without semantic-only changes.",
+  "qualified": false
+}
