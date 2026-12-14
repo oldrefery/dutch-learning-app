@@ -34,7 +34,7 @@ function index(rows) {
   }
   return map
 }
-export function select(data) {
+export function candidates(data) {
   const prior = [
     ...createPanels().flat(),
     ...frozenSeries().flat(),
@@ -66,7 +66,6 @@ export function select(data) {
       }))
     )
   )
-  const byRank = (a, b) => rank(a.lemma).localeCompare(rank(b.lemma), 'en')
   const pool = []
   for (const [lemma, row] of primary) {
     const pos = secondary.get(lemma)?.pos
@@ -83,6 +82,11 @@ export function select(data) {
       cefrNl: secondary.get(lemma).level,
     })
   }
+  return { pool, secondary, primary, eligible }
+}
+export function select(data) {
+  const { pool, secondary, primary, eligible } = candidates(data)
+  const byRank = (a, b) => rank(a.lemma).localeCompare(rank(b.lemma), 'en')
   const rows = []
   for (const level of levels)
     for (const [pos, count] of Object.entries(quotas)) {

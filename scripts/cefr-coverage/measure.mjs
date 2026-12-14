@@ -3,18 +3,27 @@ import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync, writeFileSync, statSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { runBatch } from '../../supabase/functions/dictionary-cefr-batch/worker.ts'
+import {
+  runBatch,
+  guardedPrompt,
+} from '../../supabase/functions/dictionary-cefr-batch/worker.ts'
 import {
   instruction as automaticInstruction,
   frozenHash,
   frozenSeries,
 } from './automatic/series.mjs'
 import { instruction, hasEvidence } from './candidate.mjs'
-import { candidateHash, sampleHash, original, workerHash } from './baseline.mjs'
+import {
+  candidateHash,
+  sampleHash,
+  original,
+  workerHash as historicalWorker,
+} from './baseline.mjs'
 import { followupRun } from './automatic/followup.mjs'
 import { boundaryRun } from './automatic/boundaries.mjs'
 import { paired } from './automatic/fresh.mjs'
 import { externalRun, formats } from './external/panel.mjs'
+import { bandProfiles, bandRun, bandWorker } from './bands/panel.mjs'
 import { sample } from './sample.mjs'
 
 const [directory, action, profile = 'baseline'] = process.argv.slice(2)
@@ -32,11 +41,16 @@ assert.ok(
     'repeat',
     'extended',
     ...formats,
+    ...bandProfiles,
   ].includes(profile)
 )
+const workerHash = bandProfiles.includes(profile)
+  ? bandWorker
+  : historicalWorker
 const candidate = profile === 'candidate'
 const arm = profile.replace(/^confirm-/, '')
 function experiment() {
+  if (bandProfiles.includes(profile)) return bandRun(profile)
   if (formats.includes(profile)) return externalRun(profile)
   if (['repeat', 'extended'].includes(profile)) return followupRun(profile)
   if (['reference', 'contrast'].includes(profile)) return boundaryRun(profile)
@@ -74,7 +88,7 @@ function checkVariant(run) {
 }
 assert.equal(
   digest('../../supabase/functions/dictionary-cefr-batch/worker.ts'),
-  workerHash
+  preview ? bandWorker : workerHash
 )
 const write = (path, obj) =>
   writeFileSync(path, JSON.stringify(obj, null, 2) + '\n', {
@@ -93,6 +107,11 @@ function preparePayload(options, items) {
       items[i].meaning
     )
     assert.equal(row.request.generationConfig.maxOutputTokens, 256)
+    if (profile === 'bands-guard') {
+      assert.equal(pair.prompt, guardedPrompt)
+      assert.equal(row.request.systemInstruction.parts[0].text, pair.prompt)
+      continue
+    }
     if (candidate || automatic)
       row.request.systemInstruction = {
         parts: [
@@ -210,7 +229,8 @@ for (const [index, group] of groups.entries()) {
       },
     },
     preview ? 'local' : process.env.GEMINI_API_KEY,
-    invoke
+    invoke,
+    pair?.contract ?? 'legacy-eval'
   )
   console.log(
     'part',
