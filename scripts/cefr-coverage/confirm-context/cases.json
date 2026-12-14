@@ -1,0 +1,377 @@
+[
+  {
+    "lemma": "accent",
+    "reference": "kenmerkende uitspraak van een spreker",
+    "primary": ["speech accent", "акцент в речи"],
+    "alternate": ["emphasis", "смысловое ударение"],
+    "clear": "Hij spreekt Nederlands met een Frans accent.",
+    "other": "De campagne legt het accent op betaalbaar wonen.",
+    "vague": "Het accent is veranderd.",
+    "second": "Het accent valt op.",
+    "hint": "The speaker's accent has changed.",
+    "wrongHint": "The emphasis has shifted."
+  },
+  {
+    "lemma": "achtergrond",
+    "reference": "wat op een afbeelding achter het hoofdonderwerp te zien is",
+    "primary": ["background of a picture", "задний план изображения"],
+    "alternate": ["personal background", "происхождение человека"],
+    "clear": "Op de achtergrond van de foto staan bergen.",
+    "other": "De sollicitanten hebben een verschillende sociale achtergrond.",
+    "vague": "De achtergrond is belangrijk.",
+    "second": "Wat weet je van de achtergrond?",
+    "hint": "The background of the picture matters.",
+    "wrongHint": "The person's background matters."
+  },
+  {
+    "lemma": "aflevering",
+    "reference": "deel van een televisie- of radioserie",
+    "primary": ["episode of a series", "эпизод сериала"],
+    "alternate": ["delivery of goods", "доставка товара"],
+    "clear": "Ik kijk naar de laatste aflevering van de serie.",
+    "other": "De klant tekent bij aflevering van de meubels.",
+    "vague": "De aflevering is vertraagd.",
+    "second": "Wanneer is de aflevering?",
+    "hint": "The episode has been delayed.",
+    "wrongHint": "The delivery has been delayed."
+  },
+  {
+    "lemma": "afstand",
+    "reference": "ruimte tussen twee plaatsen",
+    "primary": ["physical distance", "физическое расстояние"],
+    "alternate": ["emotional detachment", "эмоциональная отстранённость"],
+    "clear": "De afstand tussen de dorpen is vijf kilometer.",
+    "other": "Na de ruzie voelde ik emotionele afstand tussen ons.",
+    "vague": "De afstand werd groter.",
+    "second": "De afstand is klein.",
+    "hint": "The physical distance increased.",
+    "wrongHint": "The emotional distance grew."
+  },
+  {
+    "lemma": "botsing",
+    "reference": "een aanrijding tussen voertuigen",
+    "primary": ["vehicle collision", "столкновение машин"],
+    "alternate": ["clash of opinions", "столкновение мнений"],
+    "clear": "Bij de botsing raakten beide auto's beschadigd.",
+    "other": "De botsing tussen hun opvattingen leidde tot ruzie.",
+    "vague": "Niemand verwachtte de botsing.",
+    "second": "De botsing was onvermijdelijk.",
+    "hint": "Nobody expected the traffic collision.",
+    "wrongHint": "Nobody expected the clash of opinions."
+  },
+  {
+    "lemma": "zonnebrand",
+    "reference": "huid die door de zon is verbrand",
+    "primary": ["sunburn", "солнечный ожог"],
+    "alternate": ["sunscreen", "солнцезащитный крем"],
+    "clear": "Door de zonnebrand was zijn huid rood en pijnlijk.",
+    "other": "Ze smeert zonnebrand uit een tube op haar armen.",
+    "vague": "We hadden het over zonnebrand.",
+    "second": "Wat weet je van zonnebrand?",
+    "hint": "We talked about sunburn.",
+    "wrongHint": "We discussed sunscreen."
+  },
+  {
+    "lemma": "hoop",
+    "reference": "vertrouwen dat iets goeds zal gebeuren",
+    "primary": ["hope", "надежда"],
+    "alternate": ["heap", "куча"],
+    "clear": "Ondanks de tegenslag hield ze hoop op herstel.",
+    "other": "Er ligt een hoop zand naast de schuur.",
+    "vague": "De hoop groeit.",
+    "second": "Er is nog een hoop over.",
+    "hint": "Hope is growing.",
+    "wrongHint": "The pile is growing."
+  },
+  {
+    "lemma": "inhoud",
+    "reference": "de informatie in een tekst",
+    "primary": ["content of a text", "содержание текста"],
+    "alternate": ["volume of a container", "вместимость сосуда"],
+    "clear": "De inhoud van het artikel gaat over onderwijs.",
+    "other": "Deze tank heeft een inhoud van tien liter.",
+    "vague": "De inhoud is veranderd.",
+    "second": "Wat is de inhoud?",
+    "hint": "The content of the text has changed.",
+    "wrongHint": "The capacity of the container has changed."
+  },
+  {
+    "lemma": "schotel",
+    "reference": "een bereid gerecht",
+    "primary": ["prepared dish", "готовое блюдо"],
+    "alternate": ["satellite dish", "спутниковая тарелка"],
+    "clear": "De kok bereidt een warme schotel met vis.",
+    "other": "De monteur richt de schotel op de satelliet.",
+    "vague": "De schotel is klaar.",
+    "second": "Waar staat de schotel?",
+    "hint": "The meal is ready.",
+    "wrongHint": "The satellite dish is ready."
+  },
+  {
+    "lemma": "spits",
+    "reference": "drukke periode in het verkeer",
+    "primary": ["rush hour", "час пик"],
+    "alternate": ["football striker", "нападающий в футболе"],
+    "clear": "In de spits staan hier lange files.",
+    "other": "De spits scoorde het winnende doelpunt.",
+    "vague": "We hadden het over de spits.",
+    "second": "De spits krijgt veel aandacht.",
+    "hint": "We talked about rush hour.",
+    "wrongHint": "We talked about the striker."
+  },
+  {
+    "lemma": "teken",
+    "reference": "een afgesproken signaal",
+    "primary": ["signal", "условный сигнал"],
+    "alternate": ["written symbol", "письменный символ"],
+    "clear": "Ik geef je een teken zodra je kunt starten.",
+    "other": "Het laatste teken van het wachtwoord is een cijfer.",
+    "vague": "Zag je het teken?",
+    "second": "Het teken was duidelijk.",
+    "hint": "Did you see the agreed signal?",
+    "wrongHint": "Did you see the written character?"
+  },
+  {
+    "lemma": "titel",
+    "reference": "naam van een boek",
+    "primary": ["book title", "название книги"],
+    "alternate": ["championship title", "чемпионский титул"],
+    "clear": "De titel staat op de kaft van het boek.",
+    "other": "De atleet won de nationale titel.",
+    "vague": "Hij is trots op de titel.",
+    "second": "Welke titel bedoel je?",
+    "hint": "He is proud of the book title.",
+    "wrongHint": "He is proud of the championship title."
+  },
+  {
+    "lemma": "bevestigen",
+    "reference": "zeggen dat iets klopt",
+    "primary": ["to confirm", "подтверждать"],
+    "alternate": ["to fasten", "прикреплять"],
+    "clear": "De arts bevestigt dat de uitslag klopt.",
+    "other": "Ik bevestig de plank met schroeven aan de muur.",
+    "vague": "Kun je dat bevestigen?",
+    "second": "Het is al bevestigd.",
+    "hint": "Can you confirm that?",
+    "wrongHint": "Can you fasten that?"
+  },
+  {
+    "lemma": "uitdoen",
+    "reference": "een kledingstuk uittrekken",
+    "primary": ["to take off clothing", "снимать одежду"],
+    "alternate": ["to switch off", "выключать"],
+    "clear": "Bij de deur doe ik mijn jas uit.",
+    "other": "Doe het licht uit voor je gaat slapen.",
+    "vague": "Zal ik die uitdoen?",
+    "second": "Ik heb hem uitgedaan.",
+    "hint": "Shall I take that garment off?",
+    "wrongHint": "Shall I switch that off?"
+  },
+  {
+    "lemma": "instellen",
+    "reference": "een apparaat op een bepaalde waarde zetten",
+    "primary": ["to set a device", "настраивать устройство"],
+    "alternate": ["to establish a committee", "учреждать комиссию"],
+    "clear": "Ik stel de thermostaat in op twintig graden.",
+    "other": "De raad stelt een commissie in voor het onderzoek.",
+    "vague": "Ze willen er een instellen.",
+    "second": "Wie heeft die ingesteld?",
+    "hint": "They want to set one of the devices.",
+    "wrongHint": "They want to set up a committee."
+  },
+  {
+    "lemma": "verbinden",
+    "reference": "twee dingen met elkaar in contact brengen",
+    "primary": ["to connect things", "соединять предметы"],
+    "alternate": ["to bandage", "перевязывать рану"],
+    "clear": "Deze kabel verbindt de laptop met het scherm.",
+    "other": "De arts verbindt de wond met gaas.",
+    "vague": "Kun je dat verbinden?",
+    "second": "Dat hebben ze al verbonden.",
+    "hint": "Can you connect that?",
+    "wrongHint": "Can you bandage that?"
+  },
+  {
+    "lemma": "opmaken",
+    "reference": "een voorraad helemaal gebruiken",
+    "primary": ["to use up supplies", "израсходовать запас"],
+    "alternate": ["to apply makeup", "наносить макияж"],
+    "clear": "We maken de laatste restjes rijst op.",
+    "other": "De visagist maakt de actrice op voor de opname.",
+    "vague": "Ze is al klaar met opmaken.",
+    "second": "Wie gaat dat opmaken?",
+    "hint": "She has finished using up the supplies.",
+    "wrongHint": "She has finished applying makeup."
+  },
+  {
+    "lemma": "plukken",
+    "reference": "vruchten van de plant halen",
+    "primary": ["to pick fruit", "собирать фрукты"],
+    "alternate": ["to remove feathers", "ощипывать птицу"],
+    "clear": "In september plukken we appels van de boom.",
+    "other": "De kok plukt de kip voordat hij haar braadt.",
+    "vague": "Ze zijn aan het plukken.",
+    "second": "Wanneer beginnen ze met plukken?",
+    "hint": "They are picking fruit.",
+    "wrongHint": "They are plucking a bird."
+  },
+  {
+    "lemma": "stikken",
+    "reference": "door luchtgebrek niet meer kunnen ademen",
+    "primary": ["to suffocate", "задыхаться"],
+    "alternate": ["to stitch fabric", "прострачивать ткань"],
+    "clear": "Door de rook dreigde hij te stikken.",
+    "other": "De kleermaker stikt de naad met een machine.",
+    "vague": "Hij begon te stikken.",
+    "second": "Ze zag hem stikken.",
+    "hint": "He started to suffocate.",
+    "wrongHint": "He began to sew."
+  },
+  {
+    "lemma": "treffen",
+    "reference": "iemand ontmoeten",
+    "primary": ["to meet someone", "встречать кого-либо"],
+    "alternate": ["to hit a target", "попадать в цель"],
+    "clear": "Wij treffen elkaar morgen op het station.",
+    "other": "De pijl treft de roos.",
+    "vague": "Heb je hem getroffen?",
+    "second": "Ze heeft hem getroffen.",
+    "hint": "Did you meet him?",
+    "wrongHint": "Did you hit him?"
+  },
+  {
+    "lemma": "versieren",
+    "reference": "iets mooier maken met decoraties",
+    "primary": ["to decorate", "украшать"],
+    "alternate": [
+      "to flirt with someone to win them over",
+      "пытаться очаровать кого-либо"
+    ],
+    "clear": "We versieren de zaal met slingers.",
+    "other": "Hij probeerde haar te versieren met complimentjes.",
+    "vague": "Ze willen die versieren.",
+    "second": "Is het gelukt om die te versieren?",
+    "hint": "They want to decorate it.",
+    "wrongHint": "They want to chat that person up."
+  },
+  {
+    "lemma": "voordragen",
+    "reference": "een tekst hardop voor publiek brengen",
+    "primary": ["to recite a text", "декламировать текст"],
+    "alternate": ["to nominate", "выдвигать кандидатуру"],
+    "clear": "Het meisje draagt een gedicht voor aan de klas.",
+    "other": "De partij draagt haar voor als burgemeester.",
+    "vague": "Ze willen die voordragen.",
+    "second": "Zij gaat die morgen voordragen.",
+    "hint": "They want to recite that text.",
+    "wrongHint": "They want to nominate that person."
+  },
+  {
+    "lemma": "afsluiten",
+    "reference": "een verzekering aangaan",
+    "primary": ["to take out insurance", "оформлять страховку"],
+    "alternate": ["to lock up", "запирать"],
+    "clear": "We sluiten een reisverzekering af.",
+    "other": "Hij sluit de schuur af met een sleutel.",
+    "vague": "Heb je die al afgesloten?",
+    "second": "Ze gaan het afsluiten.",
+    "hint": "Have you taken out the insurance policy yet?",
+    "wrongHint": "Have you locked it yet?"
+  },
+  {
+    "lemma": "stappen",
+    "reference": "een stap zetten bij het lopen",
+    "primary": ["to take a step", "делать шаг"],
+    "alternate": ["to go out partying", "ходить развлекаться"],
+    "clear": "Zij stapt voorzichtig over de plas.",
+    "other": "Op zaterdag gaan we stappen in de clubs.",
+    "vague": "Ze zijn gaan stappen.",
+    "second": "We gaan samen stappen.",
+    "hint": "They set off on foot.",
+    "wrongHint": "They went out partying."
+  },
+  {
+    "lemma": "ananas",
+    "reference": "tropische vrucht met een harde schil",
+    "primary": ["pineapple", "ананас"],
+    "clear": "Ik snijd de ananas in schijven.",
+    "vague": "Daar ligt de ananas."
+  },
+  {
+    "lemma": "avocado",
+    "reference": "groene vrucht met een grote pit",
+    "primary": ["avocado", "авокадо"],
+    "clear": "Ik haal de pit uit de avocado.",
+    "vague": "Ik heb een avocado."
+  },
+  {
+    "lemma": "knoflook",
+    "reference": "sterk ruikende bol met teentjes voor in gerechten",
+    "primary": ["garlic", "чеснок"],
+    "clear": "Ze perst een teentje knoflook in de saus.",
+    "vague": "Waar is de knoflook?"
+  },
+  {
+    "lemma": "honing",
+    "reference": "zoete stof die bijen maken",
+    "primary": ["honey", "мёд"],
+    "clear": "De bijen maken honing in de kast.",
+    "vague": "Er is nog honing."
+  },
+  {
+    "lemma": "ambulance",
+    "reference": "voertuig voor dringend ziekenvervoer",
+    "primary": ["ambulance", "машина скорой помощи"],
+    "clear": "De ambulance brengt de patiënt naar het ziekenhuis.",
+    "vague": "Daar komt de ambulance."
+  },
+  {
+    "lemma": "apotheek",
+    "reference": "plaats waar je medicijnen haalt",
+    "primary": ["pharmacy", "аптека"],
+    "clear": "Ik haal mijn medicijnen bij de apotheek.",
+    "vague": "Is de apotheek open?"
+  },
+  {
+    "lemma": "croissant",
+    "reference": "gebogen broodje van bladerdeeg",
+    "primary": ["croissant", "круассан"],
+    "clear": "De bakker bakt een knapperige croissant.",
+    "vague": "Ik wil een croissant."
+  },
+  {
+    "lemma": "ijsblokje",
+    "reference": "klein blok bevroren water",
+    "primary": ["ice cube", "кубик льда"],
+    "clear": "Het ijsblokje smelt in mijn glas.",
+    "vague": "Ik zie een ijsblokje."
+  },
+  {
+    "lemma": "tandarts",
+    "reference": "arts die het gebit behandelt",
+    "primary": ["dentist", "стоматолог"],
+    "clear": "De tandarts vult een gaatje in mijn kies.",
+    "vague": "Daar is de tandarts."
+  },
+  {
+    "lemma": "slagroom",
+    "reference": "room die je luchtig kunt kloppen",
+    "primary": ["whipping cream", "сливки для взбивания"],
+    "clear": "Ik klop de slagroom stijf voor de taart.",
+    "vague": "We hebben slagroom."
+  },
+  {
+    "lemma": "yoghurt",
+    "reference": "zuur melkproduct",
+    "primary": ["yoghurt", "йогурт"],
+    "clear": "De yoghurt wordt gemaakt van melk met bacterieculturen.",
+    "vague": "De yoghurt is op."
+  },
+  {
+    "lemma": "meloen",
+    "reference": "grote sappige vrucht met pitten",
+    "primary": ["melon", "дыня"],
+    "clear": "We snijden de rijpe meloen in parten.",
+    "vague": "Hier is de meloen."
+  }
+]

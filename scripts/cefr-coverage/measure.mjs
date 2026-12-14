@@ -39,6 +39,10 @@ import {
   evidenceRun,
   readAgreement,
 } from './context-check/evidence.mjs'
+import {
+  profiles as confirmationProfiles,
+  confirmationRun,
+} from './confirm-context/panel.mjs'
 import { sample } from './sample.mjs'
 
 const [directory, action, profile = 'baseline'] = process.argv.slice(2)
@@ -63,6 +67,7 @@ assert.ok(
     ...anchorProfiles,
     ...nuanceProfiles,
     ...contextProfiles,
+    ...confirmationProfiles,
     evidenceProfile,
     exampleProfile,
   ].includes(profile)
@@ -75,10 +80,12 @@ const defaultPrompt = [
   'anchor-base',
   'nuance-base',
   'context-base',
+  'verify-base',
 ].includes(profile)
 const current =
   bandProfiles.includes(profile) ||
   defaultPrompt ||
+  confirmationProfiles.includes(profile) ||
   profile === evidenceProfile ||
   contextProfiles.includes(profile) ||
   profile === exampleProfile ||
@@ -89,6 +96,7 @@ const workerHash = current ? bandWorker : historicalWorker
 const candidate = profile === 'candidate'
 const arm = profile.replace(/^confirm-/, '')
 function experiment() {
+  if (confirmationProfiles.includes(profile)) return confirmationRun(profile)
   if (profile === evidenceProfile) return evidenceRun()
   if (contextProfiles.includes(profile)) return contextRun(profile)
   if (profile === exampleProfile) return exampleRun()
@@ -213,7 +221,10 @@ for (const [index, group] of groups.entries()) {
           entry_ids: items.map(x => x.id),
         }
   const metering = new Map()
-  const agreements = profile === evidenceProfile ? new Map() : null
+  const agreements =
+    profile === evidenceProfile || profile === confirmationProfiles[2]
+      ? new Map()
+      : null
   const invoke = async (url, options) => {
     assert.equal(
       new URL(url).origin,

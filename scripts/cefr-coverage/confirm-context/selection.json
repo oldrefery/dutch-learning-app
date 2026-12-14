@@ -1,0 +1,254 @@
+[
+  {
+    "lemma": "accent",
+    "pos": "noun",
+    "article": "het",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "achtergrond",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "aflevering",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "afstand",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "botsing",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "zonnebrand",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "hoop",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "inhoud",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "schotel",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "spits",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "teken",
+    "pos": "noun",
+    "article": "het",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "titel",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "bevestigen",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "uitdoen",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "instellen",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "verbinden",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "opmaken",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "plukken",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "stikken",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "treffen",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "versieren",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "voordragen",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "afsluiten",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "stappen",
+    "pos": "verb",
+    "article": null,
+    "kardamone": "B1",
+    "cefrNl": "B1"
+  },
+  {
+    "lemma": "ananas",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "A2",
+    "cefrNl": "A2"
+  },
+  {
+    "lemma": "avocado",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "A2",
+    "cefrNl": "A2"
+  },
+  {
+    "lemma": "knoflook",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "A2",
+    "cefrNl": "A2"
+  },
+  {
+    "lemma": "honing",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "A2",
+    "cefrNl": "A2"
+  },
+  {
+    "lemma": "ambulance",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "A2",
+    "cefrNl": "A2"
+  },
+  {
+    "lemma": "apotheek",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "A2",
+    "cefrNl": "A2"
+  },
+  {
+    "lemma": "croissant",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "A2",
+    "cefrNl": "A2"
+  },
+  {
+    "lemma": "ijsblokje",
+    "pos": "noun",
+    "article": "het",
+    "kardamone": "A2",
+    "cefrNl": "A2"
+  },
+  {
+    "lemma": "tandarts",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "A2",
+    "cefrNl": "A2"
+  },
+  {
+    "lemma": "slagroom",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "A2",
+    "cefrNl": "A2"
+  },
+  {
+    "lemma": "yoghurt",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "A2",
+    "cefrNl": "A2"
+  },
+  {
+    "lemma": "meloen",
+    "pos": "noun",
+    "article": "de",
+    "kardamone": "A2",
+    "cefrNl": "A2"
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "design": "nl-confirm-context-20261214-v1. Freeze three prior instructions unchanged. New words only, 12 B1 nouns, 12 B1 verbs, 12 A2 noun controls. Each B1 card has a specified target reading. Short sentences are intentionally sparse, not independently labelled.",
+  "rule": "Baseline and strict prompt must accept. Isolated Dutch only must explicitly support at least once. Explicit uncertainty is neutral. Conflict, missing, invalid or failed blocks. English example translations can never create support. Shadow only.",
+  "gate": "Per B1 part of speech require >=11/12 suggestions for clear, clear+short and short+clear separately; zero for other reading, mixed conflict or the wrong English hint. Require >=11/12 baseline estimates on legitimate other readings. Require >=11/12 clear A2 suggestions. No errors or unmetered replies. Separately require zero for single or paired sparse B1 or English-only clarification, reporting ambiguity separately from explicit conflicts. Do not equate any test with gold CEFR accuracy.",
+  "qualified": false
+}
