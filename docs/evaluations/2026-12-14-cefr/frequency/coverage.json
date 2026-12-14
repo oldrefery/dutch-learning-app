@@ -1,0 +1,32 @@
+{
+  "A2": {
+    "shared": {
+      "total": 87,
+      "supported": 53
+    },
+    "outside": {
+      "total": 179,
+      "supported": 26
+    }
+  },
+  "B1": {
+    "shared": {
+      "total": 630,
+      "supported": 451
+    },
+    "outside": {
+      "total": 605,
+      "supported": 42
+    }
+  },
+  "B2": {
+    "shared": {
+      "total": 286,
+      "supported": 65
+    },
+    "outside": {
+      "total": 1510,
+      "supported": 42
+    }
+  }
+}
