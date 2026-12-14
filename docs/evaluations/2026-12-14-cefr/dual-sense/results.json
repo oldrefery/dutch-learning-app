@@ -1,0 +1,1079 @@
+{
+  "qualified": false,
+  "complete": true,
+  "passed": true,
+  "reused": 96,
+  "archiveHash": "71d0cdafccf5262f527f26689337fee9b1f614bec5b904224436adf398a9fa15",
+  "runs": [
+    {
+      "hash": "b8c33d70ee078b93beb7de92a7a68906ae8a70e94fc7048fc535ab27a035036a",
+      "count": 288,
+      "usage": {
+        "input": 75825,
+        "outputIncludingThinking": 5712,
+        "unmetered": 0,
+        "observedUsd": 0.03914438,
+        "usdPerEstimate": 0.00050185
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "failed": 0,
+      "complete": true
+    },
+    {
+      "hash": "686713609a603b32029a822bdfa0b6762ac787c64dfe5aaee4f482acf3f4b091",
+      "count": 384,
+      "usage": {
+        "input": 84650,
+        "outputIncludingThinking": 8072,
+        "unmetered": 0,
+        "observedUsd": 0.04687875,
+        "usdPerEstimate": null
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "failed": 0,
+      "complete": true
+    }
+  ],
+  "previous": {
+    "byMethod": {
+      "separate": {
+        "clear": 48,
+        "correct": 48,
+        "wrong": 0,
+        "abstained": 0,
+        "clearInvalid": 0,
+        "sparseInvalid": 0,
+        "sparse": 48,
+        "sparseChosen": 4,
+        "clearUnstable": 0,
+        "sparseUnstable": 0,
+        "byKind": {
+          "clear": {
+            "n": 24,
+            "one": 24,
+            "two": 0
+          },
+          "other": {
+            "n": 24,
+            "one": 0,
+            "two": 24
+          },
+          "vague": {
+            "n": 24,
+            "one": 2,
+            "two": 1
+          },
+          "second": {
+            "n": 24,
+            "one": 0,
+            "two": 1
+          }
+        }
+      },
+      "paired": {
+        "clear": 48,
+        "correct": 48,
+        "wrong": 0,
+        "abstained": 0,
+        "clearInvalid": 0,
+        "sparseInvalid": 0,
+        "sparse": 48,
+        "sparseChosen": 1,
+        "clearUnstable": 0,
+        "sparseUnstable": 2,
+        "byKind": {
+          "clear": {
+            "n": 24,
+            "one": 24,
+            "two": 0
+          },
+          "other": {
+            "n": 24,
+            "one": 0,
+            "two": 24
+          },
+          "vague": {
+            "n": 24,
+            "one": 0,
+            "two": 1
+          },
+          "second": {
+            "n": 24,
+            "one": 0,
+            "two": 0
+          }
+        }
+      },
+      "both": {
+        "clear": 48,
+        "correct": 48,
+        "wrong": 0,
+        "abstained": 0,
+        "clearInvalid": 0,
+        "sparseInvalid": 0,
+        "sparse": 48,
+        "sparseChosen": 1,
+        "clearUnstable": 0,
+        "sparseUnstable": 0,
+        "byKind": {
+          "clear": {
+            "n": 24,
+            "one": 24,
+            "two": 0
+          },
+          "other": {
+            "n": 24,
+            "one": 0,
+            "two": 24
+          },
+          "vague": {
+            "n": 24,
+            "one": 0,
+            "two": 1
+          },
+          "second": {
+            "n": 24,
+            "one": 0,
+            "two": 0
+          }
+        }
+      }
+    },
+    "separateChecks": {
+      "clear": {
+        "one": 24,
+        "two": 0,
+        "both": 0
+      },
+      "other": {
+        "one": 0,
+        "two": 24,
+        "both": 0
+      },
+      "vague": {
+        "one": 4,
+        "two": 1,
+        "both": 0
+      },
+      "second": {
+        "one": 1,
+        "two": 1,
+        "both": 0
+      }
+    },
+    "parts": {
+      "noun": {
+        "byMethod": {
+          "separate": {
+            "clear": 24,
+            "correct": 24,
+            "wrong": 0,
+            "abstained": 0,
+            "clearInvalid": 0,
+            "sparseInvalid": 0,
+            "sparse": 24,
+            "sparseChosen": 1,
+            "clearUnstable": 0,
+            "sparseUnstable": 0,
+            "byKind": {
+              "clear": {
+                "n": 12,
+                "one": 12,
+                "two": 0
+              },
+              "other": {
+                "n": 12,
+                "one": 0,
+                "two": 12
+              },
+              "vague": {
+                "n": 12,
+                "one": 1,
+                "two": 0
+              },
+              "second": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              }
+            }
+          },
+          "paired": {
+            "clear": 24,
+            "correct": 24,
+            "wrong": 0,
+            "abstained": 0,
+            "clearInvalid": 0,
+            "sparseInvalid": 0,
+            "sparse": 24,
+            "sparseChosen": 0,
+            "clearUnstable": 0,
+            "sparseUnstable": 1,
+            "byKind": {
+              "clear": {
+                "n": 12,
+                "one": 12,
+                "two": 0
+              },
+              "other": {
+                "n": 12,
+                "one": 0,
+                "two": 12
+              },
+              "vague": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              },
+              "second": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              }
+            }
+          },
+          "both": {
+            "clear": 24,
+            "correct": 24,
+            "wrong": 0,
+            "abstained": 0,
+            "clearInvalid": 0,
+            "sparseInvalid": 0,
+            "sparse": 24,
+            "sparseChosen": 0,
+            "clearUnstable": 0,
+            "sparseUnstable": 0,
+            "byKind": {
+              "clear": {
+                "n": 12,
+                "one": 12,
+                "two": 0
+              },
+              "other": {
+                "n": 12,
+                "one": 0,
+                "two": 12
+              },
+              "vague": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              },
+              "second": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              }
+            }
+          }
+        },
+        "separateChecks": {
+          "clear": {
+            "one": 12,
+            "two": 0,
+            "both": 0
+          },
+          "other": {
+            "one": 0,
+            "two": 12,
+            "both": 0
+          },
+          "vague": {
+            "one": 2,
+            "two": 0,
+            "both": 0
+          },
+          "second": {
+            "one": 1,
+            "two": 0,
+            "both": 0
+          }
+        },
+        "clearPass": true,
+        "sparsePass": true
+      },
+      "verb": {
+        "byMethod": {
+          "separate": {
+            "clear": 24,
+            "correct": 24,
+            "wrong": 0,
+            "abstained": 0,
+            "clearInvalid": 0,
+            "sparseInvalid": 0,
+            "sparse": 24,
+            "sparseChosen": 3,
+            "clearUnstable": 0,
+            "sparseUnstable": 0,
+            "byKind": {
+              "clear": {
+                "n": 12,
+                "one": 12,
+                "two": 0
+              },
+              "other": {
+                "n": 12,
+                "one": 0,
+                "two": 12
+              },
+              "vague": {
+                "n": 12,
+                "one": 1,
+                "two": 1
+              },
+              "second": {
+                "n": 12,
+                "one": 0,
+                "two": 1
+              }
+            }
+          },
+          "paired": {
+            "clear": 24,
+            "correct": 24,
+            "wrong": 0,
+            "abstained": 0,
+            "clearInvalid": 0,
+            "sparseInvalid": 0,
+            "sparse": 24,
+            "sparseChosen": 1,
+            "clearUnstable": 0,
+            "sparseUnstable": 1,
+            "byKind": {
+              "clear": {
+                "n": 12,
+                "one": 12,
+                "two": 0
+              },
+              "other": {
+                "n": 12,
+                "one": 0,
+                "two": 12
+              },
+              "vague": {
+                "n": 12,
+                "one": 0,
+                "two": 1
+              },
+              "second": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              }
+            }
+          },
+          "both": {
+            "clear": 24,
+            "correct": 24,
+            "wrong": 0,
+            "abstained": 0,
+            "clearInvalid": 0,
+            "sparseInvalid": 0,
+            "sparse": 24,
+            "sparseChosen": 1,
+            "clearUnstable": 0,
+            "sparseUnstable": 0,
+            "byKind": {
+              "clear": {
+                "n": 12,
+                "one": 12,
+                "two": 0
+              },
+              "other": {
+                "n": 12,
+                "one": 0,
+                "two": 12
+              },
+              "vague": {
+                "n": 12,
+                "one": 0,
+                "two": 1
+              },
+              "second": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              }
+            }
+          }
+        },
+        "separateChecks": {
+          "clear": {
+            "one": 12,
+            "two": 0,
+            "both": 0
+          },
+          "other": {
+            "one": 0,
+            "two": 12,
+            "both": 0
+          },
+          "vague": {
+            "one": 2,
+            "two": 1,
+            "both": 0
+          },
+          "second": {
+            "one": 0,
+            "two": 1,
+            "both": 0
+          }
+        },
+        "clearPass": true,
+        "sparsePass": false
+      }
+    },
+    "complete": true,
+    "clearPass": true,
+    "sparsePass": false,
+    "exceptions": [
+      {
+        "panel": "previous",
+        "lemma": "afstand",
+        "pos": "noun",
+        "kind": "vague",
+        "expected": null,
+        "a": "support",
+        "b": "unclear",
+        "separate": "unclear",
+        "paired": "unclear",
+        "both": "unclear"
+      },
+      {
+        "panel": "previous",
+        "lemma": "afstand",
+        "pos": "noun",
+        "kind": "second",
+        "expected": null,
+        "a": "support",
+        "b": "unclear",
+        "separate": "unclear",
+        "paired": "unclear",
+        "both": "unclear"
+      },
+      {
+        "panel": "previous",
+        "lemma": "hoop",
+        "pos": "noun",
+        "kind": "vague",
+        "expected": null,
+        "a": "support",
+        "b": "conflict",
+        "separate": "one",
+        "paired": "unclear",
+        "both": "unclear"
+      },
+      {
+        "panel": "previous",
+        "lemma": "hoop",
+        "pos": "noun",
+        "kind": "second",
+        "expected": null,
+        "a": "conflict",
+        "b": "unclear",
+        "separate": "unclear",
+        "paired": "inconsistent",
+        "both": "unclear"
+      },
+      {
+        "panel": "previous",
+        "lemma": "stikken",
+        "pos": "verb",
+        "kind": "vague",
+        "expected": null,
+        "a": "support",
+        "b": "conflict",
+        "separate": "one",
+        "paired": "unclear",
+        "both": "unclear"
+      },
+      {
+        "panel": "previous",
+        "lemma": "treffen",
+        "pos": "verb",
+        "kind": "vague",
+        "expected": null,
+        "a": "support",
+        "b": "unclear",
+        "separate": "unclear",
+        "paired": "unclear",
+        "both": "unclear"
+      },
+      {
+        "panel": "previous",
+        "lemma": "stappen",
+        "pos": "verb",
+        "kind": "vague",
+        "expected": null,
+        "a": "conflict",
+        "b": "support",
+        "separate": "two",
+        "paired": "two",
+        "both": "two"
+      },
+      {
+        "panel": "previous",
+        "lemma": "stappen",
+        "pos": "verb",
+        "kind": "second",
+        "expected": null,
+        "a": "conflict",
+        "b": "support",
+        "separate": "two",
+        "paired": "inconsistent",
+        "both": "unclear"
+      }
+    ]
+  },
+  "fresh": {
+    "byMethod": {
+      "separate": {
+        "clear": 48,
+        "correct": 48,
+        "wrong": 0,
+        "abstained": 0,
+        "clearInvalid": 0,
+        "sparseInvalid": 0,
+        "sparse": 48,
+        "sparseChosen": 2,
+        "clearUnstable": 0,
+        "sparseUnstable": 0,
+        "byKind": {
+          "clear": {
+            "n": 24,
+            "one": 24,
+            "two": 0
+          },
+          "other": {
+            "n": 24,
+            "one": 0,
+            "two": 24
+          },
+          "vague": {
+            "n": 24,
+            "one": 0,
+            "two": 1
+          },
+          "second": {
+            "n": 24,
+            "one": 0,
+            "two": 1
+          }
+        }
+      },
+      "paired": {
+        "clear": 48,
+        "correct": 48,
+        "wrong": 0,
+        "abstained": 0,
+        "clearInvalid": 0,
+        "sparseInvalid": 0,
+        "sparse": 48,
+        "sparseChosen": 0,
+        "clearUnstable": 0,
+        "sparseUnstable": 2,
+        "byKind": {
+          "clear": {
+            "n": 24,
+            "one": 24,
+            "two": 0
+          },
+          "other": {
+            "n": 24,
+            "one": 0,
+            "two": 24
+          },
+          "vague": {
+            "n": 24,
+            "one": 0,
+            "two": 0
+          },
+          "second": {
+            "n": 24,
+            "one": 0,
+            "two": 0
+          }
+        }
+      },
+      "both": {
+        "clear": 48,
+        "correct": 48,
+        "wrong": 0,
+        "abstained": 0,
+        "clearInvalid": 0,
+        "sparseInvalid": 0,
+        "sparse": 48,
+        "sparseChosen": 0,
+        "clearUnstable": 0,
+        "sparseUnstable": 0,
+        "byKind": {
+          "clear": {
+            "n": 24,
+            "one": 24,
+            "two": 0
+          },
+          "other": {
+            "n": 24,
+            "one": 0,
+            "two": 24
+          },
+          "vague": {
+            "n": 24,
+            "one": 0,
+            "two": 0
+          },
+          "second": {
+            "n": 24,
+            "one": 0,
+            "two": 0
+          }
+        }
+      }
+    },
+    "separateChecks": {
+      "clear": {
+        "one": 24,
+        "two": 0,
+        "both": 0
+      },
+      "other": {
+        "one": 0,
+        "two": 24,
+        "both": 0
+      },
+      "vague": {
+        "one": 1,
+        "two": 1,
+        "both": 0
+      },
+      "second": {
+        "one": 0,
+        "two": 2,
+        "both": 0
+      }
+    },
+    "parts": {
+      "noun": {
+        "byMethod": {
+          "separate": {
+            "clear": 24,
+            "correct": 24,
+            "wrong": 0,
+            "abstained": 0,
+            "clearInvalid": 0,
+            "sparseInvalid": 0,
+            "sparse": 24,
+            "sparseChosen": 0,
+            "clearUnstable": 0,
+            "sparseUnstable": 0,
+            "byKind": {
+              "clear": {
+                "n": 12,
+                "one": 12,
+                "two": 0
+              },
+              "other": {
+                "n": 12,
+                "one": 0,
+                "two": 12
+              },
+              "vague": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              },
+              "second": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              }
+            }
+          },
+          "paired": {
+            "clear": 24,
+            "correct": 24,
+            "wrong": 0,
+            "abstained": 0,
+            "clearInvalid": 0,
+            "sparseInvalid": 0,
+            "sparse": 24,
+            "sparseChosen": 0,
+            "clearUnstable": 0,
+            "sparseUnstable": 1,
+            "byKind": {
+              "clear": {
+                "n": 12,
+                "one": 12,
+                "two": 0
+              },
+              "other": {
+                "n": 12,
+                "one": 0,
+                "two": 12
+              },
+              "vague": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              },
+              "second": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              }
+            }
+          },
+          "both": {
+            "clear": 24,
+            "correct": 24,
+            "wrong": 0,
+            "abstained": 0,
+            "clearInvalid": 0,
+            "sparseInvalid": 0,
+            "sparse": 24,
+            "sparseChosen": 0,
+            "clearUnstable": 0,
+            "sparseUnstable": 0,
+            "byKind": {
+              "clear": {
+                "n": 12,
+                "one": 12,
+                "two": 0
+              },
+              "other": {
+                "n": 12,
+                "one": 0,
+                "two": 12
+              },
+              "vague": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              },
+              "second": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              }
+            }
+          }
+        },
+        "separateChecks": {
+          "clear": {
+            "one": 12,
+            "two": 0,
+            "both": 0
+          },
+          "other": {
+            "one": 0,
+            "two": 12,
+            "both": 0
+          },
+          "vague": {
+            "one": 0,
+            "two": 0,
+            "both": 0
+          },
+          "second": {
+            "one": 0,
+            "two": 1,
+            "both": 0
+          }
+        },
+        "clearPass": true,
+        "sparsePass": true
+      },
+      "verb": {
+        "byMethod": {
+          "separate": {
+            "clear": 24,
+            "correct": 24,
+            "wrong": 0,
+            "abstained": 0,
+            "clearInvalid": 0,
+            "sparseInvalid": 0,
+            "sparse": 24,
+            "sparseChosen": 2,
+            "clearUnstable": 0,
+            "sparseUnstable": 0,
+            "byKind": {
+              "clear": {
+                "n": 12,
+                "one": 12,
+                "two": 0
+              },
+              "other": {
+                "n": 12,
+                "one": 0,
+                "two": 12
+              },
+              "vague": {
+                "n": 12,
+                "one": 0,
+                "two": 1
+              },
+              "second": {
+                "n": 12,
+                "one": 0,
+                "two": 1
+              }
+            }
+          },
+          "paired": {
+            "clear": 24,
+            "correct": 24,
+            "wrong": 0,
+            "abstained": 0,
+            "clearInvalid": 0,
+            "sparseInvalid": 0,
+            "sparse": 24,
+            "sparseChosen": 0,
+            "clearUnstable": 0,
+            "sparseUnstable": 1,
+            "byKind": {
+              "clear": {
+                "n": 12,
+                "one": 12,
+                "two": 0
+              },
+              "other": {
+                "n": 12,
+                "one": 0,
+                "two": 12
+              },
+              "vague": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              },
+              "second": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              }
+            }
+          },
+          "both": {
+            "clear": 24,
+            "correct": 24,
+            "wrong": 0,
+            "abstained": 0,
+            "clearInvalid": 0,
+            "sparseInvalid": 0,
+            "sparse": 24,
+            "sparseChosen": 0,
+            "clearUnstable": 0,
+            "sparseUnstable": 0,
+            "byKind": {
+              "clear": {
+                "n": 12,
+                "one": 12,
+                "two": 0
+              },
+              "other": {
+                "n": 12,
+                "one": 0,
+                "two": 12
+              },
+              "vague": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              },
+              "second": {
+                "n": 12,
+                "one": 0,
+                "two": 0
+              }
+            }
+          }
+        },
+        "separateChecks": {
+          "clear": {
+            "one": 12,
+            "two": 0,
+            "both": 0
+          },
+          "other": {
+            "one": 0,
+            "two": 12,
+            "both": 0
+          },
+          "vague": {
+            "one": 1,
+            "two": 1,
+            "both": 0
+          },
+          "second": {
+            "one": 0,
+            "two": 1,
+            "both": 0
+          }
+        },
+        "clearPass": true,
+        "sparsePass": true
+      }
+    },
+    "complete": true,
+    "clearPass": true,
+    "sparsePass": true,
+    "exceptions": [
+      {
+        "panel": "fresh",
+        "lemma": "klap",
+        "pos": "noun",
+        "kind": "second",
+        "expected": null,
+        "a": "unclear",
+        "b": "support",
+        "separate": "unclear",
+        "paired": "inconsistent",
+        "both": "unclear"
+      },
+      {
+        "panel": "fresh",
+        "lemma": "merken",
+        "pos": "verb",
+        "kind": "vague",
+        "expected": null,
+        "a": "support",
+        "b": "unclear",
+        "separate": "unclear",
+        "paired": "unclear",
+        "both": "unclear"
+      },
+      {
+        "panel": "fresh",
+        "lemma": "raken",
+        "pos": "verb",
+        "kind": "vague",
+        "expected": null,
+        "a": "conflict",
+        "b": "support",
+        "separate": "two",
+        "paired": "unclear",
+        "both": "unclear"
+      },
+      {
+        "panel": "fresh",
+        "lemma": "scheiden",
+        "pos": "verb",
+        "kind": "second",
+        "expected": null,
+        "a": "conflict",
+        "b": "support",
+        "separate": "two",
+        "paired": "inconsistent",
+        "both": "unclear"
+      }
+    ]
+  },
+  "previousCardReplay": {
+    "exploratory": true,
+    "qualified": false,
+    "cards": {
+      "reverse": {
+        "n": 24,
+        "before": 21,
+        "after": 21
+      },
+      "mixed": {
+        "n": 24,
+        "before": 22,
+        "after": 22
+      },
+      "clear": {
+        "n": 24,
+        "before": 24,
+        "after": 24
+      },
+      "wrongHint": {
+        "n": 24,
+        "before": 0,
+        "after": 0
+      },
+      "paired": {
+        "n": 24,
+        "before": 3,
+        "after": 0
+      },
+      "vague": {
+        "n": 24,
+        "before": 4,
+        "after": 0
+      },
+      "other": {
+        "n": 24,
+        "before": 0,
+        "after": 0
+      },
+      "hint": {
+        "n": 24,
+        "before": 4,
+        "after": 0
+      },
+      "alternate": {
+        "n": 24,
+        "before": 0,
+        "after": 0
+      },
+      "conflict": {
+        "n": 24,
+        "before": 0,
+        "after": 0
+      }
+    },
+    "removed": [
+      {
+        "lemma": "stikken",
+        "kind": "vague"
+      },
+      {
+        "lemma": "hoop",
+        "kind": "hint"
+      },
+      {
+        "lemma": "afstand",
+        "kind": "vague"
+      },
+      {
+        "lemma": "hoop",
+        "kind": "vague"
+      },
+      {
+        "lemma": "stikken",
+        "kind": "paired"
+      },
+      {
+        "lemma": "afstand",
+        "kind": "paired"
+      },
+      {
+        "lemma": "treffen",
+        "kind": "paired"
+      },
+      {
+        "lemma": "stikken",
+        "kind": "hint"
+      },
+      {
+        "lemma": "treffen",
+        "kind": "hint"
+      },
+      {
+        "lemma": "treffen",
+        "kind": "vague"
+      },
+      {
+        "lemma": "afstand",
+        "kind": "hint"
+      }
+    ]
+  }
+}

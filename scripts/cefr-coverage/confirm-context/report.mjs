@@ -24,7 +24,7 @@ const negatives = ['other', 'conflict', 'alternate', 'wrongHint']
 const sparse = ['vague', 'paired', 'hint']
 const group = x => (x.kardamone === 'A2' ? 'controls' : x.pos)
 
-function decisions(base, strict, isolated) {
+export function decisions(base, strict, isolated) {
   const sentences = new Map(
     runs[2].groups
       .flat()
