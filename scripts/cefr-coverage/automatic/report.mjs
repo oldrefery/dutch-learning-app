@@ -45,7 +45,7 @@ export function readPart(dir, i, group, hash) {
   return part.observations
 }
 
-function summarize(items, results) {
+export function summarize(items, results) {
   const fixture = items.map(({ id, expected }) => ({
     id,
     expected,

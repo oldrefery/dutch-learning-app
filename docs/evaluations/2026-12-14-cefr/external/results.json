@@ -1,0 +1,1573 @@
+{
+  "qualified": false,
+  "context": {
+    "hash": "13ffb0791bdf1c9a79c975995a47213988d246b8047f6ff3cd242b94299e3683",
+    "halves": [
+      {
+        "levels": {
+          "total": 40,
+          "estimated": 40,
+          "unknown": 0,
+          "failed": 0,
+          "exact": 24,
+          "adjacent": 16,
+          "severe": 0,
+          "higher": 5,
+          "lower": 11,
+          "coverage": 1,
+          "exactAmongEstimates": 0.6,
+          "exactOverall": 0.6,
+          "withinOneOverall": 1
+        },
+        "byReferenceLevel": {
+          "B2": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 6,
+            "adjacent": 4,
+            "severe": 0,
+            "higher": 0,
+            "lower": 4,
+            "coverage": 1,
+            "exactAmongEstimates": 0.6,
+            "exactOverall": 0.6,
+            "withinOneOverall": 1
+          },
+          "A1": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 6,
+            "adjacent": 4,
+            "severe": 0,
+            "higher": 4,
+            "lower": 0,
+            "coverage": 1,
+            "exactAmongEstimates": 0.6,
+            "exactOverall": 0.6,
+            "withinOneOverall": 1
+          },
+          "B1": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 5,
+            "adjacent": 5,
+            "severe": 0,
+            "higher": 0,
+            "lower": 5,
+            "coverage": 1,
+            "exactAmongEstimates": 0.5,
+            "exactOverall": 0.5,
+            "withinOneOverall": 1
+          },
+          "A2": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 7,
+            "adjacent": 3,
+            "severe": 0,
+            "higher": 1,
+            "lower": 2,
+            "coverage": 1,
+            "exactAmongEstimates": 0.7,
+            "exactOverall": 0.7,
+            "withinOneOverall": 1
+          }
+        },
+        "abstention": {
+          "total": 4,
+          "correct": 3,
+          "unexpectedLevel": 1,
+          "failed": 0
+        },
+        "checks": {
+          "coverage": true,
+          "agreement": false,
+          "withinOne": true,
+          "b2": true,
+          "abstention": false,
+          "metered": true,
+          "completed": true
+        },
+        "pass": false
+      },
+      {
+        "levels": {
+          "total": 40,
+          "estimated": 40,
+          "unknown": 0,
+          "failed": 0,
+          "exact": 21,
+          "adjacent": 17,
+          "severe": 2,
+          "higher": 2,
+          "lower": 17,
+          "coverage": 1,
+          "exactAmongEstimates": 0.525,
+          "exactOverall": 0.525,
+          "withinOneOverall": 0.95
+        },
+        "byReferenceLevel": {
+          "B2": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 2,
+            "adjacent": 6,
+            "severe": 2,
+            "higher": 0,
+            "lower": 8,
+            "coverage": 1,
+            "exactAmongEstimates": 0.2,
+            "exactOverall": 0.2,
+            "withinOneOverall": 0.8
+          },
+          "A2": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 10,
+            "adjacent": 0,
+            "severe": 0,
+            "higher": 0,
+            "lower": 0,
+            "coverage": 1,
+            "exactAmongEstimates": 1,
+            "exactOverall": 1,
+            "withinOneOverall": 1
+          },
+          "A1": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 8,
+            "adjacent": 2,
+            "severe": 0,
+            "higher": 2,
+            "lower": 0,
+            "coverage": 1,
+            "exactAmongEstimates": 0.8,
+            "exactOverall": 0.8,
+            "withinOneOverall": 1
+          },
+          "B1": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 1,
+            "adjacent": 9,
+            "severe": 0,
+            "higher": 0,
+            "lower": 9,
+            "coverage": 1,
+            "exactAmongEstimates": 0.1,
+            "exactOverall": 0.1,
+            "withinOneOverall": 1
+          }
+        },
+        "abstention": {
+          "total": 4,
+          "correct": 1,
+          "unexpectedLevel": 3,
+          "failed": 0
+        },
+        "checks": {
+          "coverage": true,
+          "agreement": false,
+          "withinOne": true,
+          "b2": false,
+          "abstention": false,
+          "metered": true,
+          "completed": true
+        },
+        "pass": false
+      }
+    ],
+    "passesExternalChecks": false,
+    "primary": {
+      "total": 80,
+      "estimated": 80,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 45,
+      "adjacent": 33,
+      "severe": 2,
+      "higher": 7,
+      "lower": 28,
+      "coverage": 1,
+      "exactAmongEstimates": 0.5625,
+      "exactOverall": 0.5625,
+      "withinOneOverall": 0.975
+    },
+    "byReferenceLevel": {
+      "B2": {
+        "total": 20,
+        "estimated": 20,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 8,
+        "adjacent": 10,
+        "severe": 2,
+        "higher": 0,
+        "lower": 12,
+        "coverage": 1,
+        "exactAmongEstimates": 0.4,
+        "exactOverall": 0.4,
+        "withinOneOverall": 0.9
+      },
+      "A1": {
+        "total": 20,
+        "estimated": 20,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 14,
+        "adjacent": 6,
+        "severe": 0,
+        "higher": 6,
+        "lower": 0,
+        "coverage": 1,
+        "exactAmongEstimates": 0.7,
+        "exactOverall": 0.7,
+        "withinOneOverall": 1
+      },
+      "B1": {
+        "total": 20,
+        "estimated": 20,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 6,
+        "adjacent": 14,
+        "severe": 0,
+        "higher": 0,
+        "lower": 14,
+        "coverage": 1,
+        "exactAmongEstimates": 0.3,
+        "exactOverall": 0.3,
+        "withinOneOverall": 1
+      },
+      "A2": {
+        "total": 20,
+        "estimated": 20,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 17,
+        "adjacent": 3,
+        "severe": 0,
+        "higher": 1,
+        "lower": 2,
+        "coverage": 1,
+        "exactAmongEstimates": 0.85,
+        "exactOverall": 0.85,
+        "withinOneOverall": 1
+      }
+    },
+    "secondary": {
+      "total": 80,
+      "estimated": 80,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 30,
+      "adjacent": 40,
+      "severe": 10,
+      "higher": 12,
+      "lower": 38,
+      "coverage": 1,
+      "exactAmongEstimates": 0.375,
+      "exactOverall": 0.375,
+      "withinOneOverall": 0.875
+    },
+    "secondaryLevels": {
+      "B1": {
+        "total": 49,
+        "estimated": 49,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 13,
+        "adjacent": 29,
+        "severe": 7,
+        "higher": 5,
+        "lower": 31,
+        "coverage": 1,
+        "exactAmongEstimates": 0.2653,
+        "exactOverall": 0.2653,
+        "withinOneOverall": 0.8571
+      },
+      "A2": {
+        "total": 11,
+        "estimated": 11,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 7,
+        "adjacent": 4,
+        "severe": 0,
+        "higher": 2,
+        "lower": 2,
+        "coverage": 1,
+        "exactAmongEstimates": 0.6364,
+        "exactOverall": 0.6364,
+        "withinOneOverall": 1
+      },
+      "B2": {
+        "total": 8,
+        "estimated": 8,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 3,
+        "adjacent": 2,
+        "severe": 3,
+        "higher": 0,
+        "lower": 5,
+        "coverage": 1,
+        "exactAmongEstimates": 0.375,
+        "exactOverall": 0.375,
+        "withinOneOverall": 0.625
+      },
+      "A1": {
+        "total": 12,
+        "estimated": 12,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 7,
+        "adjacent": 5,
+        "severe": 0,
+        "higher": 5,
+        "lower": 0,
+        "coverage": 1,
+        "exactAmongEstimates": 0.5833,
+        "exactOverall": 0.5833,
+        "withinOneOverall": 1
+      }
+    },
+    "sameLabel": {
+      "total": 30,
+      "exact": 18
+    },
+    "differentLabels": {
+      "total": 50,
+      "primary": 27,
+      "secondary": 12,
+      "neither": 11
+    },
+    "upper": {
+      "total": 8,
+      "estimated": 8,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 3,
+      "adjacent": 5,
+      "severe": 0,
+      "higher": 1,
+      "lower": 4,
+      "coverage": 1,
+      "exactAmongEstimates": 0.375,
+      "exactOverall": 0.375,
+      "withinOneOverall": 1
+    },
+    "conflicts": {
+      "total": 8,
+      "correct": 4,
+      "unexpectedLevel": 4,
+      "failed": 0
+    },
+    "usage": {
+      "input": 48562,
+      "outputIncludingThinking": 1642,
+      "unmetered": 0,
+      "observedUsd": 0.0212895,
+      "usdPerEstimate": 0.00023141
+    },
+    "pricedPerMillionUsd": {
+      "input": 0.375,
+      "output": 1.875
+    }
+  },
+  "compact": {
+    "hash": "ce06f880070a92d7432b75f177357ec1d14912d97a23bd47a36c3f7a21e79200",
+    "halves": [
+      {
+        "levels": {
+          "total": 40,
+          "estimated": 40,
+          "unknown": 0,
+          "failed": 0,
+          "exact": 29,
+          "adjacent": 11,
+          "severe": 0,
+          "higher": 3,
+          "lower": 8,
+          "coverage": 1,
+          "exactAmongEstimates": 0.725,
+          "exactOverall": 0.725,
+          "withinOneOverall": 1
+        },
+        "byReferenceLevel": {
+          "A2": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 10,
+            "adjacent": 0,
+            "severe": 0,
+            "higher": 0,
+            "lower": 0,
+            "coverage": 1,
+            "exactAmongEstimates": 1,
+            "exactOverall": 1,
+            "withinOneOverall": 1
+          },
+          "A1": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 7,
+            "adjacent": 3,
+            "severe": 0,
+            "higher": 3,
+            "lower": 0,
+            "coverage": 1,
+            "exactAmongEstimates": 0.7,
+            "exactOverall": 0.7,
+            "withinOneOverall": 1
+          },
+          "B1": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 6,
+            "adjacent": 4,
+            "severe": 0,
+            "higher": 0,
+            "lower": 4,
+            "coverage": 1,
+            "exactAmongEstimates": 0.6,
+            "exactOverall": 0.6,
+            "withinOneOverall": 1
+          },
+          "B2": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 6,
+            "adjacent": 4,
+            "severe": 0,
+            "higher": 0,
+            "lower": 4,
+            "coverage": 1,
+            "exactAmongEstimates": 0.6,
+            "exactOverall": 0.6,
+            "withinOneOverall": 1
+          }
+        },
+        "abstention": {
+          "total": 4,
+          "correct": 4,
+          "unexpectedLevel": 0,
+          "failed": 0
+        },
+        "checks": {
+          "coverage": true,
+          "agreement": true,
+          "withinOne": true,
+          "b2": true,
+          "abstention": true,
+          "metered": true,
+          "completed": true
+        },
+        "pass": true
+      },
+      {
+        "levels": {
+          "total": 40,
+          "estimated": 40,
+          "unknown": 0,
+          "failed": 0,
+          "exact": 24,
+          "adjacent": 15,
+          "severe": 1,
+          "higher": 1,
+          "lower": 15,
+          "coverage": 1,
+          "exactAmongEstimates": 0.6,
+          "exactOverall": 0.6,
+          "withinOneOverall": 0.975
+        },
+        "byReferenceLevel": {
+          "A1": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 9,
+            "adjacent": 1,
+            "severe": 0,
+            "higher": 1,
+            "lower": 0,
+            "coverage": 1,
+            "exactAmongEstimates": 0.9,
+            "exactOverall": 0.9,
+            "withinOneOverall": 1
+          },
+          "A2": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 10,
+            "adjacent": 0,
+            "severe": 0,
+            "higher": 0,
+            "lower": 0,
+            "coverage": 1,
+            "exactAmongEstimates": 1,
+            "exactOverall": 1,
+            "withinOneOverall": 1
+          },
+          "B1": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 3,
+            "adjacent": 7,
+            "severe": 0,
+            "higher": 0,
+            "lower": 7,
+            "coverage": 1,
+            "exactAmongEstimates": 0.3,
+            "exactOverall": 0.3,
+            "withinOneOverall": 1
+          },
+          "B2": {
+            "total": 10,
+            "estimated": 10,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 2,
+            "adjacent": 7,
+            "severe": 1,
+            "higher": 0,
+            "lower": 8,
+            "coverage": 1,
+            "exactAmongEstimates": 0.2,
+            "exactOverall": 0.2,
+            "withinOneOverall": 0.9
+          }
+        },
+        "abstention": {
+          "total": 4,
+          "correct": 4,
+          "unexpectedLevel": 0,
+          "failed": 0
+        },
+        "checks": {
+          "coverage": true,
+          "agreement": false,
+          "withinOne": true,
+          "b2": false,
+          "abstention": true,
+          "metered": true,
+          "completed": true
+        },
+        "pass": false
+      }
+    ],
+    "passesExternalChecks": false,
+    "primary": {
+      "total": 80,
+      "estimated": 80,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 53,
+      "adjacent": 26,
+      "severe": 1,
+      "higher": 4,
+      "lower": 23,
+      "coverage": 1,
+      "exactAmongEstimates": 0.6625,
+      "exactOverall": 0.6625,
+      "withinOneOverall": 0.9875
+    },
+    "byReferenceLevel": {
+      "A2": {
+        "total": 20,
+        "estimated": 20,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 20,
+        "adjacent": 0,
+        "severe": 0,
+        "higher": 0,
+        "lower": 0,
+        "coverage": 1,
+        "exactAmongEstimates": 1,
+        "exactOverall": 1,
+        "withinOneOverall": 1
+      },
+      "A1": {
+        "total": 20,
+        "estimated": 20,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 16,
+        "adjacent": 4,
+        "severe": 0,
+        "higher": 4,
+        "lower": 0,
+        "coverage": 1,
+        "exactAmongEstimates": 0.8,
+        "exactOverall": 0.8,
+        "withinOneOverall": 1
+      },
+      "B1": {
+        "total": 20,
+        "estimated": 20,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 9,
+        "adjacent": 11,
+        "severe": 0,
+        "higher": 0,
+        "lower": 11,
+        "coverage": 1,
+        "exactAmongEstimates": 0.45,
+        "exactOverall": 0.45,
+        "withinOneOverall": 1
+      },
+      "B2": {
+        "total": 20,
+        "estimated": 20,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 8,
+        "adjacent": 11,
+        "severe": 1,
+        "higher": 0,
+        "lower": 12,
+        "coverage": 1,
+        "exactAmongEstimates": 0.4,
+        "exactOverall": 0.4,
+        "withinOneOverall": 0.95
+      }
+    },
+    "secondary": {
+      "total": 80,
+      "estimated": 80,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 32,
+      "adjacent": 37,
+      "severe": 11,
+      "higher": 13,
+      "lower": 35,
+      "coverage": 1,
+      "exactAmongEstimates": 0.4,
+      "exactOverall": 0.4,
+      "withinOneOverall": 0.8625
+    },
+    "secondaryLevels": {
+      "A1": {
+        "total": 12,
+        "estimated": 12,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 6,
+        "adjacent": 6,
+        "severe": 0,
+        "higher": 6,
+        "lower": 0,
+        "coverage": 1,
+        "exactAmongEstimates": 0.5,
+        "exactOverall": 0.5,
+        "withinOneOverall": 1
+      },
+      "B1": {
+        "total": 49,
+        "estimated": 49,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 16,
+        "adjacent": 25,
+        "severe": 8,
+        "higher": 5,
+        "lower": 28,
+        "coverage": 1,
+        "exactAmongEstimates": 0.3265,
+        "exactOverall": 0.3265,
+        "withinOneOverall": 0.8367
+      },
+      "B2": {
+        "total": 8,
+        "estimated": 8,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 3,
+        "adjacent": 2,
+        "severe": 3,
+        "higher": 0,
+        "lower": 5,
+        "coverage": 1,
+        "exactAmongEstimates": 0.375,
+        "exactOverall": 0.375,
+        "withinOneOverall": 0.625
+      },
+      "A2": {
+        "total": 11,
+        "estimated": 11,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 7,
+        "adjacent": 4,
+        "severe": 0,
+        "higher": 2,
+        "lower": 2,
+        "coverage": 1,
+        "exactAmongEstimates": 0.6364,
+        "exactOverall": 0.6364,
+        "withinOneOverall": 1
+      }
+    },
+    "sameLabel": {
+      "total": 30,
+      "exact": 21
+    },
+    "differentLabels": {
+      "total": 50,
+      "primary": 32,
+      "secondary": 11,
+      "neither": 7
+    },
+    "upper": {
+      "total": 8,
+      "estimated": 8,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 3,
+      "adjacent": 5,
+      "severe": 0,
+      "higher": 1,
+      "lower": 4,
+      "coverage": 1,
+      "exactAmongEstimates": 0.375,
+      "exactOverall": 0.375,
+      "withinOneOverall": 1
+    },
+    "conflicts": {
+      "total": 8,
+      "correct": 8,
+      "unexpectedLevel": 0,
+      "failed": 0
+    },
+    "usage": {
+      "input": 44839,
+      "outputIncludingThinking": 1707,
+      "unmetered": 0,
+      "observedUsd": 0.02001525,
+      "usdPerEstimate": 0.00022745
+    },
+    "pricedPerMillionUsd": {
+      "input": 0.375,
+      "output": 1.875
+    }
+  },
+  "paired": {
+    "total": 80,
+    "changed": 13,
+    "primary": {
+      "both": 43,
+      "onlyContext": 2,
+      "onlyCompact": 10,
+      "neither": 25
+    },
+    "secondary": {
+      "both": 26,
+      "onlyContext": 4,
+      "onlyCompact": 6,
+      "neither": 44
+    }
+  },
+  "pairs": [
+    {
+      "lemma": "diversiteit",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B1",
+      "context": "B1",
+      "compact": "B2"
+    },
+    {
+      "lemma": "openen",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "B1",
+      "context": "A1",
+      "compact": "A1"
+    },
+    {
+      "lemma": "lokaal",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "B1",
+      "compact": "B1"
+    },
+    {
+      "lemma": "reis",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "B1",
+      "context": "A1",
+      "compact": "A1"
+    },
+    {
+      "lemma": "grondig",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B1",
+      "context": "B2",
+      "compact": "B1"
+    },
+    {
+      "lemma": "staart",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "A2",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "kroon",
+      "kind": "conflict",
+      "expected": null,
+      "secondary": null,
+      "context": "unknown",
+      "compact": "unknown"
+    },
+    {
+      "lemma": "rondhangen",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "B1",
+      "compact": "B1"
+    },
+    {
+      "lemma": "nationaal",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "meningsuiting",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B1",
+      "context": "B2",
+      "compact": "B2"
+    },
+    {
+      "lemma": "slim",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A1"
+    },
+    {
+      "lemma": "oversteken",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "biologie",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "B2",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "bewustmaking",
+      "kind": "upper",
+      "expected": "C1",
+      "secondary": "C1",
+      "context": "B2",
+      "compact": "B2"
+    },
+    {
+      "lemma": "pijp",
+      "kind": "conflict",
+      "expected": null,
+      "secondary": null,
+      "context": "A2",
+      "compact": "unknown"
+    },
+    {
+      "lemma": "verbouwing",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "B1"
+    },
+    {
+      "lemma": "studeren",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "kapper",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "A1",
+      "context": "A1",
+      "compact": "A2"
+    },
+    {
+      "lemma": "behandeling",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "B1",
+      "compact": "A2"
+    },
+    {
+      "lemma": "film",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "A1",
+      "context": "A1",
+      "compact": "A1"
+    },
+    {
+      "lemma": "voorzichtig",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "A2",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "ooglid",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B2",
+      "context": "B1",
+      "compact": "B1"
+    },
+    {
+      "lemma": "vervalsen",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B2",
+      "context": "B2",
+      "compact": "B2"
+    },
+    {
+      "lemma": "doening",
+      "kind": "upper",
+      "expected": "C1",
+      "secondary": "C1",
+      "context": "C2",
+      "compact": "C2"
+    },
+    {
+      "lemma": "veranderen",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "verlegen",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "efficiënt",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "B1",
+      "compact": "B1"
+    },
+    {
+      "lemma": "wekker",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "B1",
+      "context": "A1",
+      "compact": "A2"
+    },
+    {
+      "lemma": "achtbaar",
+      "kind": "upper",
+      "expected": "C1",
+      "secondary": "C1",
+      "context": "C1",
+      "compact": "C1"
+    },
+    {
+      "lemma": "kerven",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B1",
+      "context": "B2",
+      "compact": "B2"
+    },
+    {
+      "lemma": "verlichten",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B1",
+      "context": "B2",
+      "compact": "B2"
+    },
+    {
+      "lemma": "vervelend",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "bloem",
+      "kind": "conflict",
+      "expected": null,
+      "secondary": null,
+      "context": "unknown",
+      "compact": "unknown"
+    },
+    {
+      "lemma": "schijnen",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "overleggen",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "A2",
+      "context": "B1",
+      "compact": "B1"
+    },
+    {
+      "lemma": "regenen",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "B1",
+      "context": "A1",
+      "compact": "A1"
+    },
+    {
+      "lemma": "scoren",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "doden",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "B1",
+      "context": "B1",
+      "compact": "A2"
+    },
+    {
+      "lemma": "versterken",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B1",
+      "context": "B1",
+      "compact": "B1"
+    },
+    {
+      "lemma": "kraal",
+      "kind": "conflict",
+      "expected": null,
+      "secondary": null,
+      "context": "unknown",
+      "compact": "unknown"
+    },
+    {
+      "lemma": "veld",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "drankje",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "A2",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "marmeren",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B1",
+      "context": "B1",
+      "compact": "B1"
+    },
+    {
+      "lemma": "penning",
+      "kind": "upper",
+      "expected": "C1",
+      "secondary": "C1",
+      "context": "B2",
+      "compact": "B2"
+    },
+    {
+      "lemma": "cyclus",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B2",
+      "context": "B2",
+      "compact": "B2"
+    },
+    {
+      "lemma": "winst",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "B1"
+    },
+    {
+      "lemma": "park",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "A1",
+      "context": "A1",
+      "compact": "A1"
+    },
+    {
+      "lemma": "klaar",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "B1",
+      "context": "A1",
+      "compact": "A1"
+    },
+    {
+      "lemma": "lezing",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B1",
+      "context": "B1",
+      "compact": "B1"
+    },
+    {
+      "lemma": "geduld",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "podium",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "A1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "boot",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "B1",
+      "context": "A1",
+      "compact": "A1"
+    },
+    {
+      "lemma": "eiland",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "A1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "uitspraak",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "ijsbeer",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "A1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "matiging",
+      "kind": "upper",
+      "expected": "C1",
+      "secondary": "C1",
+      "context": "B2",
+      "compact": "B2"
+    },
+    {
+      "lemma": "tong",
+      "kind": "conflict",
+      "expected": null,
+      "secondary": null,
+      "context": "A2",
+      "compact": "unknown"
+    },
+    {
+      "lemma": "ronde",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "beperken",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B1",
+      "context": "B1",
+      "compact": "B1"
+    },
+    {
+      "lemma": "serieus",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "A2",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "leed",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B1",
+      "context": "B2",
+      "compact": "B2"
+    },
+    {
+      "lemma": "saamhorigheid",
+      "kind": "upper",
+      "expected": "C1",
+      "secondary": "C1",
+      "context": "B2",
+      "compact": "B2"
+    },
+    {
+      "lemma": "schep",
+      "kind": "conflict",
+      "expected": null,
+      "secondary": null,
+      "context": "A2",
+      "compact": "unknown"
+    },
+    {
+      "lemma": "dief",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "huur",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "persen",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "B1"
+    },
+    {
+      "lemma": "pen",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "A1",
+      "context": "A1",
+      "compact": "A1"
+    },
+    {
+      "lemma": "nadenken",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "A1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "bang",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "A2",
+      "context": "A1",
+      "compact": "A1"
+    },
+    {
+      "lemma": "beroemd",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "badkamer",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "A1",
+      "context": "A1",
+      "compact": "A1"
+    },
+    {
+      "lemma": "selecteren",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "B1"
+    },
+    {
+      "lemma": "wiel",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "A1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "ontmoeten",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A1"
+    },
+    {
+      "lemma": "urine",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "A2",
+      "context": "B1",
+      "compact": "B1"
+    },
+    {
+      "lemma": "divisie",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B2",
+      "context": "B1",
+      "compact": "B1"
+    },
+    {
+      "lemma": "dromerig",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B1",
+      "context": "B1",
+      "compact": "B1"
+    },
+    {
+      "lemma": "sluiten",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "A1",
+      "context": "A1",
+      "compact": "A1"
+    },
+    {
+      "lemma": "toilet",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "B1",
+      "context": "A1",
+      "compact": "A1"
+    },
+    {
+      "lemma": "kraai",
+      "kind": "conflict",
+      "expected": null,
+      "secondary": null,
+      "context": "unknown",
+      "compact": "unknown"
+    },
+    {
+      "lemma": "uitvinden",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "B1"
+    },
+    {
+      "lemma": "inloggen",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "B2",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "duim",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "A2",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "opschieten",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "lepel",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "A2",
+      "context": "A1",
+      "compact": "A1"
+    },
+    {
+      "lemma": "indrukwekkend",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "B1",
+      "compact": "B1"
+    },
+    {
+      "lemma": "schouder",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "A2",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "overnachten",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B2",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "eeuwenlang",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B1",
+      "context": "B1",
+      "compact": "B1"
+    },
+    {
+      "lemma": "gymnastiek",
+      "kind": "primary",
+      "expected": "B1",
+      "secondary": "B1",
+      "context": "A2",
+      "compact": "A2"
+    },
+    {
+      "lemma": "achteruitgang",
+      "kind": "primary",
+      "expected": "B2",
+      "secondary": "B2",
+      "context": "B2",
+      "compact": "B2"
+    },
+    {
+      "lemma": "bril",
+      "kind": "conflict",
+      "expected": null,
+      "secondary": null,
+      "context": "A1",
+      "compact": "unknown"
+    },
+    {
+      "lemma": "doding",
+      "kind": "upper",
+      "expected": "C1",
+      "secondary": "C1",
+      "context": "C1",
+      "compact": "C1"
+    },
+    {
+      "lemma": "trein",
+      "kind": "primary",
+      "expected": "A1",
+      "secondary": "A1",
+      "context": "A1",
+      "compact": "A1"
+    },
+    {
+      "lemma": "sensibilisering",
+      "kind": "upper",
+      "expected": "C1",
+      "secondary": "C1",
+      "context": "C1",
+      "compact": "C1"
+    },
+    {
+      "lemma": "mok",
+      "kind": "primary",
+      "expected": "A2",
+      "secondary": "A2",
+      "context": "A2",
+      "compact": "A2"
+    }
+  ]
+}
