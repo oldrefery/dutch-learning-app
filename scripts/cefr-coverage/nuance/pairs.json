@@ -1,0 +1,464 @@
+[
+  {
+    "lemma": "lip",
+    "group": "near",
+    "reference": "rand van de menselijke mond",
+    "original": [
+      "lip of the mouth",
+      "губа",
+      "Ik beet op mijn lip.",
+      "I bit my lip."
+    ],
+    "paraphrase": ["fleshy edge of a person's mouth", "край рта человека"],
+    "alternate": [
+      "projecting tab on a lid",
+      "выступ на крышке",
+      "Trek aan de lip van het deksel.",
+      "Pull the tab on the lid."
+    ]
+  },
+  {
+    "lemma": "olie",
+    "group": "near",
+    "reference": "vloeibaar vet om mee te koken",
+    "original": [
+      "cooking oil",
+      "растительное масло для жарки",
+      "Verhit de olie in een pan.",
+      "Heat the oil in a pan."
+    ],
+    "paraphrase": ["edible oil for frying", "пищевое масло для обжаривания"],
+    "alternate": [
+      "engine oil",
+      "моторное масло",
+      "De monteur ververst de olie in de motor.",
+      "The mechanic changes the oil in the engine."
+    ]
+  },
+  {
+    "lemma": "ongelukkig",
+    "group": "near",
+    "reference": "verdrietig over het eigen leven",
+    "original": [
+      "unhappy",
+      "несчастный",
+      "Na de verhuizing was hij ongelukkig.",
+      "He was unhappy after the move."
+    ],
+    "paraphrase": ["feeling miserable", "чувствующий себя несчастным"],
+    "alternate": [
+      "ill-chosen",
+      "неудачно подобранный",
+      "Dat was een ongelukkige woordkeuze.",
+      "That was an unfortunate choice of words."
+    ]
+  },
+  {
+    "lemma": "aansluiten",
+    "group": "near",
+    "reference": "een apparaat verbinden met een netwerk",
+    "original": [
+      "to connect a device to a network",
+      "подключать устройство к сети",
+      "Ik sluit de printer aan op het netwerk.",
+      "I connect the printer to the network."
+    ],
+    "paraphrase": [
+      "to link equipment to a network",
+      "соединять оборудование с сетью"
+    ],
+    "alternate": [
+      "to join an association",
+      "вступать в объединение",
+      "We sluiten ons aan bij de vereniging.",
+      "We are joining the association."
+    ]
+  },
+  {
+    "lemma": "bereiken",
+    "group": "near",
+    "reference": "op een bestemming aankomen",
+    "original": [
+      "to reach a destination",
+      "достичь места назначения",
+      "We bereikten het dorp voor het donker.",
+      "We reached the village before dark."
+    ],
+    "paraphrase": ["to arrive at a place", "прибыть в нужное место"],
+    "alternate": [
+      "to achieve an objective",
+      "достичь поставленной цели",
+      "Het team heeft zijn doel bereikt.",
+      "The team has achieved its goal."
+    ]
+  },
+  {
+    "lemma": "kring",
+    "group": "near",
+    "reference": "mensen in een ronde opstelling",
+    "original": [
+      "a circle of people in a physical arrangement",
+      "круг из стоящих людей",
+      "We stonden in een kring om het vuur.",
+      "We stood in a circle around the fire."
+    ],
+    "paraphrase": ["people forming a ring", "люди, образующие кольцо"],
+    "alternate": [
+      "social circle",
+      "круг общения",
+      "In mijn kring kent iedereen haar.",
+      "In my social circle everyone knows her."
+    ]
+  },
+  {
+    "lemma": "zaak",
+    "group": "near",
+    "reference": "een onderwerp dat aandacht vraagt",
+    "original": [
+      "a matter to deal with",
+      "вопрос, требующий решения",
+      "Dat is een zaak voor de directie.",
+      "That is a matter for management."
+    ],
+    "paraphrase": ["an issue needing attention", "дело, требующее внимания"],
+    "alternate": [
+      "court case",
+      "судебное дело",
+      "De rechter behandelt de zaak morgen.",
+      "The judge will hear the case tomorrow."
+    ]
+  },
+  {
+    "lemma": "uitvoering",
+    "group": "near",
+    "reference": "het uitvoeren van een plan",
+    "original": [
+      "implementation of a plan",
+      "осуществление плана",
+      "De uitvoering van het plan duurt een jaar.",
+      "Implementing the plan takes a year."
+    ],
+    "paraphrase": ["putting a plan into practice", "претворение плана в жизнь"],
+    "alternate": [
+      "musical performance",
+      "музыкальное исполнение",
+      "De uitvoering van de symfonie klonk prachtig.",
+      "The performance of the symphony sounded wonderful."
+    ]
+  },
+  {
+    "lemma": "glad",
+    "group": "near",
+    "reference": "met een egaal oppervlak zonder oneffenheden",
+    "original": [
+      "smooth in texture",
+      "гладкий на ощупь",
+      "Na het schuren voelt het hout glad aan.",
+      "After sanding the wood feels smooth."
+    ],
+    "paraphrase": [
+      "having an even surface",
+      "с ровной поверхностью без шероховатостей"
+    ],
+    "alternate": [
+      "slippery underfoot",
+      "скользкий под ногами",
+      "Door de ijzel is de weg glad.",
+      "The freezing rain has made the road slippery."
+    ]
+  },
+  {
+    "lemma": "helder",
+    "group": "near",
+    "reference": "doorzichtig, niet troebel",
+    "original": [
+      "clear and transparent",
+      "прозрачный",
+      "Het water is zo helder dat ik de bodem zie.",
+      "The water is so clear that I can see the bottom."
+    ],
+    "paraphrase": ["easy to see through", "не мутный, пропускающий свет"],
+    "alternate": [
+      "clear in meaning",
+      "понятный по смыслу",
+      "Je uitleg is heel helder.",
+      "Your explanation is very clear."
+    ]
+  },
+  {
+    "lemma": "vast",
+    "group": "near",
+    "reference": "stevig bevestigd, niet los",
+    "original": [
+      "firmly attached",
+      "прочно закреплённый",
+      "De plank zit vast aan de muur.",
+      "The shelf is firmly attached to the wall."
+    ],
+    "paraphrase": ["securely fastened", "надёжно зафиксированный"],
+    "alternate": [
+      "regularly recurring",
+      "регулярный",
+      "We hebben een vaste afspraak op maandag.",
+      "We have a regular appointment on Mondays."
+    ]
+  },
+  {
+    "lemma": "werkzaam",
+    "group": "near",
+    "reference": "een beroep uitoefenend",
+    "original": [
+      "employed in a profession",
+      "работающий по профессии",
+      "Ze is werkzaam als arts.",
+      "She works as a doctor."
+    ],
+    "paraphrase": [
+      "working in an occupation",
+      "занятый профессиональной деятельностью"
+    ],
+    "alternate": [
+      "effective as a remedy",
+      "действенный как лекарство",
+      "Het middel is werkzaam tegen de schimmel.",
+      "The remedy is effective against the fungus."
+    ]
+  },
+  {
+    "lemma": "huilen",
+    "group": "distinct",
+    "reference": "tranen laten van verdriet",
+    "original": [
+      "to cry in sadness",
+      "плакать от печали",
+      "Ze huilde van verdriet.",
+      "She cried with sadness."
+    ],
+    "paraphrase": ["to shed tears out of sorrow", "лить слёзы от горя"],
+    "alternate": [
+      "to howl like a wolf",
+      "выть как волк",
+      "De wolven huilen in de nacht.",
+      "The wolves howl at night."
+    ]
+  },
+  {
+    "lemma": "pannenkoek",
+    "group": "distinct",
+    "reference": "dun rond baksel uit de koekenpan",
+    "original": [
+      "pancake",
+      "блин",
+      "Mijn pannenkoek is nog warm.",
+      "My pancake is still warm."
+    ],
+    "paraphrase": [
+      "thin round cake fried in a pan",
+      "тонкая лепёшка из жидкого теста со сковороды"
+    ],
+    "alternate": [
+      "fool as an insult",
+      "болван как ругательство",
+      "Wat ben je toch een pannenkoek!",
+      "What a fool you are!"
+    ]
+  },
+  {
+    "lemma": "mandarijn",
+    "group": "distinct",
+    "reference": "kleine oranje citrusvrucht",
+    "original": [
+      "mandarin orange",
+      "мандарин, фрукт",
+      "Ik pel een mandarijn.",
+      "I peel a mandarin orange."
+    ],
+    "paraphrase": [
+      "small easy-to-peel orange citrus fruit",
+      "небольшой цитрусовый плод с легко снимаемой кожурой"
+    ],
+    "alternate": [
+      "imperial Chinese official",
+      "сановник императорского Китая",
+      "De mandarijn diende aan het Chinese hof.",
+      "The official served at the Chinese court."
+    ]
+  },
+  {
+    "lemma": "aannemen",
+    "group": "distinct",
+    "reference": "een aangeboden geschenk accepteren",
+    "original": [
+      "to accept a gift",
+      "принимать подарок",
+      "Zij neemt het cadeau aan.",
+      "She accepts the gift."
+    ],
+    "paraphrase": [
+      "to agree to receive a present",
+      "согласиться взять подарок"
+    ],
+    "alternate": [
+      "to assume something is true",
+      "предполагать",
+      "Ik neem aan dat hij thuis is.",
+      "I assume he is home."
+    ]
+  },
+  {
+    "lemma": "afleggen",
+    "group": "distinct",
+    "reference": "aan een examen deelnemen",
+    "original": [
+      "to sit an exam",
+      "сдавать экзамен",
+      "Zij legt vandaag een examen af.",
+      "She takes an exam today."
+    ],
+    "paraphrase": ["to take a test", "проходить экзаменационное испытание"],
+    "alternate": [
+      "to cover a distance",
+      "преодолевать расстояние",
+      "We hebben tien kilometer afgelegd.",
+      "We have covered ten kilometres."
+    ]
+  },
+  {
+    "lemma": "bedienen",
+    "group": "distinct",
+    "reference": "gasten in een restaurant eten of drinken brengen",
+    "original": [
+      "to serve diners",
+      "обслуживать посетителей ресторана",
+      "De ober bedient de gasten op het terras.",
+      "The waiter serves the guests on the terrace."
+    ],
+    "paraphrase": [
+      "to wait on restaurant customers",
+      "подавать еду и напитки гостям ресторана"
+    ],
+    "alternate": [
+      "to operate a machine",
+      "управлять механизмом",
+      "Hij bedient de kraan vanuit de cabine.",
+      "He operates the crane from the cab."
+    ]
+  },
+  {
+    "lemma": "toegeven",
+    "group": "distinct",
+    "reference": "erkennen dat iets waar is",
+    "original": [
+      "to admit a fact",
+      "признавать факт",
+      "Ze geeft toe dat ze te laat was.",
+      "She admits that she was late."
+    ],
+    "paraphrase": [
+      "to acknowledge the truth of something",
+      "признать что-либо правдой"
+    ],
+    "alternate": [
+      "to yield under pressure",
+      "уступать под давлением",
+      "Na lang aandringen gaf hij toe aan hun eisen.",
+      "After much insistence he gave in to their demands."
+    ]
+  },
+  {
+    "lemma": "uitzoeken",
+    "group": "distinct",
+    "reference": "een keuze maken uit een aanbod",
+    "original": [
+      "to pick something out",
+      "выбирать из предложенного",
+      "Je mag een boek uitzoeken.",
+      "You may pick out a book."
+    ],
+    "paraphrase": [
+      "to select one of several options",
+      "выбрать один из вариантов"
+    ],
+    "alternate": [
+      "to investigate",
+      "выяснять путём исследования",
+      "De politie zoekt uit wat er is gebeurd.",
+      "The police are investigating what happened."
+    ]
+  },
+  {
+    "lemma": "uitgeven",
+    "group": "distinct",
+    "reference": "geld besteden",
+    "original": [
+      "to spend money",
+      "тратить деньги",
+      "We geven weinig geld uit aan kleding.",
+      "We spend little money on clothes."
+    ],
+    "paraphrase": [
+      "to pay out money for purchases",
+      "расходовать средства на покупки"
+    ],
+    "alternate": [
+      "to publish",
+      "издавать",
+      "Die uitgeverij geeft romans uit.",
+      "That publisher publishes novels."
+    ]
+  },
+  {
+    "lemma": "bestuurder",
+    "group": "distinct",
+    "reference": "iemand die een voertuig bestuurt",
+    "original": [
+      "driver of a vehicle",
+      "водитель транспорта",
+      "De bestuurder remde op tijd.",
+      "The driver braked in time."
+    ],
+    "paraphrase": ["person behind the wheel", "человек за рулём"],
+    "alternate": [
+      "board member",
+      "член правления",
+      "De stichting benoemt een nieuwe bestuurder.",
+      "The foundation appoints a new board member."
+    ]
+  },
+  {
+    "lemma": "voorstelling",
+    "group": "distinct",
+    "reference": "optreden voor publiek in een theater",
+    "original": [
+      "theatre performance",
+      "театральное представление",
+      "De voorstelling begint om acht uur.",
+      "The show starts at eight."
+    ],
+    "paraphrase": ["a live stage show", "спектакль на сцене"],
+    "alternate": [
+      "mental image",
+      "мысленный образ",
+      "Ik heb geen voorstelling van het leven daar.",
+      "I have no mental picture of life there."
+    ]
+  },
+  {
+    "lemma": "vermogen",
+    "group": "distinct",
+    "reference": "het in staat zijn iets te doen",
+    "original": [
+      "ability",
+      "способность",
+      "Hij heeft het vermogen om goed te luisteren.",
+      "He has the ability to listen well."
+    ],
+    "paraphrase": ["capacity to do something", "умение что-либо делать"],
+    "alternate": [
+      "personal wealth",
+      "личное состояние",
+      "Ze liet een groot vermogen na.",
+      "She left a large fortune."
+    ]
+  }
+]

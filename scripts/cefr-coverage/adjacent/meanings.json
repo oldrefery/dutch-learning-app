@@ -1,0 +1,592 @@
+{
+  "meisje": [
+    "girl",
+    "девочка",
+    "Het meisje leest een boek.",
+    "The girl is reading a book."
+  ],
+  "paard": ["horse", "лошадь", "Het paard eet gras.", "The horse eats grass."],
+  "familie": [
+    "family",
+    "семья",
+    "Mijn familie woont hier.",
+    "My family lives here."
+  ],
+  "station": [
+    "railway station",
+    "железнодорожный вокзал",
+    "De trein stopt bij het station.",
+    "The train stops at the railway station."
+  ],
+  "deel": [
+    "part",
+    "часть",
+    "Ik lees een deel van het boek.",
+    "I read part of the book.",
+    "cucumber",
+    "огурец"
+  ],
+  "helft": [
+    "half",
+    "половина",
+    "Hij eet de helft van de appel.",
+    "He eats half of the apple.",
+    "curtain",
+    "занавеска"
+  ],
+  "muziek": [
+    "music",
+    "музыка",
+    "Ik luister naar muziek.",
+    "I listen to music."
+  ],
+  "pagina": [
+    "page",
+    "страница",
+    "Lees de eerste pagina.",
+    "Read the first page."
+  ],
+  "kiezen": [
+    "to choose",
+    "выбирать",
+    "Ik kies de rode tas.",
+    "I choose the red bag."
+  ],
+  "heten": [
+    "to be called",
+    "называться",
+    "Hoe heet deze straat?",
+    "What is this street called?"
+  ],
+  "schilderen": [
+    "to paint a picture",
+    "писать картину",
+    "Ze schildert een landschap.",
+    "She paints a landscape."
+  ],
+  "tekenen": [
+    "to draw",
+    "рисовать",
+    "Hij tekent een huis.",
+    "He draws a house."
+  ],
+  "aardig": [
+    "kind",
+    "добрый",
+    "Onze buurvrouw is aardig.",
+    "Our neighbour is kind."
+  ],
+  "getrouwd": [
+    "married",
+    "состоящий в браке",
+    "Ze zijn al tien jaar getrouwd.",
+    "They have been married for ten years."
+  ],
+  "fout": [
+    "incorrect",
+    "неправильный",
+    "Dit antwoord is fout.",
+    "This answer is incorrect."
+  ],
+  "verdrietig": [
+    "sad",
+    "грустный",
+    "Het kind is verdrietig.",
+    "The child is sad."
+  ],
+  "politievrouw": [
+    "female police officer",
+    "женщина-полицейский",
+    "De politievrouw regelt het verkeer.",
+    "The female police officer directs traffic."
+  ],
+  "rommelmarkt": [
+    "flea market",
+    "блошиный рынок",
+    "Op de rommelmarkt koop ik een oude klok.",
+    "I buy an old clock at the flea market."
+  ],
+  "sperzieboon": [
+    "green bean",
+    "стручковая фасоль",
+    "Deze sperzieboon is nog hard.",
+    "This green bean is still hard."
+  ],
+  "detective": [
+    "private detective",
+    "частный детектив",
+    "De detective zoekt de vermiste man.",
+    "The detective is looking for the missing man."
+  ],
+  "paskamer": [
+    "fitting room",
+    "примерочная",
+    "De paskamer is vrij.",
+    "The fitting room is free."
+  ],
+  "fotografie": [
+    "photography",
+    "искусство фотографии",
+    "Hij volgt een cursus fotografie.",
+    "He takes a photography course."
+  ],
+  "cola": [
+    "cola drink",
+    "кола",
+    "Wil je een glas cola?",
+    "Would you like a glass of cola?"
+  ],
+  "jasje": [
+    "jacket",
+    "пиджак",
+    "Hij draagt een blauw jasje met een stropdas.",
+    "He wears a blue jacket with a tie."
+  ],
+  "kast": [
+    "cupboard",
+    "шкаф",
+    "De borden staan in de kast.",
+    "The plates are in the cupboard.",
+    "bicycle",
+    "велосипед"
+  ],
+  "meubel": [
+    "piece of furniture",
+    "предмет мебели",
+    "De bank is het grootste meubel in de kamer.",
+    "The sofa is the largest piece of furniture in the room.",
+    "strawberry",
+    "клубника"
+  ],
+  "lamp": [
+    "lamp",
+    "лампа",
+    "De lamp staat op mijn bureau.",
+    "The lamp is on my desk.",
+    "train",
+    "поезд"
+  ],
+  "grootmoeder": [
+    "grandmother",
+    "бабушка",
+    "Mijn grootmoeder woont bij ons.",
+    "My grandmother lives with us.",
+    "key",
+    "ключ"
+  ],
+  "kroket": [
+    "croquette",
+    "крокет",
+    "Hij bestelt een kroket met mosterd.",
+    "He orders a croquette with mustard."
+  ],
+  "reden": [
+    "reason",
+    "причина",
+    "Wat is de reden voor je vertrek?",
+    "What is the reason for your departure?"
+  ],
+  "meter": [
+    "metre of length",
+    "метр длины",
+    "De tafel is twee meter lang.",
+    "The table is two metres long."
+  ],
+  "kleinzoon": [
+    "grandson",
+    "внук",
+    "Haar kleinzoon komt op bezoek.",
+    "Her grandson is coming to visit."
+  ],
+  "volgen": [
+    "to follow",
+    "следовать за",
+    "De hond volgt zijn baas.",
+    "The dog follows its owner."
+  ],
+  "beslissen": [
+    "to decide",
+    "решать",
+    "We beslissen morgen waar we heen gaan.",
+    "We decide tomorrow where to go."
+  ],
+  "thuiskomen": [
+    "to come home",
+    "приходить домой",
+    "Hoe laat kom je thuis?",
+    "What time do you come home?"
+  ],
+  "verkopen": [
+    "to sell",
+    "продавать",
+    "Ze verkoopt haar fiets.",
+    "She sells her bicycle."
+  ],
+  "schoppen": [
+    "to kick",
+    "пинать",
+    "Hij schopt tegen de bal.",
+    "He kicks the ball."
+  ],
+  "beschrijven": [
+    "to describe",
+    "описывать",
+    "Kun je de man beschrijven?",
+    "Can you describe the man?"
+  ],
+  "opletten": [
+    "to pay attention",
+    "быть внимательным",
+    "Let goed op tijdens de les.",
+    "Pay close attention during the lesson."
+  ],
+  "opslaan": [
+    "to save a file",
+    "сохранять файл",
+    "Ik sla het bestand op.",
+    "I save the file."
+  ],
+  "geïnteresseerd": [
+    "interested",
+    "заинтересованный",
+    "Ben je geïnteresseerd in kunst?",
+    "Are you interested in art?"
+  ],
+  "prima": [
+    "excellent",
+    "отличный",
+    "Dat is een prima idee.",
+    "That is an excellent idea."
+  ],
+  "inclusief": [
+    "inclusive of everyone",
+    "инклюзивный",
+    "De school wil een inclusieve omgeving bieden.",
+    "The school wants to provide an inclusive environment."
+  ],
+  "bezig": [
+    "busy",
+    "занятый",
+    "Ik ben bezig met mijn huiswerk.",
+    "I am busy with my homework."
+  ],
+  "gezellig": [
+    "cosy",
+    "уютный",
+    "Het is hier gezellig bij de haard.",
+    "It is cosy here by the fireplace."
+  ],
+  "middelbaar": [
+    "secondary in education",
+    "средний об образовании",
+    "Zij werkt in het middelbaar onderwijs.",
+    "She works in secondary education."
+  ],
+  "diep": ["deep", "глубокий", "Het water is diep.", "The water is deep."],
+  "smal": [
+    "narrow",
+    "узкий",
+    "We lopen over een smal pad.",
+    "We walk along a narrow path."
+  ],
+  "afzender": [
+    "sender",
+    "отправитель",
+    "De naam van de afzender staat op de envelop.",
+    "The name of the sender is on the envelope."
+  ],
+  "sweatshirt": [
+    "sweatshirt",
+    "свитшот",
+    "Zij draagt een warm sweatshirt.",
+    "She wears a warm sweatshirt."
+  ],
+  "inzending": [
+    "competition entry",
+    "конкурсная работа",
+    "De jury beoordeelt elke inzending.",
+    "The jury assesses every competition entry."
+  ],
+  "brillenetui": [
+    "glasses case",
+    "футляр для очков",
+    "Mijn bril zit in het brillenetui.",
+    "My glasses are in the glasses case."
+  ],
+  "ventilator": [
+    "electric fan",
+    "вентилятор",
+    "Ik zet de ventilator aan.",
+    "I turn on the fan."
+  ],
+  "frank": [
+    "franc as currency",
+    "франк",
+    "Hij betaalt met Zwitserse franken.",
+    "He pays in Swiss francs."
+  ],
+  "washandje": [
+    "washcloth",
+    "мочалка для умывания",
+    "Ze wast haar gezicht met een washandje.",
+    "She washes her face with a washcloth."
+  ],
+  "aspirine": [
+    "aspirin",
+    "аспирин",
+    "De apotheek verkoopt aspirine.",
+    "The pharmacy sells aspirin."
+  ],
+  "diner": [
+    "dinner",
+    "ужин",
+    "Het diner begint om zeven uur.",
+    "Dinner starts at seven.",
+    "screwdriver",
+    "отвёртка"
+  ],
+  "onderzeeër": [
+    "submarine",
+    "подводная лодка",
+    "De onderzeeër vaart onder het ijs.",
+    "The submarine travels under the ice.",
+    "apple",
+    "яблоко"
+  ],
+  "ontwerp": [
+    "design",
+    "проект здания",
+    "De architect toont het ontwerp van de school.",
+    "The architect shows the design of the school.",
+    "orange juice",
+    "апельсиновый сок"
+  ],
+  "lidmaatschap": [
+    "membership",
+    "членство",
+    "Mijn lidmaatschap van de club loopt af.",
+    "My club membership is expiring.",
+    "shoelace",
+    "шнурок"
+  ],
+  "landschap": [
+    "landscape",
+    "ландшафт",
+    "Het landschap verandert na de rivier.",
+    "The landscape changes after the river."
+  ],
+  "bemanning": [
+    "crew of a ship",
+    "экипаж судна",
+    "De bemanning verlaat het schip.",
+    "The crew leaves the ship."
+  ],
+  "waarde": [
+    "monetary value",
+    "денежная стоимость",
+    "De waarde van het huis is gestegen.",
+    "The value of the house has risen."
+  ],
+  "margarine": [
+    "margarine",
+    "маргарин",
+    "Ze smeert margarine op haar brood.",
+    "She spreads margarine on her bread."
+  ],
+  "betrekken": [
+    "to involve someone",
+    "привлекать к участию",
+    "We betrekken de ouders bij het project.",
+    "We involve the parents in the project."
+  ],
+  "vooruitgaan": [
+    "to make progress",
+    "делать успехи",
+    "Zijn Nederlands gaat snel vooruit.",
+    "His Dutch is improving rapidly."
+  ],
+  "aanvragen": [
+    "to apply for",
+    "подавать заявление на",
+    "Ik vraag een vergunning aan.",
+    "I apply for a permit."
+  ],
+  "rollen": [
+    "to roll",
+    "катиться",
+    "De bal rolt over de vloer.",
+    "The ball rolls across the floor."
+  ],
+  "deelnemen": [
+    "to participate",
+    "участвовать",
+    "Ze neemt deel aan de wedstrijd.",
+    "She participates in the competition."
+  ],
+  "teruggooien": [
+    "to throw back",
+    "бросать обратно",
+    "Hij gooit de bal terug.",
+    "He throws the ball back."
+  ],
+  "bewijzen": [
+    "to prove",
+    "доказывать",
+    "Kun je dat bewijzen?",
+    "Can you prove that?"
+  ],
+  "volhouden": [
+    "to persevere",
+    "не сдаваться",
+    "Ondanks de tegenslagen houdt hij vol.",
+    "Despite the setbacks he perseveres."
+  ],
+  "succesvol": [
+    "successful",
+    "успешный",
+    "Het project was succesvol.",
+    "The project was successful."
+  ],
+  "schuldig": [
+    "guilty",
+    "виновный",
+    "De rechter verklaart hem schuldig.",
+    "The judge finds him guilty."
+  ],
+  "plat": [
+    "flat",
+    "плоский",
+    "Het huis heeft een plat dak.",
+    "The house has a flat roof."
+  ],
+  "logisch": [
+    "logical",
+    "логичный",
+    "Dat is een logische stap.",
+    "That is a logical step."
+  ],
+  "modieus": [
+    "fashionable",
+    "модный",
+    "Ze draagt een modieuze jas.",
+    "She wears a fashionable coat."
+  ],
+  "chic": [
+    "elegant",
+    "элегантный",
+    "Ze ziet er chic uit.",
+    "She looks elegant."
+  ],
+  "schitterend": [
+    "magnificent",
+    "великолепный",
+    "Wat een schitterend uitzicht!",
+    "What a magnificent view!"
+  ],
+  "onveilig": [
+    "unsafe",
+    "небезопасный",
+    "De weg is onveilig voor fietsers.",
+    "The road is unsafe for cyclists."
+  ],
+  "profetie": [
+    "prophecy",
+    "пророчество",
+    "Volgens het verhaal kwam de profetie uit.",
+    "According to the story the prophecy came true."
+  ],
+  "broche": [
+    "brooch",
+    "брошь",
+    "Ze draagt een gouden broche.",
+    "She wears a gold brooch."
+  ],
+  "identificatie": [
+    "verification of identity",
+    "установление личности",
+    "Bij de ingang is identificatie verplicht.",
+    "Identity verification is mandatory at the entrance."
+  ],
+  "cilinder": [
+    "geometric cylinder",
+    "геометрический цилиндр",
+    "Een cilinder heeft twee cirkelvormige grondvlakken.",
+    "A cylinder has two circular bases."
+  ],
+  "realiteit": [
+    "reality",
+    "реальность",
+    "De realiteit is anders dan we dachten.",
+    "Reality is different from what we thought.",
+    "potato",
+    "картофель"
+  ],
+  "antenne": [
+    "antenna",
+    "антенна",
+    "De radio heeft een lange antenne.",
+    "The radio has a long antenna.",
+    "pillow",
+    "подушка"
+  ],
+  "bumper": [
+    "car bumper",
+    "бампер автомобиля",
+    "De bumper van de auto heeft een deuk.",
+    "The car bumper has a dent."
+  ],
+  "arrangement": [
+    "package deal",
+    "пакет услуг",
+    "Het arrangement omvat een overnachting en ontbijt.",
+    "The package includes an overnight stay and breakfast."
+  ],
+  "vrijmaken": [
+    "to free up time",
+    "освобождать время",
+    "Ik maak tijd vrij voor dit gesprek.",
+    "I free up time for this conversation."
+  ],
+  "afleiden": [
+    "to distract",
+    "отвлекать",
+    "Het lawaai leidt me af.",
+    "The noise distracts me."
+  ],
+  "upgraden": [
+    "to upgrade software",
+    "обновлять программное обеспечение",
+    "We gaan de software upgraden.",
+    "We are going to upgrade the software."
+  ],
+  "vervaardigen": [
+    "to manufacture",
+    "изготавливать",
+    "Dit bedrijf vervaardigt meubels.",
+    "This company manufactures furniture."
+  ],
+  "verplicht": [
+    "compulsory",
+    "обязательный",
+    "Deelname is verplicht.",
+    "Participation is compulsory."
+  ],
+  "aanstaand": [
+    "forthcoming",
+    "предстоящий",
+    "We bespreken het aanstaande bezoek.",
+    "We discuss the forthcoming visit."
+  ],
+  "progressief": [
+    "progressive in politics",
+    "прогрессивный в политике",
+    "De partij voert een progressief beleid.",
+    "The party pursues a progressive policy."
+  ],
+  "omgekeerd": [
+    "reversed",
+    "обратный",
+    "Lees de namen in omgekeerde volgorde.",
+    "Read the names in reverse order."
+  ]
+}

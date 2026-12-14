@@ -33,6 +33,19 @@ Deno.test(
       strictEqual(batch.display_name, 'woordenaar-cefr-our-id')
       const [item] = batch.input_config.requests.requests
       strictEqual(item.metadata.key, 'entry')
+      const schema = item.request.generationConfig.responseSchema
+      deepStrictEqual(schema.required, ['agreement', 'level', 'confidence'])
+      deepStrictEqual(schema.properties.agreement.enum, [
+        'consistent',
+        'conflict',
+        'uncertain',
+      ])
+      strictEqual(
+        item.request.systemInstruction.parts[0].text.includes(
+          'Compare the English and Russian'
+        ),
+        true
+      )
       deepStrictEqual(
         JSON.parse(item.request.contents[0].parts[0].text),
         meaning
@@ -69,11 +82,15 @@ Deno.test(
     const responses = [
       {
         metadata: { key: 'one' },
-        ...estimated('{"level":"B1","confidence":0.9}'),
+        ...estimated(
+          '{"agreement":"consistent","level":"B1","confidence":0.9}'
+        ),
       },
       {
         metadata: { key: 'two' },
-        ...estimated('{"level":"B2","confidence":0.6}'),
+        ...estimated(
+          '{"agreement":"consistent","level":"B2","confidence":0.6}'
+        ),
       },
       { error: { code: 14 } },
     ]
@@ -85,7 +102,8 @@ Deno.test(
             name: 'batches/job',
             ...(operation
               ? {
-                  metadata: { state: 'JOB_STATE_SUCCEEDED' },
+                  done: true,
+                  metadata: { state: 'BATCH_STATE_SUCCEEDED' },
                   response: { inlinedResponses: { inlinedResponses: items } },
                 }
               : {
@@ -116,7 +134,7 @@ Deno.test(
         store,
         'test',
         response([
-          estimated('{"level":"B1","confidence":0.9}'),
+          estimated('{"agreement":"consistent","level":"B1","confidence":0.9}'),
           ...responses.slice(1),
         ])
       ),
@@ -153,6 +171,91 @@ Deno.test(
         )
       }),
       'receipt_recovered'
+    )
+  }
+)
+
+Deno.test('distinguishes unfinished and terminal REST batches', async () => {
+  const provider_name = 'batches/test'
+  let settled = 0
+  const store: BatchStore = {
+    next: () =>
+      Promise.resolve({
+        action: 'poll',
+        batch_id: 'our-id',
+        provider_name,
+        entry_ids: ['one'],
+      }),
+    record: () => Promise.reject(new Error('Unexpected receipt')),
+    finish: (_id, results) => {
+      deepStrictEqual(results, { one: { outcome: 'failed' } })
+      settled++
+      return Promise.resolve()
+    },
+  }
+  for (const prefix of ['BATCH', 'JOB']) {
+    for (const status of [
+      'PENDING',
+      'RUNNING',
+      'FAILED',
+      'EXPIRED',
+      'CANCELLED',
+    ]) {
+      const state = prefix + '_STATE_' + status
+      const pending = status === 'PENDING' || status === 'RUNNING'
+      const before = settled
+      const result = await runBatch(store, 'test', () =>
+        Promise.resolve(
+          Response.json({ name: provider_name, metadata: { state } })
+        )
+      )
+      strictEqual(result, pending ? 'pending' : 'batch_failed')
+      strictEqual(settled, before + (pending ? 0 : 1))
+    }
+  }
+})
+
+Deno.test(
+  'a grade never overrides a translation conflict or an invalid agreement verdict',
+  async () => {
+    const entry_ids = ['conflict', 'uncertain', 'missing', 'malformed', 'clean']
+    const items = ['conflict', 'uncertain', undefined, true, 'consistent'].map(
+      (agreement, i) => ({
+        metadata: { key: entry_ids[i] },
+        ...estimated(JSON.stringify({ agreement, level: 'B2', confidence: 1 })),
+      })
+    )
+    const store: BatchStore = {
+      next: () =>
+        Promise.resolve({
+          action: 'poll',
+          batch_id: 'batch',
+          provider_name: 'batches/id',
+          entry_ids,
+        }),
+      record: () => Promise.reject(new Error('unexpected submission')),
+      finish: (_, results) => {
+        deepStrictEqual(results, {
+          conflict: { outcome: 'unknown' },
+          uncertain: { outcome: 'unknown' },
+          missing: { outcome: 'failed' },
+          malformed: { outcome: 'failed' },
+          clean: { outcome: 'estimated', level: 'B2', confidence: 1 },
+        })
+        return Promise.resolve()
+      },
+    }
+    strictEqual(
+      await runBatch(store, 'test', () =>
+        Promise.resolve(
+          Response.json({
+            name: 'batches/id',
+            state: 'BATCH_STATE_SUCCEEDED',
+            dest: { inlinedResponses: items },
+          })
+        )
+      ),
+      'completed'
     )
   }
 )

@@ -1,0 +1,36 @@
+{
+  "revision": "nl-review-20261214-v1",
+  "packet_sha256": "ced1d4f89ef8b558cbf7bbeebd380db60355ce0be5f723596512b504017e277e",
+  "source_sha256": "875b757a197bd958de98768c712ad1731c92551a057a5b54d7ff49d32e68834b",
+  "counts": {
+    "calibration": {
+      "sense-pairs": 4,
+      "inflections": 3,
+      "reflexive-verbs": 3,
+      "separable-verbs": 3,
+      "compounds": 4,
+      "idioms": 4,
+      "ordinary": 9,
+      "specialized": 4,
+      "rare-missing": 2,
+      "ambiguous": 2,
+      "conflicting-examples": 2
+    },
+    "held_out": {
+      "sense-pairs": 4,
+      "inflections": 3,
+      "reflexive-verbs": 3,
+      "separable-verbs": 3,
+      "compounds": 4,
+      "idioms": 4,
+      "ordinary": 9,
+      "specialized": 4,
+      "rare-missing": 2,
+      "ambiguous": 2,
+      "conflicting-examples": 2
+    }
+  },
+  "families": 52,
+  "published": 54,
+  "qualified": false
+}

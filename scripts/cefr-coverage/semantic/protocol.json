@@ -1,0 +1,9 @@
+{
+  "method": "nl-semantic-20261214-v1",
+  "reference": "Kardamone labels only, two halves of 8 A1, 16 A2, 16 B1, 8 B2. Outside nouns are 1/4 of each level. No previous headwords.",
+  "design": "Two blinded prompts for each identical payload. Same model, no first answer in the second request. All cases sent for measuring denials and cost. Only accepted first-pass A2 eligible for review.",
+  "primary": "Original A2, second B1 at confidence >=0.90, plus original NT2Lex A2-to-B1 frequency evidence. No automatic changes.",
+  "comparisons": "Second B1 alone at the same confidence and the frequency rule alone. Show detected reference B1 among all B1 initially rated A2, false flags on reference A1/A2, and other outcomes separately.",
+  "gate": "Require at least one recovered B1 in every half and format, and no flags for reference A1/A2 or conflicts. Each pass must reject every conflict, cover at least 90% of clean entries per half and format, with no failures or missing usage. This evaluates advisory triage only.",
+  "qualified": false
+}

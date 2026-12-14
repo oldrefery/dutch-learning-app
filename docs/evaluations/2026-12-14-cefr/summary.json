@@ -1,0 +1,219 @@
+{
+  "sampleHash": "e05b72affd275ead44b67507f2459d196db37315f535c6f1baa13069bbae63ce",
+  "submittedWorkerHash": "e732c44a550f95455154c888bbbb791e5932cbc9644ff6b79dccf2d52e1c9ac8",
+  "workerHash": "86e9cf20f2048ba16eb14a3f79afd6714543d68377139b3b6ea72acdde7a39a4",
+  "qualified": false,
+  "reference": "external-lemma-list-only",
+  "list": {
+    "total": 32,
+    "estimated": 32,
+    "unknown": 0,
+    "failed": 0,
+    "exact": 23,
+    "adjacent": 9,
+    "severe": 0,
+    "higher": 0,
+    "lower": 9,
+    "coverage": 1,
+    "exactAmongEstimates": 0.7188,
+    "exactOverall": 0.7188,
+    "withinOneOverall": 1
+  },
+  "byReferenceLevel": {
+    "A1": {
+      "total": 8,
+      "estimated": 8,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 8,
+      "adjacent": 0,
+      "severe": 0,
+      "higher": 0,
+      "lower": 0,
+      "coverage": 1,
+      "exactAmongEstimates": 1,
+      "exactOverall": 1,
+      "withinOneOverall": 1
+    },
+    "A2": {
+      "total": 8,
+      "estimated": 8,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 5,
+      "adjacent": 3,
+      "severe": 0,
+      "higher": 0,
+      "lower": 3,
+      "coverage": 1,
+      "exactAmongEstimates": 0.625,
+      "exactOverall": 0.625,
+      "withinOneOverall": 1
+    },
+    "B1": {
+      "total": 8,
+      "estimated": 8,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 7,
+      "adjacent": 1,
+      "severe": 0,
+      "higher": 0,
+      "lower": 1,
+      "coverage": 1,
+      "exactAmongEstimates": 0.875,
+      "exactOverall": 0.875,
+      "withinOneOverall": 1
+    },
+    "B2": {
+      "total": 8,
+      "estimated": 8,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 3,
+      "adjacent": 5,
+      "severe": 0,
+      "higher": 0,
+      "lower": 5,
+      "coverage": 1,
+      "exactAmongEstimates": 0.375,
+      "exactOverall": 0.375,
+      "withinOneOverall": 1
+    }
+  },
+  "provisional": {
+    "total": 12,
+    "estimated": 12,
+    "unknown": 0,
+    "failed": 0,
+    "exact": 5,
+    "adjacent": 7,
+    "severe": 0,
+    "higher": 0,
+    "lower": 7,
+    "coverage": 1,
+    "exactAmongEstimates": 0.4167,
+    "exactOverall": 0.4167,
+    "withinOneOverall": 1
+  },
+  "byChallenge": {
+    "advanced": {
+      "total": 4,
+      "estimated": 4,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 1,
+      "adjacent": 3,
+      "severe": 0,
+      "higher": 0,
+      "lower": 3,
+      "coverage": 1,
+      "exactAmongEstimates": 0.25,
+      "exactOverall": 0.25,
+      "withinOneOverall": 1
+    },
+    "idiom": {
+      "total": 4,
+      "estimated": 4,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 2,
+      "adjacent": 2,
+      "severe": 0,
+      "higher": 0,
+      "lower": 2,
+      "coverage": 1,
+      "exactAmongEstimates": 0.5,
+      "exactOverall": 0.5,
+      "withinOneOverall": 1
+    },
+    "sense": {
+      "total": 4,
+      "estimated": 4,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 2,
+      "adjacent": 2,
+      "severe": 0,
+      "higher": 0,
+      "lower": 2,
+      "coverage": 1,
+      "exactAmongEstimates": 0.5,
+      "exactOverall": 0.5,
+      "withinOneOverall": 1
+    }
+  },
+  "listDisagreements": [
+    {
+      "id": "case-09",
+      "expected": "A2",
+      "level": "A1",
+      "confidence": 0.95
+    },
+    {
+      "id": "case-10",
+      "expected": "A2",
+      "level": "A1",
+      "confidence": 0.95
+    },
+    {
+      "id": "case-15",
+      "expected": "A2",
+      "level": "A1",
+      "confidence": 1
+    },
+    {
+      "id": "case-22",
+      "expected": "B1",
+      "level": "A2",
+      "confidence": 0.95
+    },
+    {
+      "id": "case-25",
+      "expected": "B2",
+      "level": "B1",
+      "confidence": 0.95
+    },
+    {
+      "id": "case-27",
+      "expected": "B2",
+      "level": "B1",
+      "confidence": 0.95
+    },
+    {
+      "id": "case-30",
+      "expected": "B2",
+      "level": "B1",
+      "confidence": 0.95
+    },
+    {
+      "id": "case-31",
+      "expected": "B2",
+      "level": "B1",
+      "confidence": 0.9
+    },
+    {
+      "id": "case-32",
+      "expected": "B2",
+      "level": "B1",
+      "confidence": 0.95
+    }
+  ],
+  "abstention": {
+    "total": 4,
+    "correct": 2,
+    "unexpectedLevel": 2,
+    "failed": 0
+  },
+  "usage": {
+    "input": 6570,
+    "outputIncludingThinking": 737,
+    "unmetered": 0,
+    "observedUsd": 0.00384563,
+    "usdPerEstimate": 0.0000836
+  },
+  "pricedPerMillionUsd": {
+    "input": 0.375,
+    "output": 1.875
+  }
+}

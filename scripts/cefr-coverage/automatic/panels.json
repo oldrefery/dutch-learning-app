@@ -1,0 +1,284 @@
+[
+  [
+    ["A1", "deur", "de", "door", "De deur is open.", "The door is open."],
+    [
+      "A1",
+      "eten",
+      "verb",
+      "to eat",
+      "Ik eet een banaan.",
+      "I am eating a banana."
+    ],
+    [
+      "A2",
+      "handdoek",
+      "de",
+      "towel",
+      "Er ligt een handdoek bij de douche.",
+      "There is a towel near the shower."
+    ],
+    [
+      "A2",
+      "overstappen",
+      "verb",
+      "to change trains",
+      "In Utrecht moet ik overstappen.",
+      "I have to change trains in Utrecht."
+    ],
+    [
+      "A2",
+      "kapot",
+      "adjective",
+      "broken",
+      "Mijn telefoon is kapot.",
+      "My phone is broken."
+    ],
+    [
+      "B1",
+      "zich aanmelden",
+      "verb",
+      "to sign up",
+      "Ik meld me aan voor de cursus.",
+      "I am signing up for the course."
+    ],
+    [
+      "B1",
+      "ervaring",
+      "de",
+      "experience",
+      "Zij heeft ervaring met kinderen.",
+      "She has experience with children."
+    ],
+    [
+      "B1",
+      "tegenvallen",
+      "verb",
+      "to be disappointing",
+      "Het hotel viel ons tegen.",
+      "The hotel disappointed us."
+    ],
+    [
+      "B2",
+      "desondanks",
+      "adverb",
+      "nevertheless",
+      "Het regende. Desondanks gingen we naar buiten.",
+      "It rained. Nevertheless we went outside."
+    ],
+    [
+      "B2",
+      "draagvlak",
+      "het",
+      "public support",
+      "Er is weinig draagvlak voor de plannen.",
+      "The plans have little public support."
+    ],
+    [
+      "B2",
+      "onderbouwen",
+      "verb",
+      "to substantiate",
+      "De auteur onderbouwt haar stelling met cijfers.",
+      "The author substantiates her claim with figures."
+    ],
+    [
+      "B2",
+      "iets op de lange baan schuiven",
+      "expression",
+      "to postpone something indefinitely",
+      "De raad schoof het project op de lange baan.",
+      "The council postponed the project indefinitely."
+    ],
+    [
+      "B2",
+      "gewricht",
+      "het",
+      "joint in the body",
+      "De arts onderzocht het pijnlijke gewricht.",
+      "The doctor examined the painful joint."
+    ],
+    [
+      "C1",
+      "bagatelliseren",
+      "verb",
+      "to downplay",
+      "De directeur bagatelliseerde de gevolgen.",
+      "The director downplayed the consequences."
+    ],
+    [
+      "C1",
+      "onverhoeds",
+      "adverb",
+      "without warning",
+      "De wind draaide onverhoeds.",
+      "The wind shifted without warning."
+    ],
+    [
+      "C1",
+      "iemand de loef afsteken",
+      "expression",
+      "to outdo someone",
+      "De nieuwkomer stak iedereen de loef af.",
+      "The newcomer outdid everyone."
+    ],
+    [
+      null,
+      "slot",
+      "het",
+      "lock",
+      "Aan het slot van de film stond iedereen op.",
+      "Everyone stood up at the end of the film."
+    ],
+    [
+      null,
+      "blad",
+      "het",
+      "magazine",
+      "Een geel blad viel van de boom.",
+      "A yellow leaf fell from the tree."
+    ],
+    [null, "slot", "het", ["lock", "ending"]],
+    [null, "blad", "het", ["leaf", "magazine"]]
+  ],
+  [
+    ["A1", "stoel", "de", "chair", "De stoel is rood.", "The chair is red."],
+    [
+      "A1",
+      "slapen",
+      "verb",
+      "to sleep",
+      "Het kind slaapt.",
+      "The child is sleeping."
+    ],
+    [
+      "A2",
+      "paraplu",
+      "de",
+      "umbrella",
+      "Vergeet je paraplu niet.",
+      "Do not forget your umbrella."
+    ],
+    [
+      "A2",
+      "afrekenen",
+      "verb",
+      "to pay the bill",
+      "Kan ik hier afrekenen?",
+      "Can I pay here?"
+    ],
+    [
+      "A2",
+      "druk",
+      "adjective",
+      "busy",
+      "Het is druk in de winkel.",
+      "The shop is busy."
+    ],
+    [
+      "B1",
+      "zich herinneren",
+      "verb",
+      "to remember",
+      "Ik herinner me onze eerste reis.",
+      "I remember our first trip."
+    ],
+    [
+      "B1",
+      "oplossing",
+      "de",
+      "solution",
+      "We zoeken samen een oplossing.",
+      "We are looking for a solution together."
+    ],
+    [
+      "B1",
+      "uitstellen",
+      "verb",
+      "to postpone",
+      "Wij stellen de vergadering uit.",
+      "We are postponing the meeting."
+    ],
+    [
+      "B2",
+      "bijgevolg",
+      "adverb",
+      "consequently",
+      "De inkomsten daalden. Bijgevolg moest het bedrijf besparen.",
+      "Revenue fell. Consequently the company had to make savings."
+    ],
+    [
+      "B2",
+      "marktwerking",
+      "de",
+      "market forces",
+      "De minister verdedigt marktwerking in de zorg.",
+      "The minister defends market forces in healthcare."
+    ],
+    [
+      "B2",
+      "aannemelijk",
+      "adjective",
+      "plausible",
+      "Die verklaring klinkt aannemelijk.",
+      "That explanation sounds plausible."
+    ],
+    [
+      "B2",
+      "de handen uit de mouwen steken",
+      "expression",
+      "to get to work",
+      "De vrijwilligers staken de handen uit de mouwen.",
+      "The volunteers got to work."
+    ],
+    [
+      "B2",
+      "bloedsomloop",
+      "de",
+      "blood circulation",
+      "Bewegen stimuleert de bloedsomloop.",
+      "Exercise stimulates blood circulation."
+    ],
+    [
+      "C1",
+      "weerspreken",
+      "verb",
+      "to contradict",
+      "De stukken weerspreken zijn relaas.",
+      "The documents contradict his account."
+    ],
+    [
+      "C1",
+      "schroomvallig",
+      "adjective",
+      "timid",
+      "Ze gaf een schroomvallig antwoord.",
+      "She gave a timid answer."
+    ],
+    [
+      "C1",
+      "de hand lichten met",
+      "expression",
+      "to flout",
+      "De aannemer lichtte de hand met de regels.",
+      "The contractor flouted the rules."
+    ],
+    [
+      null,
+      "muis",
+      "de",
+      "computer mouse",
+      "De kat ving een muis.",
+      "The cat caught a mouse."
+    ],
+    [
+      null,
+      "kop",
+      "de",
+      "headline",
+      "Hij dronk een kop koffie.",
+      "He drank a cup of coffee."
+    ],
+    [null, "muis", "de", ["computer mouse", "rodent"]],
+    [null, "kop", "de", ["headline", "cup"]]
+  ]
+]

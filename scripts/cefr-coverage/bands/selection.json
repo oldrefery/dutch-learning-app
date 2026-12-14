@@ -1,0 +1,453 @@
+{
+  "seed": "nl-b1-b2-20261214-v1",
+  "rows": [
+    {
+      "lemma": "woonhuis",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 0
+    },
+    {
+      "lemma": "wolf",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 1
+    },
+    {
+      "lemma": "houding",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 0
+    },
+    {
+      "lemma": "samenleving",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 1
+    },
+    {
+      "lemma": "concurrent",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 0
+    },
+    {
+      "lemma": "melodie",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 1
+    },
+    {
+      "lemma": "animatie",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 0
+    },
+    {
+      "lemma": "terugbetaling",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 1
+    },
+    {
+      "lemma": "loopbaan",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "half": 0
+    },
+    {
+      "lemma": "finale",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "half": 1
+    },
+    {
+      "lemma": "medaille",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "half": 0
+    },
+    {
+      "lemma": "afhaalmaaltijd",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "half": 1
+    },
+    {
+      "lemma": "beluisteren",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 0
+    },
+    {
+      "lemma": "aantasten",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 1
+    },
+    {
+      "lemma": "steken",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 0
+    },
+    {
+      "lemma": "accepteren",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 1
+    },
+    {
+      "lemma": "spieken",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "half": 0
+    },
+    {
+      "lemma": "verlengen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "half": 1
+    },
+    {
+      "lemma": "los",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 0
+    },
+    {
+      "lemma": "klassiek",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 1
+    },
+    {
+      "lemma": "dagenlang",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 0
+    },
+    {
+      "lemma": "puur",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "half": 1
+    },
+    {
+      "lemma": "onjuist",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "half": 0
+    },
+    {
+      "lemma": "stoffig",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "half": 1
+    },
+    {
+      "lemma": "verdachte",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 0
+    },
+    {
+      "lemma": "plantage",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 1
+    },
+    {
+      "lemma": "bevordering",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 0
+    },
+    {
+      "lemma": "verovering",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 1
+    },
+    {
+      "lemma": "gezondheidszorg",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 0
+    },
+    {
+      "lemma": "deling",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 1
+    },
+    {
+      "lemma": "tafereel",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 0
+    },
+    {
+      "lemma": "tube",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 1
+    },
+    {
+      "lemma": "creatie",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "half": 0
+    },
+    {
+      "lemma": "outfit",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "half": 1
+    },
+    {
+      "lemma": "lidstaat",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "half": 0
+    },
+    {
+      "lemma": "chaos",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "half": 1
+    },
+    {
+      "lemma": "bijstaan",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 0
+    },
+    {
+      "lemma": "rondspoken",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 1
+    },
+    {
+      "lemma": "ontmoedigen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 0
+    },
+    {
+      "lemma": "archiveren",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 1
+    },
+    {
+      "lemma": "begraven",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "half": 0
+    },
+    {
+      "lemma": "bedragen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "half": 1
+    },
+    {
+      "lemma": "literair",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 0
+    },
+    {
+      "lemma": "kunstmatig",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 1
+    },
+    {
+      "lemma": "schaduwrijk",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 0
+    },
+    {
+      "lemma": "dramatisch",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "half": 1
+    },
+    {
+      "lemma": "overtuigd",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "half": 0
+    },
+    {
+      "lemma": "begaan",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "half": 1
+    },
+    {
+      "lemma": "muesli",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "half": 0
+    },
+    {
+      "lemma": "beroep",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "half": 1
+    },
+    {
+      "lemma": "champagne",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "half": 0
+    },
+    {
+      "lemma": "gezin",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "half": 1
+    },
+    {
+      "lemma": "oom",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "half": 0
+    },
+    {
+      "lemma": "peer",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "half": 1
+    },
+    {
+      "lemma": "medicijn",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "half": 0
+    },
+    {
+      "lemma": "hals",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "half": 1
+    }
+  ]
+}

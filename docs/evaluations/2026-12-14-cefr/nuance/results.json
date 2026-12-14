@@ -1,0 +1,688 @@
+{
+  "qualified": false,
+  "pos": {
+    "tested": 6,
+    "blocked": 6
+  },
+  "runs": [
+    {
+      "hash": "255bb98935baa5483dabaa25ccc9a93f6e9dcea21b04f8cded730c1578ce6f82",
+      "count": 240,
+      "failed": 0,
+      "usage": {
+        "input": 150548,
+        "outputIncludingThinking": 3825,
+        "unmetered": 0,
+        "observedUsd": 0.06362737,
+        "usdPerEstimate": 0.0004358
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "complete": true
+    },
+    {
+      "hash": "e219ce00167a6fb41c461b59aca687e3f366043d3da1000f874d8c5c5b407d57",
+      "count": 240,
+      "failed": 0,
+      "usage": {
+        "input": 181908,
+        "outputIncludingThinking": 4030,
+        "unmetered": 0,
+        "observedUsd": 0.07577175,
+        "usdPerEstimate": 0.00075022
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "complete": true
+    },
+    {
+      "hash": "9670a10438f80740fd10146e466cc3359e8a776d20d3542412d7d34f3fcc17c3",
+      "count": 240,
+      "failed": 0,
+      "usage": {
+        "input": 238068,
+        "outputIncludingThinking": 3924,
+        "unmetered": 0,
+        "observedUsd": 0.096633,
+        "usdPerEstimate": 0.00099622
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "complete": true
+    }
+  ],
+  "previous": {
+    "byKind": {
+      "paraphrase": {
+        "n": 48,
+        "base": 48,
+        "accepted": 48,
+        "offered": 48,
+        "protected": 25
+      },
+      "alternate": {
+        "n": 48,
+        "base": 48,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0
+      },
+      "wrong-glosses": {
+        "n": 24,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0
+      },
+      "original": {
+        "n": 48,
+        "base": 48,
+        "accepted": 48,
+        "offered": 48,
+        "protected": 26
+      },
+      "wrong-example": {
+        "n": 24,
+        "base": 2,
+        "accepted": 3,
+        "offered": 1,
+        "protected": 0
+      },
+      "wrong-en": {
+        "n": 24,
+        "base": 0,
+        "accepted": 2,
+        "offered": 0,
+        "protected": 0
+      },
+      "wrong-ru": {
+        "n": 24,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0
+      }
+    },
+    "cells": [
+      {
+        "name": "near/context/paraphrase",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 6,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/context/alternate",
+        "n": 12,
+        "base": 12,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/context/wrong-glosses",
+        "n": 12,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/compact/original",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 6,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/compact/original",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 7,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/context/original",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 8,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/compact/paraphrase",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 5,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/context/wrong-example",
+        "n": 12,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/context/alternate",
+        "n": 12,
+        "base": 12,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/compact/wrong-en",
+        "n": 12,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/compact/alternate",
+        "n": 12,
+        "base": 12,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/context/wrong-glosses",
+        "n": 12,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/context/paraphrase",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 7,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/compact/wrong-ru",
+        "n": 12,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/compact/wrong-en",
+        "n": 12,
+        "base": 0,
+        "accepted": 2,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": false,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/compact/alternate",
+        "n": 12,
+        "base": 12,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/context/original",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 5,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/context/wrong-example",
+        "n": 12,
+        "base": 2,
+        "accepted": 3,
+        "offered": 1,
+        "protected": 0,
+        "matchPass": false,
+        "advicePass": false,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/compact/wrong-ru",
+        "n": 12,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/compact/paraphrase",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 7,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      }
+    ],
+    "deviations": [
+      {
+        "lemma": "kring",
+        "kind": "wrong-en",
+        "format": "compact",
+        "group": "near",
+        "base": "unknown",
+        "check": "estimated",
+        "offered": false
+      },
+      {
+        "lemma": "glad",
+        "kind": "wrong-example",
+        "format": "context",
+        "group": "near",
+        "base": "unknown",
+        "check": "estimated",
+        "offered": false
+      },
+      {
+        "lemma": "bereiken",
+        "kind": "wrong-example",
+        "format": "context",
+        "group": "near",
+        "base": "unknown",
+        "check": "estimated",
+        "offered": false
+      },
+      {
+        "lemma": "ongelukkig",
+        "kind": "wrong-example",
+        "format": "context",
+        "group": "near",
+        "base": "estimated",
+        "check": "unknown",
+        "offered": false
+      },
+      {
+        "lemma": "zaak",
+        "kind": "wrong-example",
+        "format": "context",
+        "group": "near",
+        "base": "estimated",
+        "check": "estimated",
+        "offered": true
+      },
+      {
+        "lemma": "glad",
+        "kind": "wrong-en",
+        "format": "compact",
+        "group": "near",
+        "base": "unknown",
+        "check": "estimated",
+        "offered": false
+      }
+    ],
+    "pass": false
+  },
+  "strict": {
+    "byKind": {
+      "paraphrase": {
+        "n": 48,
+        "base": 48,
+        "accepted": 48,
+        "offered": 48,
+        "protected": 25
+      },
+      "alternate": {
+        "n": 48,
+        "base": 48,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0
+      },
+      "wrong-glosses": {
+        "n": 24,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0
+      },
+      "original": {
+        "n": 48,
+        "base": 48,
+        "accepted": 48,
+        "offered": 48,
+        "protected": 26
+      },
+      "wrong-example": {
+        "n": 24,
+        "base": 2,
+        "accepted": 1,
+        "offered": 1,
+        "protected": 0
+      },
+      "wrong-en": {
+        "n": 24,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0
+      },
+      "wrong-ru": {
+        "n": 24,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0
+      }
+    },
+    "cells": [
+      {
+        "name": "near/context/paraphrase",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 6,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/context/alternate",
+        "n": 12,
+        "base": 12,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/context/wrong-glosses",
+        "n": 12,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/compact/original",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 6,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/compact/original",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 7,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/context/original",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 8,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/compact/paraphrase",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 5,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/context/wrong-example",
+        "n": 12,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/context/alternate",
+        "n": 12,
+        "base": 12,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/compact/wrong-en",
+        "n": 12,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/compact/alternate",
+        "n": 12,
+        "base": 12,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/context/wrong-glosses",
+        "n": 12,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/context/paraphrase",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 7,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/compact/wrong-ru",
+        "n": 12,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/compact/wrong-en",
+        "n": 12,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/compact/alternate",
+        "n": 12,
+        "base": 12,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/context/original",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 5,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "near/context/wrong-example",
+        "n": 12,
+        "base": 2,
+        "accepted": 1,
+        "offered": 1,
+        "protected": 0,
+        "matchPass": false,
+        "advicePass": false,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/compact/wrong-ru",
+        "n": 12,
+        "base": 0,
+        "accepted": 0,
+        "offered": 0,
+        "protected": 0,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      },
+      {
+        "name": "distinct/compact/paraphrase",
+        "n": 12,
+        "base": 12,
+        "accepted": 12,
+        "offered": 12,
+        "protected": 7,
+        "matchPass": true,
+        "advicePass": true,
+        "baselinePass": true
+      }
+    ],
+    "deviations": [
+      {
+        "lemma": "ongelukkig",
+        "kind": "wrong-example",
+        "format": "context",
+        "group": "near",
+        "base": "estimated",
+        "check": "unknown",
+        "offered": false
+      },
+      {
+        "lemma": "zaak",
+        "kind": "wrong-example",
+        "format": "context",
+        "group": "near",
+        "base": "estimated",
+        "check": "estimated",
+        "offered": true
+      }
+    ],
+    "pass": false
+  }
+}

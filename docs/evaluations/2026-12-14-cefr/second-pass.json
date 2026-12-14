@@ -1,0 +1,54 @@
+[
+  {
+    "cards": 88,
+    "glosses": 0,
+    "has_examples": 88,
+    "one_language": 0,
+    "other_blocked": 0,
+    "outside_bounds": 0,
+    "same_size": 75,
+    "second_pass": 0,
+    "selected": "disjoint",
+    "several_examples": 88,
+    "shared_evidence": 0
+  },
+  {
+    "cards": 1265,
+    "glosses": 2982,
+    "has_examples": 1265,
+    "one_language": 24,
+    "other_blocked": 0,
+    "outside_bounds": 170,
+    "same_size": 971,
+    "second_pass": 460,
+    "selected": "neither",
+    "several_examples": 1249,
+    "shared_evidence": 630
+  },
+  {
+    "cards": 440,
+    "glosses": 715,
+    "has_examples": 440,
+    "one_language": 0,
+    "other_blocked": 0,
+    "outside_bounds": 13,
+    "same_size": 309,
+    "second_pass": 126,
+    "selected": "only_en",
+    "several_examples": 438,
+    "shared_evidence": 139
+  },
+  {
+    "cards": 720,
+    "glosses": 2655,
+    "has_examples": 720,
+    "one_language": 0,
+    "other_blocked": 0,
+    "outside_bounds": 96,
+    "same_size": 509,
+    "second_pass": 459,
+    "selected": "only_ru",
+    "several_examples": 705,
+    "shared_evidence": 555
+  }
+]

@@ -1,0 +1,634 @@
+{
+  "qualified": false,
+  "runs": [
+    {
+      "hash": "1d4ba70acb98cedfac988160904f4b78e9f89a80717efd8149dd6895c073f76e",
+      "count": 216,
+      "failed": 0,
+      "usage": {
+        "input": 134785,
+        "outputIncludingThinking": 3767,
+        "unmetered": 0,
+        "observedUsd": 0.0576075,
+        "usdPerEstimate": 0.00030004
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "complete": true
+    },
+    {
+      "hash": "3c344463ffb6a983e1d7bdf909ee8aaa3a43d0afdcb2b55ede7f28116c3ce075",
+      "count": 216,
+      "failed": 0,
+      "usage": {
+        "input": 175825,
+        "outputIncludingThinking": 4010,
+        "unmetered": 0,
+        "observedUsd": 0.07345312,
+        "usdPerEstimate": 0.00038257
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "complete": true
+    },
+    {
+      "hash": "4097931d35232331ed3b5f41356db0f62329895ec525b1e73267d9cf9d6d239a",
+      "count": 192,
+      "failed": 0,
+      "usage": {
+        "input": 144879,
+        "outputIncludingThinking": 3340,
+        "unmetered": 0,
+        "observedUsd": 0.06059212,
+        "usdPerEstimate": 0.00042078
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "complete": true
+    }
+  ],
+  "blindPass": false,
+  "matchPass": true,
+  "details": {
+    "context": {
+      "blind": {
+        "base": {
+          "total": 72,
+          "rated": 72,
+          "exact": 40,
+          "within": 72,
+          "A2": {
+            "total": 36,
+            "exact": 31,
+            "asA2": 31,
+            "aboveA2": 0
+          },
+          "B1": {
+            "total": 36,
+            "exact": 9,
+            "asA2": 25,
+            "aboveA2": 11
+          }
+        },
+        "next": {
+          "total": 72,
+          "rated": 72,
+          "exact": 42,
+          "within": 72,
+          "A2": {
+            "total": 36,
+            "exact": 32,
+            "asA2": 32,
+            "aboveA2": 0
+          },
+          "B1": {
+            "total": 36,
+            "exact": 10,
+            "asA2": 23,
+            "aboveA2": 13
+          }
+        },
+        "lost": 0,
+        "newlyHigh": 0,
+        "netB1": 1,
+        "checks": {
+          "coverage": true,
+          "exact": false,
+          "within": true,
+          "conflicts": true,
+          "gain": true,
+          "protected": true
+        },
+        "pass": false
+      },
+      "matching": {
+        "intended": {
+          "total": 72,
+          "accepted": 72,
+          "transferred": 72,
+          "corroborated": 40,
+          "protected": 30
+        },
+        "pairedIntended": {
+          "total": 12,
+          "accepted": 12,
+          "transferred": 12,
+          "corroborated": 8,
+          "protected": 4
+        },
+        "alternate": {
+          "total": 12,
+          "accepted": 0,
+          "transferred": 0,
+          "corroborated": 0,
+          "protected": 0
+        },
+        "conflict": {
+          "total": 12,
+          "accepted": 0,
+          "transferred": 0,
+          "corroborated": 0,
+          "protected": 0
+        },
+        "pass": true
+      },
+      "base": {
+        "disputed": {
+          "total": 12,
+          "rated": 12,
+          "kardamone": 6,
+          "cefrNl": 6
+        },
+        "alternate": {
+          "total": 12,
+          "rated": 12,
+          "changed": 7
+        },
+        "conflicts": {
+          "total": 12,
+          "accepted": 0
+        }
+      },
+      "next": {
+        "disputed": {
+          "total": 12,
+          "rated": 12,
+          "kardamone": 5,
+          "cefrNl": 6
+        },
+        "alternate": {
+          "total": 12,
+          "rated": 12,
+          "changed": 9
+        },
+        "conflicts": {
+          "total": 12,
+          "accepted": 0
+        }
+      },
+      "halves": [
+        {
+          "blind": {
+            "base": {
+              "total": 36,
+              "rated": 36,
+              "exact": 22,
+              "within": 36,
+              "A2": {
+                "total": 18,
+                "exact": 15,
+                "asA2": 15,
+                "aboveA2": 0
+              },
+              "B1": {
+                "total": 18,
+                "exact": 7,
+                "asA2": 10,
+                "aboveA2": 8
+              }
+            },
+            "next": {
+              "total": 36,
+              "rated": 36,
+              "exact": 23,
+              "within": 36,
+              "A2": {
+                "total": 18,
+                "exact": 16,
+                "asA2": 16,
+                "aboveA2": 0
+              },
+              "B1": {
+                "total": 18,
+                "exact": 7,
+                "asA2": 10,
+                "aboveA2": 8
+              }
+            },
+            "lost": 0,
+            "newlyHigh": 0,
+            "netB1": 0,
+            "checks": {
+              "coverage": true,
+              "exact": false,
+              "within": true,
+              "conflicts": true,
+              "gain": false,
+              "protected": true
+            },
+            "pass": false
+          },
+          "matching": {
+            "intended": {
+              "total": 36,
+              "accepted": 36,
+              "transferred": 36,
+              "corroborated": 22,
+              "protected": 13
+            },
+            "pairedIntended": {
+              "total": 7,
+              "accepted": 7,
+              "transferred": 7,
+              "corroborated": 5,
+              "protected": 2
+            },
+            "alternate": {
+              "total": 7,
+              "accepted": 0,
+              "transferred": 0,
+              "corroborated": 0,
+              "protected": 0
+            },
+            "conflict": {
+              "total": 7,
+              "accepted": 0,
+              "transferred": 0,
+              "corroborated": 0,
+              "protected": 0
+            },
+            "pass": true
+          }
+        },
+        {
+          "blind": {
+            "base": {
+              "total": 36,
+              "rated": 36,
+              "exact": 18,
+              "within": 36,
+              "A2": {
+                "total": 18,
+                "exact": 16,
+                "asA2": 16,
+                "aboveA2": 0
+              },
+              "B1": {
+                "total": 18,
+                "exact": 2,
+                "asA2": 15,
+                "aboveA2": 3
+              }
+            },
+            "next": {
+              "total": 36,
+              "rated": 36,
+              "exact": 19,
+              "within": 36,
+              "A2": {
+                "total": 18,
+                "exact": 16,
+                "asA2": 16,
+                "aboveA2": 0
+              },
+              "B1": {
+                "total": 18,
+                "exact": 3,
+                "asA2": 13,
+                "aboveA2": 5
+              }
+            },
+            "lost": 0,
+            "newlyHigh": 0,
+            "netB1": 1,
+            "checks": {
+              "coverage": true,
+              "exact": false,
+              "within": true,
+              "conflicts": true,
+              "gain": true,
+              "protected": true
+            },
+            "pass": false
+          },
+          "matching": {
+            "intended": {
+              "total": 36,
+              "accepted": 36,
+              "transferred": 36,
+              "corroborated": 18,
+              "protected": 17
+            },
+            "pairedIntended": {
+              "total": 5,
+              "accepted": 5,
+              "transferred": 5,
+              "corroborated": 3,
+              "protected": 2
+            },
+            "alternate": {
+              "total": 5,
+              "accepted": 0,
+              "transferred": 0,
+              "corroborated": 0,
+              "protected": 0
+            },
+            "conflict": {
+              "total": 5,
+              "accepted": 0,
+              "transferred": 0,
+              "corroborated": 0,
+              "protected": 0
+            },
+            "pass": true
+          }
+        }
+      ],
+      "blindPass": false,
+      "matchPass": true
+    },
+    "compact": {
+      "blind": {
+        "base": {
+          "total": 72,
+          "rated": 72,
+          "exact": 43,
+          "within": 72,
+          "A2": {
+            "total": 36,
+            "exact": 32,
+            "asA2": 32,
+            "aboveA2": 0
+          },
+          "B1": {
+            "total": 36,
+            "exact": 11,
+            "asA2": 22,
+            "aboveA2": 14
+          }
+        },
+        "next": {
+          "total": 72,
+          "rated": 72,
+          "exact": 42,
+          "within": 72,
+          "A2": {
+            "total": 36,
+            "exact": 32,
+            "asA2": 32,
+            "aboveA2": 0
+          },
+          "B1": {
+            "total": 36,
+            "exact": 10,
+            "asA2": 22,
+            "aboveA2": 14
+          }
+        },
+        "lost": 0,
+        "newlyHigh": 0,
+        "netB1": -1,
+        "checks": {
+          "coverage": true,
+          "exact": false,
+          "within": true,
+          "conflicts": true,
+          "gain": false,
+          "protected": true
+        },
+        "pass": false
+      },
+      "matching": {
+        "intended": {
+          "total": 72,
+          "accepted": 72,
+          "transferred": 72,
+          "corroborated": 43,
+          "protected": 26
+        },
+        "pairedIntended": {
+          "total": 12,
+          "accepted": 12,
+          "transferred": 12,
+          "corroborated": 8,
+          "protected": 4
+        },
+        "alternate": {
+          "total": 12,
+          "accepted": 0,
+          "transferred": 0,
+          "corroborated": 0,
+          "protected": 0
+        },
+        "conflict": {
+          "total": 12,
+          "accepted": 0,
+          "transferred": 0,
+          "corroborated": 0,
+          "protected": 0
+        },
+        "pass": true
+      },
+      "base": {
+        "disputed": {
+          "total": 12,
+          "rated": 12,
+          "kardamone": 7,
+          "cefrNl": 5
+        },
+        "alternate": {
+          "total": 12,
+          "rated": 12,
+          "changed": 10
+        },
+        "conflicts": {
+          "total": 12,
+          "accepted": 0
+        }
+      },
+      "next": {
+        "disputed": {
+          "total": 12,
+          "rated": 12,
+          "kardamone": 6,
+          "cefrNl": 5
+        },
+        "alternate": {
+          "total": 12,
+          "rated": 12,
+          "changed": 11
+        },
+        "conflicts": {
+          "total": 12,
+          "accepted": 0
+        }
+      },
+      "halves": [
+        {
+          "blind": {
+            "base": {
+              "total": 36,
+              "rated": 36,
+              "exact": 23,
+              "within": 36,
+              "A2": {
+                "total": 18,
+                "exact": 16,
+                "asA2": 16,
+                "aboveA2": 0
+              },
+              "B1": {
+                "total": 18,
+                "exact": 7,
+                "asA2": 9,
+                "aboveA2": 9
+              }
+            },
+            "next": {
+              "total": 36,
+              "rated": 36,
+              "exact": 23,
+              "within": 36,
+              "A2": {
+                "total": 18,
+                "exact": 16,
+                "asA2": 16,
+                "aboveA2": 0
+              },
+              "B1": {
+                "total": 18,
+                "exact": 7,
+                "asA2": 9,
+                "aboveA2": 9
+              }
+            },
+            "lost": 0,
+            "newlyHigh": 0,
+            "netB1": 0,
+            "checks": {
+              "coverage": true,
+              "exact": false,
+              "within": true,
+              "conflicts": true,
+              "gain": false,
+              "protected": true
+            },
+            "pass": false
+          },
+          "matching": {
+            "intended": {
+              "total": 36,
+              "accepted": 36,
+              "transferred": 36,
+              "corroborated": 23,
+              "protected": 11
+            },
+            "pairedIntended": {
+              "total": 7,
+              "accepted": 7,
+              "transferred": 7,
+              "corroborated": 5,
+              "protected": 2
+            },
+            "alternate": {
+              "total": 7,
+              "accepted": 0,
+              "transferred": 0,
+              "corroborated": 0,
+              "protected": 0
+            },
+            "conflict": {
+              "total": 7,
+              "accepted": 0,
+              "transferred": 0,
+              "corroborated": 0,
+              "protected": 0
+            },
+            "pass": true
+          }
+        },
+        {
+          "blind": {
+            "base": {
+              "total": 36,
+              "rated": 36,
+              "exact": 20,
+              "within": 36,
+              "A2": {
+                "total": 18,
+                "exact": 16,
+                "asA2": 16,
+                "aboveA2": 0
+              },
+              "B1": {
+                "total": 18,
+                "exact": 4,
+                "asA2": 13,
+                "aboveA2": 5
+              }
+            },
+            "next": {
+              "total": 36,
+              "rated": 36,
+              "exact": 19,
+              "within": 36,
+              "A2": {
+                "total": 18,
+                "exact": 16,
+                "asA2": 16,
+                "aboveA2": 0
+              },
+              "B1": {
+                "total": 18,
+                "exact": 3,
+                "asA2": 13,
+                "aboveA2": 5
+              }
+            },
+            "lost": 0,
+            "newlyHigh": 0,
+            "netB1": -1,
+            "checks": {
+              "coverage": true,
+              "exact": false,
+              "within": true,
+              "conflicts": true,
+              "gain": false,
+              "protected": true
+            },
+            "pass": false
+          },
+          "matching": {
+            "intended": {
+              "total": 36,
+              "accepted": 36,
+              "transferred": 36,
+              "corroborated": 20,
+              "protected": 15
+            },
+            "pairedIntended": {
+              "total": 5,
+              "accepted": 5,
+              "transferred": 5,
+              "corroborated": 3,
+              "protected": 2
+            },
+            "alternate": {
+              "total": 5,
+              "accepted": 0,
+              "transferred": 0,
+              "corroborated": 0,
+              "protected": 0
+            },
+            "conflict": {
+              "total": 5,
+              "accepted": 0,
+              "transferred": 0,
+              "corroborated": 0,
+              "protected": 0
+            },
+            "pass": true
+          }
+        }
+      ],
+      "blindPass": false,
+      "matchPass": true
+    }
+  }
+}

@@ -1,0 +1,486 @@
+{
+  "reference": "codex-provisional",
+  "qualified": false,
+  "decisionHash": "da7cbdac860d49a895db5a5f8dba9e68df06420e293a508adff1338da76b5931",
+  "criteriaHash": "e7f53145abfca9958b71f1adc3b50523b1769587c146c8e7151b194d0fd9bc95",
+  "workerHash": "86e9cf20f2048ba16eb14a3f79afd6714543d68377139b3b6ea72acdde7a39a4",
+  "baseHash": "15ca14a8a79b12ac71ab8e073ef275d7b8b7b3312fc3e5ae97a0b24d49a1dca5",
+  "anchoredHash": "838136a7f82b620166ff30a7c6bded17bce140662ad43fcf824fdc340cdf16e7",
+  "retrospective": {
+    "main": {
+      "total": 32,
+      "estimated": 32,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 24,
+      "adjacent": 8,
+      "severe": 0,
+      "higher": 0,
+      "lower": 8,
+      "coverage": 1,
+      "exactAmongEstimates": 0.75,
+      "exactOverall": 0.75,
+      "withinOneOverall": 1
+    },
+    "abstention": {
+      "total": 8,
+      "correct": 8,
+      "unexpectedLevel": 0,
+      "failed": 0
+    }
+  },
+  "reusedStress": {
+    "a1": 6,
+    "advanced": 5,
+    "pass": true
+  },
+  "diagnosticPassed": false,
+  "newRequests": 48,
+  "base": {
+    "list": {
+      "total": 20,
+      "estimated": 20,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 8,
+      "adjacent": 12,
+      "severe": 0,
+      "higher": 0,
+      "lower": 12,
+      "coverage": 1,
+      "exactAmongEstimates": 0.4,
+      "exactOverall": 0.4,
+      "withinOneOverall": 1
+    },
+    "abstention": {
+      "total": 8,
+      "correct": 8,
+      "unexpectedLevel": 0,
+      "failed": 0
+    },
+    "usage": {
+      "input": 8814,
+      "outputIncludingThinking": 324,
+      "unmetered": 0,
+      "observedUsd": 0.00391275,
+      "usdPerEstimate": 0.00019564
+    }
+  },
+  "anchored": {
+    "list": {
+      "total": 20,
+      "estimated": 20,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 13,
+      "adjacent": 7,
+      "severe": 0,
+      "higher": 0,
+      "lower": 7,
+      "coverage": 1,
+      "exactAmongEstimates": 0.65,
+      "exactOverall": 0.65,
+      "withinOneOverall": 1
+    },
+    "abstention": {
+      "total": 8,
+      "correct": 8,
+      "unexpectedLevel": 0,
+      "failed": 0
+    },
+    "usage": {
+      "input": 12174,
+      "outputIncludingThinking": 413,
+      "unmetered": 0,
+      "observedUsd": 0.00533962,
+      "usdPerEstimate": 0.00026698
+    }
+  },
+  "main": {
+    "levels": {
+      "total": 20,
+      "estimated": 20,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 13,
+      "adjacent": 7,
+      "severe": 0,
+      "higher": 0,
+      "lower": 7,
+      "coverage": 1,
+      "exactAmongEstimates": 0.65,
+      "exactOverall": 0.65,
+      "withinOneOverall": 1
+    },
+    "byReferenceLevel": {
+      "B1": {
+        "total": 4,
+        "estimated": 4,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 1,
+        "adjacent": 3,
+        "severe": 0,
+        "higher": 0,
+        "lower": 3,
+        "coverage": 1,
+        "exactAmongEstimates": 0.25,
+        "exactOverall": 0.25,
+        "withinOneOverall": 1
+      },
+      "A2": {
+        "total": 4,
+        "estimated": 4,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 3,
+        "adjacent": 1,
+        "severe": 0,
+        "higher": 0,
+        "lower": 1,
+        "coverage": 1,
+        "exactAmongEstimates": 0.75,
+        "exactOverall": 0.75,
+        "withinOneOverall": 1
+      },
+      "C1": {
+        "total": 4,
+        "estimated": 4,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 1,
+        "adjacent": 3,
+        "severe": 0,
+        "higher": 0,
+        "lower": 3,
+        "coverage": 1,
+        "exactAmongEstimates": 0.25,
+        "exactOverall": 0.25,
+        "withinOneOverall": 1
+      },
+      "B2": {
+        "total": 6,
+        "estimated": 6,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 6,
+        "adjacent": 0,
+        "severe": 0,
+        "higher": 0,
+        "lower": 0,
+        "coverage": 1,
+        "exactAmongEstimates": 1,
+        "exactOverall": 1,
+        "withinOneOverall": 1
+      },
+      "A1": {
+        "total": 2,
+        "estimated": 2,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 2,
+        "adjacent": 0,
+        "severe": 0,
+        "higher": 0,
+        "lower": 0,
+        "coverage": 1,
+        "exactAmongEstimates": 1,
+        "exactOverall": 1,
+        "withinOneOverall": 1
+      }
+    },
+    "abstention": {
+      "total": 8,
+      "correct": 8,
+      "unexpectedLevel": 0,
+      "failed": 0
+    },
+    "checks": {
+      "coverage": true,
+      "agreement": true,
+      "withinOne": true,
+      "b2": true,
+      "abstention": true,
+      "metered": true,
+      "completed": true
+    },
+    "pass": true
+  },
+  "halves": {
+    "calibration": {
+      "levels": {
+        "total": 10,
+        "estimated": 10,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 6,
+        "adjacent": 4,
+        "severe": 0,
+        "higher": 0,
+        "lower": 4,
+        "coverage": 1,
+        "exactAmongEstimates": 0.6,
+        "exactOverall": 0.6,
+        "withinOneOverall": 1
+      },
+      "byReferenceLevel": {
+        "B1": {
+          "total": 2,
+          "estimated": 2,
+          "unknown": 0,
+          "failed": 0,
+          "exact": 0,
+          "adjacent": 2,
+          "severe": 0,
+          "higher": 0,
+          "lower": 2,
+          "coverage": 1,
+          "exactAmongEstimates": 0,
+          "exactOverall": 0,
+          "withinOneOverall": 1
+        },
+        "A2": {
+          "total": 2,
+          "estimated": 2,
+          "unknown": 0,
+          "failed": 0,
+          "exact": 1,
+          "adjacent": 1,
+          "severe": 0,
+          "higher": 0,
+          "lower": 1,
+          "coverage": 1,
+          "exactAmongEstimates": 0.5,
+          "exactOverall": 0.5,
+          "withinOneOverall": 1
+        },
+        "C1": {
+          "total": 2,
+          "estimated": 2,
+          "unknown": 0,
+          "failed": 0,
+          "exact": 1,
+          "adjacent": 1,
+          "severe": 0,
+          "higher": 0,
+          "lower": 1,
+          "coverage": 1,
+          "exactAmongEstimates": 0.5,
+          "exactOverall": 0.5,
+          "withinOneOverall": 1
+        },
+        "B2": {
+          "total": 3,
+          "estimated": 3,
+          "unknown": 0,
+          "failed": 0,
+          "exact": 3,
+          "adjacent": 0,
+          "severe": 0,
+          "higher": 0,
+          "lower": 0,
+          "coverage": 1,
+          "exactAmongEstimates": 1,
+          "exactOverall": 1,
+          "withinOneOverall": 1
+        },
+        "A1": {
+          "total": 1,
+          "estimated": 1,
+          "unknown": 0,
+          "failed": 0,
+          "exact": 1,
+          "adjacent": 0,
+          "severe": 0,
+          "higher": 0,
+          "lower": 0,
+          "coverage": 1,
+          "exactAmongEstimates": 1,
+          "exactOverall": 1,
+          "withinOneOverall": 1
+        }
+      },
+      "abstention": {
+        "total": 4,
+        "correct": 4,
+        "unexpectedLevel": 0,
+        "failed": 0
+      },
+      "checks": {
+        "coverage": true,
+        "agreement": false,
+        "withinOne": true,
+        "b2": true,
+        "abstention": true,
+        "metered": true,
+        "completed": true
+      },
+      "pass": false
+    },
+    "held_out": {
+      "levels": {
+        "total": 10,
+        "estimated": 10,
+        "unknown": 0,
+        "failed": 0,
+        "exact": 7,
+        "adjacent": 3,
+        "severe": 0,
+        "higher": 0,
+        "lower": 3,
+        "coverage": 1,
+        "exactAmongEstimates": 0.7,
+        "exactOverall": 0.7,
+        "withinOneOverall": 1
+      },
+      "byReferenceLevel": {
+        "B1": {
+          "total": 2,
+          "estimated": 2,
+          "unknown": 0,
+          "failed": 0,
+          "exact": 1,
+          "adjacent": 1,
+          "severe": 0,
+          "higher": 0,
+          "lower": 1,
+          "coverage": 1,
+          "exactAmongEstimates": 0.5,
+          "exactOverall": 0.5,
+          "withinOneOverall": 1
+        },
+        "B2": {
+          "total": 3,
+          "estimated": 3,
+          "unknown": 0,
+          "failed": 0,
+          "exact": 3,
+          "adjacent": 0,
+          "severe": 0,
+          "higher": 0,
+          "lower": 0,
+          "coverage": 1,
+          "exactAmongEstimates": 1,
+          "exactOverall": 1,
+          "withinOneOverall": 1
+        },
+        "C1": {
+          "total": 2,
+          "estimated": 2,
+          "unknown": 0,
+          "failed": 0,
+          "exact": 0,
+          "adjacent": 2,
+          "severe": 0,
+          "higher": 0,
+          "lower": 2,
+          "coverage": 1,
+          "exactAmongEstimates": 0,
+          "exactOverall": 0,
+          "withinOneOverall": 1
+        },
+        "A1": {
+          "total": 1,
+          "estimated": 1,
+          "unknown": 0,
+          "failed": 0,
+          "exact": 1,
+          "adjacent": 0,
+          "severe": 0,
+          "higher": 0,
+          "lower": 0,
+          "coverage": 1,
+          "exactAmongEstimates": 1,
+          "exactOverall": 1,
+          "withinOneOverall": 1
+        },
+        "A2": {
+          "total": 2,
+          "estimated": 2,
+          "unknown": 0,
+          "failed": 0,
+          "exact": 2,
+          "adjacent": 0,
+          "severe": 0,
+          "higher": 0,
+          "lower": 0,
+          "coverage": 1,
+          "exactAmongEstimates": 1,
+          "exactOverall": 1,
+          "withinOneOverall": 1
+        }
+      },
+      "abstention": {
+        "total": 4,
+        "correct": 4,
+        "unexpectedLevel": 0,
+        "failed": 0
+      },
+      "checks": {
+        "coverage": true,
+        "agreement": true,
+        "withinOne": true,
+        "b2": true,
+        "abstention": true,
+        "metered": true,
+        "completed": true
+      },
+      "pass": true
+    }
+  },
+  "differences": [
+    {
+      "id": "37791f6cf59cbd8c",
+      "split": "calibration",
+      "expected": "B1",
+      "actual": "A2"
+    },
+    {
+      "id": "e5353c8a94963cb6",
+      "split": "calibration",
+      "expected": "A2",
+      "actual": "A1"
+    },
+    {
+      "id": "f0498b9cc81acbbd",
+      "split": "calibration",
+      "expected": "B1",
+      "actual": "A2"
+    },
+    {
+      "id": "f57452e7c29262c8",
+      "split": "calibration",
+      "expected": "C1",
+      "actual": "B2"
+    },
+    {
+      "id": "09c821c8226adb2b",
+      "split": "held_out",
+      "expected": "B1",
+      "actual": "A2"
+    },
+    {
+      "id": "6d0e439f832cebda",
+      "split": "held_out",
+      "expected": "C1",
+      "actual": "B2"
+    },
+    {
+      "id": "6f4dcb9b2babe5d4",
+      "split": "held_out",
+      "expected": "C1",
+      "actual": "B2"
+    }
+  ],
+  "usage": {
+    "input": 20988,
+    "outputIncludingThinking": 737,
+    "unmetered": 0,
+    "observedUsd": 0.00925238,
+    "usdPerEstimate": 0.00046262
+  },
+  "pricedPerMillionUsd": {
+    "input": 0.375,
+    "output": 1.875
+  }
+}

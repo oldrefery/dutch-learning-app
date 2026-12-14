@@ -1,0 +1,248 @@
+[
+  {
+    "lemma": "peper",
+    "reference": "gemalen specerij van peperkorrels",
+    "primary": ["ground black pepper", "молотый чёрный перец"],
+    "alternate": ["chilli pepper", "острый перец чили"],
+    "first": "Maal wat zwarte peper over de soep.",
+    "second": "Ik strooi gemalen peper op mijn ei.",
+    "other": "Snijd de rode peper open en verwijder de zaadjes.",
+    "short": "Er zit peper in de saus."
+  },
+  {
+    "lemma": "temperatuur",
+    "reference": "hoe warm of koud de buitenlucht is",
+    "primary": ["outdoor air temperature", "температура воздуха на улице"],
+    "alternate": ["body temperature", "температура тела"],
+    "first": "Buiten zakt de temperatuur vannacht tot onder nul.",
+    "second": "Volgens het weerbericht stijgt de temperatuur morgen tot twintig graden.",
+    "other": "De verpleegkundige meet de temperatuur van de patiënt.",
+    "short": "De temperatuur is gestegen."
+  },
+  {
+    "lemma": "recept",
+    "reference": "instructies om een gerecht te bereiden",
+    "primary": ["cooking recipe", "кулинарный рецепт"],
+    "alternate": ["medical prescription", "рецепт врача"],
+    "first": "In dit recept voor brood staat hoeveel bloem je nodig hebt.",
+    "second": "Ik bak de taart volgens oma's recept.",
+    "other": "De arts schrijft een recept voor antibiotica.",
+    "short": "Ik heb het recept nog."
+  },
+  {
+    "lemma": "verband",
+    "reference": "samenhang tussen twee zaken",
+    "primary": ["connection between things", "взаимосвязь"],
+    "alternate": ["medical bandage", "медицинская повязка"],
+    "first": "Er is een verband tussen slaap en concentratie.",
+    "second": "Onderzoekers vonden geen verband tussen de twee gebeurtenissen.",
+    "other": "De arts legt een verband om mijn pols.",
+    "short": "Ze zag het verband."
+  },
+  {
+    "lemma": "college",
+    "reference": "les aan een universiteit",
+    "primary": ["university lecture", "университетская лекция"],
+    "alternate": ["governing board", "коллегиальный орган управления"],
+    "first": "De hoogleraar geeft college over taalverwerving.",
+    "second": "De studenten maken aantekeningen tijdens het college.",
+    "other": "Het college van burgemeester en wethouders keurt het voorstel goed.",
+    "short": "Wat weet je van het college?"
+  },
+  {
+    "lemma": "kater",
+    "reference": "vervelend gevoel na te veel alcohol",
+    "primary": ["hangover after drinking alcohol", "похмелье"],
+    "alternate": ["male cat", "кот"],
+    "first": "Na al die wijn werd ik wakker met een kater.",
+    "second": "Door de kater na het drinken bonkte mijn hoofd.",
+    "other": "De kater ligt op de vensterbank te spinnen.",
+    "short": "Hij heeft een kater."
+  },
+  {
+    "lemma": "zender",
+    "reference": "televisiekanaal met programma's",
+    "primary": ["television channel", "телеканал"],
+    "alternate": ["signal transmitter", "передатчик сигнала"],
+    "first": "Deze zender toont elke avond een Britse serie.",
+    "second": "Ik kijk naar het journaal op een andere zender.",
+    "other": "De technicus soldeert de antenne aan de zender.",
+    "short": "Welke zender bedoel je?"
+  },
+  {
+    "lemma": "aanslag",
+    "reference": "gewelddadige aanval",
+    "primary": ["violent attack", "нападение с применением насилия"],
+    "alternate": ["tax assessment", "налоговое начисление"],
+    "first": "De politie voorkwam een aanslag op de minister.",
+    "second": "Na de aanslag op het station werden de slachtoffers geholpen.",
+    "other": "De Belastingdienst stuurde mij een aanslag voor de inkomstenbelasting.",
+    "short": "We spraken over de aanslag."
+  },
+  {
+    "lemma": "beker",
+    "reference": "voorwerp om uit te drinken",
+    "primary": ["drinking cup", "стакан для питья"],
+    "alternate": ["sports trophy", "спортивный кубок"],
+    "first": "Ik vul de beker met water en drink hem leeg.",
+    "second": "Het kind drinkt melk uit een plastic beker.",
+    "other": "Het team won de beker in de finale.",
+    "short": "De beker staat op tafel."
+  },
+  {
+    "lemma": "vleugel",
+    "reference": "lichaamsdeel waarmee een vogel vliegt",
+    "primary": ["bird's wing", "крыло птицы"],
+    "alternate": ["grand piano", "рояль"],
+    "first": "De meeuw heeft een gebroken vleugel.",
+    "second": "De zwaan verstopt zijn kop onder zijn vleugel.",
+    "other": "De pianist speelt op een zwarte vleugel.",
+    "short": "Kijk eens naar die vleugel."
+  },
+  {
+    "lemma": "vertrek",
+    "reference": "het weggaan of wegreizen",
+    "primary": ["departure", "отъезд"],
+    "alternate": ["room in a building", "помещение в здании"],
+    "first": "Het vertrek van de trein is uitgesteld.",
+    "second": "Voor haar vertrek naar Spanje kocht ze een koffer.",
+    "other": "Het vertrek heeft twee ramen en een houten vloer.",
+    "short": "Ik herinner me het vertrek."
+  },
+  {
+    "lemma": "tip",
+    "reference": "praktische raad",
+    "primary": ["helpful piece of advice", "полезный совет"],
+    "alternate": ["gratuity", "чаевые"],
+    "first": "Ze gaf me een tip om energie te besparen.",
+    "second": "Dankzij zijn tip weet ik nu hoe ik de fiets kan repareren.",
+    "other": "De ober kreeg een tip van vijf euro.",
+    "short": "Bedankt voor de tip."
+  },
+  {
+    "lemma": "afnemen",
+    "reference": "minder worden in omvang of kracht",
+    "primary": ["to decrease", "уменьшаться"],
+    "alternate": ["to confiscate from someone", "отбирать у кого-либо"],
+    "first": "De wind neemt vanavond af.",
+    "second": "Het aantal klachten is sterk afgenomen.",
+    "other": "De leraar nam zijn telefoon af.",
+    "short": "Gaat het afnemen?"
+  },
+  {
+    "lemma": "aflopen",
+    "reference": "ten einde komen",
+    "primary": ["to come to an end", "заканчиваться"],
+    "alternate": ["to slope downwards", "иметь уклон вниз"],
+    "first": "Mijn contract loopt in mei af.",
+    "second": "Na twee uur liep de voorstelling af.",
+    "other": "Het terrein loopt schuin af naar de rivier.",
+    "short": "Het loopt af."
+  },
+  {
+    "lemma": "innemen",
+    "reference": "een geneesmiddel doorslikken",
+    "primary": ["to take medication", "принимать лекарство"],
+    "alternate": ["to occupy space", "занимать пространство"],
+    "first": "Ik neem de tablet met water in.",
+    "second": "Deze medicijnen moet je voor het eten innemen.",
+    "other": "De kast neemt te veel ruimte in.",
+    "short": "Ik weet niet hoeveel hij inneemt."
+  },
+  {
+    "lemma": "oproepen",
+    "reference": "iemand officieel laten komen",
+    "primary": [
+      "to summon someone",
+      "вызывать кого-либо по официальному требованию"
+    ],
+    "alternate": ["to evoke a feeling", "вызывать чувство"],
+    "first": "De rechter roept de getuige op voor verhoor.",
+    "second": "De dienst roept hem op voor een keuring.",
+    "other": "Die melodie roept een gevoel van heimwee op.",
+    "short": "Ze kunnen dat oproepen."
+  },
+  {
+    "lemma": "ontslaan",
+    "reference": "iemand zijn baan afnemen",
+    "primary": ["to fire an employee", "увольнять сотрудника"],
+    "alternate": ["to discharge a patient", "выписывать пациента"],
+    "first": "De werkgever ontslaat tien werknemers.",
+    "second": "Hij werd wegens diefstal op staande voet ontslagen.",
+    "other": "De arts ontslaat de patiënt uit het ziekenhuis.",
+    "short": "Ze is gisteren ontslagen."
+  },
+  {
+    "lemma": "oppakken",
+    "reference": "iets met de hand optillen",
+    "primary": ["to pick up an object", "поднимать предмет рукой"],
+    "alternate": ["to arrest", "арестовывать"],
+    "first": "Ik pak de munt van de grond op.",
+    "second": "Het kind pakt het blokje op en legt het in de doos.",
+    "other": "De politie pakt de verdachte op wegens fraude.",
+    "short": "Ze hebben hem opgepakt."
+  },
+  {
+    "lemma": "verklaren",
+    "reference": "een oorzaak uitleggen",
+    "primary": ["to explain a cause", "объяснять причину"],
+    "alternate": ["to state formally", "официально заявлять"],
+    "first": "De arts kan de oorzaak van de pijn verklaren.",
+    "second": "Deze theorie verklaart waarom de aarde opwarmt.",
+    "other": "De getuige verklaart onder ede dat hij thuis was.",
+    "short": "Kun je dat verklaren?"
+  },
+  {
+    "lemma": "verzetten",
+    "reference": "een afspraak naar een ander tijdstip verplaatsen",
+    "primary": ["to reschedule", "переносить на другое время"],
+    "alternate": ["to move an object", "переставлять предмет"],
+    "first": "Ik verzet de afspraak naar vrijdag.",
+    "second": "Kunnen we de vergadering een uur verzetten?",
+    "other": "We verzetten de bank naar de andere kant van de kamer.",
+    "short": "We moeten het verzetten."
+  },
+  {
+    "lemma": "verslaan",
+    "reference": "een tegenstander overwinnen",
+    "primary": ["to defeat an opponent", "побеждать соперника"],
+    "alternate": ["to report on an event", "освещать событие"],
+    "first": "Onze ploeg verslaat de kampioen met drie tegen nul.",
+    "second": "Bij het schaken heeft zij hem twee keer verslagen.",
+    "other": "De journalist verslaat de verkiezingen voor de krant.",
+    "short": "Zij gaat ze verslaan."
+  },
+  {
+    "lemma": "verstoppen",
+    "reference": "iets uit het zicht verbergen",
+    "primary": ["to hide something", "прятать что-либо"],
+    "alternate": ["to clog", "засорять"],
+    "first": "Ik verstop het cadeau onder het bed.",
+    "second": "Hij heeft de sleutel achter de bloempot verstopt.",
+    "other": "Etensresten verstoppen de afvoer.",
+    "short": "Het is verstopt."
+  },
+  {
+    "lemma": "opvolgen",
+    "reference": "doen wat een advies of instructie zegt",
+    "primary": [
+      "to follow advice or instructions",
+      "следовать совету или инструкции"
+    ],
+    "alternate": ["to succeed someone in office", "сменять кого-либо на посту"],
+    "first": "Ik volg het advies van mijn arts op.",
+    "second": "De reizigers volgen de instructies van de conducteur op.",
+    "other": "Zij volgt haar vader op als directeur.",
+    "short": "Je moet hem opvolgen."
+  },
+  {
+    "lemma": "uitpakken",
+    "reference": "iets uit de verpakking halen",
+    "primary": ["to unpack", "распаковывать"],
+    "alternate": ["to turn out", "обернуться определённым результатом"],
+    "first": "De kinderen pakken hun cadeaus uit.",
+    "second": "Na de reis pak ik mijn koffer uit.",
+    "other": "Het nieuwe beleid pakt gunstig uit voor kleine bedrijven.",
+    "short": "Ik weet niet hoe ze uitpakken."
+  }
+]

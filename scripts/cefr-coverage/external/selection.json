@@ -1,0 +1,657 @@
+{
+  "seed": "nl-prospective-20261214-v1",
+  "rows": [
+    {
+      "lemma": "trein",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A1",
+      "cefrNl": "A1"
+    },
+    {
+      "lemma": "pen",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A1",
+      "cefrNl": "A1"
+    },
+    {
+      "lemma": "toilet",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "boot",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "film",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A1",
+      "cefrNl": "A1"
+    },
+    {
+      "lemma": "badkamer",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A1",
+      "cefrNl": "A1"
+    },
+    {
+      "lemma": "reis",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "drankje",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A1",
+      "cefrNl": "A2"
+    },
+    {
+      "lemma": "lepel",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A1",
+      "cefrNl": "A2"
+    },
+    {
+      "lemma": "park",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A1",
+      "cefrNl": "A1"
+    },
+    {
+      "lemma": "openen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "veranderen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "sluiten",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A1",
+      "cefrNl": "A1"
+    },
+    {
+      "lemma": "studeren",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "regenen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "ontmoeten",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "beroemd",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "bang",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A1",
+      "cefrNl": "A2"
+    },
+    {
+      "lemma": "slim",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "klaar",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "podium",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A2",
+      "cefrNl": "A1"
+    },
+    {
+      "lemma": "veld",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "huur",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "biologie",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "cefrNl": "B2"
+    },
+    {
+      "lemma": "eiland",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A2",
+      "cefrNl": "A1"
+    },
+    {
+      "lemma": "schouder",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "cefrNl": "A2"
+    },
+    {
+      "lemma": "wiel",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A2",
+      "cefrNl": "A1"
+    },
+    {
+      "lemma": "kapper",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "cefrNl": "A1"
+    },
+    {
+      "lemma": "mok",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "cefrNl": "A2"
+    },
+    {
+      "lemma": "wekker",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "opschieten",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "nadenken",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A2",
+      "cefrNl": "A1"
+    },
+    {
+      "lemma": "schijnen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "oversteken",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "inloggen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A2",
+      "cefrNl": "B2"
+    },
+    {
+      "lemma": "doden",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "vervelend",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "voorzichtig",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A2",
+      "cefrNl": "A2"
+    },
+    {
+      "lemma": "nationaal",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "serieus",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A2",
+      "cefrNl": "A2"
+    },
+    {
+      "lemma": "verbouwing",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "uitspraak",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "dief",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "ijsbeer",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "A1"
+    },
+    {
+      "lemma": "ronde",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "gymnastiek",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "behandeling",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "staart",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "A2"
+    },
+    {
+      "lemma": "duim",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "A2"
+    },
+    {
+      "lemma": "winst",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "overnachten",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B2"
+    },
+    {
+      "lemma": "overleggen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "A2"
+    },
+    {
+      "lemma": "scoren",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "selecteren",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "uitvinden",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "rondhangen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "verlegen",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "efficiënt",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "lokaal",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "indrukwekkend",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "meningsuiting",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "geduld",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "B2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "achteruitgang",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B2"
+    },
+    {
+      "lemma": "diversiteit",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "ooglid",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "B2",
+      "cefrNl": "B2"
+    },
+    {
+      "lemma": "lezing",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "leed",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "B2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "divisie",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B2"
+    },
+    {
+      "lemma": "urine",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "A2"
+    },
+    {
+      "lemma": "cyclus",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "cefrNl": "B2"
+    },
+    {
+      "lemma": "versterken",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "beperken",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "verlichten",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "persen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "kerven",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "vervalsen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B2"
+    },
+    {
+      "lemma": "grondig",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "dromerig",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "eeuwenlang",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B1"
+    },
+    {
+      "lemma": "marmeren",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B2",
+      "cefrNl": "B1"
+    }
+  ],
+  "upper": [
+    {
+      "lemma": "sensibilisering",
+      "pos": "noun",
+      "cefrNl": "C1"
+    },
+    {
+      "lemma": "saamhorigheid",
+      "pos": "noun",
+      "cefrNl": "C1"
+    },
+    {
+      "lemma": "bewustmaking",
+      "pos": "noun",
+      "cefrNl": "C1"
+    },
+    {
+      "lemma": "matiging",
+      "pos": "noun",
+      "cefrNl": "C1"
+    },
+    {
+      "lemma": "doding",
+      "pos": "noun",
+      "cefrNl": "C1"
+    },
+    {
+      "lemma": "achtbaar",
+      "pos": "adjective",
+      "cefrNl": "C1"
+    },
+    {
+      "lemma": "doening",
+      "pos": "noun",
+      "cefrNl": "C1"
+    },
+    {
+      "lemma": "penning",
+      "pos": "noun",
+      "cefrNl": "C1"
+    }
+  ],
+  "sources": {
+    "version": "6be06248b2",
+    "pages": {
+      "k-a1": {
+        "sha256": "93e70f2c502851fb56804046e32cef3765f0ebc08d7421478c8328062c981cb1",
+        "count": 754,
+        "headwords": "88cb9569d6e27bd5b646b1aa52cee5ecc37febf6b06f754a0ba8810e27977b56"
+      },
+      "k-a2": {
+        "sha256": "0fbd4f08c57cc4cadcb2fc5ce2b3119c59aa2e5d0c7935ac73aa3a69782da3cb",
+        "count": 1569,
+        "headwords": "b968a795b758cb4f5317192dd26bc2907be19969391b962a2fbe2d6ca10f7c71"
+      },
+      "k-b1": {
+        "sha256": "4217977574f3ddc3b7bf3ff8715d3b69e973cd6f1cfacb342bd97c4d7b2c83ac",
+        "count": 2915,
+        "headwords": "149de0efbeb73f01a72ef881b312c9b584e83ee3399300b1aacccfbc8e1175c9"
+      },
+      "k-b2": {
+        "sha256": "68ebf316d86aa23caf5c31abfbc5e2fb44fb28257bb8a6056989cd62f7146cf5",
+        "count": 4321,
+        "headwords": "2e3367a7482465c8b87a5866219c797e52746dcb4f9844033650ce692e5f5618"
+      },
+      "c-a1": {
+        "sha256": "03f625167361987dd994022c80a03edac2be54147b3d1175db26b837827d8cc6",
+        "count": 1033,
+        "headwords": "70ed2aef4d5a70e9e6e8495edb79d855974ec5b2250e97a0ef3aeb1007ffcb7d"
+      },
+      "c-a2": {
+        "sha256": "918553b7f7e39cd8d510a13e118996e2e7d575a7e8ede242a842588609274346",
+        "count": 448,
+        "headwords": "e5bcc282912c1e9343aae11cae73a39d69a616e8fe731f6552180f4bf7aebe7b"
+      },
+      "c-b1": {
+        "sha256": "ae866a4d24900f9985b45275d84b67594662fd0767498f2eecc67dee971094c9",
+        "count": 6836,
+        "headwords": "c3e1b4d31f891941865c515377dc2473b924adcb3184eaac9e2a34b4b18f702a"
+      },
+      "c-b2": {
+        "sha256": "982e7b72adaf75dc07a36ef45626818bc3a3531ebde465f99d5ea0b7b3140660",
+        "count": 3653,
+        "headwords": "5c247fe7f3e0fb904423b5dcd81317b1e428c4ac853e9a965eccd94398be9a6d"
+      },
+      "c-c1": {
+        "sha256": "15b646cd6087143d894b878bf1064c33dfd73a501b4e125e320053b8c15d5724",
+        "count": 26,
+        "headwords": "ea0b46fecb310160e0b25a711e1a31d3d860aa117af041a9a5d67fcec388cacc"
+      }
+    }
+  }
+}

@@ -43,6 +43,14 @@ async function linkWord(user, { entry, revision }) {
 }
 
 test('publishes a shared estimate once, skips stale meanings and preserves reviewed levels', async () => {
+  // Hosted PostgREST rejects unscoped updates even on a singleton table.
+  // Local PostgreSQL lacks that extension, so check the installed function.
+  assert.match(
+    await db.sql(
+      "select prosrc from pg_proc where oid='public.next_dictionary_cefr_batch_v1()'::regprocedure"
+    ),
+    /UPDATE private\.dictionary_cefr_batch_settings SET remaining_batches = remaining_batches - 1\s+WHERE singleton;/i
+  )
   assert.deepEqual(await next(), { action: 'disabled' })
   await assert.rejects(
     db.sql(

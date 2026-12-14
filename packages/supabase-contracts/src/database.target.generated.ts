@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261213215000_shared_word_illustrations.sql.
+// Generated from local migrations through 20261214205000_scope_cefr_batch_allowance.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1398,10 +1398,16 @@ export type Database = {
         Args: { p_after?: number; p_limit?: number }
         Returns: Json
       }
-      get_dictionary_content_changes_v2: {
-        Args: { p_after?: string; p_limit?: number }
-        Returns: Json
-      }
+      get_dictionary_content_changes_v2:
+        | { Args: { p_after?: string; p_limit?: number }; Returns: Json }
+        | {
+            Args: {
+              p_after: string
+              p_include_word_cefr: boolean
+              p_limit: number
+            }
+            Returns: Json
+          }
       get_dictionary_creation_judgement_v1: {
         Args: { p_fence: string; p_run: string }
         Returns: Json

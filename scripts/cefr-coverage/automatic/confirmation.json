@@ -1,0 +1,188 @@
+[
+  [
+    ["A1", "kat", "de", "cat", "Mijn kat is zwart.", "My cat is black."],
+    [
+      "A2",
+      "portemonnee",
+      "de",
+      "wallet",
+      "Ik zoek mijn portemonnee.",
+      "I am looking for my wallet."
+    ],
+    [
+      "A2",
+      "ophalen",
+      "verb",
+      "to pick up",
+      "Ik haal mijn dochter op bij de halte.",
+      "I pick up my daughter at the stop."
+    ],
+    [
+      "B1",
+      "zich vergissen",
+      "verb",
+      "to be mistaken",
+      "Ik vergiste me in de datum.",
+      "I got the date wrong."
+    ],
+    [
+      "B1",
+      "voorstel",
+      "het",
+      "proposal",
+      "We bespreken morgen je voorstel.",
+      "We will discuss your proposal tomorrow."
+    ],
+    [
+      "B2",
+      "niettemin",
+      "adverb",
+      "nevertheless",
+      "Het was laat. Niettemin bleef zij werken.",
+      "It was late. Nevertheless she kept working."
+    ],
+    [
+      "B2",
+      "werkgelegenheid",
+      "de",
+      "employment opportunities",
+      "De fabriek zorgt voor meer werkgelegenheid.",
+      "The factory provides more employment opportunities."
+    ],
+    [
+      "B2",
+      "iets uit de hand laten lopen",
+      "expression",
+      "to let something get out of hand",
+      "Ze lieten de ruzie uit de hand lopen.",
+      "They let the argument get out of hand."
+    ],
+    [
+      "C1",
+      "onberispelijk",
+      "adjective",
+      "impeccable",
+      "Haar optreden was onberispelijk.",
+      "Her performance was impeccable."
+    ],
+    [
+      "C1",
+      "een slag om de arm houden",
+      "expression",
+      "to hedge one's bets",
+      "De woordvoerder hield een slag om de arm.",
+      "The spokesperson hedged his bets."
+    ],
+    [
+      null,
+      "arm",
+      "de",
+      "arm of the body",
+      "Hun gezin was vroeger arm.",
+      "Their family used to be poor."
+    ],
+    [
+      null,
+      "kraan",
+      "de",
+      "water tap",
+      "De kraan tilde de container op.",
+      "The crane lifted the container."
+    ],
+    [null, "arm", "de", ["arm of the body", "poor"]],
+    [null, "kraan", "de", ["water tap", "crane"]]
+  ],
+  [
+    ["A1", "bed", "het", "bed", "Het bed is groot.", "The bed is big."],
+    [
+      "A2",
+      "rugzak",
+      "de",
+      "backpack",
+      "Mijn boeken zitten in mijn rugzak.",
+      "My books are in my backpack."
+    ],
+    [
+      "A2",
+      "terugbellen",
+      "verb",
+      "to call back",
+      "Kun je me straks terugbellen?",
+      "Can you call me back later?"
+    ],
+    [
+      "B1",
+      "zich gedragen",
+      "verb",
+      "to behave",
+      "De kinderen gedroegen zich prima.",
+      "The children behaved very well."
+    ],
+    [
+      "B1",
+      "vertrouwen",
+      "het",
+      "trust",
+      "Hij heeft veel vertrouwen in zijn team.",
+      "He has a lot of trust in his team."
+    ],
+    [
+      "B2",
+      "enerzijds",
+      "adverb",
+      "on the one hand",
+      "Enerzijds spaart het tijd, anderzijds kost het geld.",
+      "On the one hand it saves time, on the other it costs money."
+    ],
+    [
+      "B2",
+      "koopkracht",
+      "de",
+      "purchasing power",
+      "Door de inflatie daalde de koopkracht.",
+      "Purchasing power fell because of inflation."
+    ],
+    [
+      "B2",
+      "de draad weer oppakken",
+      "expression",
+      "to pick up where one left off",
+      "Na de pauze pakten we de draad weer op.",
+      "After the break we picked up where we left off."
+    ],
+    [
+      "C1",
+      "onverschrokken",
+      "adjective",
+      "undaunted",
+      "De onverschrokken klimmer ging verder.",
+      "The undaunted climber continued."
+    ],
+    [
+      "C1",
+      "zich op glad ijs begeven",
+      "expression",
+      "to venture onto dangerous ground",
+      "Met die uitspraak begeeft hij zich op glad ijs.",
+      "With that statement he is venturing onto dangerous ground."
+    ],
+    [
+      null,
+      "bal",
+      "de",
+      "formal dance",
+      "De hond rende achter de bal aan.",
+      "The dog ran after the ball."
+    ],
+    [
+      null,
+      "noot",
+      "de",
+      "musical note",
+      "De eekhoorn kraakte een noot.",
+      "The squirrel cracked a nut."
+    ],
+    [null, "noot", "de", ["musical note", "nut"]],
+    [null, "bal", "de", ["ball for playing", "formal dance"]]
+  ]
+]

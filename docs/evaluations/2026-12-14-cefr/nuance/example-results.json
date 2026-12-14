@@ -1,0 +1,62 @@
+{
+  "qualified": false,
+  "exploratory": true,
+  "hash": "970191a6e1c556c7c20c0642639e03f97c0edce729349d92695f288fa7de0eb2",
+  "usage": {
+    "input": 11131,
+    "outputIncludingThinking": 1260,
+    "unmetered": 0,
+    "observedUsd": 0.00653662,
+    "usdPerEstimate": 0.00027236
+  },
+  "complete": true,
+  "admitted": 24,
+  "falseMatches": 0,
+  "deviations": [],
+  "blocked": [
+    {
+      "lemma": "zaak",
+      "kind": "wrong-example",
+      "format": "context",
+      "offered": true,
+      "after": false
+    }
+  ],
+  "byKind": {
+    "original": {
+      "total": 48,
+      "before": 48,
+      "after": 48
+    },
+    "wrong-glosses": {
+      "total": 24,
+      "before": 0,
+      "after": 0
+    },
+    "wrong-ru": {
+      "total": 24,
+      "before": 0,
+      "after": 0
+    },
+    "paraphrase": {
+      "total": 48,
+      "before": 48,
+      "after": 48
+    },
+    "wrong-en": {
+      "total": 24,
+      "before": 0,
+      "after": 0
+    },
+    "alternate": {
+      "total": 48,
+      "before": 0,
+      "after": 0
+    },
+    "wrong-example": {
+      "total": 24,
+      "before": 1,
+      "after": 0
+    }
+  }
+}

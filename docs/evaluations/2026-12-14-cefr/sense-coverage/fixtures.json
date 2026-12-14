@@ -1,0 +1,23 @@
+{
+  "queryHash": "b67da49ff54bee32e2fc5b1277fbac7eb6b9b98e83f142107efd0dfb430ae9a1",
+  "keys": [
+    "two_pairs",
+    "repeated",
+    "tested_strict_repeated",
+    "agreement",
+    "two_pairs_no_extra"
+  ],
+  "observed": {
+    "article": [1, 1, 0, 0, 1],
+    "boundary": [0, 0, 0, 1, 0],
+    "duplicate": [1, 0, 0, 1, 1],
+    "extra": [1, 1, 0, 1, 0],
+    "malformed": [0, 0, 0, 1, 0],
+    "missing": [0, 0, 0, 1, 0],
+    "overlapping": [0, 0, 0, 1, 0],
+    "reused": [0, 0, 0, 1, 0],
+    "reversed": [1, 1, 1, 1, 1],
+    "same": [0, 0, 0, 1, 0],
+    "third": [0, 0, 0, 1, 0]
+  }
+}

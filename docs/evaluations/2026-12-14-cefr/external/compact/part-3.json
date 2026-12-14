@@ -1,0 +1,316 @@
+{
+  "automaticHash": "ce06f880070a92d7432b75f177357ec1d14912d97a23bd47a36c3f7a21e79200",
+  "submittedWorkerHash": "86e9cf20f2048ba16eb14a3f79afd6714543d68377139b3b6ea72acdde7a39a4",
+  "workerHash": "86e9cf20f2048ba16eb14a3f79afd6714543d68377139b3b6ea72acdde7a39a4",
+  "sampleHash": "e05b72affd275ead44b67507f2459d196db37315f535c6f1baa13069bbae63ce",
+  "observations": [
+    {
+      "id": "0d664435c5dac712",
+      "outcome": "estimated",
+      "level": "B1",
+      "confidence": 0.9,
+      "usage": {
+        "input": 472,
+        "output": 12,
+        "thinking": 0,
+        "total": 484,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "143f89d157ee6f0e",
+      "outcome": "estimated",
+      "level": "A1",
+      "confidence": 1,
+      "usage": {
+        "input": 464,
+        "output": 21,
+        "thinking": 0,
+        "total": 485,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "1d1865c98c6e11e6",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "usage": {
+        "input": 467,
+        "output": 22,
+        "thinking": 0,
+        "total": 489,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "2bb940f75b645fcd",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "usage": {
+        "input": 469,
+        "output": 13,
+        "thinking": 0,
+        "total": 482,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "3c854b1a3dfa6dce",
+      "outcome": "estimated",
+      "level": "B1",
+      "confidence": 0.95,
+      "usage": {
+        "input": 471,
+        "output": 22,
+        "thinking": 0,
+        "total": 493,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "4a766cf943c73948",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "usage": {
+        "input": 470,
+        "output": 22,
+        "thinking": 0,
+        "total": 492,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "4c402bbf9a27e1b7",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "usage": {
+        "input": 469,
+        "output": 22,
+        "thinking": 0,
+        "total": 491,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "4cd0033df013dae8",
+      "outcome": "estimated",
+      "level": "C1",
+      "confidence": 0.85,
+      "usage": {
+        "input": 469,
+        "output": 22,
+        "thinking": 0,
+        "total": 491,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "5f114c16d462d733",
+      "outcome": "estimated",
+      "level": "C1",
+      "confidence": 0.9,
+      "usage": {
+        "input": 471,
+        "output": 22,
+        "thinking": 0,
+        "total": 493,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "72bfdb17c0002d85",
+      "outcome": "estimated",
+      "level": "B2",
+      "confidence": 0.95,
+      "usage": {
+        "input": 468,
+        "output": 22,
+        "thinking": 0,
+        "total": 490,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "800a5d5e90e012b9",
+      "outcome": "unknown",
+      "usage": {
+        "input": 467,
+        "output": 10,
+        "thinking": 0,
+        "total": 477,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "8c98006d0b42d65d",
+      "outcome": "estimated",
+      "level": "B1",
+      "confidence": 0.9,
+      "usage": {
+        "input": 463,
+        "output": 12,
+        "thinking": 0,
+        "total": 475,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "90c145b5d4d2c59b",
+      "outcome": "estimated",
+      "level": "A1",
+      "confidence": 1,
+      "usage": {
+        "input": 467,
+        "output": 21,
+        "thinking": 0,
+        "total": 488,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "95ce4d5b53105c8d",
+      "outcome": "estimated",
+      "level": "B1",
+      "confidence": 0.95,
+      "usage": {
+        "input": 470,
+        "output": 22,
+        "thinking": 0,
+        "total": 492,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "970fbbab52101a48",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "usage": {
+        "input": 464,
+        "output": 22,
+        "thinking": 0,
+        "total": 486,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "9dc2c4f8c198c4b1",
+      "outcome": "estimated",
+      "level": "A1",
+      "confidence": 1,
+      "usage": {
+        "input": 464,
+        "output": 21,
+        "thinking": 0,
+        "total": 485,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "a50b6527066ed9f4",
+      "outcome": "estimated",
+      "level": "B1",
+      "confidence": 0.9,
+      "usage": {
+        "input": 469,
+        "output": 21,
+        "thinking": 0,
+        "total": 490,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "acd791f0914c8bb2",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "usage": {
+        "input": 463,
+        "output": 22,
+        "thinking": 0,
+        "total": 485,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "c6edfe47c0e4c76a",
+      "outcome": "estimated",
+      "level": "A1",
+      "confidence": 1,
+      "usage": {
+        "input": 466,
+        "output": 12,
+        "thinking": 0,
+        "total": 478,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "ca23e205a40d41e7",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 1,
+      "usage": {
+        "input": 465,
+        "output": 21,
+        "thinking": 0,
+        "total": 486,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "cbf487f1f61d4d5b",
+      "outcome": "estimated",
+      "level": "A1",
+      "confidence": 1,
+      "usage": {
+        "input": 464,
+        "output": 21,
+        "thinking": 0,
+        "total": 485,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "cf3bc1dce72c2c6a",
+      "outcome": "unknown",
+      "usage": {
+        "input": 464,
+        "output": 9,
+        "thinking": 0,
+        "total": 473,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "f1f7bb14d6de927c",
+      "outcome": "estimated",
+      "level": "B1",
+      "confidence": 0.95,
+      "usage": {
+        "input": 467,
+        "output": 22,
+        "thinking": 0,
+        "total": 489,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "fd4a9ce6a4605e27",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "usage": {
+        "input": 468,
+        "output": 22,
+        "thinking": 0,
+        "total": 490,
+        "model": "gemini-3.6-flash"
+      }
+    }
+  ]
+}

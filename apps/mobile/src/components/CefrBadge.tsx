@@ -24,8 +24,8 @@ const getLabel = (
 ) => {
   if (level === null) return compact ? 'CEFR —' : 'CEFR level unknown'
   const estimated = status === 'estimated'
-  if (compact) return `${level}${estimated ? ' ~' : ''}`
-  return `CEFR ${level}${estimated ? ' · estimated' : ''}`
+  if (compact) return estimated ? `≈ ${level}` : level
+  return estimated ? `CEFR ≈ ${level}` : `CEFR ${level}`
 }
 
 const getPalette = (
@@ -73,7 +73,13 @@ export function CefrBadge({
         { backgroundColor: palette.background, borderColor: palette.border },
       ]}
       accessible
-      accessibilityLabel={label.replace(' ~', ', estimated')}
+      accessibilityLabel={
+        resolvedStatus === 'estimated'
+          ? compact
+            ? `${level}, estimated`
+            : `CEFR ${level} · estimated`
+          : label
+      }
     >
       <TextThemed
         style={[

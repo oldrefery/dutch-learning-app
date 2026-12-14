@@ -1,0 +1,14 @@
+{
+  "method": "nl-auto-20261214-v1",
+  "series": "bee99f68d5168fad8c2754d8b05abd1ac955b894f212181fb9bbd45d714246b4",
+  "minimumCoverage": 0.9,
+  "minimumExactAmongAccepted": 0.65,
+  "minimumWithinOneAmongAccepted": 0.95,
+  "minimumExactB2Overall": 0.5,
+  "maximumForced": 0,
+  "maximumUnmetered": 0,
+  "maximumFailures": 0,
+  "minimumStressA1Exact": 4,
+  "minimumStressC1OrC2": 4,
+  "qualified": false
+}

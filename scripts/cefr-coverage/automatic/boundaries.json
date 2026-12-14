@@ -1,0 +1,286 @@
+[
+  [
+    ["A2", "koffer", "de", "suitcase", "чемодан"],
+    ["A2", "reserveren", "verb", "to reserve", "бронировать"],
+    [
+      "A2",
+      "pleister",
+      "de",
+      "adhesive bandage",
+      null,
+      "Ik plak een pleister op mijn vinger.",
+      "I put a bandage on my finger."
+    ],
+    [
+      "A2",
+      "aantrekken",
+      "verb",
+      "to put on clothes",
+      null,
+      "Ik trek mijn jas aan.",
+      "I put on my coat."
+    ],
+    ["B1", "zich zorgen maken", "expression", "to worry", "беспокоиться"],
+    ["B1", "gevolg", "het", "consequence", "последствие"],
+    [
+      "B1",
+      "zich aanpassen",
+      "verb",
+      "to adapt",
+      null,
+      "Hij past zich aan de nieuwe situatie aan.",
+      "He adapts to the new situation."
+    ],
+    [
+      "B1",
+      "twijfelen",
+      "verb",
+      "to be unsure",
+      null,
+      "Ik twijfel nog over mijn keuze.",
+      "I am still unsure about my choice."
+    ],
+    ["B2", "inkomensverschil", "het", "income disparity", "разница в доходах"],
+    ["B2", "bovendien", "adverb", "moreover", "более того"],
+    [
+      "B2",
+      "verantwoorden",
+      "verb",
+      "to justify a decision",
+      null,
+      "Het bestuur moet die keuze verantwoorden.",
+      "The board must justify that decision."
+    ],
+    [
+      "B2",
+      "een standpunt innemen",
+      "expression",
+      "to take a position on an issue",
+      null,
+      "De partij nam een duidelijk standpunt in.",
+      "The party took a clear position."
+    ],
+    [
+      "C1",
+      "dubbelzinnig",
+      "adjective",
+      "suggestive in a risqué way",
+      "двусмысленный с непристойным намёком"
+    ],
+    [
+      "C1",
+      "veronachtzamen",
+      "verb",
+      "to neglect a duty",
+      "пренебрегать обязанностью"
+    ],
+    [
+      "C1",
+      "de plank misslaan",
+      "expression",
+      "to be completely mistaken",
+      null,
+      "Met die voorspelling sloeg hij de plank mis.",
+      "He was completely wrong in that prediction."
+    ],
+    [
+      "C1",
+      "omzichtig",
+      "adjective",
+      "circumspect",
+      null,
+      "De diplomaat koos voor een omzichtige formulering.",
+      "The diplomat chose a circumspect formulation."
+    ],
+    [null, "veer", "de", "feather", "механическая пружина"],
+    [
+      null,
+      "schaal",
+      "de",
+      "scale on a map",
+      null,
+      "Ze deed de salade in een grote schaal.",
+      "She put the salad in a big bowl."
+    ],
+    [null, "schaal", "de", ["bowl", "scale on a map"]],
+    [null, "veer", "de", ["feather", "spring in a mechanism"]],
+    ["A1", "hand", "de", "hand", "кисть руки"],
+    ["A1", "water", "het", "water", "вода"],
+    [
+      "A1",
+      "rood",
+      "adjective",
+      "red",
+      null,
+      "Mijn tas is rood.",
+      "My bag is red."
+    ],
+    [
+      "C2",
+      "iets met de mantel der liefde bedekken",
+      "expression",
+      "to overlook a fault out of kindness",
+      "снисходительно закрыть глаза на проступок"
+    ],
+    [
+      "C2",
+      "iets op zijn beloop laten",
+      "expression",
+      "to let something take its course",
+      null,
+      "De raad liet de zaak op zijn beloop.",
+      "The council let the matter take its course."
+    ],
+    [
+      "C2",
+      "goegemeente",
+      "de",
+      "the general public with a hint of condescension",
+      null,
+      "De columnist stak de draak met de goegemeente.",
+      "The columnist mocked the public at large."
+    ]
+  ],
+  [
+    ["A2", "boodschappentas", "de", "shopping bag", "сумка для покупок"],
+    ["A2", "inpakken", "verb", "to wrap a gift", "упаковывать подарок"],
+    [
+      "A2",
+      "fietssleutel",
+      "de",
+      "bicycle key",
+      null,
+      "Ik kan mijn fietssleutel niet vinden.",
+      "I cannot find my bicycle key."
+    ],
+    [
+      "A2",
+      "afspreken",
+      "verb",
+      "to arrange to meet",
+      null,
+      "We spreken bij de ingang af.",
+      "We arrange to meet at the entrance."
+    ],
+    [
+      "B1",
+      "rekening houden met",
+      "expression",
+      "to take into account",
+      "учитывать"
+    ],
+    ["B1", "verwachting", "de", "expectation", "ожидание результата"],
+    [
+      "B1",
+      "zich schamen",
+      "verb",
+      "to feel ashamed",
+      null,
+      "Ze schaamt zich voor haar fout.",
+      "She feels ashamed of her mistake."
+    ],
+    [
+      "B1",
+      "besluiten",
+      "verb",
+      "to decide",
+      null,
+      "We besloten nog een dag te blijven.",
+      "We decided to stay another day."
+    ],
+    ["B2", "arbeidsmarkt", "de", "labour market", "рынок труда"],
+    ["B2", "vooralsnog", "adverb", "for the time being", "пока что"],
+    [
+      "B2",
+      "afwegen",
+      "verb",
+      "to weigh up options",
+      null,
+      "We wegen de voordelen tegen de nadelen af.",
+      "We weigh up the benefits against the drawbacks."
+    ],
+    [
+      "B2",
+      "in kaart brengen",
+      "expression",
+      "to map out systematically",
+      null,
+      "Het team brengt de risico’s in kaart.",
+      "The team maps out the risks."
+    ],
+    [
+      "C1",
+      "onverbloemd",
+      "adjective",
+      "bluntly explicit",
+      "прямой без прикрас"
+    ],
+    ["C1", "ontkrachten", "verb", "to refute an argument", "опровергать довод"],
+    [
+      "C1",
+      "het onderspit delven",
+      "expression",
+      "to come off worst",
+      null,
+      "In het debat delfde hij het onderspit.",
+      "He came off worst in the debate."
+    ],
+    [
+      "C1",
+      "schamper",
+      "adjective",
+      "scornful",
+      null,
+      "Hij maakte een schampere opmerking.",
+      "He made a scornful remark."
+    ],
+    [null, "pad", "het", "path", "жаба"],
+    [
+      null,
+      "tak",
+      "de",
+      "branch of an industry",
+      null,
+      "De vogel zat op een tak van de eik.",
+      "The bird sat on a branch of the oak."
+    ],
+    [null, "pad", null, ["toad", "path"]],
+    [null, "tak", "de", ["branch of a tree", "business sector"]],
+    ["A1", "vader", "de", "father", "отец"],
+    ["A1", "zon", "de", "sun", "солнце"],
+    [
+      "A1",
+      "klein",
+      "adjective",
+      "small",
+      null,
+      "De tas is klein.",
+      "The bag is small."
+    ],
+    [
+      "C2",
+      "de kool en de geit sparen",
+      "expression",
+      "to try to please both opposing sides",
+      "пытаться угодить обеим противоборствующим сторонам"
+    ],
+    [
+      "C2",
+      "geen blad voor de mond nemen",
+      "expression",
+      "to speak without mincing words",
+      null,
+      "Bij de bespreking nam ze geen blad voor de mond.",
+      "She did not mince words during the discussion."
+    ],
+    [
+      "C2",
+      "met lede ogen aanzien",
+      "expression",
+      "to watch with dismay",
+      null,
+      "Ze zag de sloop met lede ogen aan.",
+      "She watched the demolition with dismay."
+    ]
+  ]
+]

@@ -1,0 +1,481 @@
+{
+  "qualified": false,
+  "complete": true,
+  "passed": false,
+  "runs": [
+    {
+      "hash": "a26dc540b92480c3f78c9f56611b09c12525aa7fd25a3ed9517a332c50dc6876",
+      "count": 240,
+      "usage": {
+        "input": 149879,
+        "outputIncludingThinking": 4094,
+        "unmetered": 0,
+        "observedUsd": 0.06388088,
+        "usdPerEstimate": 0.00033271
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "failed": 0,
+      "complete": true
+    },
+    {
+      "hash": "8404eb0fd2100a3a92eb81b977ce3ff42441347fe0b978407cacc9ffd0fbfe8a",
+      "count": 240,
+      "usage": {
+        "input": 121079,
+        "outputIncludingThinking": 4923,
+        "unmetered": 0,
+        "observedUsd": 0.05463525,
+        "usdPerEstimate": 0.00028456
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "failed": 0,
+      "complete": true
+    }
+  ],
+  "results": {
+    "context": {
+      "overall": {
+        "gemini": {
+          "exact": {
+            "A1": 12,
+            "A2": 14,
+            "B1": 6,
+            "B2": 10
+          },
+          "correct": 16,
+          "total": 64,
+          "estimated": 64,
+          "withinOne": 57,
+          "boundaryFromB": 33,
+          "correctFromB": 16,
+          "conflictsGraded": 0,
+          "changedEarly": 0,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        },
+        "prior": {
+          "exact": {
+            "A1": 12,
+            "A2": 14,
+            "B1": 6,
+            "B2": 10
+          },
+          "correct": 16,
+          "total": 64,
+          "estimated": 64,
+          "withinOne": 57,
+          "boundaryFromB": 33,
+          "correctFromB": 16,
+          "conflictsGraded": 0,
+          "changedEarly": 0,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        },
+        "second": {
+          "exact": {
+            "A1": 12,
+            "A2": 13,
+            "B1": 4,
+            "B2": 6
+          },
+          "correct": 10,
+          "total": 64,
+          "estimated": 64,
+          "withinOne": 58,
+          "boundaryFromB": 33,
+          "correctFromB": 8,
+          "conflictsGraded": 0,
+          "changedEarly": 4,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2", "protected"]
+        },
+        "withoutCorpus": {
+          "exact": {
+            "A1": 12,
+            "A2": 14,
+            "B1": 5,
+            "B2": 10
+          },
+          "correct": 15,
+          "total": 64,
+          "estimated": 64,
+          "withinOne": 57,
+          "boundaryFromB": 33,
+          "correctFromB": 15,
+          "conflictsGraded": 0,
+          "changedEarly": 0,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        },
+        "corpusOnlyChanges": {
+          "exact": {
+            "A1": 12,
+            "A2": 14,
+            "B1": 6,
+            "B2": 10
+          },
+          "correct": 16,
+          "total": 64,
+          "estimated": 64,
+          "withinOne": 57,
+          "boundaryFromB": 33,
+          "correctFromB": 16,
+          "conflictsGraded": 0,
+          "changedEarly": 0,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        },
+        "candidate": {
+          "exact": {
+            "A1": 12,
+            "A2": 14,
+            "B1": 5,
+            "B2": 10
+          },
+          "correct": 15,
+          "total": 64,
+          "estimated": 64,
+          "withinOne": 57,
+          "boundaryFromB": 33,
+          "correctFromB": 15,
+          "conflictsGraded": 0,
+          "changedEarly": 0,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        }
+      },
+      "halves": [
+        {
+          "exact": {
+            "A1": 7,
+            "A2": 7,
+            "B1": 1,
+            "B2": 4
+          },
+          "correct": 5,
+          "total": 32,
+          "estimated": 32,
+          "withinOne": 29,
+          "boundaryFromB": 16,
+          "correctFromB": 5,
+          "conflictsGraded": 0,
+          "changedEarly": 0,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        },
+        {
+          "exact": {
+            "A1": 5,
+            "A2": 7,
+            "B1": 4,
+            "B2": 6
+          },
+          "correct": 10,
+          "total": 32,
+          "estimated": 32,
+          "withinOne": 28,
+          "boundaryFromB": 17,
+          "correctFromB": 10,
+          "conflictsGraded": 0,
+          "changedEarly": 0,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        }
+      ],
+      "locked": {
+        "B1": 24,
+        "B2": 7
+      },
+      "protectedReview": {
+        "exploratory": true,
+        "initial": {
+          "A1": 4,
+          "A2": 14,
+          "B1": 24,
+          "B2": 7
+        },
+        "flagged": {
+          "A1": 0,
+          "A2": 0,
+          "B1": 2,
+          "B2": 1
+        }
+      },
+      "upperBoundB1ToB2": 31,
+      "needsReview": 21,
+      "protected": 63,
+      "conflicts": 24,
+      "reasons": {
+        "unchanged": 12,
+        "protected": 63,
+        "unknown": 24,
+        "no-b2-vote": 17,
+        "unconfirmed": 3,
+        "semantic-only": 1
+      },
+      "versus": {
+        "gemini": {
+          "changed": 1,
+          "gained": 0,
+          "lost": 1,
+          "reasons": {
+            "semantic-only": 1
+          }
+        },
+        "prior": {
+          "changed": 1,
+          "gained": 0,
+          "lost": 1,
+          "reasons": {
+            "semantic-only": 1
+          }
+        },
+        "withoutCorpus": {
+          "changed": 0,
+          "gained": 0,
+          "lost": 0,
+          "reasons": {}
+        },
+        "corpusOnlyChanges": {
+          "changed": 1,
+          "gained": 0,
+          "lost": 1,
+          "reasons": {
+            "semantic-only": 1
+          }
+        }
+      },
+      "outside": {
+        "gemini": 12,
+        "prior": 12,
+        "candidate": 11
+      },
+      "pass": false
+    },
+    "compact": {
+      "overall": {
+        "gemini": {
+          "exact": {
+            "A1": 11,
+            "A2": 15,
+            "B1": 9,
+            "B2": 13
+          },
+          "correct": 22,
+          "total": 64,
+          "estimated": 64,
+          "withinOne": 59,
+          "boundaryFromB": 37,
+          "correctFromB": 22,
+          "conflictsGraded": 0,
+          "changedEarly": 0,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        },
+        "prior": {
+          "exact": {
+            "A1": 11,
+            "A2": 15,
+            "B1": 9,
+            "B2": 13
+          },
+          "correct": 22,
+          "total": 64,
+          "estimated": 64,
+          "withinOne": 59,
+          "boundaryFromB": 37,
+          "correctFromB": 22,
+          "conflictsGraded": 0,
+          "changedEarly": 0,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        },
+        "second": {
+          "exact": {
+            "A1": 11,
+            "A2": 14,
+            "B1": 9,
+            "B2": 7
+          },
+          "correct": 16,
+          "total": 64,
+          "estimated": 64,
+          "withinOne": 59,
+          "boundaryFromB": 37,
+          "correctFromB": 11,
+          "conflictsGraded": 0,
+          "changedEarly": 7,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2", "protected"]
+        },
+        "withoutCorpus": {
+          "exact": {
+            "A1": 11,
+            "A2": 15,
+            "B1": 8,
+            "B2": 14
+          },
+          "correct": 22,
+          "total": 64,
+          "estimated": 64,
+          "withinOne": 59,
+          "boundaryFromB": 37,
+          "correctFromB": 22,
+          "conflictsGraded": 0,
+          "changedEarly": 0,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        },
+        "corpusOnlyChanges": {
+          "exact": {
+            "A1": 11,
+            "A2": 15,
+            "B1": 9,
+            "B2": 13
+          },
+          "correct": 22,
+          "total": 64,
+          "estimated": 64,
+          "withinOne": 59,
+          "boundaryFromB": 37,
+          "correctFromB": 22,
+          "conflictsGraded": 0,
+          "changedEarly": 0,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        },
+        "candidate": {
+          "exact": {
+            "A1": 11,
+            "A2": 15,
+            "B1": 8,
+            "B2": 14
+          },
+          "correct": 22,
+          "total": 64,
+          "estimated": 64,
+          "withinOne": 59,
+          "boundaryFromB": 37,
+          "correctFromB": 22,
+          "conflictsGraded": 0,
+          "changedEarly": 0,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        }
+      },
+      "halves": [
+        {
+          "exact": {
+            "A1": 6,
+            "A2": 7,
+            "B1": 2,
+            "B2": 8
+          },
+          "correct": 10,
+          "total": 32,
+          "estimated": 32,
+          "withinOne": 30,
+          "boundaryFromB": 18,
+          "correctFromB": 10,
+          "conflictsGraded": 0,
+          "changedEarly": 0,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1"]
+        },
+        {
+          "exact": {
+            "A1": 5,
+            "A2": 8,
+            "B1": 6,
+            "B2": 6
+          },
+          "correct": 12,
+          "total": 32,
+          "estimated": 32,
+          "withinOne": 29,
+          "boundaryFromB": 19,
+          "correctFromB": 12,
+          "conflictsGraded": 0,
+          "changedEarly": 0,
+          "raisedEarlyReference": 0,
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        }
+      ],
+      "locked": {
+        "B1": 22,
+        "B2": 5
+      },
+      "protectedReview": {
+        "exploratory": true,
+        "initial": {
+          "A1": 5,
+          "A2": 15,
+          "B1": 22,
+          "B2": 5
+        },
+        "flagged": {
+          "A1": 0,
+          "A2": 0,
+          "B1": 5,
+          "B2": 1
+        }
+      },
+      "upperBoundB1ToB2": 36,
+      "needsReview": 23,
+      "protected": 59,
+      "conflicts": 24,
+      "reasons": {
+        "no-b2-vote": 17,
+        "protected": 59,
+        "unconfirmed": 4,
+        "unknown": 24,
+        "unchanged": 14,
+        "semantic-only": 2
+      },
+      "versus": {
+        "gemini": {
+          "changed": 2,
+          "gained": 1,
+          "lost": 1,
+          "reasons": {
+            "semantic-only": 2
+          }
+        },
+        "prior": {
+          "changed": 2,
+          "gained": 1,
+          "lost": 1,
+          "reasons": {
+            "semantic-only": 2
+          }
+        },
+        "withoutCorpus": {
+          "changed": 0,
+          "gained": 0,
+          "lost": 0,
+          "reasons": {}
+        },
+        "corpusOnlyChanges": {
+          "changed": 2,
+          "gained": 1,
+          "lost": 1,
+          "reasons": {
+            "semantic-only": 2
+          }
+        }
+      },
+      "outside": {
+        "gemini": 12,
+        "prior": 12,
+        "candidate": 12
+      },
+      "pass": false
+    }
+  }
+}

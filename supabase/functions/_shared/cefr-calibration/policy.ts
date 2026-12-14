@@ -1,6 +1,7 @@
 import {
   type Candidate,
   type Metrics,
+  type LevelMetrics,
   parseCandidate,
   type Rate,
 } from './metrics.ts'
@@ -58,6 +59,24 @@ const passes = (
   metrics.severe_errors.value !== null &&
   metrics.severe_errors.value <= policy.maximum_severe_error_rate
 
+const passesLevel = (
+  metrics: LevelMetrics,
+  policy: AcceptancePolicy
+): boolean =>
+  metrics.accepted_families >= policy.minimum_accepted_families_per_level &&
+  metrics.accepted_accuracy.denominator >= policy.minimum_accepted_items &&
+  metrics.prediction_precision.denominator >= policy.minimum_accepted_items &&
+  minimum(
+    metrics.accepted_coverage,
+    policy.minimum_accepted_coverage_per_level
+  ) &&
+  minimum(metrics.accepted_accuracy, policy.minimum_accepted_accuracy) &&
+  minimum(metrics.prediction_precision, policy.minimum_precision_per_level) &&
+  metrics.underestimated.value !== null &&
+  metrics.underestimated.value <= policy.maximum_underestimate_rate_per_level &&
+  metrics.severe_errors.value !== null &&
+  metrics.severe_errors.value <= policy.maximum_severe_error_rate
+
 export const qualificationBlockers = (report: CalibrationReport): string[] => {
   const blockers: string[] = []
   if (report.fixture_origin !== 'reviewed')
@@ -69,6 +88,10 @@ export const qualificationBlockers = (report: CalibrationReport): string[] => {
   for (const [name, split] of Object.entries(report.splits)) {
     if (!passes(split, policy, policy.minimum_items_per_split))
       blockers.push(`${name}_acceptance_failed`)
+    for (const [level, metrics] of Object.entries(split.levels)) {
+      if (!passesLevel(metrics, policy))
+        blockers.push(`${name}_${level}_acceptance_failed`)
+    }
     for (const slice of policy.required_slices) {
       // Slices expected to abstain need evidence of abstention, not known-label accuracy.
       const metrics = split.slices[slice]

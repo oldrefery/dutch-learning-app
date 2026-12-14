@@ -1,0 +1,447 @@
+{
+  "hash": "dd72a99a3da7b4ed1b2a8f204fd4634b023eb20011ca9527f2ffb39d296a2adb",
+  "baseline": {
+    "context": {
+      "exact": {
+        "A1": 10,
+        "A2": 13,
+        "B1": 9,
+        "B2": 8
+      },
+      "total": 64,
+      "estimated": 64,
+      "correct": 17,
+      "withinOne": 58,
+      "beginnerOverestimates": 7,
+      "newlyRaisedBeginners": 0,
+      "lostBeginners": 0,
+      "changed": 0,
+      "gained": 0,
+      "lost": 0
+    },
+    "compact": {
+      "exact": {
+        "A1": 12,
+        "A2": 13,
+        "B1": 8,
+        "B2": 12
+      },
+      "total": 64,
+      "estimated": 64,
+      "correct": 20,
+      "withinOne": 57,
+      "beginnerOverestimates": 5,
+      "newlyRaisedBeginners": 0,
+      "lostBeginners": 0,
+      "changed": 0,
+      "gained": 0,
+      "lost": 0
+    }
+  },
+  "complete": true,
+  "abstention": {
+    "total": 48,
+    "correct": 48,
+    "unexpectedLevel": 0,
+    "failed": 0
+  },
+  "usage": {
+    "input": 149768,
+    "outputIncludingThinking": 4188,
+    "unmetered": 0,
+    "observedUsd": 0.0640155,
+    "usdPerEstimate": 0.00033341
+  },
+  "pricedPerMillionUsd": {
+    "input": 0.375,
+    "output": 1.875
+  },
+  "results": {
+    "context": {
+      "overall": {
+        "gemini": {
+          "exact": {
+            "A1": 10,
+            "A2": 13,
+            "B1": 9,
+            "B2": 8
+          },
+          "total": 64,
+          "estimated": 64,
+          "correct": 17,
+          "withinOne": 58,
+          "beginnerOverestimates": 7,
+          "newlyRaisedBeginners": 0,
+          "lostBeginners": 0,
+          "changed": 0,
+          "gained": 0,
+          "lost": 0
+        },
+        "frequency": {
+          "exact": {
+            "A1": 10,
+            "A2": 9,
+            "B1": 17,
+            "B2": 12
+          },
+          "total": 64,
+          "estimated": 64,
+          "correct": 29,
+          "withinOne": 58,
+          "beginnerOverestimates": 11,
+          "newlyRaisedBeginners": 6,
+          "lostBeginners": 4,
+          "changed": 20,
+          "gained": 13,
+          "lost": 5
+        },
+        "hybrid": {
+          "exact": {
+            "A1": 10,
+            "A2": 13,
+            "B1": 9,
+            "B2": 10
+          },
+          "total": 64,
+          "estimated": 64,
+          "correct": 19,
+          "withinOne": 58,
+          "beginnerOverestimates": 7,
+          "newlyRaisedBeginners": 0,
+          "lostBeginners": 0,
+          "changed": 2,
+          "gained": 2,
+          "lost": 0
+        }
+      },
+      "halves": [
+        {
+          "hybrid": {
+            "exact": {
+              "A1": 6,
+              "A2": 7,
+              "B1": 3,
+              "B2": 7
+            },
+            "total": 32,
+            "estimated": 32,
+            "correct": 10,
+            "withinOne": 27,
+            "beginnerOverestimates": 2,
+            "newlyRaisedBeginners": 0,
+            "lostBeginners": 0,
+            "changed": 2,
+            "gained": 2,
+            "lost": 0
+          },
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        },
+        {
+          "hybrid": {
+            "exact": {
+              "A1": 4,
+              "A2": 6,
+              "B1": 6,
+              "B2": 3
+            },
+            "total": 32,
+            "estimated": 32,
+            "correct": 9,
+            "withinOne": 31,
+            "beginnerOverestimates": 5,
+            "newlyRaisedBeginners": 0,
+            "lostBeginners": 0,
+            "changed": 0,
+            "gained": 0,
+            "lost": 0
+          },
+          "failedChecks": ["exact", "B1", "B2"]
+        }
+      ],
+      "reasons": {
+        "unknown": 24,
+        "protected": 56,
+        "late-usage": 2,
+        "early-attestation": 9,
+        "insufficient-evidence": 16,
+        "unchanged": 11,
+        "weak-b2": 2
+      },
+      "protectedBreakdown": {
+        "byReference": {
+          "A1": 16,
+          "A2": 15,
+          "B1": 20,
+          "B2": 5
+        },
+        "unprotectedWouldRaise": {
+          "A1": 2,
+          "A2": 4,
+          "B1": 9,
+          "B2": 0
+        }
+      },
+      "outside": {
+        "words": 24,
+        "exact": {
+          "gemini": 11,
+          "frequency": 11,
+          "hybrid": 11
+        },
+        "changed": 0
+      },
+      "pass": false
+    },
+    "compact": {
+      "overall": {
+        "gemini": {
+          "exact": {
+            "A1": 12,
+            "A2": 13,
+            "B1": 8,
+            "B2": 12
+          },
+          "total": 64,
+          "estimated": 64,
+          "correct": 20,
+          "withinOne": 57,
+          "beginnerOverestimates": 5,
+          "newlyRaisedBeginners": 0,
+          "lostBeginners": 0,
+          "changed": 0,
+          "gained": 0,
+          "lost": 0
+        },
+        "frequency": {
+          "exact": {
+            "A1": 12,
+            "A2": 9,
+            "B1": 15,
+            "B2": 15
+          },
+          "total": 64,
+          "estimated": 64,
+          "correct": 30,
+          "withinOne": 57,
+          "beginnerOverestimates": 9,
+          "newlyRaisedBeginners": 5,
+          "lostBeginners": 4,
+          "changed": 17,
+          "gained": 11,
+          "lost": 5
+        },
+        "hybrid": {
+          "exact": {
+            "A1": 12,
+            "A2": 13,
+            "B1": 8,
+            "B2": 13
+          },
+          "total": 64,
+          "estimated": 64,
+          "correct": 21,
+          "withinOne": 57,
+          "beginnerOverestimates": 5,
+          "newlyRaisedBeginners": 0,
+          "lostBeginners": 0,
+          "changed": 1,
+          "gained": 1,
+          "lost": 0
+        }
+      },
+      "halves": [
+        {
+          "hybrid": {
+            "exact": {
+              "A1": 6,
+              "A2": 7,
+              "B1": 3,
+              "B2": 8
+            },
+            "total": 32,
+            "estimated": 32,
+            "correct": 11,
+            "withinOne": 27,
+            "beginnerOverestimates": 2,
+            "newlyRaisedBeginners": 0,
+            "lostBeginners": 0,
+            "changed": 1,
+            "gained": 1,
+            "lost": 0
+          },
+          "failedChecks": ["exact", "withinOne", "B1"]
+        },
+        {
+          "hybrid": {
+            "exact": {
+              "A1": 6,
+              "A2": 6,
+              "B1": 5,
+              "B2": 5
+            },
+            "total": 32,
+            "estimated": 32,
+            "correct": 10,
+            "withinOne": 30,
+            "beginnerOverestimates": 3,
+            "newlyRaisedBeginners": 0,
+            "lostBeginners": 0,
+            "changed": 0,
+            "gained": 0,
+            "lost": 0
+          },
+          "failedChecks": ["exact", "withinOne", "B1", "B2"]
+        }
+      ],
+      "reasons": {
+        "unchanged": 17,
+        "protected": 54,
+        "unknown": 24,
+        "insufficient-evidence": 14,
+        "late-usage": 1,
+        "early-attestation": 8,
+        "weak-b2": 2
+      },
+      "protectedBreakdown": {
+        "byReference": {
+          "A1": 16,
+          "A2": 15,
+          "B1": 19,
+          "B2": 4
+        },
+        "unprotectedWouldRaise": {
+          "A1": 1,
+          "A2": 4,
+          "B1": 8,
+          "B2": 0
+        }
+      },
+      "outside": {
+        "words": 24,
+        "exact": {
+          "gemini": 10,
+          "frequency": 10,
+          "hybrid": 10
+        },
+        "changed": 0
+      },
+      "pass": false
+    }
+  },
+  "regression": {
+    "context": {
+      "gemini": {
+        "exact": {
+          "A1": 0,
+          "A2": 13,
+          "B1": 12,
+          "B2": 12
+        },
+        "total": 64,
+        "estimated": 64,
+        "correct": 24,
+        "withinOne": 59,
+        "beginnerOverestimates": 0,
+        "newlyRaisedBeginners": 0,
+        "lostBeginners": 0,
+        "changed": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "frequency": {
+        "exact": {
+          "A1": 0,
+          "A2": 10,
+          "B1": 23,
+          "B2": 15
+        },
+        "total": 64,
+        "estimated": 64,
+        "correct": 38,
+        "withinOne": 59,
+        "beginnerOverestimates": 3,
+        "newlyRaisedBeginners": 3,
+        "lostBeginners": 3,
+        "changed": 23,
+        "gained": 17,
+        "lost": 6
+      },
+      "hybrid": {
+        "exact": {
+          "A1": 0,
+          "A2": 13,
+          "B1": 11,
+          "B2": 14
+        },
+        "total": 64,
+        "estimated": 64,
+        "correct": 25,
+        "withinOne": 59,
+        "beginnerOverestimates": 0,
+        "newlyRaisedBeginners": 0,
+        "lostBeginners": 0,
+        "changed": 3,
+        "gained": 2,
+        "lost": 1
+      }
+    },
+    "compact": {
+      "gemini": {
+        "exact": {
+          "A1": 0,
+          "A2": 13,
+          "B1": 16,
+          "B2": 17
+        },
+        "total": 64,
+        "estimated": 64,
+        "correct": 33,
+        "withinOne": 60,
+        "beginnerOverestimates": 0,
+        "newlyRaisedBeginners": 0,
+        "lostBeginners": 0,
+        "changed": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "frequency": {
+        "exact": {
+          "A1": 0,
+          "A2": 10,
+          "B1": 24,
+          "B2": 20
+        },
+        "total": 64,
+        "estimated": 64,
+        "correct": 44,
+        "withinOne": 60,
+        "beginnerOverestimates": 3,
+        "newlyRaisedBeginners": 3,
+        "lostBeginners": 3,
+        "changed": 18,
+        "gained": 13,
+        "lost": 5
+      },
+      "hybrid": {
+        "exact": {
+          "A1": 0,
+          "A2": 13,
+          "B1": 15,
+          "B2": 19
+        },
+        "total": 64,
+        "estimated": 64,
+        "correct": 34,
+        "withinOne": 60,
+        "beginnerOverestimates": 0,
+        "newlyRaisedBeginners": 0,
+        "lostBeginners": 0,
+        "changed": 3,
+        "gained": 2,
+        "lost": 1
+      }
+    }
+  },
+  "qualified": false,
+  "improved": false
+}

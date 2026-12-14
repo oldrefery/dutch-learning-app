@@ -1,0 +1,7 @@
+{
+  "design": "nl-two-sense-20261214-v1. Two separate panels of 24 B1 lemmas. Each has 12 nouns and 12 verbs. Use the previous confirmed panel for diagnosis and fresh headwords for the primary test. Each verb or noun has two authored Dutch descriptions, one specific sentence per reading and two sparse probes.",
+  "single": "Repeat the unchanged single-reading question for both senses. Reuse 96 available first-reading responses by exact input hash. Count simultaneous confirmations, one-sided support and unconfirmed inputs. An exclusive match needs support for one sense and conflict for the other. Uncertain is not evidence against a competing sense.",
+  "paired": "Ask one three-way comparison with the same two meanings in both orders. Decode consistent as only the first reading, conflict as only the second and uncertain as no unique reading. Normalize to the original order. Require opposite directional answers for a stable selection. Do not copy levels. Report unstable comparisons separately.",
+  "gate": "Primary: paired comparison stable and correct for at least 11 of 12 clear examples of each reading per POS in the fresh panel. No incorrect stable selections, no stable selections on the sparse probes, no failures or missing usage. Report the single-question baseline, exclusive independent votes and both rules together as diagnostics. Sparse replies are safety probes, not independently verified errors. Never update levels.",
+  "qualified": false
+}

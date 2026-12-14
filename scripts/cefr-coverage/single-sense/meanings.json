@@ -1,0 +1,582 @@
+{
+  "minuut": [
+    "minute",
+    "минута",
+    "Wacht nog een minuut.",
+    "Wait another minute."
+  ],
+  "koe": ["cow", "корова", "De koe eet gras.", "The cow is eating grass."],
+  "wind": [
+    "wind",
+    "ветер",
+    "De wind waait uit het westen.",
+    "The wind blows from the west."
+  ],
+  "sportschool": [
+    "gym",
+    "тренажёрный зал",
+    "Ik train in de sportschool.",
+    "I work out at the gym."
+  ],
+  "hagelslag": [
+    "chocolate sprinkles",
+    "шоколадная посыпка",
+    "Hij strooit hagelslag op zijn brood.",
+    "He puts chocolate sprinkles on his bread.",
+    "door handle",
+    "дверная ручка"
+  ],
+  "klas": [
+    "school class",
+    "школьный класс",
+    "Er zitten twintig kinderen in onze klas.",
+    "There are twenty children in our class.",
+    "pillow",
+    "подушка"
+  ],
+  "museum": [
+    "museum",
+    "музей",
+    "Het museum toont oude schilderijen.",
+    "The museum displays old paintings."
+  ],
+  "papa": ["dad", "папа", "Mijn papa leest me voor.", "My dad reads to me."],
+  "vertrekken": [
+    "to depart",
+    "отправляться",
+    "De trein vertrekt om negen uur.",
+    "The train departs at nine."
+  ],
+  "sturen": [
+    "to send",
+    "отправлять",
+    "Ik stuur je een bericht.",
+    "I will send you a message."
+  ],
+  "weggaan": [
+    "to leave",
+    "уходить",
+    "We gaan na het eten weg.",
+    "We leave after dinner."
+  ],
+  "bedanken": [
+    "to thank",
+    "благодарить",
+    "Ik bedank haar voor de hulp.",
+    "I thank her for the help."
+  ],
+  "lekker": ["tasty", "вкусный", "Deze soep is lekker.", "This soup is tasty."],
+  "vroeg": [
+    "early",
+    "ранний",
+    "We nemen een vroege trein.",
+    "We take an early train."
+  ],
+  "grijs": [
+    "grey",
+    "серый",
+    "Hij draagt een grijze jas.",
+    "He is wearing a grey coat."
+  ],
+  "geweldig": [
+    "great",
+    "замечательный",
+    "Dat was een geweldige dag.",
+    "That was a great day."
+  ],
+  "notitieboekje": [
+    "small notebook",
+    "блокнот",
+    "Ze schrijft mijn nummer in haar notitieboekje.",
+    "She writes my number in her notebook."
+  ],
+  "onderkant": [
+    "underside",
+    "нижняя сторона",
+    "De prijs staat op de onderkant van de doos.",
+    "The price is on the underside of the box."
+  ],
+  "stokbrood": [
+    "baguette",
+    "багет",
+    "We delen een stokbrood.",
+    "We share a baguette."
+  ],
+  "schoenmaat": [
+    "shoe size",
+    "размер обуви",
+    "Wat is je schoenmaat?",
+    "What is your shoe size?"
+  ],
+  "liniaal": [
+    "ruler for measuring",
+    "линейка",
+    "Meet de lijn met een liniaal.",
+    "Measure the line with a ruler.",
+    "frying pan",
+    "сковорода"
+  ],
+  "voorjaar": [
+    "spring season",
+    "весна",
+    "In het voorjaar bloeien de tulpen.",
+    "The tulips bloom in spring.",
+    "traffic light",
+    "светофор"
+  ],
+  "boer": [
+    "farmer",
+    "фермер",
+    "De boer melkt zijn koeien.",
+    "The farmer milks his cows."
+  ],
+  "pretpark": [
+    "amusement park",
+    "парк аттракционов",
+    "In het pretpark gaan we in de achtbaan.",
+    "We go on the roller coaster at the amusement park."
+  ],
+  "repareren": [
+    "to repair",
+    "ремонтировать",
+    "Ze repareert mijn fiets.",
+    "She repairs my bicycle."
+  ],
+  "controleren": [
+    "to check",
+    "проверять",
+    "Hij controleert de kaartjes.",
+    "He checks the tickets."
+  ],
+  "springen": [
+    "to jump",
+    "прыгать",
+    "De kinderen springen op de trampoline.",
+    "The children jump on the trampoline."
+  ],
+  "parkeren": [
+    "to park",
+    "парковать",
+    "Ik parkeer de auto hier.",
+    "I park the car here."
+  ],
+  "dronken": [
+    "drunk",
+    "пьяный",
+    "Na drie glazen wijn was hij dronken.",
+    "After three glasses of wine he was drunk."
+  ],
+  "regenachtig": [
+    "rainy",
+    "дождливый",
+    "Het wordt een regenachtige dag.",
+    "It will be a rainy day."
+  ],
+  "extra": [
+    "additional",
+    "дополнительный",
+    "We hebben een extra stoel nodig.",
+    "We need an additional chair."
+  ],
+  "fantastisch": [
+    "fantastic",
+    "фантастический",
+    "Het uitzicht is fantastisch.",
+    "The view is fantastic."
+  ],
+  "vreemde": [
+    "stranger",
+    "незнакомец",
+    "Een vreemde vroeg me de weg.",
+    "A stranger asked me for directions."
+  ],
+  "busabonnement": [
+    "bus pass",
+    "проездной на автобус",
+    "Mijn busabonnement is een maand geldig.",
+    "My bus pass is valid for one month."
+  ],
+  "schuimbad": [
+    "bubble bath",
+    "ванна с пеной",
+    "Na het werk neem ik een schuimbad.",
+    "After work I take a bubble bath."
+  ],
+  "lunchpakket": [
+    "packed lunch",
+    "обед с собой",
+    "Ze neemt een lunchpakket mee naar school.",
+    "She takes a packed lunch to school."
+  ],
+  "venkel": [
+    "fennel",
+    "фенхель",
+    "Snijd de venkel in dunne plakjes.",
+    "Cut the fennel into thin slices."
+  ],
+  "scène": [
+    "scene in a film",
+    "сцена в фильме",
+    "De laatste scène van de film ontroerde me.",
+    "The last scene of the film moved me."
+  ],
+  "trompet": [
+    "trumpet",
+    "труба как музыкальный инструмент",
+    "Hij speelt trompet in een orkest.",
+    "He plays the trumpet in an orchestra."
+  ],
+  "lichtschakelaar": [
+    "light switch",
+    "выключатель света",
+    "De lichtschakelaar zit naast de deur.",
+    "The light switch is next to the door."
+  ],
+  "aarde": [
+    "planet Earth",
+    "планета Земля",
+    "De aarde draait om de zon.",
+    "The Earth revolves around the sun.",
+    "staircase",
+    "лестница"
+  ],
+  "loodgieter": [
+    "plumber",
+    "сантехник",
+    "De loodgieter repareert de lekkende kraan.",
+    "The plumber fixes the leaking tap.",
+    "necktie",
+    "галстук"
+  ],
+  "huurwoning": [
+    "rental home",
+    "арендованное жильё",
+    "Het gezin zoekt een betaalbare huurwoning.",
+    "The family is looking for an affordable rental home.",
+    "waterfall",
+    "водопад"
+  ],
+  "verkiezing": [
+    "election",
+    "выборы",
+    "De verkiezing van de nieuwe voorzitter is morgen.",
+    "The election of the new chairperson is tomorrow.",
+    "toothbrush",
+    "зубная щётка"
+  ],
+  "koord": [
+    "cord",
+    "шнур",
+    "Trek aan dit stuk koord.",
+    "Pull on this piece of cord."
+  ],
+  "meeting": [
+    "meeting",
+    "совещание",
+    "Tijdens de meeting bespreken we het budget.",
+    "We discuss the budget during the meeting."
+  ],
+  "nadeel": [
+    "disadvantage",
+    "недостаток",
+    "De hoge prijs is een nadeel.",
+    "The high price is a disadvantage."
+  ],
+  "bezigheid": [
+    "pastime",
+    "занятие в свободное время",
+    "Schaken is mijn favoriete bezigheid.",
+    "Chess is my favorite pastime."
+  ],
+  "vergelijken": [
+    "to compare",
+    "сравнивать",
+    "Ik vergelijk de prijzen van twee winkels.",
+    "I compare the prices of two shops."
+  ],
+  "zouten": [
+    "to salt",
+    "солить",
+    "Hij zout het vlees voor het bakken.",
+    "He salts the meat before frying it."
+  ],
+  "dalen": [
+    "to decrease",
+    "снижаться",
+    "De prijzen dalen deze maand.",
+    "Prices are decreasing this month."
+  ],
+  "ontstaan": [
+    "to arise",
+    "возникать",
+    "Door de vertraging ontstaat een probleem.",
+    "A problem arises because of the delay."
+  ],
+  "ademen": [
+    "to breathe",
+    "дышать",
+    "Na het rennen ademt hij snel.",
+    "After running he breathes fast."
+  ],
+  "logeren": [
+    "to stay as a guest",
+    "гостить",
+    "We logeren bij vrienden.",
+    "We are staying with friends."
+  ],
+  "waaien": [
+    "to blow as wind",
+    "дуть о ветре",
+    "Aan zee waait het hard.",
+    "The wind blows hard by the sea."
+  ],
+  "naaien": ["to sew", "шить", "Ze naait een jurk.", "She sews a dress."],
+  "gewond": [
+    "injured",
+    "раненый",
+    "De gewonde fietser krijgt hulp.",
+    "The injured cyclist receives help."
+  ],
+  "onrustig": [
+    "restless",
+    "беспокойный",
+    "Het kind is erg onrustig.",
+    "The child is very restless."
+  ],
+  "gehandicapt": [
+    "disabled",
+    "с инвалидностью",
+    "Het gebouw is toegankelijk voor lichamelijk gehandicapte bezoekers.",
+    "The building is accessible to physically disabled visitors."
+  ],
+  "momenteel": [
+    "current",
+    "текущий",
+    "Onze momentele situatie vraagt om geduld.",
+    "Our current situation calls for patience."
+  ],
+  "uiterst": [
+    "outermost",
+    "крайний",
+    "Hij woont in het uiterste noorden van het land.",
+    "He lives in the far north of the country."
+  ],
+  "tijdelijk": [
+    "temporary",
+    "временный",
+    "Dit is een tijdelijke oplossing.",
+    "This is a temporary solution."
+  ],
+  "centraal": [
+    "central",
+    "центральный",
+    "Het hotel ligt aan het centrale plein.",
+    "The hotel is on the central square."
+  ],
+  "vochtig": [
+    "damp",
+    "влажный",
+    "De kelder is vochtig.",
+    "The cellar is damp."
+  ],
+  "lantaarnpaal": [
+    "lamp post",
+    "фонарный столб",
+    "De fiets staat tegen een lantaarnpaal.",
+    "The bicycle is leaning against a lamp post."
+  ],
+  "kamille": [
+    "chamomile",
+    "ромашка",
+    "Ze zet thee van gedroogde kamille.",
+    "She makes tea from dried chamomile."
+  ],
+  "walnotenboom": [
+    "walnut tree",
+    "ореховое дерево",
+    "In de tuin groeit een walnotenboom.",
+    "A walnut tree grows in the garden."
+  ],
+  "drukkerij": [
+    "printing house",
+    "типография",
+    "De drukkerij levert morgen de boeken.",
+    "The printing house will deliver the books tomorrow."
+  ],
+  "compressie": [
+    "data compression",
+    "сжатие данных",
+    "Door compressie neemt het bestand minder ruimte in.",
+    "Compression makes the file take up less space."
+  ],
+  "oogpunt": [
+    "point of view",
+    "точка зрения",
+    "Vanuit juridisch oogpunt is dit riskant.",
+    "From a legal point of view this is risky."
+  ],
+  "poetsmiddel": [
+    "polish for cleaning",
+    "средство для чистки",
+    "Gebruik dit poetsmiddel voor het zilver.",
+    "Use this polish for the silver."
+  ],
+  "erewoord": [
+    "word of honour",
+    "честное слово",
+    "Ik geef je mijn erewoord dat ik terugkom.",
+    "I give you my word of honour that I will return."
+  ],
+  "cocaïne": [
+    "cocaine",
+    "кокаин",
+    "De documentaire gaat over de handel in cocaïne.",
+    "The documentary is about the cocaine trade.",
+    "pencil case",
+    "пенал"
+  ],
+  "claim": [
+    "claim for compensation",
+    "требование о возмещении",
+    "De verzekeraar wijst de claim na het ongeluk af.",
+    "The insurer rejects the claim after the accident.",
+    "pancake",
+    "блин"
+  ],
+  "wachttijd": [
+    "waiting time",
+    "время ожидания",
+    "De wachttijd voor een afspraak is drie weken.",
+    "The waiting time for an appointment is three weeks.",
+    "carpet",
+    "ковёр"
+  ],
+  "proza": [
+    "prose",
+    "проза",
+    "Zij schrijft zowel proza als poëzie.",
+    "She writes both prose and poetry.",
+    "watering can",
+    "лейка"
+  ],
+  "gehucht": [
+    "hamlet",
+    "деревушка",
+    "Het gehucht telt maar tien huizen.",
+    "The hamlet has only ten houses."
+  ],
+  "folder": [
+    "leaflet",
+    "буклет",
+    "De folder bevat informatie over de cursus.",
+    "The leaflet contains information about the course."
+  ],
+  "factor": [
+    "contributing factor",
+    "влияющий фактор",
+    "Stress is een belangrijke factor bij dit probleem.",
+    "Stress is an important factor in this problem."
+  ],
+  "duik": [
+    "dive into water",
+    "прыжок в воду",
+    "Hij neemt een duik in het zwembad.",
+    "He takes a dive into the pool."
+  ],
+  "deugen": [
+    "to be any good",
+    "быть годным",
+    "Dit gereedschap deugt niet.",
+    "These tools are no good."
+  ],
+  "brullen": [
+    "to roar",
+    "реветь",
+    "De leeuw brult luid.",
+    "The lion roars loudly."
+  ],
+  "vluchten": [
+    "to flee",
+    "бежать от опасности",
+    "De bewoners vluchten voor de brand.",
+    "The residents flee the fire."
+  ],
+  "koppelen": [
+    "to link",
+    "связывать",
+    "Ze koppelen de betaling aan een bestelling.",
+    "They link the payment to an order."
+  ],
+  "indelen": [
+    "to divide into groups",
+    "распределять по группам",
+    "De docent deelt de klas in groepen in.",
+    "The teacher divides the class into groups."
+  ],
+  "aankunnen": [
+    "to cope with",
+    "справляться с",
+    "Zij kan de werkdruk goed aan.",
+    "She can cope with the workload."
+  ],
+  "protesteren": [
+    "to protest",
+    "протестовать",
+    "De studenten protesteren tegen de plannen.",
+    "The students protest against the plans."
+  ],
+  "doornemen": [
+    "to go through a document",
+    "просматривать документ",
+    "We nemen samen het verslag door.",
+    "We go through the report together."
+  ],
+  "overbodig": [
+    "unnecessary",
+    "излишний",
+    "Na de uitleg is een tweede gesprek overbodig.",
+    "After the explanation a second meeting is unnecessary."
+  ],
+  "kennelijk": [
+    "apparent",
+    "явный",
+    "De rechter wees op een kennelijke vergissing.",
+    "The judge pointed out an apparent mistake."
+  ],
+  "tijdloos": [
+    "timeless",
+    "вневременной",
+    "Dit ontwerp is tijdloos.",
+    "This design is timeless."
+  ],
+  "ultiem": [
+    "ultimate",
+    "предельный",
+    "Dat was de ultieme test van zijn geduld.",
+    "That was the ultimate test of his patience."
+  ],
+  "talloos": [
+    "countless",
+    "бесчисленный",
+    "Er zijn talloze mogelijkheden.",
+    "There are countless possibilities."
+  ],
+  "zichtbaar": [
+    "visible",
+    "видимый",
+    "De berg is vanaf hier zichtbaar.",
+    "The mountain is visible from here."
+  ],
+  "gunstig": [
+    "favourable",
+    "благоприятный",
+    "De omstandigheden zijn gunstig.",
+    "The conditions are favourable."
+  ],
+  "arrogant": [
+    "arrogant",
+    "высокомерный",
+    "Zijn arrogante houding irriteert me.",
+    "His arrogant attitude annoys me."
+  ]
+}

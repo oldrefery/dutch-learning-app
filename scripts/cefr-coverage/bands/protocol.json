@@ -1,0 +1,8 @@
+{
+  "primary": "A single Dutch sense on lemmas with B1 or B2 from both indexes. Score each disjoint half separately for context and compact.",
+  "secondary": "When the indexes differ, describe matches with each, without choosing a winner.",
+  "controls": "Require no grade on either direction of conflict and at least 90% coverage of clean A2 controls in each format. Compare with the same lemma, same format, same example.",
+  "boundary": "Use existing coverage, exact, within-one, B2, abstention, metering and failure gates on agreed B1/B2 plus conflicts. Require at least 50% B1 exact too.",
+  "improvement": "Compare bands-focus to bands-guard. Require more B2 hits and no B1 or clean A2 losses in each format, and all gates. No post-hoc retuning.",
+  "qualified": false
+}

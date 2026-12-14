@@ -1,0 +1,573 @@
+{
+  "keuze": [
+    "choice",
+    "выбор",
+    "Je hebt de keuze tussen koffie en thee.",
+    "You have a choice between coffee and tea.",
+    "het kiezen tussen mogelijkheden"
+  ],
+  "voedsel": [
+    "food",
+    "пища",
+    "Ze delen voedsel uit aan gezinnen.",
+    "They distribute food to families.",
+    "wat je eet"
+  ],
+  "aardbei": [
+    "strawberry",
+    "клубника",
+    "Er ligt een aardbei op de taart.",
+    "There is a strawberry on the cake.",
+    "een zachte rode zomervrucht"
+  ],
+  "bloed": [
+    "blood",
+    "кровь",
+    "Ik zag bloed op zijn knie.",
+    "I saw blood on his knee.",
+    "rode vloeistof in de aderen"
+  ],
+  "keelpijn": [
+    "sore throat",
+    "боль в горле",
+    "Sinds gisteren heb ik keelpijn.",
+    "I have had a sore throat since yesterday.",
+    "pijn bij het slikken in de keel"
+  ],
+  "champignon": [
+    "button mushroom",
+    "шампиньон",
+    "Snijd de champignon in plakjes.",
+    "Cut the mushroom into slices.",
+    "een eetbare gekweekte paddenstoel"
+  ],
+  "menu": [
+    "restaurant menu",
+    "меню ресторана",
+    "Wat staat er vandaag op het menu?",
+    "What is on the menu today?",
+    "lijst van gerechten"
+  ],
+  "slager": [
+    "butcher",
+    "мясник",
+    "De slager snijdt het vlees.",
+    "The butcher cuts the meat.",
+    "iemand die vlees verkoopt"
+  ],
+  "maag": [
+    "stomach",
+    "желудок",
+    "Mijn maag is nog leeg.",
+    "My stomach is still empty.",
+    "orgaan dat eten verteert"
+  ],
+  "griep": [
+    "flu",
+    "грипп",
+    "Hij ligt met griep in bed.",
+    "He is in bed with the flu.",
+    "ziekte door het influenzavirus"
+  ],
+  "teen": [
+    "toe",
+    "палец ноги",
+    "Ik heb mijn kleine teen gestoten.",
+    "I stubbed my little toe.",
+    "een van de uiteinden van je voet"
+  ],
+  "stamppot": [
+    "mashed potatoes mixed with vegetables",
+    "картофельное пюре с овощами",
+    "We maken stamppot met boerenkool.",
+    "We are making mashed potatoes with kale.",
+    "gerecht van gestampte aardappelen en groenten"
+  ],
+  "neef": [
+    "nephew",
+    "племянник",
+    "Mijn neef is de zoon van mijn zus.",
+    "My nephew is my sister's son.",
+    "zoon van je broer of zus"
+  ],
+  "saus": [
+    "sauce",
+    "соус",
+    "Wil je saus bij de pasta?",
+    "Would you like sauce with the pasta?",
+    "vloeibare toevoeging bij een gerecht"
+  ],
+  "droom": [
+    "dream during sleep",
+    "сновидение",
+    "Vannacht had ik een vreemde droom.",
+    "I had a strange dream last night.",
+    "wat je meemaakt tijdens het slapen"
+  ],
+  "komkommer": [
+    "cucumber",
+    "огурец",
+    "Snijd de komkommer voor de salade.",
+    "Cut up the cucumber for the salad.",
+    "lange groene groente met veel water"
+  ],
+  "toetje": [
+    "dessert",
+    "десерт",
+    "Als toetje krijgen we ijs.",
+    "We are having ice cream for dessert.",
+    "zoet nagerecht"
+  ],
+  "pijn": [
+    "pain",
+    "боль",
+    "Ik voel pijn in mijn rug.",
+    "I feel pain in my back.",
+    "naar lichamelijk gevoel"
+  ],
+  "pindakaas": [
+    "peanut butter",
+    "арахисовая паста",
+    "Ik smeer pindakaas op mijn brood.",
+    "I spread peanut butter on my bread.",
+    "broodbeleg van gemalen pinda’s"
+  ],
+  "groenteboer": [
+    "greengrocer",
+    "торговец овощами и фруктами",
+    "De groenteboer weegt de appels.",
+    "The greengrocer weighs the apples.",
+    "verkoper van groente en fruit"
+  ],
+  "hoofdpijn": [
+    "headache",
+    "головная боль",
+    "Door het lawaai krijg ik hoofdpijn.",
+    "The noise gives me a headache.",
+    "pijn in het hoofd"
+  ],
+  "gehakt": [
+    "minced meat",
+    "мясной фарш",
+    "Van het gehakt maken we balletjes.",
+    "We make meatballs from the minced meat.",
+    "fijngemalen vlees"
+  ],
+  "drop": [
+    "liquorice candy",
+    "лакричные конфеты",
+    "Ik eet graag zoute drop.",
+    "I like eating salty liquorice.",
+    "snoep met zoethout"
+  ],
+  "pap": [
+    "porridge",
+    "каша",
+    "De pap is nog te heet.",
+    "The porridge is still too hot.",
+    "zacht gekookt graangerecht"
+  ],
+  "schrikken": [
+    "to get startled",
+    "испугаться",
+    "Ik schrik van de knal.",
+    "The bang startles me.",
+    "plotseling bang worden"
+  ],
+  "vullen": [
+    "to fill",
+    "наполнять",
+    "Ik vul de fles met water.",
+    "I fill the bottle with water.",
+    "iets vol maken"
+  ],
+  "ruiken": [
+    "to smell a scent",
+    "чувствовать запах",
+    "Ik ruik verse koffie.",
+    "I smell fresh coffee.",
+    "met je neus waarnemen"
+  ],
+  "dromen": [
+    "to dream while asleep",
+    "видеть сон",
+    "Ik droomde vannacht over een trein.",
+    "I dreamt about a train last night.",
+    "beelden beleven in je slaap"
+  ],
+  "bestellen": [
+    "to order",
+    "заказывать",
+    "Wij bestellen twee koppen koffie.",
+    "We order two cups of coffee.",
+    "vragen om eten of een product te leveren"
+  ],
+  "bewegen": [
+    "to move physically",
+    "двигаться",
+    "Ik probeer elke dag meer te bewegen.",
+    "I try to move more every day.",
+    "lichamelijk actief zijn"
+  ],
+  "glimlachen": [
+    "to smile",
+    "улыбаться",
+    "Ze glimlacht naar mij.",
+    "She smiles at me.",
+    "zacht lachen zonder geluid"
+  ],
+  "mengen": [
+    "to mix",
+    "смешивать",
+    "Meng de melk met het meel.",
+    "Mix the milk with the flour.",
+    "door elkaar doen"
+  ],
+  "lui": [
+    "lazy",
+    "ленивый",
+    "Hij is te lui om op te staan.",
+    "He is too lazy to get up.",
+    "geen zin hebben om iets te doen"
+  ],
+  "mager": [
+    "skinny",
+    "худой",
+    "De kat is erg mager.",
+    "The cat is very skinny.",
+    "weinig lichaamsvet hebben"
+  ],
+  "dun": [
+    "thin in thickness",
+    "тонкий",
+    "Deze jas is te dun voor de winter.",
+    "This coat is too thin for winter.",
+    "gering in dikte"
+  ],
+  "zwanger": [
+    "pregnant",
+    "беременная",
+    "Ze is vijf maanden zwanger.",
+    "She is five months pregnant.",
+    "een kind verwachten"
+  ],
+  "parfum": [
+    "perfume",
+    "духи",
+    "Ze draagt een licht parfum.",
+    "She is wearing a light perfume."
+  ],
+  "benzine": [
+    "petrol",
+    "бензин",
+    "De auto rijdt op benzine.",
+    "The car runs on petrol."
+  ],
+  "verrassing": [
+    "surprise",
+    "сюрприз",
+    "We hebben een verrassing voor je.",
+    "We have a surprise for you."
+  ],
+  "gast": [
+    "guest",
+    "гость",
+    "Onze gast blijft vannacht slapen.",
+    "Our guest is staying overnight."
+  ],
+  "wensen": [
+    "to wish",
+    "желать",
+    "Ik wens je veel geluk.",
+    "I wish you lots of good luck."
+  ],
+  "zenuwachtig": [
+    "nervous",
+    "нервничающий",
+    "Hij is zenuwachtig voor het examen.",
+    "He is nervous about the exam."
+  ],
+  "bestek": [
+    "cutlery",
+    "столовые приборы",
+    "Het bestek ligt naast de borden.",
+    "The cutlery is next to the plates."
+  ],
+  "verzekering": [
+    "insurance",
+    "страховка",
+    "De verzekering betaalt de schade.",
+    "The insurance covers the damage."
+  ],
+  "saté": [
+    "satay",
+    "шашлычки сатай",
+    "We eten saté met rijst.",
+    "We eat satay with rice."
+  ],
+  "huid": ["skin", "кожа", "Mijn huid voelt droog aan.", "My skin feels dry."],
+  "verzorgen": [
+    "to look after",
+    "ухаживать за",
+    "Zij verzorgt haar zieke vader.",
+    "She looks after her sick father."
+  ],
+  "verbaasd": [
+    "surprised",
+    "удивлённый",
+    "Hij keek me verbaasd aan.",
+    "He looked at me in surprise."
+  ],
+  "ontvangst": [
+    "welcome on arrival",
+    "приём гостей",
+    "We kregen een hartelijke ontvangst.",
+    "We were given a warm welcome.",
+    "de manier waarop gasten worden verwelkomd"
+  ],
+  "afslag": [
+    "motorway exit",
+    "съезд с автомагистрали",
+    "Neem de volgende afslag op de snelweg.",
+    "Take the next exit on the motorway.",
+    "weg om de snelweg te verlaten"
+  ],
+  "schoolvakantie": [
+    "school holiday",
+    "школьные каникулы",
+    "Tijdens de schoolvakantie gaan we kamperen.",
+    "We go camping during the school holidays.",
+    "vrije periode zonder lessen"
+  ],
+  "kwaliteit": [
+    "quality",
+    "качество",
+    "De kwaliteit van de stof is uitstekend.",
+    "The quality of the fabric is excellent.",
+    "hoe goed iets is"
+  ],
+  "oppas": [
+    "babysitter",
+    "няня",
+    "De oppas leest de kinderen voor.",
+    "The babysitter reads to the children.",
+    "iemand die tijdelijk op kinderen past"
+  ],
+  "grens": [
+    "national border",
+    "государственная граница",
+    "We steken de grens met België over.",
+    "We cross the border with Belgium.",
+    "scheiding tussen landen"
+  ],
+  "zone": [
+    "designated area",
+    "зона",
+    "Deze zone is alleen voor voetgangers.",
+    "This area is for pedestrians only.",
+    "afgebakend gebied"
+  ],
+  "kerstman": [
+    "Santa Claus",
+    "Санта-Клаус",
+    "De kinderen wachten op de kerstman.",
+    "The children are waiting for Santa Claus.",
+    "figuur die met Kerst cadeaus brengt"
+  ],
+  "snelheid": [
+    "speed",
+    "скорость",
+    "De bestuurder mindert snelheid.",
+    "The driver reduces speed.",
+    "hoe snel iets beweegt"
+  ],
+  "kalkoen": [
+    "turkey bird",
+    "индюк",
+    "De kalkoen loopt over het erf.",
+    "The turkey walks across the farmyard.",
+    "grote hoendervogel"
+  ],
+  "uitwisseling": [
+    "exchange",
+    "обмен",
+    "De uitwisseling van ideeën helpt ons.",
+    "The exchange of ideas helps us.",
+    "wederzijds delen van informatie"
+  ],
+  "islam": [
+    "Islam",
+    "ислам",
+    "De les gaat over de islam.",
+    "The lesson is about Islam.",
+    "de godsdienst van moslims"
+  ],
+  "misdrijf": [
+    "criminal offence",
+    "преступление",
+    "De politie onderzoekt het misdrijf.",
+    "The police are investigating the crime.",
+    "ernstig strafbaar feit"
+  ],
+  "loon": [
+    "wages",
+    "заработная плата",
+    "Mijn loon wordt op vrijdag betaald.",
+    "My wages are paid on Friday.",
+    "betaling voor verricht werk"
+  ],
+  "regisseur": [
+    "film director",
+    "кинорежиссёр",
+    "De regisseur bespreekt de scène met de acteurs.",
+    "The director discusses the scene with the actors.",
+    "iemand die leiding geeft bij filmopnamen"
+  ],
+  "spul": [
+    "stuff",
+    "вещество",
+    "Wat is dat kleverige spul?",
+    "What is that sticky stuff?",
+    "een onbepaalde stof"
+  ],
+  "hoeveelheid": [
+    "quantity",
+    "количество",
+    "Voeg een kleine hoeveelheid zout toe.",
+    "Add a small quantity of salt.",
+    "hoeveel er van iets is"
+  ],
+  "lab": [
+    "laboratory",
+    "лаборатория",
+    "Het lab onderzoekt het water.",
+    "The lab tests the water.",
+    "ruimte voor wetenschappelijk onderzoek"
+  ],
+  "taak": [
+    "task",
+    "задача",
+    "Mijn eerste taak is de post sorteren.",
+    "My first task is sorting the mail.",
+    "werk dat iemand moet doen"
+  ],
+  "huwelijksreis": [
+    "honeymoon",
+    "свадебное путешествие",
+    "Ze gaan op huwelijksreis naar Italië.",
+    "They are going to Italy on their honeymoon.",
+    "reis vlak na het trouwen"
+  ],
+  "haat": [
+    "hatred",
+    "ненависть",
+    "Hij voelt geen haat meer.",
+    "He no longer feels hatred.",
+    "zeer sterke afkeer"
+  ],
+  "zuivelproduct": [
+    "dairy product",
+    "молочный продукт",
+    "Yoghurt is een zuivelproduct.",
+    "Yoghurt is a dairy product.",
+    "voedingsmiddel gemaakt van melk"
+  ],
+  "vijand": [
+    "enemy",
+    "враг",
+    "De vijand trok zich terug.",
+    "The enemy retreated.",
+    "tegenstander in een strijd"
+  ],
+  "broeikasgas": [
+    "greenhouse gas",
+    "парниковый газ",
+    "Methaan is een broeikasgas.",
+    "Methane is a greenhouse gas.",
+    "gas dat warmte vasthoudt in de atmosfeer"
+  ],
+  "excuseren": [
+    "to excuse",
+    "извинять",
+    "Wilt u mij even excuseren?",
+    "Will you excuse me for a moment?",
+    "iemand iets vergeven of toestaan weg te gaan"
+  ],
+  "herstellen": [
+    "to restore",
+    "восстанавливать",
+    "Ze herstellen de oude gevel.",
+    "They restore the old facade.",
+    "iets in de oorspronkelijke staat terugbrengen"
+  ],
+  "onderhouden": [
+    "to maintain",
+    "содержать в исправности",
+    "Wij onderhouden de machines zelf.",
+    "We maintain the machines ourselves.",
+    "in goede staat houden"
+  ],
+  "bezorgen": [
+    "to deliver",
+    "доставлять",
+    "De koerier bezorgt het pakket.",
+    "The courier delivers the parcel.",
+    "een zending bij iemand brengen"
+  ],
+  "afhalen": [
+    "to collect an order",
+    "забирать заказ",
+    "Je kunt je bestelling morgen afhalen.",
+    "You can collect your order tomorrow.",
+    "iets ophalen dat klaarligt"
+  ],
+  "trainen": [
+    "to train for a sport",
+    "тренироваться",
+    "We trainen voor de marathon.",
+    "We are training for the marathon.",
+    "oefenen om beter te presteren in sport"
+  ],
+  "intrekken": [
+    "to withdraw a request",
+    "отзывать заявление",
+    "Zij trekt haar aanvraag in.",
+    "She withdraws her application.",
+    "een verzoek ongedaan maken"
+  ],
+  "bedenken": [
+    "to think up",
+    "придумывать",
+    "We bedenken een nieuwe naam.",
+    "We think up a new name.",
+    "iets nieuws verzinnen"
+  ],
+  "misselijk": [
+    "nauseous",
+    "испытывающий тошноту",
+    "Ik word misselijk in de bus.",
+    "I feel nauseous on the bus.",
+    "het gevoel hebben te moeten overgeven"
+  ],
+  "belachelijk": [
+    "ridiculous",
+    "нелепый",
+    "Dat is een belachelijk voorstel.",
+    "That is a ridiculous proposal.",
+    "zo vreemd dat het lachwekkend is"
+  ],
+  "ruw": [
+    "rough to the touch",
+    "шероховатый",
+    "Het hout voelt ruw aan.",
+    "The wood feels rough.",
+    "niet glad van oppervlak"
+  ],
+  "doodmoe": [
+    "exhausted",
+    "смертельно уставший",
+    "Na de reis was ik doodmoe.",
+    "I was exhausted after the journey.",
+    "heel erg moe"
+  ]
+}

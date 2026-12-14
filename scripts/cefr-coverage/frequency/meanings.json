@@ -1,0 +1,493 @@
+{
+  "worst": [
+    "sausage",
+    "колбаса",
+    "Hij snijdt de worst in plakjes.",
+    "He cuts the sausage into slices.",
+    "kitchen towel",
+    "кухонное полотенце"
+  ],
+  "appelmoes": [
+    "apple sauce",
+    "яблочное пюре",
+    "We eten appelmoes bij de aardappelen.",
+    "We have apple sauce with the potatoes.",
+    "apple juice",
+    "яблочный сок"
+  ],
+  "oorpijn": [
+    "earache",
+    "боль в ухе",
+    "Het kind heeft oorpijn.",
+    "The child has an earache.",
+    "toothache",
+    "зубная боль"
+  ],
+  "ruzie": [
+    "quarrel",
+    "ссора",
+    "Ze kregen ruzie over geld.",
+    "They had a quarrel about money.",
+    "agreement",
+    "соглашение"
+  ],
+  "tante": [
+    "aunt",
+    "тётя",
+    "Mijn tante woont in Breda.",
+    "My aunt lives in Breda.",
+    "cousin",
+    "двоюродная сестра"
+  ],
+  "koorts": [
+    "fever",
+    "повышенная температура тела",
+    "De patiënt heeft hoge koorts.",
+    "The patient has a high fever.",
+    "cough",
+    "кашель"
+  ],
+  "borst": [
+    "chest of a person",
+    "грудная клетка",
+    "Hij legde een hand op zijn borst.",
+    "He put a hand on his chest.",
+    "shoulder",
+    "плечо"
+  ],
+  "bakker": [
+    "baker",
+    "пекарь",
+    "De bakker haalt het brood uit de oven.",
+    "The baker takes the bread out of the oven.",
+    "butcher",
+    "мясник"
+  ],
+  "solliciteren": [
+    "to apply for a job",
+    "подавать заявление на работу",
+    "Ik ga morgen solliciteren.",
+    "I am going to apply for a job tomorrow."
+  ],
+  "snijden": [
+    "to cut",
+    "резать",
+    "Kun je de tomaten snijden?",
+    "Can you cut the tomatoes?"
+  ],
+  "bakken": [
+    "to bake",
+    "выпекать",
+    "We bakken een taart.",
+    "We are baking a cake."
+  ],
+  "braden": [
+    "to roast meat",
+    "жарить мясо",
+    "Ik ga een kip braden.",
+    "I am going to roast a chicken."
+  ],
+  "gaar": [
+    "cooked through",
+    "готовый после варки",
+    "De aardappelen zijn gaar.",
+    "The potatoes are cooked through."
+  ],
+  "vies": [
+    "dirty",
+    "грязный",
+    "Je schoenen zijn vies.",
+    "Your shoes are dirty."
+  ],
+  "negatief": [
+    "negative",
+    "отрицательный",
+    "Het resultaat was negatief.",
+    "The result was negative."
+  ],
+  "zwak": ["weak", "слабый", "Het signaal is zwak.", "The signal is weak."],
+  "verloving": [
+    "engagement to marry",
+    "помолвка",
+    "Ze vieren hun verloving.",
+    "They are celebrating their engagement."
+  ],
+  "maatschappij": [
+    "society",
+    "общество",
+    "De maatschappij verandert voortdurend.",
+    "Society is constantly changing."
+  ],
+  "vijver": [
+    "pond",
+    "пруд",
+    "Er zwemmen vissen in de vijver.",
+    "Fish are swimming in the pond."
+  ],
+  "kopie": [
+    "copy of a document",
+    "копия документа",
+    "Mag ik een kopie van de brief?",
+    "May I have a copy of the letter?"
+  ],
+  "vrijheid": [
+    "freedom",
+    "свобода",
+    "Ze hecht veel waarde aan haar vrijheid.",
+    "She values her freedom highly."
+  ],
+  "lach": [
+    "laugh",
+    "смех",
+    "Ik herken haar aan haar lach.",
+    "I recognize her by her laugh."
+  ],
+  "kennis": [
+    "knowledge",
+    "знание",
+    "Zij heeft veel kennis van planten.",
+    "She has a lot of knowledge about plants."
+  ],
+  "begrafenis": [
+    "funeral",
+    "похороны",
+    "De begrafenis is op maandag.",
+    "The funeral is on Monday."
+  ],
+  "ramadan": [
+    "Ramadan",
+    "рамадан",
+    "De ramadan begint deze week.",
+    "Ramadan begins this week."
+  ],
+  "polder": [
+    "polder",
+    "осушенный участок земли за дамбой",
+    "Door de polder loopt een fietspad.",
+    "A cycle path runs through the polder."
+  ],
+  "materiaal": [
+    "material",
+    "материал",
+    "Dit materiaal is erg licht.",
+    "This material is very light."
+  ],
+  "seks": [
+    "sexual activity",
+    "секс",
+    "In de les praten ze over seks en gezondheid.",
+    "In class they talk about sex and health."
+  ],
+  "sportcentrum": [
+    "sports centre",
+    "спортивный центр",
+    "Het sportcentrum gaat om acht uur open.",
+    "The sports centre opens at eight."
+  ],
+  "cultuur": [
+    "culture",
+    "культура",
+    "Het museum toont de lokale cultuur.",
+    "The museum shows the local culture."
+  ],
+  "opname": [
+    "audio recording",
+    "аудиозапись",
+    "Ik luister naar een opname van het concert.",
+    "I am listening to a recording of the concert."
+  ],
+  "front": [
+    "weather front",
+    "атмосферный фронт",
+    "Een koud front trekt over het land.",
+    "A cold front is moving across the country."
+  ],
+  "bekennen": [
+    "to confess",
+    "признаваться",
+    "Hij besloot de diefstal te bekennen.",
+    "He decided to confess to the theft."
+  ],
+  "invoeren": [
+    "to enter data",
+    "вводить данные",
+    "U moet hier uw naam invoeren.",
+    "You need to enter your name here."
+  ],
+  "doorlezen": [
+    "to read through",
+    "прочитывать целиком",
+    "Ik wil het verslag eerst doorlezen.",
+    "I want to read through the report first."
+  ],
+  "verspillen": [
+    "to waste",
+    "тратить впустую",
+    "We mogen geen water verspillen.",
+    "We must not waste water."
+  ],
+  "schakelen": [
+    "to change gears",
+    "переключать передачи",
+    "In deze auto moet je zelf schakelen.",
+    "In this car you have to change gears yourself."
+  ],
+  "opleveren": [
+    "to yield",
+    "приносить результат",
+    "De actie kan veel geld opleveren.",
+    "The campaign can yield a lot of money."
+  ],
+  "respecteren": [
+    "to respect",
+    "уважать",
+    "Ik zal je keuze respecteren.",
+    "I will respect your choice."
+  ],
+  "mikken": [
+    "to aim",
+    "целиться",
+    "Probeer op het midden te mikken.",
+    "Try to aim at the centre."
+  ],
+  "onbekend": [
+    "unknown",
+    "неизвестный",
+    "De oorzaak is nog onbekend.",
+    "The cause is still unknown."
+  ],
+  "bejaard": [
+    "elderly",
+    "пожилой",
+    "Een bejaarde vrouw zit op de bank.",
+    "An elderly woman is sitting on the bench."
+  ],
+  "direct": [
+    "direct",
+    "прямой",
+    "Er is een directe trein naar Delft.",
+    "There is a direct train to Delft."
+  ],
+  "toekomstig": [
+    "future",
+    "будущий",
+    "Dit is mijn toekomstige collega.",
+    "This is my future colleague."
+  ],
+  "akelig": [
+    "unpleasant",
+    "неприятный",
+    "Ik had een akelige droom.",
+    "I had an unpleasant dream."
+  ],
+  "keihard": [
+    "extremely hard",
+    "очень твёрдый",
+    "Het brood is keihard.",
+    "The bread is rock hard."
+  ],
+  "onafhankelijk": [
+    "independent",
+    "независимый",
+    "De krant is onafhankelijk.",
+    "The newspaper is independent."
+  ],
+  "islamitisch": [
+    "Islamic",
+    "исламский",
+    "Het museum heeft een collectie islamitische kunst.",
+    "The museum has a collection of Islamic art."
+  ],
+  "besef": [
+    "awareness",
+    "осознание",
+    "Het besef van gevaar kwam te laat.",
+    "The awareness of danger came too late."
+  ],
+  "planning": [
+    "planning",
+    "планирование",
+    "De reis vraagt om een goede planning.",
+    "The trip requires good planning."
+  ],
+  "nabestaande": [
+    "bereaved relative",
+    "родственник умершего",
+    "Iedere nabestaande kreeg een brief.",
+    "Every bereaved relative received a letter."
+  ],
+  "schoondochter": [
+    "daughter-in-law",
+    "невестка",
+    "Onze schoondochter komt eten.",
+    "Our daughter-in-law is coming for dinner."
+  ],
+  "kleurstof": [
+    "colouring agent",
+    "краситель",
+    "Deze drank bevat geen kleurstof.",
+    "This drink contains no colouring agent."
+  ],
+  "antiekhandelaar": [
+    "antiques dealer",
+    "торговец антиквариатом",
+    "De antiekhandelaar kocht de oude klok.",
+    "The antiques dealer bought the old clock."
+  ],
+  "voedselvergiftiging": [
+    "food poisoning",
+    "пищевое отравление",
+    "Hij had een voedselvergiftiging.",
+    "He had food poisoning."
+  ],
+  "entertainment": [
+    "entertainment",
+    "развлечения",
+    "Het hotel biedt entertainment voor kinderen.",
+    "The hotel provides entertainment for children."
+  ],
+  "onenigheid": [
+    "disagreement",
+    "разногласие",
+    "Er was onenigheid over de kosten.",
+    "There was disagreement about the costs."
+  ],
+  "feedback": [
+    "feedback",
+    "обратная связь",
+    "De docent geeft feedback op mijn tekst.",
+    "The teacher gives feedback on my text."
+  ],
+  "moederschap": [
+    "motherhood",
+    "материнство",
+    "Ze schrijft over het moederschap.",
+    "She writes about motherhood."
+  ],
+  "overlevende": [
+    "survivor",
+    "выживший человек",
+    "De overlevende vertelde zijn verhaal.",
+    "The survivor told his story."
+  ],
+  "emigratie": [
+    "emigration",
+    "эмиграция",
+    "Ze bereiden zich voor op hun emigratie.",
+    "They are preparing for their emigration."
+  ],
+  "montuur": [
+    "eyeglass frame",
+    "оправа очков",
+    "Ik kies een nieuw montuur voor mijn bril.",
+    "I am choosing a new frame for my glasses."
+  ],
+  "huisarrest": [
+    "being grounded",
+    "запрет выходить из дома в наказание",
+    "Zijn ouders gaven hem een week huisarrest.",
+    "His parents grounded him for a week."
+  ],
+  "overlap": [
+    "overlap",
+    "частичное совпадение",
+    "Er is overlap tussen de twee cursussen.",
+    "There is overlap between the two courses."
+  ],
+  "vrijlaten": [
+    "to release from custody",
+    "освобождать из-под стражи",
+    "De politie moest hem vrijlaten.",
+    "The police had to release him."
+  ],
+  "definiëren": [
+    "to define",
+    "давать определение",
+    "Hoe zou je dit begrip definiëren?",
+    "How would you define this concept?"
+  ],
+  "omdraaien": [
+    "to turn over",
+    "переворачивать",
+    "Je mag de kaart nu omdraaien.",
+    "You may turn the card over now."
+  ],
+  "domineren": [
+    "to dominate",
+    "доминировать",
+    "Eén onderwerp bleef het debat domineren.",
+    "One topic continued to dominate the debate."
+  ],
+  "gapen": [
+    "to yawn",
+    "зевать",
+    "Ik moest de hele tijd gapen.",
+    "I kept yawning."
+  ],
+  "toekennen": [
+    "to award",
+    "присуждать",
+    "De jury wil haar een prijs toekennen.",
+    "The jury wants to award her a prize."
+  ],
+  "illustreren": [
+    "to illustrate with an example",
+    "пояснять на примере",
+    "Ik zal dit met een voorbeeld illustreren.",
+    "I will illustrate this with an example."
+  ],
+  "vervagen": [
+    "to fade",
+    "блекнуть",
+    "De kleuren beginnen te vervagen.",
+    "The colours are starting to fade."
+  ],
+  "bomvol": [
+    "packed full",
+    "переполненный",
+    "De trein was bomvol.",
+    "The train was packed."
+  ],
+  "revolutionair": [
+    "revolutionary",
+    "революционный",
+    "Het was een revolutionaire uitvinding.",
+    "It was a revolutionary invention."
+  ],
+  "puntig": [
+    "pointed",
+    "заострённый",
+    "Het huis heeft een puntig dak.",
+    "The house has a pointed roof."
+  ],
+  "doelbewust": [
+    "deliberate",
+    "преднамеренный",
+    "Het was een doelbewuste keuze.",
+    "It was a deliberate choice."
+  ],
+  "eeuwenoud": [
+    "centuries old",
+    "многовековой",
+    "De boom is eeuwenoud.",
+    "The tree is centuries old."
+  ],
+  "intellectueel": [
+    "intellectual",
+    "интеллектуальный",
+    "Schaken is een intellectuele uitdaging.",
+    "Chess is an intellectual challenge."
+  ],
+  "verwant": [
+    "related",
+    "родственный",
+    "Deze talen zijn nauw verwant.",
+    "These languages are closely related."
+  ],
+  "extreem": [
+    "extreme",
+    "экстремальный",
+    "De planten overleven extreme hitte.",
+    "The plants survive extreme heat."
+  ]
+}

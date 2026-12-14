@@ -1,0 +1,557 @@
+{
+  "zoon": ["son", "сын", "Onze zoon is zes jaar.", "Our son is six years old."],
+  "rijst": ["rice", "рис", "Ik kook rijst.", "I cook rice."],
+  "koffie": ["coffee", "кофе", "Ze drinkt koffie.", "She drinks coffee."],
+  "raam": ["window", "окно", "Het raam staat open.", "The window is open."],
+  "nationaliteit": [
+    "nationality",
+    "гражданство",
+    "Hij heeft de Nederlandse nationaliteit.",
+    "He has Dutch nationality.",
+    "carrot",
+    "морковь"
+  ],
+  "spijkerbroek": [
+    "jeans",
+    "джинсы",
+    "Mijn spijkerbroek is blauw.",
+    "My jeans are blue.",
+    "waterfall",
+    "водопад"
+  ],
+  "strand": [
+    "beach",
+    "пляж",
+    "We liggen op het strand.",
+    "We are lying on the beach."
+  ],
+  "verjaardag": [
+    "birthday",
+    "день рождения",
+    "Morgen is mijn verjaardag.",
+    "Tomorrow is my birthday."
+  ],
+  "vliegen": ["to fly", "летать", "Vogels vliegen hoog.", "Birds fly high."],
+  "ontbijten": [
+    "to have breakfast",
+    "завтракать",
+    "We ontbijten om acht uur.",
+    "We have breakfast at eight."
+  ],
+  "kleuren": [
+    "to colour in",
+    "раскрашивать",
+    "Ze kleurt de tekening.",
+    "She colours in the drawing."
+  ],
+  "eindigen": [
+    "to end",
+    "заканчиваться",
+    "De les eindigt om vier uur.",
+    "The lesson ends at four."
+  ],
+  "gezond": ["healthy", "здоровый", "Hij is gezond.", "He is healthy."],
+  "belangrijk": [
+    "important",
+    "важный",
+    "Dit is een belangrijk bericht.",
+    "This is an important message."
+  ],
+  "interessant": [
+    "interesting",
+    "интересный",
+    "Het boek is interessant.",
+    "The book is interesting."
+  ],
+  "verveeld": [
+    "bored",
+    "скучающий",
+    "Het kind kijkt verveeld uit het raam.",
+    "The bored child looks out of the window."
+  ],
+  "snowboarden": [
+    "snowboarding",
+    "катание на сноуборде",
+    "Het snowboarden is hier populair.",
+    "Snowboarding is popular here."
+  ],
+  "biefstuk": [
+    "steak",
+    "бифштекс",
+    "Hij bestelt een biefstuk.",
+    "He orders a steak."
+  ],
+  "buik": ["belly", "живот", "Mijn buik doet pijn.", "My belly hurts."],
+  "uitstapje": [
+    "outing",
+    "поездка на отдых",
+    "We maken een uitstapje naar zee.",
+    "We take a trip to the seaside."
+  ],
+  "poes": [
+    "female cat",
+    "кошка",
+    "De poes voedt haar kittens.",
+    "The cat feeds her kittens.",
+    "wallet",
+    "кошелёк"
+  ],
+  "servet": [
+    "napkin",
+    "салфетка",
+    "Ze legt een servet op haar schoot.",
+    "She puts a napkin on her lap.",
+    "bicycle",
+    "велосипед"
+  ],
+  "omelet": ["omelette", "омлет", "Ik bak een omelet.", "I cook an omelette."],
+  "vuist": ["fist", "кулак", "Hij balt zijn vuist.", "He clenches his fist."],
+  "thuisblijven": [
+    "to stay home",
+    "оставаться дома",
+    "Vandaag blijf ik thuis.",
+    "Today I stay home."
+  ],
+  "meegaan": [
+    "to go along",
+    "идти вместе",
+    "Ga je mee naar de winkel?",
+    "Will you come along to the shop?"
+  ],
+  "opgroeien": [
+    "to grow up",
+    "расти",
+    "De kinderen groeien op in de stad.",
+    "The children grow up in the city."
+  ],
+  "verbeteren": [
+    "to improve",
+    "улучшать",
+    "Ik wil mijn uitspraak verbeteren.",
+    "I want to improve my pronunciation."
+  ],
+  "online": [
+    "online",
+    "доступный в интернете",
+    "Ik volg een online cursus.",
+    "I am taking an online course."
+  ],
+  "verschrikkelijk": [
+    "terrible",
+    "ужасный",
+    "Het weer is verschrikkelijk.",
+    "The weather is terrible."
+  ],
+  "bewolkt": [
+    "cloudy",
+    "облачный",
+    "Het is vandaag bewolkt.",
+    "It is cloudy today."
+  ],
+  "beschikbaar": [
+    "available",
+    "доступный",
+    "Is die kamer nog beschikbaar?",
+    "Is that room still available?"
+  ],
+  "bas": [
+    "bass voice",
+    "бас как певческий голос",
+    "Hij zingt met een diepe bas.",
+    "He sings in a deep bass voice."
+  ],
+  "barcode": [
+    "barcode",
+    "штрихкод",
+    "Ze scant de barcode op de verpakking.",
+    "She scans the barcode on the package."
+  ],
+  "verbod": [
+    "ban",
+    "запрет",
+    "Het verbod op roken blijft gelden.",
+    "The smoking ban remains in force."
+  ],
+  "crash": [
+    "computer crash",
+    "сбой компьютера",
+    "Na de crash start de computer opnieuw op.",
+    "After the crash the computer restarts."
+  ],
+  "antwoordmodel": [
+    "answer key",
+    "образец ответов",
+    "De docent vergelijkt mijn antwoorden met het antwoordmodel.",
+    "The teacher compares my answers with the answer key."
+  ],
+  "hagedis": [
+    "lizard",
+    "ящерица",
+    "Een hagedis ligt op de steen.",
+    "A lizard lies on the stone."
+  ],
+  "spek": [
+    "bacon",
+    "бекон",
+    "Ik bak spek bij de eieren.",
+    "I fry bacon with the eggs."
+  ],
+  "wijnkaart": [
+    "wine list",
+    "винная карта",
+    "Mag ik de wijnkaart zien?",
+    "May I see the wine list?"
+  ],
+  "conclusie": [
+    "conclusion",
+    "вывод",
+    "We trekken dezelfde conclusie.",
+    "We draw the same conclusion.",
+    "shoe",
+    "ботинок"
+  ],
+  "gebruikersnaam": [
+    "username",
+    "имя пользователя",
+    "Vul je gebruikersnaam in.",
+    "Enter your username.",
+    "cheese",
+    "сыр"
+  ],
+  "engel": [
+    "angel",
+    "ангел",
+    "Op het schilderij staat een engel.",
+    "The painting shows an angel.",
+    "towel",
+    "полотенце"
+  ],
+  "overgrootvader": [
+    "great-grandfather",
+    "прадедушка",
+    "Mijn overgrootvader was bakker.",
+    "My great-grandfather was a baker.",
+    "refrigerator",
+    "холодильник"
+  ],
+  "hok": [
+    "animal pen",
+    "загон для животных",
+    "De geiten staan in hun hok.",
+    "The goats are in their pen."
+  ],
+  "hoofdrol": [
+    "leading role",
+    "главная роль",
+    "Ze speelt de hoofdrol in de film.",
+    "She plays the leading role in the film."
+  ],
+  "pan": [
+    "cooking pan",
+    "кастрюля",
+    "De soep kookt in de pan.",
+    "The soup is boiling in the pan."
+  ],
+  "sloot": [
+    "ditch",
+    "канава",
+    "Er ligt een sloot langs het weiland.",
+    "There is a ditch along the field."
+  ],
+  "registreren": [
+    "to register",
+    "регистрировать",
+    "Wij registreren alle bezoekers.",
+    "We register all visitors."
+  ],
+  "overlijden": [
+    "to pass away",
+    "скончаться",
+    "Haar opa is vorig jaar overleden.",
+    "Her grandfather passed away last year."
+  ],
+  "annuleren": [
+    "to cancel",
+    "отменять",
+    "Zij annuleert de reservering.",
+    "She cancels the reservation."
+  ],
+  "staren": [
+    "to stare",
+    "пристально смотреть",
+    "Hij staart naar het plafond.",
+    "He stares at the ceiling."
+  ],
+  "beschadigen": [
+    "to damage",
+    "повреждать",
+    "De storm beschadigt het dak.",
+    "The storm damages the roof."
+  ],
+  "aankijken": [
+    "to look at someone",
+    "смотреть на кого-либо",
+    "Ze kijkt me aan.",
+    "She looks at me."
+  ],
+  "blijken": [
+    "to turn out",
+    "оказаться",
+    "Het bericht blijkt onjuist te zijn.",
+    "The report turns out to be incorrect."
+  ],
+  "verdergaan": [
+    "to continue",
+    "продолжать",
+    "Na de pauze gaan we verder.",
+    "We continue after the break."
+  ],
+  "plots": [
+    "sudden",
+    "внезапный",
+    "Een plotse regenbui verraste ons.",
+    "A sudden shower caught us by surprise."
+  ],
+  "geregeld": [
+    "regular",
+    "регулярный",
+    "Er is geregeld contact met de ouders.",
+    "There is regular contact with the parents."
+  ],
+  "visueel": [
+    "visual",
+    "визуальный",
+    "De film heeft mooie visuele effecten.",
+    "The film has beautiful visual effects."
+  ],
+  "krachtig": [
+    "powerful",
+    "мощный",
+    "Deze motor is krachtig.",
+    "This engine is powerful."
+  ],
+  "verschillend": [
+    "different",
+    "различный",
+    "We hebben verschillende meningen.",
+    "We have different opinions."
+  ],
+  "pasgeboren": [
+    "newborn",
+    "новорождённый",
+    "De pasgeboren baby slaapt.",
+    "The newborn baby is asleep."
+  ],
+  "uniek": [
+    "unique",
+    "уникальный",
+    "Dit is een unieke kans.",
+    "This is a unique opportunity."
+  ],
+  "intelligent": [
+    "intelligent",
+    "умный",
+    "Zij is een intelligente leerling.",
+    "She is an intelligent pupil."
+  ],
+  "gehoor": [
+    "sense of hearing",
+    "слух",
+    "Zijn gehoor wordt slechter.",
+    "His hearing is getting worse."
+  ],
+  "certificering": [
+    "certification",
+    "сертификация",
+    "De certificering van het bedrijf duurt maanden.",
+    "Certification of the company takes months."
+  ],
+  "slotenmaker": [
+    "locksmith",
+    "замочный мастер",
+    "De slotenmaker opent de deur.",
+    "The locksmith opens the door."
+  ],
+  "optocht": [
+    "parade",
+    "шествие",
+    "De optocht trekt door de stad.",
+    "The parade moves through the town."
+  ],
+  "buitenwijk": [
+    "suburb",
+    "пригород",
+    "We wonen in een rustige buitenwijk.",
+    "We live in a quiet suburb."
+  ],
+  "korst": [
+    "bread crust",
+    "корка хлеба",
+    "Het brood heeft een knapperige korst.",
+    "The bread has a crisp crust."
+  ],
+  "madeliefje": [
+    "daisy",
+    "маргаритка",
+    "Ze plukt een madeliefje.",
+    "She picks a daisy."
+  ],
+  "stengel": [
+    "plant stem",
+    "стебель",
+    "De bloem heeft een lange stengel.",
+    "The flower has a long stem."
+  ],
+  "droogte": [
+    "drought",
+    "засуха",
+    "Door de droogte mislukt de oogst.",
+    "The harvest fails because of the drought.",
+    "wardrobe",
+    "шкаф"
+  ],
+  "omroep": [
+    "broadcasting organisation",
+    "телерадиокомпания",
+    "De publieke omroep maakt een documentaire.",
+    "The public broadcaster makes a documentary.",
+    "banana",
+    "банан"
+  ],
+  "spijker": [
+    "metal nail",
+    "гвоздь",
+    "De plank zit met een spijker vast.",
+    "The plank is held in place with a nail.",
+    "cloud",
+    "облако"
+  ],
+  "afloop": [
+    "outcome",
+    "исход",
+    "Niemand kent de afloop van het verhaal.",
+    "Nobody knows the outcome of the story.",
+    "blanket",
+    "одеяло"
+  ],
+  "vormgeving": [
+    "graphic design",
+    "графическое оформление",
+    "Zij verzorgt de vormgeving van het tijdschrift.",
+    "She handles the graphic design of the magazine."
+  ],
+  "procedure": [
+    "procedure",
+    "процедура",
+    "De procedure bestaat uit drie stappen.",
+    "The procedure consists of three steps."
+  ],
+  "werking": [
+    "functioning",
+    "принцип работы",
+    "Hij legt de werking van de machine uit.",
+    "He explains how the machine works."
+  ],
+  "schutter": [
+    "archer",
+    "лучник",
+    "De schutter neemt deel aan een wedstrijd boogschieten.",
+    "The archer takes part in an archery competition."
+  ],
+  "sudderen": [
+    "to simmer",
+    "томиться на медленном огне",
+    "De saus suddert op het fornuis.",
+    "The sauce simmers on the stove."
+  ],
+  "vernieuwen": [
+    "to renew",
+    "обновлять",
+    "Ik moet mijn paspoort vernieuwen.",
+    "I need to renew my passport."
+  ],
+  "afgeven": [
+    "to hand in",
+    "сдавать",
+    "Geef het formulier bij de balie af.",
+    "Hand in the form at the desk."
+  ],
+  "beklemtonen": [
+    "to stress a syllable",
+    "ставить ударение на слог",
+    "Beklemtoon de eerste lettergreep.",
+    "Stress the first syllable."
+  ],
+  "oplopen": [
+    "to incur damage",
+    "понести ущерб",
+    "Het huis liep schade op.",
+    "The house sustained damage."
+  ],
+  "gewennen": [
+    "to become accustomed",
+    "привыкать",
+    "De dieren moeten aan hun nieuwe omgeving gewennen.",
+    "The animals must get used to their new surroundings."
+  ],
+  "demonstreren": [
+    "to demonstrate in protest",
+    "участвовать в демонстрации",
+    "Ze demonstreren tegen de wet.",
+    "They demonstrate against the law."
+  ],
+  "troosten": [
+    "to comfort",
+    "утешать",
+    "Hij troost zijn verdrietige zus.",
+    "He comforts his sad sister."
+  ],
+  "gretig": [
+    "eager",
+    "жаждущий",
+    "Het publiek is gretig naar nieuws.",
+    "The audience is eager for news."
+  ],
+  "bruto": [
+    "gross before deductions",
+    "до вычета налогов",
+    "Het bruto salaris staat in het contract.",
+    "The gross salary is stated in the contract."
+  ],
+  "psychologisch": [
+    "psychological",
+    "психологический",
+    "Hij krijgt psychologische hulp.",
+    "He receives psychological help."
+  ],
+  "bronzen": [
+    "bronze",
+    "бронзовый",
+    "Het bronzen beeld staat op het plein.",
+    "The bronze statue stands in the square."
+  ],
+  "kritisch": [
+    "critical",
+    "критически настроенный",
+    "De journalist is kritisch over het voorstel.",
+    "The journalist is critical of the proposal."
+  ],
+  "tragisch": [
+    "tragic",
+    "трагический",
+    "Het verhaal heeft een tragisch einde.",
+    "The story has a tragic ending."
+  ],
+  "diepgaand": [
+    "in-depth",
+    "углублённый",
+    "Er volgt een diepgaand onderzoek.",
+    "An in-depth investigation follows."
+  ],
+  "zwaargewond": [
+    "seriously injured",
+    "тяжелораненый",
+    "De fietser raakte zwaargewond.",
+    "The cyclist was seriously injured."
+  ]
+}

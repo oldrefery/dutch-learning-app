@@ -1,0 +1,6 @@
+{
+  "design": "nl-sense-stress-20261214-v1. Purposeful stress test, 12 related and 12 distinct readings. Each group has 3 A2 and 9 B1. The references designate one specific reading; they are authored, not external sense labels. All three profiles see identical translations and examples, only match profiles receive an identical unlabelled reference.",
+  "primary": "Compare previous meaning check against explicit separate checks, using the same baseline. No automatic changes. Require zero false acceptance by the match pass for each of the alternative, example mismatch (both directions) and cross-language conflict (both directions) cells. Also report actual advice requiring both baseline and check, with exact POS, article and lemma.",
+  "positive": "In every group and each format require at least 90% intended admissions separately for original and paraphrased translations, both for the check alone and after the baseline. Baseline must rate at least 90% of valid other readings by group and format. No errors or missing metering in participating profiles. Six POS mismatches checked offline.",
+  "qualified": false
+}

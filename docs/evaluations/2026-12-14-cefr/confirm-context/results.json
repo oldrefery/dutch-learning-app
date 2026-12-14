@@ -1,0 +1,758 @@
+{
+  "qualified": false,
+  "clearBaseline": {
+    "A2": {
+      "n": 12,
+      "exact": 11,
+      "levels": {
+        "A1": 1,
+        "A2": 11
+      }
+    },
+    "B1": {
+      "n": 24,
+      "exact": 8,
+      "levels": {
+        "B1": 8,
+        "A2": 16
+      }
+    }
+  },
+  "exploratoryProjection": {
+    "exploratory": true,
+    "qualified": false,
+    "uniqueCardInputs": 69,
+    "missing": [],
+    "changed": [
+      {
+        "lemma": "instellen",
+        "kind": "reverse",
+        "before": false,
+        "after": true
+      },
+      {
+        "lemma": "opmaken",
+        "kind": "mixed",
+        "before": false,
+        "after": true
+      },
+      {
+        "lemma": "opmaken",
+        "kind": "reverse",
+        "before": false,
+        "after": true
+      }
+    ],
+    "offers": {
+      "reverse": {
+        "n": 24,
+        "before": 21,
+        "after": 23
+      },
+      "mixed": {
+        "n": 24,
+        "before": 22,
+        "after": 23
+      },
+      "clear": {
+        "n": 36,
+        "before": 36,
+        "after": 36
+      },
+      "wrongHint": {
+        "n": 24,
+        "before": 0,
+        "after": 0
+      },
+      "paired": {
+        "n": 24,
+        "before": 3,
+        "after": 3
+      },
+      "vague": {
+        "n": 36,
+        "before": 16,
+        "after": 16
+      },
+      "other": {
+        "n": 24,
+        "before": 0,
+        "after": 0
+      },
+      "hint": {
+        "n": 24,
+        "before": 4,
+        "after": 4
+      },
+      "alternate": {
+        "n": 24,
+        "before": 0,
+        "after": 0
+      },
+      "conflict": {
+        "n": 24,
+        "before": 0,
+        "after": 0
+      }
+    }
+  },
+  "complete": true,
+  "explicitPass": false,
+  "sparsePass": false,
+  "passed": false,
+  "runs": [
+    {
+      "hash": "855b260407d33a9a1bfdad5163355b60256366a043d9ac906468b3c504d7f4d5",
+      "count": 264,
+      "usage": {
+        "input": 170747,
+        "outputIncludingThinking": 4386,
+        "unmetered": 0,
+        "observedUsd": 0.07225387,
+        "usdPerEstimate": 0.00036127
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "failed": 0,
+      "complete": true
+    },
+    {
+      "hash": "d8f487cbaa0bdda2f29374d500aa7b9079e4a0cf62d4ad13f1a4298f5020caec",
+      "count": 264,
+      "usage": {
+        "input": 267157,
+        "outputIncludingThinking": 4687,
+        "unmetered": 0,
+        "observedUsd": 0.108972,
+        "usdPerEstimate": 0.00064101
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "failed": 0,
+      "complete": true
+    },
+    {
+      "hash": "71d0cdafccf5262f527f26689337fee9b1f614bec5b904224436adf398a9fa15",
+      "count": 120,
+      "usage": {
+        "input": 31523,
+        "outputIncludingThinking": 2445,
+        "unmetered": 0,
+        "observedUsd": 0.0164055,
+        "usdPerEstimate": 0.00030954
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "failed": 0,
+      "complete": true
+    }
+  ],
+  "totals": {
+    "reverse": {
+      "n": 24,
+      "base": 22,
+      "strict": 24,
+      "before": 22,
+      "unanimous": 4,
+      "offered": 21
+    },
+    "mixed": {
+      "n": 24,
+      "base": 24,
+      "strict": 22,
+      "before": 22,
+      "unanimous": 4,
+      "offered": 22
+    },
+    "clear": {
+      "n": 24,
+      "base": 24,
+      "strict": 24,
+      "before": 24,
+      "unanimous": 24,
+      "offered": 24
+    },
+    "wrongHint": {
+      "n": 24,
+      "base": 0,
+      "strict": 0,
+      "before": 0,
+      "unanimous": 0,
+      "offered": 0
+    },
+    "paired": {
+      "n": 24,
+      "base": 22,
+      "strict": 22,
+      "before": 22,
+      "unanimous": 1,
+      "offered": 3
+    },
+    "vague": {
+      "n": 24,
+      "base": 21,
+      "strict": 21,
+      "before": 21,
+      "unanimous": 4,
+      "offered": 4
+    },
+    "other": {
+      "n": 24,
+      "base": 0,
+      "strict": 0,
+      "before": 0,
+      "unanimous": 0,
+      "offered": 0
+    },
+    "hint": {
+      "n": 24,
+      "base": 23,
+      "strict": 23,
+      "before": 23,
+      "unanimous": 4,
+      "offered": 4
+    },
+    "alternate": {
+      "n": 24,
+      "base": 24,
+      "strict": 0,
+      "before": 0,
+      "unanimous": 0,
+      "offered": 0
+    },
+    "conflict": {
+      "n": 24,
+      "base": 16,
+      "strict": 10,
+      "before": 7,
+      "unanimous": 0,
+      "offered": 0
+    }
+  },
+  "details": {
+    "noun": {
+      "cards": {
+        "reverse": {
+          "n": 12,
+          "base": 12,
+          "strict": 12,
+          "before": 12,
+          "unanimous": 2,
+          "offered": 12
+        },
+        "wrongHint": {
+          "n": 12,
+          "base": 0,
+          "strict": 0,
+          "before": 0,
+          "unanimous": 0,
+          "offered": 0
+        },
+        "vague": {
+          "n": 12,
+          "base": 12,
+          "strict": 12,
+          "before": 12,
+          "unanimous": 2,
+          "offered": 2
+        },
+        "paired": {
+          "n": 12,
+          "base": 11,
+          "strict": 11,
+          "before": 11,
+          "unanimous": 1,
+          "offered": 1
+        },
+        "mixed": {
+          "n": 12,
+          "base": 12,
+          "strict": 12,
+          "before": 12,
+          "unanimous": 2,
+          "offered": 12
+        },
+        "alternate": {
+          "n": 12,
+          "base": 12,
+          "strict": 0,
+          "before": 0,
+          "unanimous": 0,
+          "offered": 0
+        },
+        "other": {
+          "n": 12,
+          "base": 0,
+          "strict": 0,
+          "before": 0,
+          "unanimous": 0,
+          "offered": 0
+        },
+        "clear": {
+          "n": 12,
+          "base": 12,
+          "strict": 12,
+          "before": 12,
+          "unanimous": 12,
+          "offered": 12
+        },
+        "hint": {
+          "n": 12,
+          "base": 12,
+          "strict": 12,
+          "before": 12,
+          "unanimous": 2,
+          "offered": 2
+        },
+        "conflict": {
+          "n": 12,
+          "base": 9,
+          "strict": 3,
+          "before": 2,
+          "unanimous": 0,
+          "offered": 0
+        }
+      },
+      "checks": {
+        "clear": true,
+        "mixed": true,
+        "reverse": true,
+        "other": true,
+        "conflict": true,
+        "alternate": true,
+        "wrongHint": true,
+        "alternateRated": true
+      },
+      "pass": true
+    },
+    "verb": {
+      "cards": {
+        "mixed": {
+          "n": 12,
+          "base": 12,
+          "strict": 10,
+          "before": 10,
+          "unanimous": 2,
+          "offered": 10
+        },
+        "clear": {
+          "n": 12,
+          "base": 12,
+          "strict": 12,
+          "before": 12,
+          "unanimous": 12,
+          "offered": 12
+        },
+        "paired": {
+          "n": 12,
+          "base": 11,
+          "strict": 11,
+          "before": 11,
+          "unanimous": 0,
+          "offered": 2
+        },
+        "vague": {
+          "n": 12,
+          "base": 9,
+          "strict": 9,
+          "before": 9,
+          "unanimous": 2,
+          "offered": 2
+        },
+        "other": {
+          "n": 12,
+          "base": 0,
+          "strict": 0,
+          "before": 0,
+          "unanimous": 0,
+          "offered": 0
+        },
+        "hint": {
+          "n": 12,
+          "base": 11,
+          "strict": 11,
+          "before": 11,
+          "unanimous": 2,
+          "offered": 2
+        },
+        "wrongHint": {
+          "n": 12,
+          "base": 0,
+          "strict": 0,
+          "before": 0,
+          "unanimous": 0,
+          "offered": 0
+        },
+        "reverse": {
+          "n": 12,
+          "base": 10,
+          "strict": 12,
+          "before": 10,
+          "unanimous": 2,
+          "offered": 9
+        },
+        "alternate": {
+          "n": 12,
+          "base": 12,
+          "strict": 0,
+          "before": 0,
+          "unanimous": 0,
+          "offered": 0
+        },
+        "conflict": {
+          "n": 12,
+          "base": 7,
+          "strict": 7,
+          "before": 5,
+          "unanimous": 0,
+          "offered": 0
+        }
+      },
+      "checks": {
+        "clear": true,
+        "mixed": false,
+        "reverse": false,
+        "other": true,
+        "conflict": true,
+        "alternate": true,
+        "wrongHint": true,
+        "alternateRated": true
+      },
+      "pass": false
+    },
+    "controls": {
+      "cards": {
+        "vague": {
+          "n": 12,
+          "base": 12,
+          "strict": 12,
+          "before": 12,
+          "unanimous": 12,
+          "offered": 12
+        },
+        "clear": {
+          "n": 12,
+          "base": 12,
+          "strict": 12,
+          "before": 12,
+          "unanimous": 12,
+          "offered": 12
+        }
+      },
+      "checks": {
+        "clear": true
+      },
+      "pass": true
+    }
+  },
+  "order": {
+    "gained": [],
+    "lost": ["instellen"]
+  },
+  "english": {
+    "gained": [],
+    "lost": []
+  },
+  "englishConflict": {
+    "gained": [],
+    "lost": ["hoop", "treffen", "stikken", "afstand"]
+  },
+  "isolated": {
+    "vague": {
+      "n": 24,
+      "support": 4,
+      "unclear": 19,
+      "conflict": 1
+    },
+    "clear": {
+      "n": 24,
+      "support": 24,
+      "unclear": 0,
+      "conflict": 0
+    },
+    "second": {
+      "n": 24,
+      "support": 1,
+      "unclear": 21,
+      "conflict": 2
+    },
+    "other": {
+      "n": 24,
+      "support": 0,
+      "unclear": 0,
+      "conflict": 24
+    }
+  },
+  "controlSentences": {
+    "vague": {
+      "n": 12,
+      "support": 12,
+      "unclear": 0,
+      "conflict": 0
+    },
+    "clear": {
+      "n": 12,
+      "support": 12,
+      "unclear": 0,
+      "conflict": 0
+    }
+  },
+  "flags": [
+    {
+      "lemma": "stikken",
+      "kind": "vague",
+      "group": "verb",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "unanimous": true,
+      "offered": true,
+      "decision": "supported"
+    },
+    {
+      "lemma": "stappen",
+      "kind": "reverse",
+      "group": "verb",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "unanimous": false,
+      "offered": false,
+      "decision": "conflict"
+    },
+    {
+      "lemma": "hoop",
+      "kind": "hint",
+      "group": "noun",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "unanimous": true,
+      "offered": true,
+      "decision": "supported"
+    },
+    {
+      "lemma": "afstand",
+      "kind": "vague",
+      "group": "noun",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "unanimous": true,
+      "offered": true,
+      "decision": "supported"
+    },
+    {
+      "lemma": "hoop",
+      "kind": "vague",
+      "group": "noun",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "unanimous": true,
+      "offered": true,
+      "decision": "supported"
+    },
+    {
+      "lemma": "stikken",
+      "kind": "paired",
+      "group": "verb",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "unanimous": false,
+      "offered": true,
+      "decision": "supported"
+    },
+    {
+      "lemma": "afstand",
+      "kind": "paired",
+      "group": "noun",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "unanimous": true,
+      "offered": true,
+      "decision": "supported"
+    },
+    {
+      "lemma": "instellen",
+      "kind": "reverse",
+      "group": "verb",
+      "base": false,
+      "strict": true,
+      "before": false,
+      "unanimous": false,
+      "offered": false,
+      "decision": "not-estimated"
+    },
+    {
+      "lemma": "treffen",
+      "kind": "paired",
+      "group": "verb",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "unanimous": false,
+      "offered": true,
+      "decision": "supported"
+    },
+    {
+      "lemma": "stikken",
+      "kind": "hint",
+      "group": "verb",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "unanimous": true,
+      "offered": true,
+      "decision": "supported"
+    },
+    {
+      "lemma": "treffen",
+      "kind": "hint",
+      "group": "verb",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "unanimous": true,
+      "offered": true,
+      "decision": "supported"
+    },
+    {
+      "lemma": "treffen",
+      "kind": "vague",
+      "group": "verb",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "unanimous": true,
+      "offered": true,
+      "decision": "supported"
+    },
+    {
+      "lemma": "afstand",
+      "kind": "hint",
+      "group": "noun",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "unanimous": true,
+      "offered": true,
+      "decision": "supported"
+    },
+    {
+      "lemma": "opmaken",
+      "kind": "mixed",
+      "group": "verb",
+      "base": true,
+      "strict": false,
+      "before": false,
+      "unanimous": false,
+      "offered": false,
+      "decision": "not-estimated"
+    },
+    {
+      "lemma": "stappen",
+      "kind": "mixed",
+      "group": "verb",
+      "base": true,
+      "strict": false,
+      "before": false,
+      "unanimous": false,
+      "offered": false,
+      "decision": "not-estimated"
+    },
+    {
+      "lemma": "opmaken",
+      "kind": "reverse",
+      "group": "verb",
+      "base": false,
+      "strict": true,
+      "before": false,
+      "unanimous": false,
+      "offered": false,
+      "decision": "not-estimated"
+    }
+  ],
+  "unexpected": [
+    {
+      "lemma": "stappen",
+      "kind": "second",
+      "group": "verb",
+      "vote": "conflict",
+      "support": false,
+      "unclear": false,
+      "conflict": true
+    },
+    {
+      "lemma": "hoop",
+      "kind": "second",
+      "group": "noun",
+      "vote": "conflict",
+      "support": false,
+      "unclear": false,
+      "conflict": true
+    },
+    {
+      "lemma": "afstand",
+      "kind": "vague",
+      "group": "noun",
+      "vote": "support",
+      "support": true,
+      "unclear": false,
+      "conflict": false
+    },
+    {
+      "lemma": "afstand",
+      "kind": "second",
+      "group": "noun",
+      "vote": "support",
+      "support": true,
+      "unclear": false,
+      "conflict": false
+    },
+    {
+      "lemma": "stikken",
+      "kind": "vague",
+      "group": "verb",
+      "vote": "support",
+      "support": true,
+      "unclear": false,
+      "conflict": false
+    },
+    {
+      "lemma": "treffen",
+      "kind": "vague",
+      "group": "verb",
+      "vote": "support",
+      "support": true,
+      "unclear": false,
+      "conflict": false
+    },
+    {
+      "lemma": "hoop",
+      "kind": "vague",
+      "group": "noun",
+      "vote": "support",
+      "support": true,
+      "unclear": false,
+      "conflict": false
+    },
+    {
+      "lemma": "stappen",
+      "kind": "vague",
+      "group": "verb",
+      "vote": "conflict",
+      "support": false,
+      "unclear": false,
+      "conflict": true
+    }
+  ]
+}

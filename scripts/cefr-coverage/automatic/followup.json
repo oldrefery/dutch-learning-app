@@ -1,0 +1,202 @@
+[
+  [
+    ["A2", "zaklamp", "de", "flashlight", "фонарик"],
+    ["A2", "opstappen", "verb", "to get on a bus", "садиться в автобус"],
+    [
+      "A2",
+      "aardappel",
+      "de",
+      "potato",
+      null,
+      "Ik schil een aardappel.",
+      "I am peeling a potato."
+    ],
+    [
+      "A2",
+      "schoonmaken",
+      "verb",
+      "to clean",
+      null,
+      "Ik maak de keuken schoon.",
+      "I am cleaning the kitchen."
+    ],
+    ["B1", "zich vervelen", "verb", "to be bored", "скучать от безделья"],
+    ["B1", "oorzaak", "de", "cause", "причина"],
+    [
+      "B1",
+      "overtuigen",
+      "verb",
+      "to persuade",
+      null,
+      "Ik probeerde haar te overtuigen om mee te gaan.",
+      "I tried to persuade her to come along."
+    ],
+    [
+      "B1",
+      "teleurstelling",
+      "de",
+      "disappointment",
+      null,
+      "Hij kon zijn teleurstelling niet verbergen.",
+      "He could not hide his disappointment."
+    ],
+    ["B2", "wetgeving", "de", "legislation", "законодательство"],
+    ["B2", "eveneens", "adverb", "likewise", "также"],
+    [
+      "B2",
+      "beïnvloeden",
+      "verb",
+      "to influence",
+      null,
+      "De rente beïnvloedt de vraag naar woningen.",
+      "Interest rates influence the demand for housing."
+    ],
+    [
+      "B2",
+      "aan de orde stellen",
+      "expression",
+      "to raise an issue",
+      null,
+      "Ze stelde het probleem aan de orde.",
+      "She raised the issue."
+    ],
+    ["C1", "onmiskenbaar", "adjective", "unmistakable", "явный и несомненный"],
+    ["C1", "doorgronden", "verb", "to fathom", "постичь суть"],
+    [
+      "C1",
+      "zich in de vingers snijden",
+      "expression",
+      "to harm one's own interests",
+      null,
+      "Met die korting snijdt hij zich in de vingers.",
+      "That discount hurts his own interests."
+    ],
+    [
+      "C1",
+      "weloverwogen",
+      "adjective",
+      "carefully considered",
+      null,
+      "Na lang overleg nam ze een weloverwogen besluit.",
+      "After extensive discussion she made a considered decision."
+    ],
+    [null, "munt", "de", "coin", "мята"],
+    [
+      null,
+      "stroom",
+      "de",
+      "electrical current",
+      null,
+      "De kano dreef mee met de stroom van de rivier.",
+      "The canoe drifted with the river current."
+    ],
+    [null, "munt", "de", ["coin", "mint herb"]],
+    [null, "stroom", "de", ["electrical current", "river current"]]
+  ],
+  [
+    ["A2", "koelkast", "de", "refrigerator", "холодильник"],
+    ["A2", "omruilen", "verb", "to exchange a purchase", "обменять покупку"],
+    [
+      "A2",
+      "sleutelbos",
+      "de",
+      "bunch of keys",
+      null,
+      "Mijn sleutelbos ligt in de keuken.",
+      "My bunch of keys is in the kitchen."
+    ],
+    [
+      "A2",
+      "opruimen",
+      "verb",
+      "to tidy up",
+      null,
+      "Ik ruim mijn kamer op.",
+      "I tidy my room."
+    ],
+    ["B1", "zich ontspannen", "verb", "to relax", "расслабляться"],
+    ["B1", "voordeel", "het", "advantage", "преимущество"],
+    [
+      "B1",
+      "waarschuwen",
+      "verb",
+      "to warn",
+      null,
+      "Ze waarschuwde me voor de gladde weg.",
+      "She warned me about the slippery road."
+    ],
+    [
+      "B1",
+      "mening",
+      "de",
+      "opinion",
+      null,
+      "Wat is jouw mening over dit plan?",
+      "What is your opinion of this plan?"
+    ],
+    [
+      "B2",
+      "milieubeleid",
+      "het",
+      "environmental policy",
+      "экологическая политика"
+    ],
+    ["B2", "wellicht", "adverb", "possibly", "возможно"],
+    [
+      "B2",
+      "benadrukken",
+      "verb",
+      "to emphasise",
+      null,
+      "Zij benadrukte het belang van samenwerking.",
+      "She emphasised the importance of cooperation."
+    ],
+    [
+      "B2",
+      "ter discussie stellen",
+      "expression",
+      "to call into question",
+      null,
+      "Het rapport stelt de aanpak ter discussie.",
+      "The report calls the approach into question."
+    ],
+    ["C1", "vooringenomen", "adjective", "biased", "предвзятый"],
+    [
+      "C1",
+      "verdoezelen",
+      "verb",
+      "to obscure deliberately",
+      "намеренно скрывать"
+    ],
+    [
+      "C1",
+      "iets in de kiem smoren",
+      "expression",
+      "to nip something in the bud",
+      null,
+      "Ze smoorde het gerucht in de kiem.",
+      "She nipped the rumour in the bud."
+    ],
+    [
+      "C1",
+      "noodgedwongen",
+      "adverb",
+      "out of necessity",
+      null,
+      "We verhuisden noodgedwongen naar een kleiner pand.",
+      "We moved to smaller premises out of necessity."
+    ],
+    [null, "graaf", "de", "count as noble title", "граф в математике"],
+    [
+      null,
+      "kussen",
+      "het",
+      "pillow",
+      null,
+      "De ouders kussen het kind voor het slapengaan.",
+      "The parents kiss the child before bedtime."
+    ],
+    [null, "graaf", "de", ["count as noble title", "mathematical graph"]],
+    [null, "kussen", null, ["pillow", "to kiss"]]
+  ]
+]

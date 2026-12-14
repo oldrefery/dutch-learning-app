@@ -1,0 +1,16 @@
+{
+  "active_cards": 6436,
+  "deferred_same_content": 8,
+  "deferred_same_prompt": 541,
+  "eligible_layout": 4113,
+  "en_unresolved": 866,
+  "mean_prepared_bytes": 130,
+  "multiple_glosses": 3484,
+  "neither_resolved": 1443,
+  "other_deferred": 0,
+  "prepared": 1245,
+  "prepared_multiple": 638,
+  "ru_unresolved": 510,
+  "separate_examples": 49,
+  "unlinked": 4113
+}

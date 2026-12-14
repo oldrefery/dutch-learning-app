@@ -1,0 +1,7 @@
+{
+  "method": "nl-late-evidence-20261214-v1",
+  "target": "New 96 headwords with identical quotas and conflict controls to single-sense. Exclude its panel, prior evaluations and three questionable adjective forms before ranking. No corpus filter. Single Gemini baseline per input. The first single-sense sample is now development data.",
+  "candidate": "Keep the guarded hybrid for eligible single senses. No changes without supported exact lemma and POS. Only extend B1 to B2 if no A1 observation, at most one A2 observation, at least four combined B1 and B2 observations, at least one B2 observation and B2 makes up at least one fifth of intermediate counts. Never promote based on corpus absence, never override A1 or A2, abstentions, failures or ambiguous input.",
+  "checks": "Apply original hybrid half checks (coverage 90%, exact 65%, within one 95%, B1 and B2 exact each at least 50%, no beginner raises or conflict grades). More exact B2 and no loss of B1 versus both vanilla and old hybrid per format. No failures or missing usage. Report conditional performance and locked errors separately.",
+  "qualified": false
+}

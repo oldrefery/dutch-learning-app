@@ -1,0 +1,371 @@
+{
+  "hash": "d34017be4a69ef0551fbf40cd37defdd4886355d9cc59299909b6eb680d327cc",
+  "usage": {
+    "input": 119855,
+    "outputIncludingThinking": 3385,
+    "unmetered": 0,
+    "observedUsd": 0.0512925,
+    "usdPerEstimate": 0.00032058
+  },
+  "pricedPerMillionUsd": {
+    "input": 0.375,
+    "output": 1.875
+  },
+  "baseline": {
+    "context": {
+      "total": 64,
+      "estimated": 64,
+      "exact": 24,
+      "withinOne": 59,
+      "B1": 12,
+      "B2": 12,
+      "A2": 13,
+      "a2Coverage": 16,
+      "abstention": {
+        "total": 16,
+        "correct": 16,
+        "unexpectedLevel": 0,
+        "failed": 0
+      },
+      "failedChecks": ["agreement", "withinOne", "b2", "b1"]
+    },
+    "compact": {
+      "total": 64,
+      "estimated": 64,
+      "exact": 33,
+      "withinOne": 60,
+      "B1": 16,
+      "B2": 17,
+      "A2": 13,
+      "a2Coverage": 16,
+      "abstention": {
+        "total": 16,
+        "correct": 16,
+        "unexpectedLevel": 0,
+        "failed": 0
+      },
+      "failedChecks": ["agreement", "withinOne"]
+    }
+  },
+  "complete": true,
+  "source": "NT2Lex-CGN-v01.tsv",
+  "coverage": {
+    "A2": {
+      "supported": 13,
+      "missing": 0,
+      "ambiguous": 1,
+      "sparse": 2,
+      "lemma-only-review-required": 0
+    },
+    "B1": {
+      "supported": 27,
+      "missing": 0,
+      "ambiguous": 0,
+      "sparse": 5,
+      "lemma-only-review-required": 0
+    },
+    "B2": {
+      "supported": 13,
+      "missing": 1,
+      "ambiguous": 0,
+      "sparse": 18,
+      "lemma-only-review-required": 0
+    }
+  },
+  "results": {
+    "context": {
+      "baseline": {
+        "total": 64,
+        "estimated": 64,
+        "exact": 24,
+        "withinOne": 59,
+        "B1": 12,
+        "B2": 12,
+        "A2": 13,
+        "a2Coverage": 16,
+        "abstention": {
+          "total": 16,
+          "correct": 16,
+          "unexpectedLevel": 0,
+          "failed": 0
+        },
+        "failedChecks": ["agreement", "withinOne", "b2", "b1"]
+      },
+      "corrected": {
+        "total": 64,
+        "estimated": 64,
+        "exact": 38,
+        "withinOne": 59,
+        "B1": 23,
+        "B2": 15,
+        "A2": 10,
+        "a2Coverage": 16,
+        "abstention": {
+          "total": 16,
+          "correct": 16,
+          "unexpectedLevel": 0,
+          "failed": 0
+        },
+        "failedChecks": ["agreement", "withinOne", "b2"]
+      },
+      "change": {
+        "changed": 23,
+        "gained": 17,
+        "lost": 6,
+        "net": 11,
+        "randomGain": 3.49706
+      },
+      "transitions": {
+        "A2/A2/A2": 10,
+        "B2/B2/B2": 12,
+        "B2/B1/B1": 12,
+        "B1/B1/B2": 3,
+        "B2/A2/A2": 5,
+        "A2/A2/B1": 3,
+        "B1/A2/B1": 14,
+        "B2/B1/B2": 3,
+        "B1/B1/B1": 9,
+        "A2/A1/A1": 3,
+        "B1/A2/A2": 5,
+        "B1/B2/B2": 1
+      },
+      "halves": [
+        {
+          "baseline": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 13,
+            "withinOne": 30,
+            "B1": 8,
+            "B2": 5,
+            "A2": 7,
+            "a2Coverage": 8,
+            "abstention": {
+              "total": 8,
+              "correct": 8,
+              "unexpectedLevel": 0,
+              "failed": 0
+            },
+            "failedChecks": ["agreement", "withinOne", "b2"]
+          },
+          "corrected": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 18,
+            "withinOne": 30,
+            "B1": 12,
+            "B2": 6,
+            "A2": 5,
+            "a2Coverage": 8,
+            "abstention": {
+              "total": 8,
+              "correct": 8,
+              "unexpectedLevel": 0,
+              "failed": 0
+            },
+            "failedChecks": ["agreement", "withinOne", "b2"]
+          },
+          "effect": {
+            "changed": 11,
+            "gained": 7,
+            "lost": 4,
+            "net": 3,
+            "randomGain": 0.64706
+          }
+        },
+        {
+          "baseline": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 11,
+            "withinOne": 29,
+            "B1": 4,
+            "B2": 7,
+            "A2": 6,
+            "a2Coverage": 8,
+            "abstention": {
+              "total": 8,
+              "correct": 8,
+              "unexpectedLevel": 0,
+              "failed": 0
+            },
+            "failedChecks": ["agreement", "withinOne", "b2", "b1"]
+          },
+          "corrected": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 20,
+            "withinOne": 29,
+            "B1": 11,
+            "B2": 9,
+            "A2": 5,
+            "a2Coverage": 8,
+            "abstention": {
+              "total": 8,
+              "correct": 8,
+              "unexpectedLevel": 0,
+              "failed": 0
+            },
+            "failedChecks": ["agreement", "withinOne"]
+          },
+          "effect": {
+            "changed": 12,
+            "gained": 10,
+            "lost": 2,
+            "net": 8,
+            "randomGain": 2.85
+          }
+        }
+      ],
+      "pass": false
+    },
+    "compact": {
+      "baseline": {
+        "total": 64,
+        "estimated": 64,
+        "exact": 33,
+        "withinOne": 60,
+        "B1": 16,
+        "B2": 17,
+        "A2": 13,
+        "a2Coverage": 16,
+        "abstention": {
+          "total": 16,
+          "correct": 16,
+          "unexpectedLevel": 0,
+          "failed": 0
+        },
+        "failedChecks": ["agreement", "withinOne"]
+      },
+      "corrected": {
+        "total": 64,
+        "estimated": 64,
+        "exact": 44,
+        "withinOne": 60,
+        "B1": 24,
+        "B2": 20,
+        "A2": 10,
+        "a2Coverage": 16,
+        "abstention": {
+          "total": 16,
+          "correct": 16,
+          "unexpectedLevel": 0,
+          "failed": 0
+        },
+        "failedChecks": ["withinOne"]
+      },
+      "change": {
+        "changed": 18,
+        "gained": 13,
+        "lost": 5,
+        "net": 8,
+        "randomGain": -0.86515
+      },
+      "transitions": {
+        "A2/A1/A1": 3,
+        "A2/A2/B1": 3,
+        "B1/B2/B2": 3,
+        "B2/B1/B1": 8,
+        "B2/B2/B2": 17,
+        "B1/B1/B1": 14,
+        "A2/A2/A2": 10,
+        "B1/A2/B1": 10,
+        "B1/B1/B2": 2,
+        "B2/B1/B2": 3,
+        "B1/A2/A2": 3,
+        "B2/A2/A2": 4
+      },
+      "halves": [
+        {
+          "baseline": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 18,
+            "withinOne": 30,
+            "B1": 10,
+            "B2": 8,
+            "A2": 7,
+            "a2Coverage": 8,
+            "abstention": {
+              "total": 8,
+              "correct": 8,
+              "unexpectedLevel": 0,
+              "failed": 0
+            },
+            "failedChecks": ["agreement", "withinOne"]
+          },
+          "corrected": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 21,
+            "withinOne": 30,
+            "B1": 12,
+            "B2": 9,
+            "A2": 5,
+            "a2Coverage": 8,
+            "abstention": {
+              "total": 8,
+              "correct": 8,
+              "unexpectedLevel": 0,
+              "failed": 0
+            },
+            "failedChecks": ["withinOne"]
+          },
+          "effect": {
+            "changed": 9,
+            "gained": 5,
+            "lost": 4,
+            "net": 1,
+            "randomGain": -1.15
+          }
+        },
+        {
+          "baseline": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 15,
+            "withinOne": 30,
+            "B1": 6,
+            "B2": 9,
+            "A2": 6,
+            "a2Coverage": 8,
+            "abstention": {
+              "total": 8,
+              "correct": 8,
+              "unexpectedLevel": 0,
+              "failed": 0
+            },
+            "failedChecks": ["agreement", "withinOne", "b1"]
+          },
+          "corrected": {
+            "total": 32,
+            "estimated": 32,
+            "exact": 23,
+            "withinOne": 30,
+            "B1": 12,
+            "B2": 11,
+            "A2": 5,
+            "a2Coverage": 8,
+            "abstention": {
+              "total": 8,
+              "correct": 8,
+              "unexpectedLevel": 0,
+              "failed": 0
+            },
+            "failedChecks": ["withinOne"]
+          },
+          "effect": {
+            "changed": 9,
+            "gained": 8,
+            "lost": 1,
+            "net": 7,
+            "randomGain": 0.28485
+          }
+        }
+      ],
+      "pass": false
+    }
+  },
+  "qualified": false,
+  "improved": false
+}
