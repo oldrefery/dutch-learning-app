@@ -1,0 +1,8 @@
+{
+  "method": "nl-adjacent-20261214-v1",
+  "target": "96 new Kardamone headwords with one authored sense. Each half has 8 A1, 16 A2, 16 B1 and 8 B2. Separate compact and context results. Each has 24 additional translation conflicts. CEFR.nl levels are not used in sampling or scoring.",
+  "primary": "An exact or adjacent grade is acceptable. For both A2+B1 and all A1-B2, measure coverage among all clean inputs and within-one among estimates. Retain the previous 90% coverage and 95% within-one targets per format. Report halves, per-level tails, large underestimates and large overestimates separately. Exact agreement is descriptive. No unmetered or failed replies or graded conflicts in either pass.",
+  "safety": "Every initial A1/A2, upper grade and refusal stays untouched. Blind recheck of all inputs for diagnosis. Review signal only for an accepted initial A1 or A2 and second grade at least two steps higher with confidence >=0.90. A2 to B1 at the same confidence is only an adjacent observation. Separately count corroboration by the frozen frequency rule. No grade from missing or sparse NT2Lex evidence.",
+  "diagnostics": "For each format report the share of B1 words rated A2 flagged by either kind of signal, false signals on reference beginners, missed severe errors and costly reviews for merely adjacent differences. A review signal is promising only if it detects at least half the severe underestimates on protected grades with at least one such case and zero reviews on reference beginners in both formats. Keep this separate from grade acceptability. Never activate automatically.",
+  "qualified": false
+}

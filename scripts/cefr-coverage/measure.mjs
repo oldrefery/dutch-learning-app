@@ -43,6 +43,7 @@ import {
   profiles as confirmationProfiles,
   confirmationRun,
 } from './confirm-context/panel.mjs'
+import { adjacentProfiles, adjacentRun } from './adjacent/panel.mjs'
 import { lateRun } from './late-evidence/panel.mjs'
 import { singleProfiles, singleRun } from './single-sense/panel.mjs'
 import { profiles as dualProfiles, dualRun } from './dual-sense/panel.mjs'
@@ -74,6 +75,7 @@ assert.ok(
     ...confirmationProfiles,
     ...dualProfiles,
     ...singleProfiles,
+    ...adjacentProfiles,
     lateProfile,
     evidenceProfile,
     exampleProfile,
@@ -89,11 +91,13 @@ const defaultPrompt = [
   'context-base',
   'verify-base',
   'single-base',
+  adjacentProfiles[0],
   lateProfile,
 ].includes(profile)
 const current =
   bandProfiles.includes(profile) ||
   defaultPrompt ||
+  adjacentProfiles.includes(profile) ||
   singleProfiles.includes(profile) ||
   dualProfiles.includes(profile) ||
   confirmationProfiles.includes(profile) ||
@@ -108,6 +112,7 @@ const candidate = profile === 'candidate'
 const arm = profile.replace(/^confirm-/, '')
 const comparisonRuns = [
   [[lateProfile], lateRun],
+  [adjacentProfiles, adjacentRun],
   [singleProfiles, singleRun],
   [dualProfiles, dualRun],
   [confirmationProfiles, confirmationRun],
