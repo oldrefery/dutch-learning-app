@@ -17,12 +17,12 @@ assert.equal(
 const policy = JSON.parse(source)
 assert.equal(policy.series, frozenHash)
 
-export function readPart(dir, i, group, hash) {
+export function readPart(dir, i, group, hash, expectedWorker = workerHash) {
   const part = JSON.parse(
     readFileSync(join(dir, 'part-' + i + '.json'), 'utf8')
   )
-  assert.equal(part.workerHash, workerHash)
-  assert.equal(part.submittedWorkerHash, workerHash)
+  assert.equal(part.workerHash, expectedWorker)
+  assert.equal(part.submittedWorkerHash, expectedWorker)
   assert.equal(part.sampleHash, sampleHash)
   assert.equal(part.automaticHash, hash)
   assert.deepEqual(

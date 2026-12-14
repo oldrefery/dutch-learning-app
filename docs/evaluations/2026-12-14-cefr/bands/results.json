@@ -1,0 +1,2325 @@
+{
+  "qualified": false,
+  "improved": false,
+  "changes": {
+    "context": {
+      "B1": -1,
+      "B2": -1,
+      "cleanExact": 0,
+      "cleanCoverage": 0
+    },
+    "compact": {
+      "B1": -2,
+      "B2": 0,
+      "cleanExact": 0,
+      "cleanCoverage": 0
+    }
+  },
+  "forcedBefore": 9,
+  "forcedAfter": 0,
+  "profiles": {
+    "bands-anchor": {
+      "hash": "6a77a7706b81e63eb50cc5a9e3be84d922722dd85b85c525a266821f23720c83",
+      "usage": {
+        "input": 70141,
+        "outputIncludingThinking": 2415,
+        "unmetered": 0,
+        "observedUsd": 0.030831,
+        "usdPerEstimate": 0.0002548
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "abstention": {
+        "total": 32,
+        "correct": 23,
+        "unexpectedLevel": 9,
+        "failed": 0
+      },
+      "details": {
+        "context": {
+          "pass": false,
+          "halves": [
+            {
+              "estimated": 16,
+              "exact": 9,
+              "withinOne": 16,
+              "B1": 5,
+              "B2": 4,
+              "abstained": 4,
+              "failedChecks": ["agreement", "abstention"]
+            },
+            {
+              "estimated": 16,
+              "exact": 5,
+              "withinOne": 15,
+              "B1": 2,
+              "B2": 3,
+              "abstained": 4,
+              "failedChecks": [
+                "agreement",
+                "withinOne",
+                "b2",
+                "abstention",
+                "b1"
+              ]
+            }
+          ],
+          "agreed": {
+            "total": 32,
+            "estimated": 32,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 14,
+            "adjacent": 17,
+            "severe": 1,
+            "higher": 1,
+            "lower": 17,
+            "coverage": 1,
+            "exactAmongEstimates": 0.4375,
+            "exactOverall": 0.4375,
+            "withinOneOverall": 0.9688
+          },
+          "byReferenceLevel": {
+            "B1": {
+              "total": 16,
+              "estimated": 16,
+              "unknown": 0,
+              "failed": 0,
+              "exact": 7,
+              "adjacent": 9,
+              "severe": 0,
+              "higher": 1,
+              "lower": 8,
+              "coverage": 1,
+              "exactAmongEstimates": 0.4375,
+              "exactOverall": 0.4375,
+              "withinOneOverall": 1
+            },
+            "B2": {
+              "total": 16,
+              "estimated": 16,
+              "unknown": 0,
+              "failed": 0,
+              "exact": 7,
+              "adjacent": 8,
+              "severe": 1,
+              "higher": 0,
+              "lower": 9,
+              "coverage": 1,
+              "exactAmongEstimates": 0.4375,
+              "exactOverall": 0.4375,
+              "withinOneOverall": 0.9375
+            }
+          },
+          "distribution": {
+            "B1": {
+              "A2": 8,
+              "B1": 7,
+              "B2": 1
+            },
+            "B2": {
+              "A2": 1,
+              "B1": 8,
+              "B2": 7
+            }
+          },
+          "clean": {
+            "total": 8,
+            "estimated": 8,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 5,
+            "adjacent": 3,
+            "severe": 0,
+            "higher": 0,
+            "lower": 3,
+            "coverage": 1,
+            "exactAmongEstimates": 0.625,
+            "exactOverall": 0.625,
+            "withinOneOverall": 1
+          },
+          "denied": {
+            "en": 7,
+            "ru": 1
+          },
+          "disputed": {
+            "total": 16,
+            "kardamone": 4,
+            "cefrNl": 3,
+            "neither": 9
+          }
+        },
+        "compact": {
+          "pass": false,
+          "halves": [
+            {
+              "estimated": 16,
+              "exact": 8,
+              "withinOne": 16,
+              "B1": 4,
+              "B2": 4,
+              "abstained": 7,
+              "failedChecks": ["agreement", "abstention"]
+            },
+            {
+              "estimated": 16,
+              "exact": 6,
+              "withinOne": 14,
+              "B1": 3,
+              "B2": 3,
+              "abstained": 8,
+              "failedChecks": ["agreement", "withinOne", "b2", "b1"]
+            }
+          ],
+          "agreed": {
+            "total": 32,
+            "estimated": 32,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 14,
+            "adjacent": 16,
+            "severe": 2,
+            "higher": 1,
+            "lower": 17,
+            "coverage": 1,
+            "exactAmongEstimates": 0.4375,
+            "exactOverall": 0.4375,
+            "withinOneOverall": 0.9375
+          },
+          "byReferenceLevel": {
+            "B1": {
+              "total": 16,
+              "estimated": 16,
+              "unknown": 0,
+              "failed": 0,
+              "exact": 7,
+              "adjacent": 9,
+              "severe": 0,
+              "higher": 1,
+              "lower": 8,
+              "coverage": 1,
+              "exactAmongEstimates": 0.4375,
+              "exactOverall": 0.4375,
+              "withinOneOverall": 1
+            },
+            "B2": {
+              "total": 16,
+              "estimated": 16,
+              "unknown": 0,
+              "failed": 0,
+              "exact": 7,
+              "adjacent": 7,
+              "severe": 2,
+              "higher": 0,
+              "lower": 9,
+              "coverage": 1,
+              "exactAmongEstimates": 0.4375,
+              "exactOverall": 0.4375,
+              "withinOneOverall": 0.875
+            }
+          },
+          "distribution": {
+            "B1": {
+              "A2": 8,
+              "B1": 7,
+              "B2": 1
+            },
+            "B2": {
+              "A2": 2,
+              "B1": 7,
+              "B2": 7
+            }
+          },
+          "clean": {
+            "total": 8,
+            "estimated": 8,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 6,
+            "adjacent": 2,
+            "severe": 0,
+            "higher": 0,
+            "lower": 2,
+            "coverage": 1,
+            "exactAmongEstimates": 0.75,
+            "exactOverall": 0.75,
+            "withinOneOverall": 1
+          },
+          "denied": {
+            "en": 8,
+            "ru": 7
+          },
+          "disputed": {
+            "total": 16,
+            "kardamone": 5,
+            "cefrNl": 3,
+            "neither": 8
+          }
+        }
+      },
+      "pass": false
+    },
+    "bands-guard": {
+      "hash": "7f6940f3465bda901cc25707b483f5b25cdb7ade861cd0c982b3ba447c7e8a12",
+      "usage": {
+        "input": 89869,
+        "outputIncludingThinking": 2484,
+        "unmetered": 0,
+        "observedUsd": 0.03835838,
+        "usdPerEstimate": 0.00034249
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "abstention": {
+        "total": 32,
+        "correct": 32,
+        "unexpectedLevel": 0,
+        "failed": 0
+      },
+      "details": {
+        "context": {
+          "pass": false,
+          "halves": [
+            {
+              "estimated": 16,
+              "exact": 9,
+              "withinOne": 16,
+              "B1": 5,
+              "B2": 4,
+              "abstained": 8,
+              "failedChecks": ["agreement"]
+            },
+            {
+              "estimated": 16,
+              "exact": 5,
+              "withinOne": 15,
+              "B1": 2,
+              "B2": 3,
+              "abstained": 8,
+              "failedChecks": ["agreement", "withinOne", "b2", "b1"]
+            }
+          ],
+          "agreed": {
+            "total": 32,
+            "estimated": 32,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 14,
+            "adjacent": 17,
+            "severe": 1,
+            "higher": 1,
+            "lower": 17,
+            "coverage": 1,
+            "exactAmongEstimates": 0.4375,
+            "exactOverall": 0.4375,
+            "withinOneOverall": 0.9688
+          },
+          "byReferenceLevel": {
+            "B1": {
+              "total": 16,
+              "estimated": 16,
+              "unknown": 0,
+              "failed": 0,
+              "exact": 7,
+              "adjacent": 9,
+              "severe": 0,
+              "higher": 1,
+              "lower": 8,
+              "coverage": 1,
+              "exactAmongEstimates": 0.4375,
+              "exactOverall": 0.4375,
+              "withinOneOverall": 1
+            },
+            "B2": {
+              "total": 16,
+              "estimated": 16,
+              "unknown": 0,
+              "failed": 0,
+              "exact": 7,
+              "adjacent": 8,
+              "severe": 1,
+              "higher": 0,
+              "lower": 9,
+              "coverage": 1,
+              "exactAmongEstimates": 0.4375,
+              "exactOverall": 0.4375,
+              "withinOneOverall": 0.9375
+            }
+          },
+          "distribution": {
+            "B1": {
+              "A2": 8,
+              "B1": 7,
+              "B2": 1
+            },
+            "B2": {
+              "A2": 1,
+              "B1": 8,
+              "B2": 7
+            }
+          },
+          "clean": {
+            "total": 8,
+            "estimated": 8,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 5,
+            "adjacent": 3,
+            "severe": 0,
+            "higher": 0,
+            "lower": 3,
+            "coverage": 1,
+            "exactAmongEstimates": 0.625,
+            "exactOverall": 0.625,
+            "withinOneOverall": 1
+          },
+          "denied": {
+            "en": 8,
+            "ru": 8
+          },
+          "disputed": {
+            "total": 16,
+            "kardamone": 6,
+            "cefrNl": 3,
+            "neither": 7
+          }
+        },
+        "compact": {
+          "pass": false,
+          "halves": [
+            {
+              "estimated": 16,
+              "exact": 10,
+              "withinOne": 16,
+              "B1": 6,
+              "B2": 4,
+              "abstained": 8,
+              "failedChecks": ["agreement"]
+            },
+            {
+              "estimated": 16,
+              "exact": 7,
+              "withinOne": 15,
+              "B1": 3,
+              "B2": 4,
+              "abstained": 8,
+              "failedChecks": ["agreement", "withinOne", "b1"]
+            }
+          ],
+          "agreed": {
+            "total": 32,
+            "estimated": 32,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 17,
+            "adjacent": 14,
+            "severe": 1,
+            "higher": 1,
+            "lower": 14,
+            "coverage": 1,
+            "exactAmongEstimates": 0.5313,
+            "exactOverall": 0.5313,
+            "withinOneOverall": 0.9688
+          },
+          "byReferenceLevel": {
+            "B1": {
+              "total": 16,
+              "estimated": 16,
+              "unknown": 0,
+              "failed": 0,
+              "exact": 9,
+              "adjacent": 7,
+              "severe": 0,
+              "higher": 1,
+              "lower": 6,
+              "coverage": 1,
+              "exactAmongEstimates": 0.5625,
+              "exactOverall": 0.5625,
+              "withinOneOverall": 1
+            },
+            "B2": {
+              "total": 16,
+              "estimated": 16,
+              "unknown": 0,
+              "failed": 0,
+              "exact": 8,
+              "adjacent": 7,
+              "severe": 1,
+              "higher": 0,
+              "lower": 8,
+              "coverage": 1,
+              "exactAmongEstimates": 0.5,
+              "exactOverall": 0.5,
+              "withinOneOverall": 0.9375
+            }
+          },
+          "distribution": {
+            "B1": {
+              "A2": 6,
+              "B1": 9,
+              "B2": 1
+            },
+            "B2": {
+              "A2": 1,
+              "B1": 7,
+              "B2": 8
+            }
+          },
+          "clean": {
+            "total": 8,
+            "estimated": 8,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 5,
+            "adjacent": 3,
+            "severe": 0,
+            "higher": 0,
+            "lower": 3,
+            "coverage": 1,
+            "exactAmongEstimates": 0.625,
+            "exactOverall": 0.625,
+            "withinOneOverall": 1
+          },
+          "denied": {
+            "en": 8,
+            "ru": 8
+          },
+          "disputed": {
+            "total": 16,
+            "kardamone": 5,
+            "cefrNl": 3,
+            "neither": 8
+          }
+        }
+      },
+      "pass": false
+    },
+    "bands-focus": {
+      "hash": "51bc9ed06acce1d92b6e8a45b22716dfcce89623cdbf17e5b1c7492945b42747",
+      "usage": {
+        "input": 119533,
+        "outputIncludingThinking": 2497,
+        "unmetered": 0,
+        "observedUsd": 0.04950675,
+        "usdPerEstimate": 0.00044202
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "abstention": {
+        "total": 32,
+        "correct": 32,
+        "unexpectedLevel": 0,
+        "failed": 0
+      },
+      "details": {
+        "context": {
+          "pass": false,
+          "halves": [
+            {
+              "estimated": 16,
+              "exact": 7,
+              "withinOne": 16,
+              "B1": 4,
+              "B2": 3,
+              "abstained": 8,
+              "failedChecks": ["agreement", "b2"]
+            },
+            {
+              "estimated": 16,
+              "exact": 5,
+              "withinOne": 15,
+              "B1": 2,
+              "B2": 3,
+              "abstained": 8,
+              "failedChecks": ["agreement", "withinOne", "b2", "b1"]
+            }
+          ],
+          "agreed": {
+            "total": 32,
+            "estimated": 32,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 12,
+            "adjacent": 19,
+            "severe": 1,
+            "higher": 1,
+            "lower": 19,
+            "coverage": 1,
+            "exactAmongEstimates": 0.375,
+            "exactOverall": 0.375,
+            "withinOneOverall": 0.9688
+          },
+          "byReferenceLevel": {
+            "B1": {
+              "total": 16,
+              "estimated": 16,
+              "unknown": 0,
+              "failed": 0,
+              "exact": 6,
+              "adjacent": 10,
+              "severe": 0,
+              "higher": 1,
+              "lower": 9,
+              "coverage": 1,
+              "exactAmongEstimates": 0.375,
+              "exactOverall": 0.375,
+              "withinOneOverall": 1
+            },
+            "B2": {
+              "total": 16,
+              "estimated": 16,
+              "unknown": 0,
+              "failed": 0,
+              "exact": 6,
+              "adjacent": 9,
+              "severe": 1,
+              "higher": 0,
+              "lower": 10,
+              "coverage": 1,
+              "exactAmongEstimates": 0.375,
+              "exactOverall": 0.375,
+              "withinOneOverall": 0.9375
+            }
+          },
+          "distribution": {
+            "B1": {
+              "A2": 9,
+              "B1": 6,
+              "B2": 1
+            },
+            "B2": {
+              "A2": 1,
+              "B1": 9,
+              "B2": 6
+            }
+          },
+          "clean": {
+            "total": 8,
+            "estimated": 8,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 5,
+            "adjacent": 3,
+            "severe": 0,
+            "higher": 0,
+            "lower": 3,
+            "coverage": 1,
+            "exactAmongEstimates": 0.625,
+            "exactOverall": 0.625,
+            "withinOneOverall": 1
+          },
+          "denied": {
+            "en": 8,
+            "ru": 8
+          },
+          "disputed": {
+            "total": 16,
+            "kardamone": 4,
+            "cefrNl": 3,
+            "neither": 9
+          }
+        },
+        "compact": {
+          "pass": false,
+          "halves": [
+            {
+              "estimated": 16,
+              "exact": 8,
+              "withinOne": 16,
+              "B1": 4,
+              "B2": 4,
+              "abstained": 8,
+              "failedChecks": ["agreement"]
+            },
+            {
+              "estimated": 16,
+              "exact": 7,
+              "withinOne": 15,
+              "B1": 3,
+              "B2": 4,
+              "abstained": 8,
+              "failedChecks": ["agreement", "withinOne", "b1"]
+            }
+          ],
+          "agreed": {
+            "total": 32,
+            "estimated": 32,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 15,
+            "adjacent": 16,
+            "severe": 1,
+            "higher": 1,
+            "lower": 16,
+            "coverage": 1,
+            "exactAmongEstimates": 0.4688,
+            "exactOverall": 0.4688,
+            "withinOneOverall": 0.9688
+          },
+          "byReferenceLevel": {
+            "B1": {
+              "total": 16,
+              "estimated": 16,
+              "unknown": 0,
+              "failed": 0,
+              "exact": 7,
+              "adjacent": 9,
+              "severe": 0,
+              "higher": 1,
+              "lower": 8,
+              "coverage": 1,
+              "exactAmongEstimates": 0.4375,
+              "exactOverall": 0.4375,
+              "withinOneOverall": 1
+            },
+            "B2": {
+              "total": 16,
+              "estimated": 16,
+              "unknown": 0,
+              "failed": 0,
+              "exact": 8,
+              "adjacent": 7,
+              "severe": 1,
+              "higher": 0,
+              "lower": 8,
+              "coverage": 1,
+              "exactAmongEstimates": 0.5,
+              "exactOverall": 0.5,
+              "withinOneOverall": 0.9375
+            }
+          },
+          "distribution": {
+            "B1": {
+              "A2": 8,
+              "B1": 7,
+              "B2": 1
+            },
+            "B2": {
+              "A2": 1,
+              "B1": 7,
+              "B2": 8
+            }
+          },
+          "clean": {
+            "total": 8,
+            "estimated": 8,
+            "unknown": 0,
+            "failed": 0,
+            "exact": 5,
+            "adjacent": 3,
+            "severe": 0,
+            "higher": 0,
+            "lower": 3,
+            "coverage": 1,
+            "exactAmongEstimates": 0.625,
+            "exactOverall": 0.625,
+            "withinOneOverall": 1
+          },
+          "denied": {
+            "en": 8,
+            "ru": 8
+          },
+          "disputed": {
+            "total": 16,
+            "kardamone": 7,
+            "cefrNl": 3,
+            "neither": 6
+          }
+        }
+      },
+      "pass": false
+    }
+  },
+  "pairs": [
+    {
+      "lemma": "oom",
+      "format": "compact",
+      "half": 0,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "concurrent",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "stoffig",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "samenleving",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "schaduwrijk",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "verovering",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "outfit",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "tafereel",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "ontmoedigen",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "creatie",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "loopbaan",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "deling",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "onjuist",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "houding",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "beluisteren",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "oom",
+      "format": "context",
+      "half": 0,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "A1",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "peer",
+      "format": "compact",
+      "half": 1,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "medicijn",
+      "format": "context",
+      "half": 0,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "A2",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "oom",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A1",
+      "bands-guard": "A1",
+      "bands-focus": "A1"
+    },
+    {
+      "lemma": "melodie",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "dagenlang",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "verdachte",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "beroep",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "tube",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "klassiek",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "gezin",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A1",
+      "bands-guard": "A1",
+      "bands-focus": "A1"
+    },
+    {
+      "lemma": "champagne",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "kunstmatig",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "wolf",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "puur",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "hals",
+      "format": "compact",
+      "half": 1,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "tafereel",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "hals",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "ontmoedigen",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "oom",
+      "format": "context",
+      "half": 0,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "finale",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "champagne",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "beroep",
+      "format": "context",
+      "half": 1,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "A2",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "melodie",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "bijstaan",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "animatie",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "begraven",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "los",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "tube",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "terugbetaling",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "medicijn",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "bevordering",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "onjuist",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "dagenlang",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "hals",
+      "format": "context",
+      "half": 1,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "A2",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "gezondheidszorg",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "bevordering",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "verdachte",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "muesli",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "steken",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "B1",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "muesli",
+      "format": "compact",
+      "half": 0,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "oom",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A1",
+      "bands-guard": "A1",
+      "bands-focus": "A1"
+    },
+    {
+      "lemma": "concurrent",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "chaos",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "champagne",
+      "format": "compact",
+      "half": 0,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "lidstaat",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "outfit",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "kunstmatig",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "verovering",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "los",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "peer",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A2",
+      "bands-guard": "A1",
+      "bands-focus": "A1"
+    },
+    {
+      "lemma": "muesli",
+      "format": "context",
+      "half": 0,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "hals",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "beroep",
+      "format": "compact",
+      "half": 1,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "gezin",
+      "format": "context",
+      "half": 1,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "schaduwrijk",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "beluisteren",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "loopbaan",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "lidstaat",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "medicijn",
+      "format": "compact",
+      "half": 0,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "A2",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "puur",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "champagne",
+      "format": "context",
+      "half": 0,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "A2",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "gezin",
+      "format": "compact",
+      "half": 1,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "rondspoken",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "bijstaan",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "aantasten",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "hals",
+      "format": "context",
+      "half": 1,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "A2",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "dramatisch",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "bedragen",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "peer",
+      "format": "context",
+      "half": 1,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "samenleving",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "accepteren",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "verlengen",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "finale",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "gezin",
+      "format": "context",
+      "half": 1,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "A2",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "woonhuis",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "muesli",
+      "format": "compact",
+      "half": 0,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "oom",
+      "format": "compact",
+      "half": 0,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "dramatisch",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "begraven",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "afhaalmaaltijd",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "hals",
+      "format": "compact",
+      "half": 1,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "medicijn",
+      "format": "compact",
+      "half": 0,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "beroep",
+      "format": "compact",
+      "half": 1,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "begaan",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "beroep",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "medicijn",
+      "format": "context",
+      "half": 0,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "terugbetaling",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "overtuigd",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "deling",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "aantasten",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "overtuigd",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "animatie",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "archiveren",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "gezondheidszorg",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "literair",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "literair",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "medicijn",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "champagne",
+      "format": "compact",
+      "half": 0,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "peer",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A1",
+      "bands-guard": "A1",
+      "bands-focus": "A1"
+    },
+    {
+      "lemma": "plantage",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "rondspoken",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "medaille",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "verlengen",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "B1",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "peer",
+      "format": "context",
+      "half": 1,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "houding",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "woonhuis",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "afhaalmaaltijd",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "plantage",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "gezin",
+      "format": "compact",
+      "half": 1,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "wolf",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "archiveren",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B2",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "accepteren",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "stoffig",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "spieken",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "klassiek",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "champagne",
+      "format": "context",
+      "half": 0,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "bedragen",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "beroep",
+      "format": "context",
+      "half": 1,
+      "corrupt": "en",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "peer",
+      "format": "compact",
+      "half": 1,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "unknown",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "muesli",
+      "format": "context",
+      "half": 0,
+      "corrupt": "ru",
+      "kardamone": null,
+      "cefrNl": null,
+      "bands-anchor": "A2",
+      "bands-guard": "unknown",
+      "bands-focus": "unknown"
+    },
+    {
+      "lemma": "creatie",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "B2",
+      "bands-guard": "B2",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "gezin",
+      "format": "context",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A1",
+      "bands-guard": "A1",
+      "bands-focus": "A1"
+    },
+    {
+      "lemma": "chaos",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "B1",
+      "bands-guard": "B1",
+      "bands-focus": "B1"
+    },
+    {
+      "lemma": "begaan",
+      "format": "compact",
+      "half": 1,
+      "corrupt": null,
+      "kardamone": "B2",
+      "cefrNl": "B1",
+      "bands-anchor": "B2",
+      "bands-guard": "C1",
+      "bands-focus": "B2"
+    },
+    {
+      "lemma": "steken",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B1",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "spieken",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "B1",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "medaille",
+      "format": "context",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "B1",
+      "cefrNl": "B2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    },
+    {
+      "lemma": "muesli",
+      "format": "compact",
+      "half": 0,
+      "corrupt": null,
+      "kardamone": "A2",
+      "cefrNl": "A2",
+      "bands-anchor": "A2",
+      "bands-guard": "A2",
+      "bands-focus": "A2"
+    }
+  ]
+}

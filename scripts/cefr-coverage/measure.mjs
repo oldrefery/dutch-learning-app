@@ -88,7 +88,10 @@ function checkVariant(run) {
 }
 assert.equal(
   digest('../../supabase/functions/dictionary-cefr-batch/worker.ts'),
-  preview ? bandWorker : workerHash
+  preview ? bandWorker : workerHash,
+  preview || bandProfiles.includes(profile)
+    ? 'Worker changed since the B1/B2 evaluation was frozen'
+    : 'This live profile is pinned to the earlier worker at 0a6adf0. Use its offline report or run the historical revision.'
 )
 const write = (path, obj) =>
   writeFileSync(path, JSON.stringify(obj, null, 2) + '\n', {
