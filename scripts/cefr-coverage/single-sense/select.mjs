@@ -9,20 +9,23 @@ import { contextRun } from '../context-check/panel.mjs'
 import { confirmationRun } from '../confirm-context/panel.mjs'
 import { dualRun } from '../dual-sense/panel.mjs'
 import { verifiedIndexes } from '../external/sources.mjs'
+export function priorPanels() {
+  return [
+    hybridRun(),
+    semanticRun('sense-base'),
+    anchorRun('anchor-base'),
+    nuanceRun('nuance-base'),
+    contextRun('context-base'),
+    confirmationRun('verify-base'),
+    dualRun('dual-compare'),
+  ]
+}
 export function selectSingle(data) {
   return selectPanel(
     data,
     'nl-single-sense-20261214-v1',
     ['B1', 'B2'],
-    [
-      hybridRun(),
-      semanticRun('sense-base'),
-      anchorRun('anchor-base'),
-      nuanceRun('nuance-base'),
-      contextRun('context-base'),
-      confirmationRun('verify-base'),
-      dualRun('dual-compare'),
-    ]
+    priorPanels()
   )
 }
 if (

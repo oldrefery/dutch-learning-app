@@ -43,10 +43,12 @@ import {
   profiles as confirmationProfiles,
   confirmationRun,
 } from './confirm-context/panel.mjs'
+import { lateRun } from './late-evidence/panel.mjs'
 import { singleProfiles, singleRun } from './single-sense/panel.mjs'
 import { profiles as dualProfiles, dualRun } from './dual-sense/panel.mjs'
 import { sample } from './sample.mjs'
 
+const lateProfile = 'late-evidence'
 const [directory, action, profile = 'baseline'] = process.argv.slice(2)
 assert.ok(
   [
@@ -72,6 +74,7 @@ assert.ok(
     ...confirmationProfiles,
     ...dualProfiles,
     ...singleProfiles,
+    lateProfile,
     evidenceProfile,
     exampleProfile,
   ].includes(profile)
@@ -86,6 +89,7 @@ const defaultPrompt = [
   'context-base',
   'verify-base',
   'single-base',
+  lateProfile,
 ].includes(profile)
 const current =
   bandProfiles.includes(profile) ||
@@ -103,6 +107,7 @@ const workerHash = current ? bandWorker : historicalWorker
 const candidate = profile === 'candidate'
 const arm = profile.replace(/^confirm-/, '')
 const comparisonRuns = [
+  [[lateProfile], lateRun],
   [singleProfiles, singleRun],
   [dualProfiles, dualRun],
   [confirmationProfiles, confirmationRun],

@@ -9,7 +9,7 @@ const seed = 'nl-hybrid-20261214-v1'
 export function selectHybrid(data) {
   return selectPanel(data, seed, ['B1', 'B2'], [])
 }
-export function selectPanel(data, seed, largeLevels, extraRuns) {
+export function selectPanel(data, seed, largeLevels, extraRuns, excluded = []) {
   const prior = new Set(
     [
       externalRun('context'),
@@ -18,6 +18,7 @@ export function selectPanel(data, seed, largeLevels, extraRuns) {
       ...extraRuns,
     ].flatMap(run => run.groups.flat().map(x => x.meaning.lemma))
   )
+  for (const lemma of excluded) prior.add(lemma)
   const { primary, secondary, pool, eligible } = candidates(data)
   const separate = [...primary.values()]
     .filter(
