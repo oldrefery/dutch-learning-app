@@ -1,0 +1,582 @@
+{
+  "tweepersoonskamer": [
+    "double room for two people",
+    "двухместный номер",
+    "We boeken een tweepersoonskamer.",
+    "We book a room for two."
+  ],
+  "leeftijd": ["age", "возраст", "Wat is je leeftijd?", "What is your age?"],
+  "apenstaartje": [
+    "at sign in an email address",
+    "знак собаки в адресе электронной почты",
+    "Er ontbreekt een apenstaartje in het adres.",
+    "The address is missing an at sign."
+  ],
+  "broer": [
+    "brother",
+    "брат",
+    "Mijn broer woont in Leiden.",
+    "My brother lives in Leiden."
+  ],
+  "bioscoop": [
+    "cinema",
+    "кинотеатр",
+    "We gaan naar de bioscoop.",
+    "We are going to the cinema.",
+    "library",
+    "библиотека"
+  ],
+  "mobiel": [
+    "mobile phone",
+    "мобильный телефон",
+    "Mijn mobiel gaat over.",
+    "My mobile phone is ringing.",
+    "computer mouse",
+    "компьютерная мышь"
+  ],
+  "hotel": [
+    "hotel",
+    "гостиница",
+    "Ons hotel ligt aan zee.",
+    "Our hotel is by the sea."
+  ],
+  "cappuccino": [
+    "cappuccino",
+    "капучино",
+    "Een cappuccino graag.",
+    "A cappuccino please."
+  ],
+  "gebruiken": [
+    "to use",
+    "использовать",
+    "Mag ik je pen gebruiken?",
+    "May I use your pen?"
+  ],
+  "rennen": [
+    "to run",
+    "бежать",
+    "We rennen naar de bus.",
+    "We run to the bus."
+  ],
+  "klinken": ["to sound", "звучать", "Dat klinkt goed.", "That sounds good."],
+  "sterven": [
+    "to die",
+    "умирать",
+    "Zonder water sterven de planten.",
+    "The plants die without water."
+  ],
+  "mogelijk": [
+    "possible",
+    "возможный",
+    "Is dat mogelijk?",
+    "Is that possible?"
+  ],
+  "gelukkig": [
+    "happy",
+    "счастливый",
+    "Ze is gelukkig met haar nieuwe baan.",
+    "She is happy with her new job."
+  ],
+  "half": [
+    "half",
+    "половинный",
+    "Ik wacht al een half uur.",
+    "I have been waiting for half an hour."
+  ],
+  "laat": ["late", "поздний", "Het is al laat.", "It is late already."],
+  "halsketting": [
+    "necklace",
+    "ожерелье",
+    "Ze draagt een gouden halsketting.",
+    "She is wearing a gold necklace."
+  ],
+  "lunchtijd": [
+    "lunchtime",
+    "время обеда",
+    "Het is bijna lunchtijd.",
+    "It is almost lunchtime."
+  ],
+  "fastfood": [
+    "fast food",
+    "фастфуд",
+    "Hij eet weinig fastfood.",
+    "He eats little fast food."
+  ],
+  "monteur": [
+    "mechanic",
+    "механик",
+    "De monteur repareert de auto.",
+    "The mechanic repairs the car."
+  ],
+  "vaat": [
+    "dishes to be washed",
+    "грязная посуда",
+    "Wie doet de vaat?",
+    "Who does the dishes?"
+  ],
+  "accu": [
+    "rechargeable battery",
+    "аккумулятор",
+    "De accu van mijn fiets is leeg.",
+    "My bicycle battery is flat."
+  ],
+  "bordspel": [
+    "board game",
+    "настольная игра",
+    "We spelen een bordspel.",
+    "We play a board game."
+  ],
+  "kwark": [
+    "quark cheese",
+    "мягкий творог",
+    "Ik eet kwark met fruit.",
+    "I eat quark with fruit."
+  ],
+  "manager": [
+    "manager",
+    "руководитель",
+    "De manager leidt het team.",
+    "The manager leads the team.",
+    "customer",
+    "покупатель"
+  ],
+  "docent": [
+    "teacher",
+    "преподаватель",
+    "De docent legt de opdracht uit.",
+    "The teacher explains the assignment.",
+    "student",
+    "студент"
+  ],
+  "plan": [
+    "plan of action",
+    "план действий",
+    "Dat is een goed plan.",
+    "That is a good plan.",
+    "floor plan",
+    "план помещения"
+  ],
+  "app": [
+    "mobile application",
+    "мобильное приложение",
+    "Ik open de app op mijn telefoon.",
+    "I open the app on my phone.",
+    "text message",
+    "текстовое сообщение"
+  ],
+  "fotograaf": [
+    "photographer",
+    "фотограф",
+    "De fotograaf maakt een portret.",
+    "The photographer takes a portrait."
+  ],
+  "paprika": [
+    "bell pepper",
+    "сладкий перец",
+    "Ik snijd een rode paprika.",
+    "I slice a red bell pepper."
+  ],
+  "uitverkoop": [
+    "clearance sale",
+    "распродажа",
+    "Deze jas was in de uitverkoop.",
+    "This coat was on sale."
+  ],
+  "pasta": [
+    "pasta as food",
+    "макаронные изделия",
+    "De pasta is bijna gaar.",
+    "The pasta is nearly cooked."
+  ],
+  "weggooien": [
+    "to throw away",
+    "выбрасывать",
+    "Mag ik deze doos weggooien?",
+    "Can I throw this box away?"
+  ],
+  "terugkomen": [
+    "to come back",
+    "возвращаться",
+    "Wanneer kun je terugkomen?",
+    "When can you come back?"
+  ],
+  "kaarten": [
+    "to play cards",
+    "играть в карты",
+    "We kaarten elke vrijdag.",
+    "We play cards every Friday."
+  ],
+  "geloven": [
+    "to believe",
+    "верить",
+    "Ik kan het niet geloven.",
+    "I cannot believe it."
+  ],
+  "winnen": [
+    "to win",
+    "выигрывать",
+    "Ons team wil winnen.",
+    "Our team wants to win."
+  ],
+  "verhuizen": [
+    "to move house",
+    "переезжать",
+    "Wij verhuizen in mei.",
+    "We are moving house in May."
+  ],
+  "trekken": [
+    "to pull",
+    "тянуть",
+    "Je moet aan het touw trekken.",
+    "You have to pull the rope."
+  ],
+  "pakken": [
+    "to grab",
+    "брать",
+    "Kun je mijn tas pakken?",
+    "Can you grab my bag?"
+  ],
+  "winderig": [
+    "windy",
+    "ветреный",
+    "Het is vandaag winderig.",
+    "It is windy today."
+  ],
+  "vriendelijk": [
+    "friendly",
+    "дружелюбный",
+    "De buren zijn vriendelijk.",
+    "The neighbours are friendly."
+  ],
+  "heerlijk": [
+    "delicious",
+    "очень вкусный",
+    "De soep is heerlijk.",
+    "The soup is delicious."
+  ],
+  "eng": [
+    "scary",
+    "страшный",
+    "Ik vind deze film eng.",
+    "I find this film scary."
+  ],
+  "bezorgd": [
+    "worried",
+    "обеспокоенный",
+    "Ik ben bezorgd over haar.",
+    "I am worried about her."
+  ],
+  "lichtblauw": [
+    "light blue",
+    "светло-голубой",
+    "De muren zijn lichtblauw.",
+    "The walls are light blue."
+  ],
+  "vreemd": [
+    "strange",
+    "странный",
+    "Dat is een vreemd verhaal.",
+    "That is a strange story."
+  ],
+  "treurig": [
+    "sad",
+    "печальный",
+    "Het is een treurig bericht.",
+    "It is sad news."
+  ],
+  "inpakpapier": [
+    "wrapping paper",
+    "упаковочная бумага",
+    "Heb je nog inpakpapier?",
+    "Do you have any wrapping paper left?"
+  ],
+  "trainingspak": [
+    "tracksuit",
+    "спортивный костюм",
+    "Hij draagt een trainingspak.",
+    "He is wearing a tracksuit."
+  ],
+  "ruiter": [
+    "horse rider",
+    "всадник",
+    "De ruiter stopt bij het hek.",
+    "The rider stops at the gate."
+  ],
+  "wip": [
+    "seesaw",
+    "качели-балансир",
+    "De kinderen zitten op de wip.",
+    "The children are on the seesaw."
+  ],
+  "tango": [
+    "tango dance",
+    "танго",
+    "Ze dansen de tango.",
+    "They dance the tango."
+  ],
+  "brandoefening": [
+    "fire drill",
+    "учебная пожарная тревога",
+    "Morgen is er een brandoefening.",
+    "There is a fire drill tomorrow."
+  ],
+  "godin": [
+    "goddess",
+    "богиня",
+    "Athena was een Griekse godin.",
+    "Athena was a Greek goddess."
+  ],
+  "rondje": [
+    "round of drinks",
+    "порция напитков для всей компании",
+    "Ik geef een rondje.",
+    "I am buying a round of drinks."
+  ],
+  "gedicht": [
+    "poem",
+    "стихотворение",
+    "Ze leest een gedicht voor.",
+    "She reads a poem aloud.",
+    "novel",
+    "роман"
+  ],
+  "voorbereiding": [
+    "preparation",
+    "подготовка",
+    "Een goede voorbereiding kost tijd.",
+    "Good preparation takes time.",
+    "final result",
+    "окончательный результат"
+  ],
+  "huishouden": [
+    "household of people",
+    "домохозяйство",
+    "Ons huishouden bestaat uit drie personen.",
+    "Our household consists of three people.",
+    "housework",
+    "работа по дому"
+  ],
+  "wafel": [
+    "waffle",
+    "вафля",
+    "Ik bestel een warme wafel.",
+    "I order a warm waffle.",
+    "glass of milk",
+    "стакан молока"
+  ],
+  "taxichauffeur": [
+    "taxi driver",
+    "таксист",
+    "De taxichauffeur wacht buiten.",
+    "The taxi driver is waiting outside."
+  ],
+  "zand": [
+    "sand",
+    "песок",
+    "Er zit zand in mijn schoenen.",
+    "There is sand in my shoes."
+  ],
+  "rolschaats": [
+    "roller skate",
+    "роликовый конёк",
+    "Het wiel van mijn rolschaats is los.",
+    "The wheel of my roller skate is loose."
+  ],
+  "gewicht": [
+    "weight",
+    "вес",
+    "Wat is het gewicht van dit pakket?",
+    "What is the weight of this parcel?"
+  ],
+  "onderstrepen": [
+    "to underline text",
+    "подчёркивать текст",
+    "Je mag het woord onderstrepen.",
+    "You may underline the word."
+  ],
+  "voegen": [
+    "to fill masonry joints",
+    "заполнять швы кладки раствором",
+    "Hij gaat de buitenmuur voegen.",
+    "He is going to point the outside wall."
+  ],
+  "inhouden": [
+    "to entail",
+    "подразумевать",
+    "Wat houdt deze taak in?",
+    "What does this task entail?"
+  ],
+  "verdenken": [
+    "to suspect someone",
+    "подозревать кого-либо",
+    "Ze verdenken hem van diefstal.",
+    "They suspect him of theft."
+  ],
+  "kammen": [
+    "to comb hair",
+    "расчёсывать",
+    "Ik moet mijn haar kammen.",
+    "I need to comb my hair."
+  ],
+  "vermaken": [
+    "to entertain",
+    "развлекать",
+    "Hij weet de kinderen te vermaken.",
+    "He knows how to entertain the children."
+  ],
+  "ophangen": [
+    "to hang up an object",
+    "вешать предмет",
+    "Wil je de jas ophangen?",
+    "Would you hang up the coat?"
+  ],
+  "aanklagen": [
+    "to bring charges against",
+    "предъявлять обвинение",
+    "Ze willen hem aanklagen voor fraude.",
+    "They want to charge him with fraud."
+  ],
+  "kalm": ["calm", "спокойный", "Zij blijft kalm.", "She stays calm."],
+  "onschuldig": [
+    "innocent",
+    "невиновный",
+    "De verdachte is onschuldig.",
+    "The suspect is innocent."
+  ],
+  "vegetarisch": [
+    "vegetarian",
+    "вегетарианский",
+    "Dit gerecht is vegetarisch.",
+    "This dish is vegetarian."
+  ],
+  "federaal": [
+    "federal",
+    "федеральный",
+    "België is een federale staat.",
+    "Belgium is a federal state."
+  ],
+  "zondags": [
+    "relating to Sunday",
+    "воскресный",
+    "We genieten van een zondags ontbijt.",
+    "We enjoy a Sunday breakfast."
+  ],
+  "zuidelijk": [
+    "southern",
+    "южный",
+    "Dit is de zuidelijke ingang.",
+    "This is the southern entrance."
+  ],
+  "praktisch": [
+    "practical",
+    "практичный",
+    "Dit is een praktische oplossing.",
+    "This is a practical solution."
+  ],
+  "onaangenaam": [
+    "unpleasant",
+    "неприятный",
+    "Het was een onaangename verrassing.",
+    "It was an unpleasant surprise."
+  ],
+  "dille": [
+    "dill",
+    "укроп",
+    "Ik voeg dille toe aan de saus.",
+    "I add dill to the sauce."
+  ],
+  "romanticus": [
+    "romantic person",
+    "романтик",
+    "Mijn vader is een romanticus.",
+    "My father is a romantic."
+  ],
+  "potvis": [
+    "sperm whale",
+    "кашалот",
+    "De potvis duikt diep.",
+    "The sperm whale dives deep."
+  ],
+  "uitbarsting": [
+    "volcanic eruption",
+    "извержение вулкана",
+    "De uitbarsting duurde twee uur.",
+    "The eruption lasted two hours."
+  ],
+  "peperkoek": [
+    "spiced gingerbread",
+    "пряник со специями",
+    "Hij eet een plak peperkoek.",
+    "He eats a slice of gingerbread.",
+    "pepper sauce",
+    "перечный соус"
+  ],
+  "psychologie": [
+    "psychology",
+    "психология",
+    "Zij studeert psychologie.",
+    "She studies psychology.",
+    "geology",
+    "геология"
+  ],
+  "migrant": [
+    "migrant",
+    "мигрант",
+    "De migrant vond werk in de stad.",
+    "The migrant found work in the city."
+  ],
+  "hittegolf": [
+    "heatwave",
+    "волна жары",
+    "De hittegolf duurt al dagen.",
+    "The heatwave has lasted for days."
+  ],
+  "vergen": [
+    "to require",
+    "требовать",
+    "Deze taak zal veel tijd vergen.",
+    "This task will require a lot of time."
+  ],
+  "verheerlijken": [
+    "to glorify",
+    "прославлять",
+    "Het boek lijkt de koning te verheerlijken.",
+    "The book seems to glorify the king."
+  ],
+  "ondertitelen": [
+    "to subtitle",
+    "снабжать субтитрами",
+    "Ze gaan de film ondertitelen.",
+    "They are going to subtitle the film."
+  ],
+  "afraden": [
+    "to advise against",
+    "отговаривать",
+    "Ik zou die reis afraden.",
+    "I would advise against that trip."
+  ],
+  "wettelijk": [
+    "statutory",
+    "установленный законом",
+    "Dit is een wettelijke verplichting.",
+    "This is a statutory obligation."
+  ],
+  "intensief": [
+    "intensive",
+    "интенсивный",
+    "Hij volgt een intensieve cursus.",
+    "He is taking an intensive course."
+  ],
+  "absurd": [
+    "absurd",
+    "абсурдный",
+    "Dat voorstel is absurd.",
+    "That proposal is absurd."
+  ],
+  "select": [
+    "select and exclusive",
+    "избранный",
+    "Een select gezelschap kreeg toegang.",
+    "A select group was granted access."
+  ]
+}

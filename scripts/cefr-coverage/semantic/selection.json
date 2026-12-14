@@ -1,0 +1,869 @@
+{
+  "seed": "nl-semantic-20261214-v1",
+  "rows": [
+    {
+      "lemma": "tweepersoonskamer",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A1",
+      "stratum": "outside",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "leeftijd",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A1",
+      "stratum": "outside",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "apenstaartje",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A1",
+      "stratum": "outside",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "broer",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A1",
+      "stratum": "outside",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "bioscoop",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A1",
+      "stratum": "noun",
+      "half": 0,
+      "control": true
+    },
+    {
+      "lemma": "mobiel",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A1",
+      "stratum": "noun",
+      "half": 1,
+      "control": true
+    },
+    {
+      "lemma": "hotel",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A1",
+      "stratum": "noun",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "cappuccino",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A1",
+      "stratum": "noun",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "gebruiken",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A1",
+      "stratum": "verb",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "rennen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A1",
+      "stratum": "verb",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "klinken",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A1",
+      "stratum": "verb",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "sterven",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A1",
+      "stratum": "verb",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "mogelijk",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A1",
+      "stratum": "adjective",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "gelukkig",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A1",
+      "stratum": "adjective",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "half",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A1",
+      "stratum": "adjective",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "laat",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A1",
+      "stratum": "adjective",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "halsketting",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "stratum": "outside",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "lunchtijd",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "stratum": "outside",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "fastfood",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A2",
+      "stratum": "outside",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "monteur",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "stratum": "outside",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "vaat",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "stratum": "outside",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "accu",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "stratum": "outside",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "bordspel",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A2",
+      "stratum": "outside",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "kwark",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "stratum": "outside",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "manager",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "stratum": "noun",
+      "half": 0,
+      "control": true
+    },
+    {
+      "lemma": "docent",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "stratum": "noun",
+      "half": 1,
+      "control": true
+    },
+    {
+      "lemma": "plan",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "A2",
+      "stratum": "noun",
+      "half": 0,
+      "control": true
+    },
+    {
+      "lemma": "app",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "stratum": "noun",
+      "half": 1,
+      "control": true
+    },
+    {
+      "lemma": "fotograaf",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "stratum": "noun",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "paprika",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "stratum": "noun",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "uitverkoop",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "stratum": "noun",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "pasta",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "A2",
+      "stratum": "noun",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "weggooien",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "verb",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "terugkomen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "verb",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "kaarten",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "verb",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "geloven",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "verb",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "winnen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "verb",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "verhuizen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "verb",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "trekken",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "verb",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "pakken",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "verb",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "winderig",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "adjective",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "vriendelijk",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "adjective",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "heerlijk",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "adjective",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "eng",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "adjective",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "bezorgd",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "adjective",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "lichtblauw",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "adjective",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "vreemd",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "adjective",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "treurig",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "A2",
+      "stratum": "adjective",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "inpakpapier",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "B1",
+      "stratum": "outside",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "trainingspak",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "B1",
+      "stratum": "outside",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "ruiter",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "stratum": "outside",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "wip",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "stratum": "outside",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "tango",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "stratum": "outside",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "brandoefening",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "stratum": "outside",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "godin",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "stratum": "outside",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "rondje",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "B1",
+      "stratum": "outside",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "gedicht",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "B1",
+      "stratum": "noun",
+      "half": 0,
+      "control": true
+    },
+    {
+      "lemma": "voorbereiding",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "stratum": "noun",
+      "half": 1,
+      "control": true
+    },
+    {
+      "lemma": "huishouden",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "B1",
+      "stratum": "noun",
+      "half": 0,
+      "control": true
+    },
+    {
+      "lemma": "wafel",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "stratum": "noun",
+      "half": 1,
+      "control": true
+    },
+    {
+      "lemma": "taxichauffeur",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "stratum": "noun",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "zand",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "B1",
+      "stratum": "noun",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "rolschaats",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B1",
+      "stratum": "noun",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "gewicht",
+      "pos": "noun",
+      "article": "het",
+      "kardamone": "B1",
+      "stratum": "noun",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "onderstrepen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "verb",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "voegen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "verb",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "inhouden",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "verb",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "verdenken",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "verb",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "kammen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "verb",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "vermaken",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "verb",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "ophangen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "verb",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "aanklagen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "verb",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "kalm",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "adjective",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "onschuldig",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "adjective",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "vegetarisch",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "adjective",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "federaal",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "adjective",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "zondags",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "adjective",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "zuidelijk",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "adjective",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "praktisch",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "adjective",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "onaangenaam",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B1",
+      "stratum": "adjective",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "dille",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "stratum": "outside",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "romanticus",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "stratum": "outside",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "potvis",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "stratum": "outside",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "uitbarsting",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "stratum": "outside",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "peperkoek",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "stratum": "noun",
+      "half": 0,
+      "control": true
+    },
+    {
+      "lemma": "psychologie",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "stratum": "noun",
+      "half": 1,
+      "control": true
+    },
+    {
+      "lemma": "migrant",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "stratum": "noun",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "hittegolf",
+      "pos": "noun",
+      "article": "de",
+      "kardamone": "B2",
+      "stratum": "noun",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "vergen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "stratum": "verb",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "verheerlijken",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "stratum": "verb",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "ondertitelen",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "stratum": "verb",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "afraden",
+      "pos": "verb",
+      "article": null,
+      "kardamone": "B2",
+      "stratum": "verb",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "wettelijk",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B2",
+      "stratum": "adjective",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "intensief",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B2",
+      "stratum": "adjective",
+      "half": 1,
+      "control": false
+    },
+    {
+      "lemma": "absurd",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B2",
+      "stratum": "adjective",
+      "half": 0,
+      "control": false
+    },
+    {
+      "lemma": "select",
+      "pos": "adjective",
+      "article": null,
+      "kardamone": "B2",
+      "stratum": "adjective",
+      "half": 1,
+      "control": false
+    }
+  ]
+}

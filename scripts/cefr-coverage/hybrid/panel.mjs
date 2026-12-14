@@ -19,8 +19,7 @@ const algorithm = [
     .update(readFileSync(new URL(path, import.meta.url)))
     .digest('hex')
 )
-export function buildHybrid() {
-  const { prompt, contract } = bandRun('bands-guard')
+export function groupsFor(selection, meanings) {
   const items = selection.rows.flatMap(row =>
     variants(row, meanings, row.control).map(({ secondary, ...item }) => {
       assert.equal(secondary, undefined)
@@ -29,9 +28,11 @@ export function buildHybrid() {
   )
   assert.equal(new Set(items.map(x => x.id)).size, 240)
   items.sort((a, b) => a.id.localeCompare(b.id, 'en'))
-  const groups = Array.from({ length: 10 }, (_, i) =>
-    items.slice(24 * i, 24 * i + 24)
-  )
+  return Array.from({ length: 10 }, (_, i) => items.slice(24 * i, 24 * i + 24))
+}
+export function buildHybrid() {
+  const { prompt, contract } = bandRun('bands-guard')
+  const groups = groupsFor(selection, meanings)
   return {
     groups,
     prompt,

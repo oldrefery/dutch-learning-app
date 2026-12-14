@@ -7,10 +7,16 @@ import { candidates, digest, levels } from '../external/select.mjs'
 import { verifiedIndexes } from '../external/sources.mjs'
 const seed = 'nl-hybrid-20261214-v1'
 export function selectHybrid(data) {
+  return selectPanel(data, seed, ['B1', 'B2'], [])
+}
+export function selectPanel(data, seed, largeLevels, extraRuns) {
   const prior = new Set(
-    [externalRun('context'), bandRun('bands-guard'), frequencyRun()].flatMap(
-      run => run.groups.flat().map(x => x.meaning.lemma)
-    )
+    [
+      externalRun('context'),
+      bandRun('bands-guard'),
+      frequencyRun(),
+      ...extraRuns,
+    ].flatMap(run => run.groups.flat().map(x => x.meaning.lemma))
   )
   const { primary, secondary, pool, eligible } = candidates(data)
   const separate = [...primary.values()]
@@ -30,7 +36,7 @@ export function selectHybrid(data) {
   const rank = x => digest([seed, x.lemma])
   const rows = []
   for (const level of levels) {
-    const count = level.startsWith('A') ? 4 : 8
+    const count = largeLevels.includes(level) ? 8 : 4
     for (const stratum of ['outside', 'noun', 'verb', 'adjective']) {
       const list =
         stratum === 'outside' ? separate : pool.filter(x => x.pos === stratum)
