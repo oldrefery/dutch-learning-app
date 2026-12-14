@@ -1,0 +1,498 @@
+{
+  "qualified": false,
+  "hash": "0d0d0773d53d4b35a9613164a102fd52ce3ce48a3bb9f0e385dd9dae7086530d",
+  "secondHash": "aca162128795b6f6633a2e91248c96d5097df7e813d4b4bc25016706bc6a4828",
+  "base": {
+    "list": {
+      "total": 192,
+      "estimated": 192,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 96,
+      "adjacent": 93,
+      "severe": 3,
+      "higher": 24,
+      "lower": 72,
+      "coverage": 1,
+      "exactAmongEstimates": 0.5,
+      "exactOverall": 0.5,
+      "withinOneOverall": 0.9844
+    },
+    "abstention": {
+      "total": 48,
+      "correct": 48,
+      "unexpectedLevel": 0,
+      "failed": 0
+    },
+    "usage": {
+      "input": 149533,
+      "outputIncludingThinking": 4187,
+      "unmetered": 0,
+      "observedUsd": 0.0639255,
+      "usdPerEstimate": 0.00033295
+    },
+    "pricedPerMillionUsd": {
+      "input": 0.375,
+      "output": 1.875
+    }
+  },
+  "second": {
+    "list": {
+      "total": 192,
+      "estimated": 192,
+      "unknown": 0,
+      "failed": 0,
+      "exact": 96,
+      "adjacent": 94,
+      "severe": 2,
+      "higher": 15,
+      "lower": 81,
+      "coverage": 1,
+      "exactAmongEstimates": 0.5,
+      "exactOverall": 0.5,
+      "withinOneOverall": 0.9896
+    },
+    "abstention": {
+      "total": 48,
+      "correct": 48,
+      "unexpectedLevel": 0,
+      "failed": 0
+    },
+    "usage": {
+      "input": 134893,
+      "outputIncludingThinking": 4183,
+      "unmetered": 0,
+      "observedUsd": 0.058428,
+      "usdPerEstimate": 0.00030431
+    },
+    "pricedPerMillionUsd": {
+      "input": 0.375,
+      "output": 1.875
+    }
+  },
+  "complete": true,
+  "routed": {
+    "input": 64079,
+    "outputIncludingThinking": 2086,
+    "unmetered": 0,
+    "observedUsd": 0.02794088,
+    "usdPerEstimate": 0.0002451
+  },
+  "details": {
+    "context": {
+      "all": {
+        "eligible": 56,
+        "missed": 23,
+        "secondOnMissed": {
+          "A2": 20,
+          "A1": 1,
+          "B1": 2
+        },
+        "beginners": 32,
+        "first": {
+          "accepted": 96,
+          "total": 96,
+          "denied": 24,
+          "controls": 24,
+          "pass": true
+        },
+        "second": {
+          "accepted": 96,
+          "total": 96,
+          "denied": 24,
+          "controls": 24,
+          "pass": true
+        },
+        "methods": {
+          "semantic": {
+            "flagged": 3,
+            "found": 2,
+            "falseFlags": 1,
+            "conflicts": 0,
+            "B2": 0,
+            "pass": false
+          },
+          "frequency": {
+            "flagged": 16,
+            "found": 7,
+            "falseFlags": 9,
+            "conflicts": 0,
+            "B2": 0,
+            "pass": false
+          },
+          "both": {
+            "flagged": 2,
+            "found": 1,
+            "falseFlags": 1,
+            "conflicts": 0,
+            "B2": 0,
+            "pass": false
+          }
+        }
+      },
+      "halves": [
+        {
+          "eligible": 32,
+          "missed": 14,
+          "secondOnMissed": {
+            "A2": 13,
+            "B1": 1
+          },
+          "beginners": 17,
+          "first": {
+            "accepted": 48,
+            "total": 48,
+            "denied": 12,
+            "controls": 12,
+            "pass": true
+          },
+          "second": {
+            "accepted": 48,
+            "total": 48,
+            "denied": 12,
+            "controls": 12,
+            "pass": true
+          },
+          "methods": {
+            "semantic": {
+              "flagged": 1,
+              "found": 1,
+              "falseFlags": 0,
+              "conflicts": 0,
+              "B2": 0,
+              "pass": true
+            },
+            "frequency": {
+              "flagged": 7,
+              "found": 4,
+              "falseFlags": 3,
+              "conflicts": 0,
+              "B2": 0,
+              "pass": false
+            },
+            "both": {
+              "flagged": 0,
+              "found": 0,
+              "falseFlags": 0,
+              "conflicts": 0,
+              "B2": 0,
+              "pass": false
+            }
+          }
+        },
+        {
+          "eligible": 24,
+          "missed": 9,
+          "secondOnMissed": {
+            "A2": 7,
+            "A1": 1,
+            "B1": 1
+          },
+          "beginners": 15,
+          "first": {
+            "accepted": 48,
+            "total": 48,
+            "denied": 12,
+            "controls": 12,
+            "pass": true
+          },
+          "second": {
+            "accepted": 48,
+            "total": 48,
+            "denied": 12,
+            "controls": 12,
+            "pass": true
+          },
+          "methods": {
+            "semantic": {
+              "flagged": 2,
+              "found": 1,
+              "falseFlags": 1,
+              "conflicts": 0,
+              "B2": 0,
+              "pass": false
+            },
+            "frequency": {
+              "flagged": 9,
+              "found": 3,
+              "falseFlags": 6,
+              "conflicts": 0,
+              "B2": 0,
+              "pass": false
+            },
+            "both": {
+              "flagged": 2,
+              "found": 1,
+              "falseFlags": 1,
+              "conflicts": 0,
+              "B2": 0,
+              "pass": false
+            }
+          }
+        }
+      ],
+      "outside": {
+        "eligible": 17,
+        "missed": 7,
+        "secondOnMissed": {
+          "A2": 7
+        },
+        "beginners": 10,
+        "first": {
+          "accepted": 24,
+          "total": 24,
+          "denied": 0,
+          "controls": 0,
+          "pass": true
+        },
+        "second": {
+          "accepted": 24,
+          "total": 24,
+          "denied": 0,
+          "controls": 0,
+          "pass": true
+        },
+        "methods": {
+          "semantic": {
+            "flagged": 0,
+            "found": 0,
+            "falseFlags": 0,
+            "conflicts": 0,
+            "B2": 0,
+            "pass": false
+          },
+          "frequency": {
+            "flagged": 0,
+            "found": 0,
+            "falseFlags": 0,
+            "conflicts": 0,
+            "B2": 0,
+            "pass": false
+          },
+          "both": {
+            "flagged": 0,
+            "found": 0,
+            "falseFlags": 0,
+            "conflicts": 0,
+            "B2": 0,
+            "pass": false
+          }
+        }
+      },
+      "pass": {
+        "semantic": false,
+        "frequency": false,
+        "both": false
+      }
+    },
+    "compact": {
+      "all": {
+        "eligible": 58,
+        "missed": 22,
+        "secondOnMissed": {
+          "A2": 20,
+          "B1": 2
+        },
+        "beginners": 35,
+        "first": {
+          "accepted": 96,
+          "total": 96,
+          "denied": 24,
+          "controls": 24,
+          "pass": true
+        },
+        "second": {
+          "accepted": 96,
+          "total": 96,
+          "denied": 24,
+          "controls": 24,
+          "pass": true
+        },
+        "methods": {
+          "semantic": {
+            "flagged": 3,
+            "found": 2,
+            "falseFlags": 0,
+            "conflicts": 0,
+            "B2": 1,
+            "pass": true
+          },
+          "frequency": {
+            "flagged": 13,
+            "found": 6,
+            "falseFlags": 7,
+            "conflicts": 0,
+            "B2": 0,
+            "pass": false
+          },
+          "both": {
+            "flagged": 0,
+            "found": 0,
+            "falseFlags": 0,
+            "conflicts": 0,
+            "B2": 0,
+            "pass": false
+          }
+        }
+      },
+      "halves": [
+        {
+          "eligible": 33,
+          "missed": 14,
+          "secondOnMissed": {
+            "A2": 12,
+            "B1": 2
+          },
+          "beginners": 18,
+          "first": {
+            "accepted": 48,
+            "total": 48,
+            "denied": 12,
+            "controls": 12,
+            "pass": true
+          },
+          "second": {
+            "accepted": 48,
+            "total": 48,
+            "denied": 12,
+            "controls": 12,
+            "pass": true
+          },
+          "methods": {
+            "semantic": {
+              "flagged": 3,
+              "found": 2,
+              "falseFlags": 0,
+              "conflicts": 0,
+              "B2": 1,
+              "pass": true
+            },
+            "frequency": {
+              "flagged": 6,
+              "found": 4,
+              "falseFlags": 2,
+              "conflicts": 0,
+              "B2": 0,
+              "pass": false
+            },
+            "both": {
+              "flagged": 0,
+              "found": 0,
+              "falseFlags": 0,
+              "conflicts": 0,
+              "B2": 0,
+              "pass": false
+            }
+          }
+        },
+        {
+          "eligible": 25,
+          "missed": 8,
+          "secondOnMissed": {
+            "A2": 8
+          },
+          "beginners": 17,
+          "first": {
+            "accepted": 48,
+            "total": 48,
+            "denied": 12,
+            "controls": 12,
+            "pass": true
+          },
+          "second": {
+            "accepted": 48,
+            "total": 48,
+            "denied": 12,
+            "controls": 12,
+            "pass": true
+          },
+          "methods": {
+            "semantic": {
+              "flagged": 0,
+              "found": 0,
+              "falseFlags": 0,
+              "conflicts": 0,
+              "B2": 0,
+              "pass": false
+            },
+            "frequency": {
+              "flagged": 7,
+              "found": 2,
+              "falseFlags": 5,
+              "conflicts": 0,
+              "B2": 0,
+              "pass": false
+            },
+            "both": {
+              "flagged": 0,
+              "found": 0,
+              "falseFlags": 0,
+              "conflicts": 0,
+              "B2": 0,
+              "pass": false
+            }
+          }
+        }
+      ],
+      "outside": {
+        "eligible": 16,
+        "missed": 6,
+        "secondOnMissed": {
+          "A2": 5,
+          "B1": 1
+        },
+        "beginners": 10,
+        "first": {
+          "accepted": 24,
+          "total": 24,
+          "denied": 0,
+          "controls": 0,
+          "pass": true
+        },
+        "second": {
+          "accepted": 24,
+          "total": 24,
+          "denied": 0,
+          "controls": 0,
+          "pass": true
+        },
+        "methods": {
+          "semantic": {
+            "flagged": 1,
+            "found": 1,
+            "falseFlags": 0,
+            "conflicts": 0,
+            "B2": 0,
+            "pass": true
+          },
+          "frequency": {
+            "flagged": 0,
+            "found": 0,
+            "falseFlags": 0,
+            "conflicts": 0,
+            "B2": 0,
+            "pass": false
+          },
+          "both": {
+            "flagged": 0,
+            "found": 0,
+            "falseFlags": 0,
+            "conflicts": 0,
+            "B2": 0,
+            "pass": false
+          }
+        }
+      },
+      "pass": {
+        "semantic": false,
+        "frequency": false,
+        "both": false
+      }
+    }
+  },
+  "passed": {
+    "semantic": false,
+    "frequency": false,
+    "both": false
+  }
+}
