@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { externalRun, formats } from './external/panel.mjs'
-import { digest, levels } from './external/select.mjs'
+import { digest, levels, files, select } from './external/select.mjs'
 import { analyze, compare, report } from './external/report.mjs'
 import { readPart } from './automatic/report.mjs'
 
@@ -76,15 +76,13 @@ test('paired requests share a prompt, glosses and batch membership, never carry 
 })
 
 function synthetic(run) {
-  return run.groups
-    .flat()
-    .map(({ id, expected }) => ({
-      id,
-      usage: { input: 1, output: 1, thinking: 0, total: 2 },
-      ...(expected
-        ? { outcome: 'estimated', level: expected, confidence: 0.9 }
-        : { outcome: 'unknown' }),
-    }))
+  return run.groups.flat().map(({ id, expected }) => ({
+    id,
+    usage: { input: 1, output: 1, thinking: 0, total: 2 },
+    ...(expected
+      ? { outcome: 'estimated', level: expected, confidence: 0.9 }
+      : { outcome: 'unknown' }),
+  }))
 }
 test('C1 is descriptive, forced ratings and missing usage fail their own half, missing results fail closed', () => {
   const rows = synthetic(context)
@@ -133,4 +131,26 @@ test('replay all archived observations and reject the other format hash', () => 
     report(dir),
     JSON.parse(readFileSync(new URL('results.json', archive)))
   )
+})
+
+test('reselection excludes a lemma if a second public entry makes it ambiguous', () => {
+  const { seed, rows, upper } = JSON.parse(
+    readFileSync(new URL('./external/selection.json', import.meta.url))
+  )
+  const data = Object.fromEntries(files.map(k => [k, []]))
+  for (const row of [...rows, ...upper]) {
+    if (row.kardamone)
+      data['k-' + row.kardamone.toLowerCase()].push(
+        [row.article, row.lemma].filter(Boolean).join(' ')
+      )
+    data['c-' + row.cefrNl.toLowerCase()].push([row.lemma, row.pos])
+  }
+  assert.deepEqual(select(data), { seed, rows, upper })
+  // With exactly enough words to fill each quota, ambiguity must prevent selection.
+  const noun = rows.find(x => x.pos === 'noun')
+  data['c-c1'].push([noun.lemma, noun.pos])
+  assert.throws(() => select(data), assert.AssertionError)
+  data['c-c1'].pop()
+  data['k-b2'].push(noun.article + ' ' + noun.lemma)
+  assert.throws(() => select(data), assert.AssertionError)
 })
