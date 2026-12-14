@@ -24,6 +24,7 @@ import { boundaryRun } from './automatic/boundaries.mjs'
 import { paired } from './automatic/fresh.mjs'
 import { externalRun, formats } from './external/panel.mjs'
 import { bandProfiles, bandRun, bandWorker } from './bands/panel.mjs'
+import { frequencyRun } from './frequency/panel.mjs'
 import { sample } from './sample.mjs'
 
 const [directory, action, profile = 'baseline'] = process.argv.slice(2)
@@ -42,14 +43,15 @@ assert.ok(
     'extended',
     ...formats,
     ...bandProfiles,
+    'frequency',
   ].includes(profile)
 )
-const workerHash = bandProfiles.includes(profile)
-  ? bandWorker
-  : historicalWorker
+const current = bandProfiles.includes(profile) || profile === 'frequency'
+const workerHash = current ? bandWorker : historicalWorker
 const candidate = profile === 'candidate'
 const arm = profile.replace(/^confirm-/, '')
 function experiment() {
+  if (profile === 'frequency') return frequencyRun()
   if (bandProfiles.includes(profile)) return bandRun(profile)
   if (formats.includes(profile)) return externalRun(profile)
   if (['repeat', 'extended'].includes(profile)) return followupRun(profile)
@@ -89,7 +91,7 @@ function checkVariant(run) {
 assert.equal(
   digest('../../supabase/functions/dictionary-cefr-batch/worker.ts'),
   preview ? bandWorker : workerHash,
-  preview || bandProfiles.includes(profile)
+  preview || current
     ? 'Worker changed since the B1/B2 evaluation was frozen'
     : 'This live profile is pinned to the earlier worker at 0a6adf0. Use its offline report or run the historical revision.'
 )
@@ -110,7 +112,7 @@ function preparePayload(options, items) {
       items[i].meaning
     )
     assert.equal(row.request.generationConfig.maxOutputTokens, 256)
-    if (profile === 'bands-guard') {
+    if (profile === 'bands-guard' || profile === 'frequency') {
       assert.equal(pair.prompt, guardedPrompt)
       assert.equal(row.request.systemInstruction.parts[0].text, pair.prompt)
       continue

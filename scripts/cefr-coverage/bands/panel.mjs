@@ -20,8 +20,8 @@ const focus =
     'Kies B2 voor minder frequente precieze beschrijvingen en begrippen uit maatschappelijke discussies, processen en vakoverstijgende teksten die ook buiten een vertrouwd onderwerp begrepen moeten worden. Ook een concreet woord kan B2 zijn. Een herkenbaar leenwoord of een doorzichtige samenstelling is op zichzelf geen reden om lager te schatten.',
     'Vergelijk B1 winst met B2 achteruitgang, B1 overleggen met B2 versterken en B1 indrukwekkend met B2 grondig. Behoud A1-A2 en C1-C2 waar passend.',
   ].join(' ')
-function payload({ lemma, pos, article }, format, corrupt) {
-  const [en, ru, nl, example, wrongEn, wrongRu] = meanings[lemma]
+function payload({ lemma, pos, article }, format, corrupt, entries) {
+  const [en, ru, nl, example, wrongEn, wrongRu] = entries[lemma]
   const meaning = {
     lemma,
     part_of_speech: pos,
@@ -39,16 +39,15 @@ function payload({ lemma, pos, article }, format, corrupt) {
     })
   return meaning
 }
-function variants(row) {
+export function variants(row, entries, control) {
   const items = []
   const { lemma, kardamone, cefrNl, half } = row
-  const [en, ru, nl, example, wrongEn, wrongRu] = meanings[lemma]
+  const [en, ru, nl, example, wrongEn, wrongRu] = entries[lemma]
   assert.ok([en, ru, nl, example].every(x => typeof x === 'string' && x.trim()))
-  const control = kardamone === 'A2'
   if (control) assert.ok(wrongEn && wrongRu)
   for (const format of ['context', 'compact']) {
     for (const corrupt of control ? [null, 'en', 'ru'] : [null]) {
-      const meaning = payload(row, format, corrupt)
+      const meaning = payload(row, format, corrupt, entries)
       items.push({
         id: digest(meaning).slice(0, 16),
         meaning,
@@ -71,7 +70,9 @@ export function buildBands(profile) {
     'bands-focus': focus,
   }[profile]
   const contract = profile === 'bands-anchor' ? 'legacy-eval' : 'agreement-v2'
-  const items = selection.rows.flatMap(variants)
+  const items = selection.rows.flatMap(row =>
+    variants(row, meanings, row.kardamone === 'A2')
+  )
   assert.equal(new Set(items.map(x => x.id)).size, 144)
   // Never group by target level, source, or whether the translation was replaced.
   items.sort((a, b) => a.id.localeCompare(b.id, 'en'))

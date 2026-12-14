@@ -22,7 +22,7 @@ function numberOrMissing(value) {
   return Number(value)
 }
 
-export function parseLexicon(text) {
+export function parseLexicon(text, { includeRates = false } = {}) {
   const [header, ...lines] = text
     .replace(/^\uFEFF/u, '')
     .trimEnd()
@@ -33,6 +33,7 @@ export function parseLexicon(text) {
     'tag',
     'F@TOTAL',
     ...levels.map(level => `F@${level}`),
+    ...(includeRates ? levels.map(level => `U@${level}`) : []),
   ]
   if (required.some(name => !columns.includes(name)))
     throw new Error('Unsupported NT2Lex header')
@@ -53,6 +54,11 @@ export function parseLexicon(text) {
       counts: Object.fromEntries(
         levels.map(level => [level, numberOrMissing(row[`F@${level}`])])
       ),
+    }
+    if (includeRates) {
+      entry.rates = Object.fromEntries(
+        levels.map(level => [level, numberOrMissing(row[`U@${level}`])])
+      )
     }
     index.set(lemma, [...(index.get(lemma) ?? []), entry])
   }

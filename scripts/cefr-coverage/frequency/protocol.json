@@ -1,0 +1,13 @@
+{
+  "source": "NT2Lex-CGN-v01.tsv",
+  "sha256": "0acae87e65a6ceb4237dcf23c5576488338570f3431ac52e159b6fce9e1a0515",
+  "scope": ["A1", "A2", "B1", "B2"],
+  "minCount": 3,
+  "minLaterCount": 2,
+  "minLaterRateShare": [2, 3],
+  "correction": "Only raise A2 to B1 or B1 to B2 by one step when a single matching lemma/POS has enough evidence above the estimated level. No correction for absent, conflicting, rejected or ambiguous evidence.",
+  "primary": "Score each format and each disjoint half separately. Apply the previous coverage, exact, within-one, B2, abstention, metering and failure gates on B1/B2 plus conflicts, and require at least half the B1 words correct.",
+  "controls": "Require at least 90% clean A2 coverage in each half, no decrease in A2 exact, and zero newly assigned grades on conflicts.",
+  "improvement": "In both formats, require more exact B2 predictions, no fewer exact B1 predictions and all checks in both halves. Compare the net gain against randomly selecting the same number of A2 and B1 predictions to raise within each half, across all clean A2-B2 inputs.",
+  "qualified": false
+}
