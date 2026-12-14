@@ -48,6 +48,16 @@ export function candidates(data) {
     !previouslySeen(lemma) &&
     !seen.has(family(lemma)) &&
     !new RegExp('\\b' + lemma + '\\b', 'i').test(anchored)
+  const { primary, secondary, pool } = referenceRows(data, eligible)
+  return { pool, secondary, primary, eligible }
+}
+
+// Coverage audits include previously tested headwords. Evaluation panels still
+// pass their original exclusion rules above.
+export function referenceRows(
+  data,
+  eligible = lemma => /^[a-zà-ÿ]{3,24}$/.test(lemma)
+) {
   const secondary = index(
     [...levels, 'C1'].flatMap(level =>
       data['c-' + level.toLowerCase()].map(([lemma, pos]) => ({
@@ -82,7 +92,7 @@ export function candidates(data) {
       cefrNl: secondary.get(lemma).level,
     })
   }
-  return { pool, secondary, primary, eligible }
+  return { pool, secondary, primary }
 }
 export function select(data) {
   const { pool, secondary, primary, eligible } = candidates(data)
