@@ -38,7 +38,7 @@ LANGUAGE sql STABLE SET search_path = '' AS $$
       AND w.dictionary_entry_id IS NULL AND w.dictionary_revision_id IS NULL
   ), fields AS (
     SELECT content, content->>'dutch_lemma' AS lemma, content->>'part_of_speech' AS pos,
-      resolved.en, resolved.ru, resolved.unresolved
+      resolved.en, resolved.ru, resolved.unresolved, resolved.disjoint
     FROM source
     CROSS JOIN LATERAL (
       -- Keep examples local. A match is evidence for one gloss, not a grade.
@@ -51,34 +51,38 @@ LANGUAGE sql STABLE SET search_path = '' AS $$
             THEN content->'translations'->lang ELSE '[]'::jsonb END
         ) t(value)
       ), examples AS MATERIALIZED (
-        SELECT lang, ' ' || regexp_replace(lower(e.value->>lang),
+        SELECT lang, e.idx, ' ' || regexp_replace(lower(translate(e.value->>lang,
+          'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ','абвгдеёжзийклмнопрстуфхцчшщъыьэюя')),
           '[^a-z0-9à-öø-ÿа-яёА-ЯЁ]+',' ','g') || ' ' AS sentence
         FROM (VALUES ('en'),('ru')) languages(lang)
         CROSS JOIN LATERAL jsonb_array_elements(
           CASE WHEN jsonb_typeof(content->'examples')='array'
             THEN content->'examples' ELSE '[]'::jsonb END
-        ) e(value)
+        ) WITH ORDINALITY e(value,idx)
         WHERE jsonb_typeof(e.value->lang)='string'
           AND nullif(btrim(e.value->>lang),'') IS NOT NULL
           AND jsonb_typeof(e.value->'nl')='string'
           AND nullif(btrim(e.value->>'nl'),'') IS NOT NULL
       ), terms AS (
-        SELECT *, btrim(regexp_replace(lower(gloss),
+        SELECT *, btrim(regexp_replace(lower(translate(gloss,
+          'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ','абвгдеёжзийклмнопрстуфхцчшщъыьэюя')),
           '[^a-z0-9à-öø-ÿа-яёА-ЯЁ]+',' ','g')) AS term,
           lang='en' AND content->>'part_of_speech'='noun' AS english_noun
         FROM options
-      ), hits AS (
+      ), evidence AS MATERIALIZED (
         SELECT t.*, EXISTS (SELECT FROM examples e WHERE e.lang=t.lang) AS has_context,
-          EXISTS (
-            SELECT FROM examples e WHERE e.lang=t.lang AND term <> '' AND (
+          ARRAY(
+            SELECT e.idx FROM examples e WHERE e.lang=t.lang AND term <> '' AND (
               strpos(sentence,' ' || term || ' ') > 0
               OR (english_noun AND strpos(sentence,' ' || CASE
                 WHEN term ~ '[^aeiou]y$' THEN left(term,-1) || 'ies'
                 WHEN term ~ '(s|x|z|ch|sh)$' THEN term || 'es'
                 ELSE term || 's' END || ' ') > 0)
             )
-          ) AS matched
+          ) AS positions
         FROM terms t
+      ), hits AS (
+        SELECT *, cardinality(positions)>0 AS matched FROM evidence
       ), per_language AS (
         SELECT lang,CASE
           WHEN NOT bool_and(is_text AND term <> '') THEN NULL
@@ -93,14 +97,20 @@ LANGUAGE sql STABLE SET search_path = '' AS $$
       )
       SELECT max(chosen) FILTER (WHERE lang='en') AS en,
         max(chosen) FILTER (WHERE lang='ru') AS ru,
-        coalesce(bool_or(chosen IS NULL),false) AS unresolved
+        coalesce(bool_or(chosen IS NULL),false) AS unresolved,
+        -- A gloss in each language can still refer to two different senses.
+        -- Require overlapping evidence if both languages have literal matches.
+        (SELECT coalesce(bool_and(NOT (a.positions && b.positions)),false)
+          FROM evidence a CROSS JOIN evidence b
+          WHERE a.lang='en' AND b.lang='ru'
+            AND cardinality(a.positions)>0 AND cardinality(b.positions)>0) AS disjoint
       FROM per_language
     ) resolved
   )
   SELECT encode(extensions.digest(convert_to(private.dictionary_canonical_json(
     jsonb_build_object('version',1,'user',p_user,'word',p_word,'content',content)
   ),'UTF8'),'sha256'),'hex'),
-  CASE WHEN NOT unresolved
+  CASE WHEN NOT unresolved AND NOT disjoint
     AND coalesce(jsonb_typeof(content#>'{translations,en}'),'array')='array'
     AND coalesce(jsonb_typeof(content#>'{translations,ru}'),'array')='array'
     AND jsonb_typeof(content->'dutch_lemma') = 'string'

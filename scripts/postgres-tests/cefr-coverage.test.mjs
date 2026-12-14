@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
+import { preview } from '../cefr-coverage/private-preview.mjs'
 import { createCluster } from './cluster.mjs'
 import { owner, other, seedUsers, seedWord } from './fixtures.mjs'
 
@@ -40,6 +41,10 @@ test('CEFR inventory is aggregate, read-only and requires a unique linguistic ma
     `UPDATE public.words SET dutch_lemma='bank',part_of_speech='noun',article='de',translations='{"en":["sofa"],"ru":[]}'`
   )
   const { entry, revision } = await publish(db, card)
+  const projection = () =>
+    db.sql(`BEGIN READ ONLY;
+    SELECT deferred_same_content, deferred_same_prompt FROM (${preview}) report;
+    ROLLBACK;`)
   const change = async expr =>
     db.sql(`UPDATE public.words SET ${expr} WHERE word_id='${second}'`)
   await change("image_url='https://example.invalid/personal.jpg'")
@@ -90,4 +95,17 @@ test('CEFR inventory is aggregate, read-only and requires a unique linguistic ma
      COMMIT;`
   )
   assert.deepEqual((await inventory()).linked, { same_input: 1 })
+  // Two unsupported glosses defer the only remaining private card.
+  const fresh = await seedWord(db, other)
+  const edit = expr =>
+    db.sql(`UPDATE public.words SET ${expr} WHERE word_id='${fresh}'`)
+  await edit(`dutch_lemma='bank',part_of_speech='noun',article='de',
+    translations='{"en":["bank","sofa"]}',examples=ARRAY[]::jsonb[]`)
+  assert.equal(await projection(), '0|0')
+  await publish(db, fresh)
+  assert.equal(await projection(), '1|1')
+  await edit("synonyms=ARRAY['bankstel']")
+  assert.equal(await projection(), '0|1')
+  await edit(`translations='{"en":["seat","sofa"]}'`)
+  assert.equal(await projection(), '0|0')
 })

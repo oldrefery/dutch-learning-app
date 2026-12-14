@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { after, before, test } from 'node:test'
 import { contentFor } from '../cefr-coverage/review/packet.mjs'
+import { preview } from '../cefr-coverage/private-preview.mjs'
 import { createCluster } from './cluster.mjs'
 import { owner, seedUsers, seedWord, literal } from './fixtures.mjs'
 
@@ -119,6 +120,50 @@ test('translated examples support regular plurals, but a conflicting noun waits 
   }
 })
 
+test('English and Russian evidence must not come from disjoint examples', async () => {
+  const word = await make('sleutel')
+  const first = {
+    nl: 'Ik zoek de sleutel.',
+    en: 'I need my key.',
+    ru: 'Я ищу его.',
+  }
+  const second = {
+    nl: 'Pak de sleutel.',
+    en: 'Pass it to me.',
+    ru: 'Дай мне ГАЕЧНЫЙ КЛЮЧ.',
+  }
+  const translations = {
+    en: ['key', 'wrench'],
+    ru: ['отмычка', 'гаечный ключ'],
+  }
+  const set = examples =>
+    update(
+      word,
+      `translations=${literal(JSON.stringify(translations))},examples=ARRAY[${examples.map(x => literal(JSON.stringify(x)) + '::jsonb').join(',')}]`
+    )
+  for (const pair of [
+    [first, second],
+    [second, first],
+  ]) {
+    await set(pair)
+    assert.equal(JSON.parse(await input(word)).meaning, null)
+    assert.equal(
+      await db.sql(`SELECT separate_examples FROM (${preview}) t`),
+      '1'
+    )
+    const job = await prepare(word)
+    assert.equal(await state(job), 'needs_review')
+    assert.equal(await finish(job), 'ignored')
+  }
+  await set([first, { ...second, en: 'Pass the wrench to me.' }])
+  assert.equal(JSON.parse(await input(word)).meaning, null)
+  await set([second, { ...second, en: 'Pass the wrench to me.' }])
+  assert.deepEqual(JSON.parse(await input(word)).meaning.translations, {
+    en: ['wrench'],
+    ru: ['гаечный ключ'],
+  })
+})
+
 test('private inputs defer if one language is unresolved even when the other is clear', async () => {
   const word = await make('peer')
   for (const translations of [
@@ -179,4 +224,36 @@ test('calibration replay catches ambiguous and conflicting inputs without export
   }
   assert.equal(controls, 4)
   assert.deepEqual(deferred, ['rek', 'buurtbemiddeling'])
+})
+
+test('read-only projection matches the private queue and returns only totals', async () => {
+  const word = await make('plaats')
+  await update(word, `translations='{"en":["seat","town"]}'`)
+  await db.sql(`INSERT INTO public.word_content_state(word_id,user_id,content_version,overrides,fallback_content)
+    SELECT word_id,user_id,1,'{}',private.legacy_word_content(w) FROM public.words w WHERE word_id='${word}'`)
+  await update(word, `translations='{"en":["seat"]}'`)
+  const deleted = await make('verdwenen')
+  await update(deleted, 'deleted_at=now()')
+  const report = JSON.parse(
+    await db.sql(
+      `BEGIN READ ONLY; SELECT to_jsonb(t) FROM (${preview}) t; ROLLBACK;`
+    )
+  )
+  const expected = JSON.parse(
+    await db.sql(`SELECT json_build_array(count(*),count(i.meaning))
+    FROM public.words w CROSS JOIN LATERAL private.word_cefr_input_v1(w.user_id,w.word_id) i`)
+  )
+  assert.deepEqual([report.eligible_layout, report.prepared], expected)
+  assert.equal(report.unlinked, report.eligible_layout)
+  assert.equal(
+    report.prepared +
+      report.neither_resolved +
+      report.en_unresolved +
+      report.ru_unresolved +
+      report.separate_examples +
+      report.other_deferred,
+    report.eligible_layout
+  )
+  assert.ok(Object.values(report).every(x => x === null || Number.isInteger(x)))
+  assert.equal(JSON.parse(await input(word)).meaning, null)
 })
