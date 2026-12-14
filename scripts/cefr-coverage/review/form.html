@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="nl">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+  />
+  <title>De Woordenaar · CEFR</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #142531;
+      background: #f4f6f8;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header {
+      background: #fff;
+      border-top: 4px solid #166763;
+      border-bottom: 1px solid #d5dee5;
+    }
+    nav,
+    main {
+      max-width: 860px;
+      margin: auto;
+      padding: 16px 22px;
+    }
+    nav,
+    .row,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      background: #205db2;
+      color: white;
+      padding: 5px 10px;
+      font-size: 19px;
+      font-weight: bold;
+    }
+    .spacer {
+      flex: 1;
+    }
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      color: inherit;
+      min-height: 44px;
+      background: white;
+      border: 1px solid #b4c3ce;
+      padding: 9px 13px;
+      border-radius: 4px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover {
+      border-color: #1559ad;
+      background: #f0f6ff;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .primary,
+    button[aria-pressed='true'] {
+      background: #205db2;
+      color: white;
+      border-color: #205db2;
+    }
+    :focus-visible {
+      outline: 3px solid #c27102;
+      outline-offset: 3px;
+    }
+    h1 {
+      font-size: clamp(25px, 4vw, 36px);
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+      margin: 12px 0;
+    }
+    p {
+      margin: 5px 0 14px;
+    }
+    .small,
+    small {
+      font-size: 14px;
+      color: #425568;
+    }
+    #note {
+      color: #14524f;
+      background: #e6f4f2;
+      padding: 10px 14px;
+    }
+    progress {
+      width: 100%;
+      height: 9px;
+      accent-color: #11736a;
+      display: block;
+      margin: 10px 0 16px;
+    }
+    article {
+      background: white;
+      border: 1px solid #d0dbe2;
+      padding: clamp(15px, 4vw, 30px);
+    }
+    #pos {
+      color: #166763;
+      font: bold 13px monospace;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    #gloss {
+      font-size: 19px;
+      margin-bottom: 16px;
+    }
+    .example {
+      border-left: 3px solid #328481;
+      background: #f4f8fa;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      overflow-wrap: anywhere;
+    }
+    #nl {
+      font-size: 18px;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .choices button:nth-child(n + 7) {
+      grid-column: span 3;
+      font-size: 15px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 14px 0 5px;
+    }
+    textarea,
+    input[type='text'] {
+      width: 100%;
+      resize: vertical;
+      font-weight: 400;
+    }
+    .actions {
+      margin-top: 16px;
+    }
+    details {
+      margin-top: 16px;
+    }
+    summary {
+      cursor: pointer;
+      color: #174e94;
+      font-weight: 600;
+    }
+    input[type='checkbox'] {
+      min-height: 0;
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+    }
+    @media (max-width: 520px) {
+      nav,
+      main {
+        padding: 12px;
+      }
+      .choices {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .row {
+        gap: 6px;
+      }
+      button {
+        padding: 8px 11px;
+      }
+      nav b {
+        font-size: 15px;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <span class="logo">W</span><b>De Woordenaar</b><span class="spacer"></span
+      ><select id="lang" aria-label="Taal / Язык">
+        <option value="nl">Nederlands</option>
+        <option value="ru">Русский</option>
+      </select>
+    </nav>
+  </header>
+  <main>
+    <p id="note"></p>
+    <div class="row">
+      <select id="jump" aria-label="Kaart / Карточка"></select
+      ><span class="spacer"></span><span id="count" class="small"></span
+      ><button id="empty"></button>
+    </div>
+    <progress id="progress" value="0" max="64"></progress>
+    <article>
+      <div id="pos"></div>
+      <h1 id="word" lang="nl" tabindex="-1"></h1>
+      <div id="gloss" lang="en"></div>
+      <div class="example">
+        <div id="nl" lang="nl"></div>
+        <div class="small" id="en" lang="en"></div>
+      </div>
+      <b id="question"></b>
+      <div
+        class="choices"
+        id="choices"
+        role="group"
+        aria-labelledby="question"
+      ></div>
+      <small id="hint"></small>
+      <label for="reason" id="why"></label
+      ><textarea rows="2" id="reason"></textarea>
+      <label for="source" id="evidence"></label
+      ><input id="source" type="text" />
+      <div class="actions">
+        <button id="prev"></button><span class="spacer"></span
+        ><button id="next" class="primary"></button>
+      </div>
+    </article>
+    <details open>
+      <summary id="saveTitle"></summary>
+      <p id="privacy" class="small"></p>
+      <label for="reviewer" id="alias"></label
+      ><input type="text" id="reviewer" autocomplete="off" />
+      <label
+        ><input type="checkbox" id="blind" /> <span id="blindNote"></span
+      ></label>
+      <div class="actions">
+        <button id="save" class="primary"></button><button id="restore"></button
+        ><input id="upload" type="file" accept=".json" hidden />
+      </div>
+      <div id="status" role="status"></div>
+    </details>
+  </main>
+  <script>
+    const packet = __PACKET__
+    const $ = id => document.getElementById(id)
+    const tr = (nl, ru) => ($('lang').value === 'nl' ? nl : ru)
+    const choices = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'abstain', 'unsure']
+    let i = 0,
+      dirty = false
+    let answers = packet.items.map(({ id, input_sha256 }) => ({
+      id,
+      input_sha256,
+      choice: '',
+      reason: '',
+      source: '',
+    }))
+    function complete(a) {
+      return !!(
+        a.choice &&
+        a.reason.trim() &&
+        (a.choice === 'unsure' || a.source.trim())
+      )
+    }
+    function progress() {
+      const n = answers.filter(complete).length
+      $('count').textContent =
+        n + ' / ' + answers.length + ' ' + tr('beoordeeld', 'готово')
+      $('progress').value = n
+      $('empty').disabled = n === answers.length
+      $('jump').replaceChildren(
+        ...answers.map(
+          (a, j) =>
+            new Option(
+              (complete(a) ? '✓ ' : '') + tr('Kaart ', 'Карточка ') + (j + 1),
+              j,
+              false,
+              j === i
+            )
+        )
+      )
+    }
+    function edit() {
+      dirty = true
+      $('status').textContent = ''
+      progress()
+    }
+    function render() {
+      document.documentElement.lang = $('lang').value
+      const labels = {
+        note: tr(
+          'Beoordeel alleen deze betekenis. Hoe vroeg begrijpt een NT2-leerder die zelfstandig?',
+          'Оцените только данное значение. На каком уровне ученик уже понимает его самостоятельно?'
+        ),
+        empty: tr('Eerste open kaart', 'Первая незавершённая'),
+        question: tr(
+          'Welk niveau past het best?',
+          'Какой уровень подходит лучше всего?'
+        ),
+        hint: tr(
+          'Kies “Onvoldoende context” bij een onduidelijke of tegenstrijdige betekenis. Kies “Ik twijfel” als u het niveau niet kunt bepalen.',
+          '«Неясный смысл» означает, что контекста мало или он противоречив. «Затрудняюсь» означает, что вы не уверены в уровне.'
+        ),
+        why: tr('Korte motivatie', 'Краткое обоснование'),
+        evidence: tr(
+          'Bron of beoordelingsgrond voor deze betekenis',
+          'Источник или основание для оценки именно этого значения'
+        ),
+        prev: tr('← Vorige', '← Назад'),
+        next: tr('Volgende →', 'Далее →'),
+        saveTitle: tr('Bewaren en hervatten', 'Сохранить или продолжить'),
+        privacy: tr(
+          'Offline. Download uw antwoorden vóór u dit venster sluit. Ook een onvolledig bestand kunt u weer openen.',
+          'Форма работает офлайн. Перед закрытием скачайте ответы. Можно загрузить и продолжить черновик.'
+        ),
+        alias: tr('Beoordelaarscode', 'Код проверяющего'),
+        blindNote: tr(
+          'Ik heb geen modelantwoorden of eerdere beoordelingen voor deze set gezien.',
+          'Я не видел ответов модели и прежних оценок для этого набора.'
+        ),
+        save: tr('Download JSON', 'Скачать JSON'),
+        restore: tr('Bestand openen', 'Загрузить ответы'),
+      }
+      for (const [id, value] of Object.entries(labels))
+        $(id).textContent = value
+      const x = packet.items[i].content
+      $('pos').textContent = x.part_of_speech ?? '—'
+      const form =
+        x.dutch_original !== x.dutch_lemma ? ' · ' + x.dutch_original : ''
+      $('word').textContent =
+        [x.article, x.dutch_lemma].filter(Boolean).join(' ') + form
+      $('gloss').textContent = x.translations.en.join(' / ')
+      $('nl').textContent = x.examples[0]?.nl ?? '—'
+      $('en').textContent = x.examples[0]?.en ?? ''
+      $('choices').replaceChildren(
+        ...choices.map(value => {
+          const b = document.createElement('button')
+          b.textContent =
+            value === 'abstain'
+              ? tr('Onvoldoende context', 'Неясный смысл')
+              : value === 'unsure'
+                ? tr('Ik twijfel', 'Затрудняюсь')
+                : value
+          b.setAttribute('aria-pressed', String(answers[i].choice === value))
+          b.onclick = () => {
+            answers[i].choice = answers[i].choice === value ? '' : value
+            for (const btn of $('choices').children)
+              btn.setAttribute(
+                'aria-pressed',
+                String(btn === b && !!answers[i].choice)
+              )
+            edit()
+          }
+          return b
+        })
+      )
+      for (const key of ['reason', 'source']) $(key).value = answers[i][key]
+      $('prev').disabled = i === 0
+      $('next').disabled = i === answers.length - 1
+      progress()
+    }
+    function go(n) {
+      i = n
+      render()
+      $('word').focus()
+    }
+    $('jump').onchange = e => go(Number(e.target.value))
+    $('empty').onclick = () => go(answers.findIndex(a => !complete(a)))
+    $('prev').onclick = () => go(i - 1)
+    $('next').onclick = () => go(i + 1)
+    $('lang').onchange = render
+    for (const key of ['reason', 'source'])
+      $(key).oninput = e => {
+        answers[i][key] = e.target.value
+        edit()
+      }
+    for (const key of ['blind', 'reviewer']) $(key).oninput = edit
+    $('save').onclick = () => {
+      const data = {
+        revision: packet.revision,
+        sha256: packet.sha256,
+        reviewer: $('reviewer').value.trim(),
+        blind: $('blind').checked,
+        date: new Date().toLocaleDateString('sv-SE'),
+        answers,
+      }
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+      )
+      link.download =
+        'woordenaar-cefr-' + answers.filter(complete).length + '.json'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+      dirty = false
+      $('status').textContent =
+        answers.every(complete) && data.blind && data.reviewer
+          ? tr('Alle kaarten ingevuld.', 'Все карточки заполнены.')
+          : tr('Concept gedownload.', 'Черновик скачан.')
+    }
+    $('restore').onclick = () => {
+      if (
+        !dirty ||
+        confirm(
+          tr(
+            'Niet opgeslagen wijzigingen vervangen?',
+            'Заменить несохранённые ответы?'
+          )
+        )
+      )
+        $('upload').click()
+    }
+    $('upload').onchange = async e => {
+      try {
+        const data = JSON.parse(await e.target.files[0].text())
+        if (
+          data.revision !== packet.revision ||
+          data.sha256 !== packet.sha256 ||
+          typeof data.reviewer !== 'string' ||
+          typeof data.blind !== 'boolean' ||
+          !Array.isArray(data.answers) ||
+          data.answers.length !== answers.length ||
+          !data.answers.every(
+            (a, j) =>
+              a.id === answers[j].id &&
+              a.input_sha256 === answers[j].input_sha256 &&
+              [...choices, ''].includes(a.choice) &&
+              typeof a.reason === 'string' &&
+              typeof a.source === 'string'
+          )
+        )
+          throw Error()
+        answers = data.answers
+        $('reviewer').value = data.reviewer
+        $('blind').checked = data.blind
+        dirty = false
+        go(
+          Math.max(
+            0,
+            answers.findIndex(a => !complete(a))
+          )
+        )
+        $('status').textContent = tr('Bestand geladen.', 'Ответы загружены.')
+      } catch {
+        $('status').textContent = tr(
+          'Ongeldig bestand of andere versie.',
+          'Неверный файл или другая версия.'
+        )
+      } finally {
+        e.target.value = ''
+      }
+    }
+    window.onbeforeunload = e => {
+      if (dirty) {
+        e.preventDefault()
+        e.returnValue = true
+      }
+    }
+    render()
+  </script>
+</html>
