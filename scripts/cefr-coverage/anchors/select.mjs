@@ -7,7 +7,7 @@ import { hybridRun } from '../hybrid/panel.mjs'
 import { frequencyRun } from '../frequency/panel.mjs'
 import { externalRun } from '../external/panel.mjs'
 import { bandRun } from '../bands/panel.mjs'
-const previous = new Set(
+export const previous = new Set(
   [
     semanticRun('sense-base'),
     hybridRun(),

@@ -28,6 +28,7 @@ import { frequencyRun } from './frequency/panel.mjs'
 import { hybridRun } from './hybrid/panel.mjs'
 import { senseProfiles, semanticRun } from './semantic/panel.mjs'
 import { profiles as anchorProfiles, anchorRun } from './anchors/panel.mjs'
+import { profiles as nuanceProfiles, nuanceRun } from './nuance/panel.mjs'
 import { sample } from './sample.mjs'
 
 const [directory, action, profile = 'baseline'] = process.argv.slice(2)
@@ -50,6 +51,7 @@ assert.ok(
     'hybrid',
     ...senseProfiles,
     ...anchorProfiles,
+    ...nuanceProfiles,
   ].includes(profile)
 )
 const defaultPrompt = [
@@ -58,16 +60,19 @@ const defaultPrompt = [
   'hybrid',
   'sense-base',
   'anchor-base',
+  'nuance-base',
 ].includes(profile)
 const current =
   bandProfiles.includes(profile) ||
   defaultPrompt ||
+  nuanceProfiles.includes(profile) ||
   anchorProfiles.includes(profile) ||
   senseProfiles.includes(profile)
 const workerHash = current ? bandWorker : historicalWorker
 const candidate = profile === 'candidate'
 const arm = profile.replace(/^confirm-/, '')
 function experiment() {
+  if (nuanceProfiles.includes(profile)) return nuanceRun(profile)
   if (anchorProfiles.includes(profile)) return anchorRun(profile)
   if (senseProfiles.includes(profile)) return semanticRun(profile)
   if (profile === 'hybrid') return hybridRun()
