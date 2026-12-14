@@ -1,0 +1,8 @@
+{
+  "method": "nl-agreed-20261214-v1",
+  "primary": "Compare baseline and disjoint sense anchors blind on 36 agreed A2 and 36 agreed B1 in two matched halves per format. A learner list is a lemma proxy, not a validated sense rating. Never count dictionary lookup as independent accuracy.",
+  "gate": "In every half and format recover at least one net B1, do not lose any correct A2 or add an A2 overestimate. Both passes need >=90% coverage of agreement rows and zero accepted conflicts. Candidate also needs >=65% exact among rated and >=95% within one. No failures or missing usage.",
+  "controls": "Report 12 disputed lemmas separately without assigning gold. For 12 of the agreed lemmas, include an alternate valid meaning with no label and a cross-sense conflict. Alternate valid meanings need a rating in at least 90% of cases per format in each blind pass.",
+  "matching": "In a separate pass supply an authored Dutch gloss of the intended reading, never the level. Require no accepted alternate meanings or conflicts, and >=90% accepted intended senses overall per half and per format and on each format's 12 paired intended senses. Count transfers only when the blind base and match are accepted. Advisory only.",
+  "qualified": false
+}
