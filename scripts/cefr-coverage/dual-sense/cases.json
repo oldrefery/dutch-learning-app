@@ -1,0 +1,218 @@
+[
+  {
+    "lemma": "aansluiting",
+    "reference": "overstap op een volgend vervoermiddel",
+    "alternative": "verbinding van een apparaat met een netwerk",
+    "clear": "Door de vertraging miste ik mijn aansluiting op de trein naar Utrecht.",
+    "other": "De monteur controleert de aansluiting van de printer op het netwerk.",
+    "vague": "Er is een probleem met de aansluiting.",
+    "second": "De aansluiting werkt nu goed."
+  },
+  {
+    "lemma": "kern",
+    "reference": "het centrale deel van een atoom",
+    "alternative": "de belangrijkste gedachte van een betoog",
+    "clear": "Protonen zitten in de kern van een atoom.",
+    "other": "De spreker vat de kern van zijn betoog in één zin samen.",
+    "vague": "De kern is veranderd.",
+    "second": "Hij beschreef de kern."
+  },
+  {
+    "lemma": "afname",
+    "reference": "vermindering in omvang of aantal",
+    "alternative": "het wegnemen van een bloedmonster",
+    "clear": "De grafiek toont een afname van het aantal bezoekers.",
+    "other": "De verpleegkundige ontsmet de huid voor de afname van bloed.",
+    "vague": "De afname ging snel.",
+    "second": "We bespraken de afname."
+  },
+  {
+    "lemma": "klacht",
+    "reference": "uiting van ontevredenheid over een dienst",
+    "alternative": "lichamelijk symptoom bij ziekte",
+    "clear": "De klant dient een klacht in over de slechte bediening.",
+    "other": "Haar voornaamste klacht is pijn bij het ademen.",
+    "vague": "Ze nam mijn klacht serieus.",
+    "second": "De klacht is bekend."
+  },
+  {
+    "lemma": "karakter",
+    "reference": "persoonlijke eigenschappen van iemand",
+    "alternative": "afzonderlijk teken in een tekst",
+    "clear": "Zijn vriendelijke karakter maakt hem geliefd.",
+    "other": "Het wachtwoord moet precies één speciaal karakter bevatten.",
+    "vague": "Het karakter is veranderd.",
+    "second": "Ik herken dat karakter."
+  },
+  {
+    "lemma": "klap",
+    "reference": "een slag met de hand",
+    "alternative": "een plotseling hard geluid",
+    "clear": "Met zijn vlakke hand gaf hij een klap op tafel.",
+    "other": "Een harde klap van de donder wekte het hele dorp.",
+    "vague": "Dat was een flinke klap.",
+    "second": "Ik schrok van de klap."
+  },
+  {
+    "lemma": "opening",
+    "reference": "plechtige start van een openbaar evenement",
+    "alternative": "gat in een oppervlak",
+    "clear": "De burgemeester hield een toespraak bij de opening van de tentoonstelling.",
+    "other": "Het licht valt door een kleine opening in het dak.",
+    "vague": "Iedereen zag de opening.",
+    "second": "De opening was bijzonder."
+  },
+  {
+    "lemma": "ploeg",
+    "reference": "groep mensen die samenwerkt",
+    "alternative": "landbouwwerktuig om grond om te keren",
+    "clear": "De ploeg van zes arbeiders herstelt de weg.",
+    "other": "De boer koppelt de ploeg aan zijn tractor om de grond te keren.",
+    "vague": "De ploeg staat klaar.",
+    "second": "We hebben een nieuwe ploeg nodig."
+  },
+  {
+    "lemma": "plaat",
+    "reference": "vlakke laag van hard materiaal",
+    "alternative": "vinylschijf met muziek",
+    "clear": "De bouwer zaagt de stalen plaat op maat.",
+    "other": "De dj legt een plaat op de draaitafel.",
+    "vague": "De plaat is beschadigd.",
+    "second": "Ik heb de plaat vervangen."
+  },
+  {
+    "lemma": "receptie",
+    "reference": "balie waar hotelgasten zich aanmelden",
+    "alternative": "feestelijke bijeenkomst voor genodigden",
+    "clear": "Bij de receptie van het hotel haal ik mijn kamersleutel.",
+    "other": "Het bruidspaar geeft na de ceremonie een receptie voor honderd gasten.",
+    "vague": "We zien elkaar bij de receptie.",
+    "second": "Hij was gisteren bij de receptie."
+  },
+  {
+    "lemma": "dienst",
+    "reference": "werkperiode van een werknemer",
+    "alternative": "godsdienstige bijeenkomst",
+    "clear": "Na een dienst van twaalf uur mag de verpleegkundige naar huis.",
+    "other": "Tijdens de dienst in de kerk zingt de gemeente een psalm.",
+    "vague": "De dienst begint om acht uur.",
+    "second": "De dienst is voorbij."
+  },
+  {
+    "lemma": "schuld",
+    "reference": "bedrag dat nog betaald moet worden",
+    "alternative": "verantwoordelijkheid voor een fout",
+    "clear": "Hij lost zijn schuld bij de bank in termijnen af.",
+    "other": "Het is mijn schuld dat we de bus hebben gemist.",
+    "vague": "De schuld is groot.",
+    "second": "We spraken over zijn schuld."
+  },
+  {
+    "lemma": "behandelen",
+    "reference": "medische zorg geven",
+    "alternative": "een onderwerp bespreken",
+    "clear": "De arts behandelt de patiënt met antibiotica.",
+    "other": "De docent behandelt dit onderwerp in de volgende les.",
+    "vague": "We gaan het morgen behandelen.",
+    "second": "Dat is al behandeld."
+  },
+  {
+    "lemma": "begeleiden",
+    "reference": "iemand coachen of ondersteunen",
+    "alternative": "een muzikant ondersteunen door mee te spelen",
+    "clear": "De mentor begeleidt haar bij het zoeken van een stage.",
+    "other": "Hij begeleidt de zangeres op de piano.",
+    "vague": "Zij zal hem begeleiden.",
+    "second": "Wie gaat haar begeleiden?"
+  },
+  {
+    "lemma": "merken",
+    "reference": "iets opmerken of waarnemen",
+    "alternative": "iets voorzien van een herkenningsteken",
+    "clear": "Ik merk dat de melk zuur is.",
+    "other": "De boer merkt de schapen met gekleurde stippen.",
+    "vague": "Heb je dat gemerkt?",
+    "second": "Hij heeft ze gemerkt."
+  },
+  {
+    "lemma": "opgeven",
+    "reference": "stoppen met proberen",
+    "alternative": "informatie doorgeven op een formulier",
+    "clear": "Na drie mislukte pogingen gaf hij de strijd op.",
+    "other": "Bij de inschrijving moet je je adres opgeven.",
+    "vague": "Wat moest je opgeven?",
+    "second": "Hij heeft het opgegeven."
+  },
+  {
+    "lemma": "opknappen",
+    "reference": "iets repareren of renoveren",
+    "alternative": "zich na ziekte beter voelen",
+    "clear": "Wij knappen het oude huis op met nieuwe ramen.",
+    "other": "Na een week rust knapte de patiënt weer op.",
+    "vague": "Het begint op te knappen.",
+    "second": "Ze zijn flink opgeknapt."
+  },
+  {
+    "lemma": "opzetten",
+    "reference": "een organisatie of project beginnen",
+    "alternative": "een hoofddeksel op het hoofd zetten",
+    "clear": "Ze zetten een bedrijf op dat fietsen verhuurt.",
+    "other": "De fietser zet zijn helm op.",
+    "vague": "Wie heeft die opgezet?",
+    "second": "Hij wil er een opzetten."
+  },
+  {
+    "lemma": "raken",
+    "reference": "iets fysiek treffen",
+    "alternative": "iemand emotioneel ontroeren",
+    "clear": "De bal raakte zijn knie.",
+    "other": "Haar verhaal raakte me diep en ik moest huilen.",
+    "vague": "Dat raakte me.",
+    "second": "Hij heeft haar geraakt."
+  },
+  {
+    "lemma": "scheiden",
+    "reference": "dingen van elkaar apart houden",
+    "alternative": "een huwelijk beëindigen",
+    "clear": "We scheiden het glas van het papier.",
+    "other": "Ze scheiden na tien jaar huwelijk.",
+    "vague": "Ze zijn gescheiden.",
+    "second": "Die twee zijn nu gescheiden."
+  },
+  {
+    "lemma": "voeren",
+    "reference": "een dier eten geven",
+    "alternative": "een gesprek of discussie houden",
+    "clear": "Hij voert de kippen elke ochtend graan.",
+    "other": "We voeren een gesprek over onze plannen.",
+    "vague": "Wie gaat die voeren?",
+    "second": "Ze heeft die al gevoerd."
+  },
+  {
+    "lemma": "aangeven",
+    "reference": "iets kenbaar maken",
+    "alternative": "een voorwerp aan iemand overhandigen",
+    "clear": "Kun je aangeven waarom je vertrekt?",
+    "other": "Wil je me het zout even aangeven?",
+    "vague": "Kun je dat aangeven?",
+    "second": "Hij zal het aangeven."
+  },
+  {
+    "lemma": "opvangen",
+    "reference": "een bewegend voorwerp tegenhouden en vasthouden",
+    "alternative": "tijdelijk onderdak bieden",
+    "clear": "De keeper vangt de bal met beide handen op.",
+    "other": "De gemeente vangt gezinnen zonder woning op.",
+    "vague": "Hij heeft ze opgevangen.",
+    "second": "Kunnen we die opvangen?"
+  },
+  {
+    "lemma": "uitdrukken",
+    "reference": "een gedachte of gevoel verwoorden",
+    "alternative": "iets door druk doven",
+    "clear": "Hij kan zijn gevoelens goed in woorden uitdrukken.",
+    "other": "Zij drukt haar sigaret uit in de asbak.",
+    "vague": "Kun je dat uitdrukken?",
+    "second": "Hij heeft het uitgedrukt."
+  }
+]

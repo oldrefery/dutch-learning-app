@@ -43,6 +43,7 @@ import {
   profiles as confirmationProfiles,
   confirmationRun,
 } from './confirm-context/panel.mjs'
+import { profiles as dualProfiles, dualRun } from './dual-sense/panel.mjs'
 import { sample } from './sample.mjs'
 
 const [directory, action, profile = 'baseline'] = process.argv.slice(2)
@@ -68,6 +69,7 @@ assert.ok(
     ...nuanceProfiles,
     ...contextProfiles,
     ...confirmationProfiles,
+    ...dualProfiles,
     evidenceProfile,
     exampleProfile,
   ].includes(profile)
@@ -85,6 +87,7 @@ const defaultPrompt = [
 const current =
   bandProfiles.includes(profile) ||
   defaultPrompt ||
+  dualProfiles.includes(profile) ||
   confirmationProfiles.includes(profile) ||
   profile === evidenceProfile ||
   contextProfiles.includes(profile) ||
@@ -96,6 +99,7 @@ const workerHash = current ? bandWorker : historicalWorker
 const candidate = profile === 'candidate'
 const arm = profile.replace(/^confirm-/, '')
 function experiment() {
+  if (dualProfiles.includes(profile)) return dualRun(profile)
   if (confirmationProfiles.includes(profile)) return confirmationRun(profile)
   if (profile === evidenceProfile) return evidenceRun()
   if (contextProfiles.includes(profile)) return contextRun(profile)
@@ -222,7 +226,9 @@ for (const [index, group] of groups.entries()) {
         }
   const metering = new Map()
   const agreements =
-    profile === evidenceProfile || profile === confirmationProfiles[2]
+    profile === evidenceProfile ||
+    profile === confirmationProfiles[2] ||
+    dualProfiles.includes(profile)
       ? new Map()
       : null
   const invoke = async (url, options) => {
