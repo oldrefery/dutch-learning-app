@@ -1,0 +1,587 @@
+{
+  "uur": ["hour", "час", "De les duurt een uur.", "The lesson lasts an hour."],
+  "regen": [
+    "rain",
+    "дождь",
+    "De regen valt op het dak.",
+    "The rain falls on the roof."
+  ],
+  "lente": [
+    "spring season",
+    "весна",
+    "In de lente bloeien de bomen.",
+    "The trees blossom in spring."
+  ],
+  "baby": ["baby", "младенец", "De baby slaapt.", "The baby is asleep."],
+  "feest": [
+    "party",
+    "вечеринка",
+    "We geven een feest.",
+    "We are throwing a party.",
+    "work meeting",
+    "рабочее совещание"
+  ],
+  "overhemd": [
+    "shirt with a collar",
+    "рубашка с воротником",
+    "Hij draagt een wit overhemd.",
+    "He is wearing a white shirt.",
+    "overcoat",
+    "пальто"
+  ],
+  "creditcard": [
+    "credit card",
+    "кредитная карта",
+    "Ik betaal met mijn creditcard.",
+    "I pay with my credit card."
+  ],
+  "schoen": [
+    "shoe",
+    "ботинок",
+    "Mijn linker schoen is nat.",
+    "My left shoe is wet."
+  ],
+  "lunchen": [
+    "to have lunch",
+    "обедать",
+    "We lunchen om twaalf uur.",
+    "We have lunch at noon."
+  ],
+  "uitnodigen": [
+    "to invite",
+    "приглашать",
+    "Ik wil mijn buren uitnodigen.",
+    "I want to invite my neighbours."
+  ],
+  "zullen": [
+    "will (future auxiliary)",
+    "вспомогательный глагол будущего времени",
+    "Wij zullen je morgen bellen.",
+    "We will call you tomorrow."
+  ],
+  "sporten": [
+    "to exercise",
+    "заниматься спортом",
+    "Ze sporten elke dag.",
+    "They exercise every day."
+  ],
+  "beter": [
+    "better",
+    "более хороший",
+    "Dit is een beter plan.",
+    "This is a better plan."
+  ],
+  "makkelijk": [
+    "easy",
+    "лёгкий для выполнения",
+    "De opdracht is makkelijk.",
+    "The task is easy."
+  ],
+  "gesloten": [
+    "closed",
+    "закрытый",
+    "De winkel is gesloten.",
+    "The shop is closed."
+  ],
+  "veilig": [
+    "safe",
+    "безопасный",
+    "Dit is een veilige plek.",
+    "This is a safe place."
+  ],
+  "tweeling": [
+    "pair of twins",
+    "двойня",
+    "Mijn zussen zijn een tweeling.",
+    "My sisters are twins."
+  ],
+  "curry": [
+    "curry dish",
+    "карри (блюдо)",
+    "De curry is pittig.",
+    "The curry is spicy."
+  ],
+  "race": ["race", "гонка", "Zij won de race.", "She won the race."],
+  "kassabon": [
+    "sales receipt",
+    "кассовый чек",
+    "Bewaar de kassabon.",
+    "Keep the receipt."
+  ],
+  "reep": [
+    "bar of chocolate",
+    "плитка шоколада",
+    "Ik koop een reep chocolade.",
+    "I buy a bar of chocolate.",
+    "bottle",
+    "бутылка"
+  ],
+  "driehoek": [
+    "triangle",
+    "треугольник",
+    "Teken een driehoek.",
+    "Draw a triangle.",
+    "square",
+    "квадрат"
+  ],
+  "reisbureau": [
+    "travel agency",
+    "турагентство",
+    "We boeken bij een reisbureau.",
+    "We book through a travel agency."
+  ],
+  "eigenaar": [
+    "owner",
+    "владелец",
+    "Wie is de eigenaar van dit huis?",
+    "Who owns this house?"
+  ],
+  "lachen": [
+    "to laugh",
+    "смеяться",
+    "De kinderen lachen om de grap.",
+    "The children laugh at the joke."
+  ],
+  "beroven": [
+    "to rob",
+    "грабить",
+    "De dieven wilden hem beroven.",
+    "The thieves wanted to rob him."
+  ],
+  "verliezen": [
+    "to lose a game",
+    "проигрывать",
+    "Wij willen de wedstrijd niet verliezen.",
+    "We do not want to lose the match."
+  ],
+  "draaien": [
+    "to turn",
+    "вращать",
+    "Je moet de sleutel draaien.",
+    "You have to turn the key."
+  ],
+  "enthousiast": [
+    "enthusiastic",
+    "полный энтузиазма",
+    "Iedereen is enthousiast over het plan.",
+    "Everyone is enthusiastic about the plan."
+  ],
+  "eens": [
+    "in agreement",
+    "согласный с чьим-либо мнением",
+    "Ik ben het met je eens.",
+    "I agree with you."
+  ],
+  "aangekleed": [
+    "dressed",
+    "одетый",
+    "De kinderen zijn al aangekleed.",
+    "The children are already dressed."
+  ],
+  "paars": [
+    "purple",
+    "фиолетовый",
+    "Ze heeft een paarse jas.",
+    "She has a purple coat."
+  ],
+  "federatie": [
+    "federation",
+    "федерация",
+    "De clubs vormen een federatie.",
+    "The clubs form a federation."
+  ],
+  "song": [
+    "song",
+    "песня",
+    "De band speelt een nieuwe song.",
+    "The band plays a new song."
+  ],
+  "doctor": [
+    "holder of a doctorate",
+    "обладатель докторской степени",
+    "Zij is doctor in de filosofie.",
+    "She holds a doctorate in philosophy."
+  ],
+  "fontein": [
+    "fountain",
+    "фонтан",
+    "Op het plein staat een fontein.",
+    "There is a fountain in the square."
+  ],
+  "poker": [
+    "poker card game",
+    "покер (карточная игра)",
+    "Ze spelen samen poker.",
+    "They play poker together."
+  ],
+  "cruise": [
+    "cruise",
+    "морской круиз",
+    "Ze maken een cruise naar Noorwegen.",
+    "They are taking a cruise to Norway."
+  ],
+  "lef": [
+    "guts",
+    "смелость",
+    "Daar heb je lef voor nodig.",
+    "That takes guts."
+  ],
+  "deelwoord": [
+    "participle",
+    "причастие",
+    "Dit werkwoord heeft een onregelmatig voltooid deelwoord.",
+    "This verb has an irregular past participle."
+  ],
+  "stroomvoorziening": [
+    "electricity supply",
+    "электроснабжение",
+    "De stroomvoorziening is hersteld.",
+    "The electricity supply has been restored.",
+    "water supply",
+    "водоснабжение"
+  ],
+  "vrijgezel": [
+    "unmarried man",
+    "холостяк",
+    "Mijn broer is vrijgezel.",
+    "My brother is a bachelor.",
+    "married man",
+    "женатый мужчина"
+  ],
+  "poëzie": [
+    "poetry",
+    "поэзия",
+    "Mijn zus schrijft poëzie.",
+    "My sister writes poetry.",
+    "prose",
+    "проза"
+  ],
+  "koffiezetapparaat": [
+    "coffee maker",
+    "кофеварка",
+    "Het koffiezetapparaat is kapot.",
+    "The coffee maker is broken.",
+    "washing machine",
+    "стиральная машина"
+  ],
+  "karton": [
+    "cardboard",
+    "картон",
+    "De doos is van karton.",
+    "The box is made of cardboard."
+  ],
+  "conducteur": [
+    "train conductor",
+    "контролёр в поезде",
+    "De conducteur controleert de kaartjes.",
+    "The train conductor checks the tickets."
+  ],
+  "schoonvader": [
+    "father-in-law",
+    "отец супруга или супруги",
+    "Mijn schoonvader komt op bezoek.",
+    "My father-in-law is visiting."
+  ],
+  "periode": [
+    "period of time",
+    "период времени",
+    "Het was een drukke periode.",
+    "It was a busy period."
+  ],
+  "overgaan": [
+    "to move up a grade in school",
+    "переходить в следующий класс",
+    "Zal hij overgaan naar de volgende klas?",
+    "Will he move up to the next grade?"
+  ],
+  "voorkomen": [
+    "to prevent",
+    "предотвращать",
+    "Hoe kunnen we ongelukken voorkomen?",
+    "How can we prevent accidents?"
+  ],
+  "groeten": [
+    "to greet",
+    "приветствовать",
+    "Wij groeten de buren.",
+    "We greet the neighbours."
+  ],
+  "falen": [
+    "to fail",
+    "терпеть неудачу",
+    "Hij is bang om te falen.",
+    "He is afraid to fail."
+  ],
+  "voetballen": [
+    "to play football",
+    "играть в футбол",
+    "Ze voetballen in het park.",
+    "They play football in the park."
+  ],
+  "bereiden": [
+    "to prepare food",
+    "готовить еду",
+    "We bereiden een maaltijd.",
+    "We prepare a meal."
+  ],
+  "stemmen": [
+    "to vote",
+    "голосовать",
+    "Ik ga morgen stemmen.",
+    "I am going to vote tomorrow."
+  ],
+  "uitspreken": [
+    "to pronounce",
+    "произносить",
+    "Hoe moet ik dit woord uitspreken?",
+    "How should I pronounce this word?"
+  ],
+  "doof": [
+    "deaf",
+    "глухой",
+    "Hij is doof aan één oor.",
+    "He is deaf in one ear."
+  ],
+  "ontzettend": [
+    "enormous",
+    "огромный",
+    "Dat was een ontzettende schok.",
+    "That was an enormous shock."
+  ],
+  "brandend": [
+    "burning",
+    "горящий",
+    "Ze verlieten het brandende gebouw.",
+    "They left the burning building."
+  ],
+  "jaarlijks": [
+    "annual",
+    "ежегодный",
+    "De jaarlijkse markt is in mei.",
+    "The annual market is in May."
+  ],
+  "positief": [
+    "positive",
+    "положительный",
+    "We kregen een positieve reactie.",
+    "We received a positive response."
+  ],
+  "angstig": [
+    "anxious",
+    "испытывающий тревогу",
+    "Het kind was angstig.",
+    "The child was anxious."
+  ],
+  "eenzaam": [
+    "lonely",
+    "одинокий",
+    "Ze voelt zich eenzaam.",
+    "She feels lonely."
+  ],
+  "afzonderlijk": [
+    "separate",
+    "отдельный",
+    "Elke deelnemer krijgt een afzonderlijke kamer.",
+    "Each participant gets a separate room."
+  ],
+  "scrollwiel": [
+    "scroll wheel",
+    "колёсико прокрутки",
+    "Het scrollwiel van mijn muis werkt niet.",
+    "The scroll wheel on my mouse does not work."
+  ],
+  "karretje": [
+    "small cart",
+    "тележка",
+    "Ik duw het karretje naar de kassa.",
+    "I push the cart to the checkout."
+  ],
+  "motorkap": [
+    "car bonnet",
+    "капот автомобиля",
+    "Hij opent de motorkap.",
+    "He opens the car bonnet."
+  ],
+  "schrijfwaren": [
+    "stationery",
+    "письменные принадлежности",
+    "De winkel verkoopt schrijfwaren.",
+    "The shop sells stationery."
+  ],
+  "ducttape": [
+    "duct tape",
+    "армированная клейкая лента",
+    "Ze gebruikt ducttape voor de reparatie.",
+    "She uses duct tape for the repair."
+  ],
+  "avonturier": [
+    "adventurer",
+    "искатель приключений",
+    "De avonturier reist de wereld rond.",
+    "The adventurer travels around the world."
+  ],
+  "afhaalpunt": [
+    "pickup point",
+    "пункт выдачи",
+    "Je pakket ligt bij het afhaalpunt.",
+    "Your parcel is at the pickup point."
+  ],
+  "speelkameraadje": [
+    "childhood playmate",
+    "товарищ по детским играм",
+    "Hij zoekt een speelkameraadje.",
+    "He is looking for a playmate."
+  ],
+  "raad": [
+    "council",
+    "совет как орган управления",
+    "De raad vergadert morgen.",
+    "The council meets tomorrow.",
+    "piece of advice",
+    "совет как рекомендация"
+  ],
+  "platform": [
+    "online platform",
+    "онлайн-платформа",
+    "Het platform verbindt vraag en aanbod.",
+    "The online platform connects supply with demand.",
+    "raised stage",
+    "помост"
+  ],
+  "roem": [
+    "fame",
+    "слава",
+    "De zanger verwierf internationale roem.",
+    "The singer achieved international fame.",
+    "shame",
+    "стыд"
+  ],
+  "applicatie": [
+    "software application",
+    "программное приложение",
+    "Deze applicatie werkt ook op een tablet.",
+    "This application also runs on a tablet.",
+    "fabric appliqué",
+    "аппликация из ткани"
+  ],
+  "fabrikant": [
+    "manufacturer",
+    "производитель",
+    "De fabrikant geeft twee jaar garantie.",
+    "The manufacturer offers a two-year warranty."
+  ],
+  "ranglijst": [
+    "ranking list",
+    "рейтинговый список",
+    "Ons team staat bovenaan de ranglijst.",
+    "Our team is at the top of the rankings."
+  ],
+  "compromis": [
+    "compromise",
+    "компромисс",
+    "De partijen bereikten een compromis.",
+    "The parties reached a compromise."
+  ],
+  "bedrijvigheid": [
+    "bustling activity",
+    "оживлённая деятельность",
+    "Er is veel bedrijvigheid in de haven.",
+    "The harbour is bustling with activity."
+  ],
+  "worstelen": [
+    "to struggle with a problem",
+    "с трудом справляться",
+    "We worstelen met hetzelfde probleem.",
+    "We struggle with the same problem."
+  ],
+  "prijzen": [
+    "to praise",
+    "хвалить",
+    "De leraar wil de leerling prijzen.",
+    "The teacher wants to praise the pupil."
+  ],
+  "verzenden": [
+    "to send",
+    "отправлять",
+    "Wij verzenden het pakket vandaag.",
+    "We are sending the parcel today."
+  ],
+  "opwinden": [
+    "to wind up a clock",
+    "заводить часы",
+    "Ik moet de klok opwinden.",
+    "I have to wind up the clock."
+  ],
+  "snellen": [
+    "to hurry",
+    "спешить",
+    "De buren snellen naar buiten.",
+    "The neighbours hurry outside."
+  ],
+  "sponsoren": [
+    "to sponsor",
+    "спонсировать",
+    "Het bedrijf wil de club sponsoren.",
+    "The company wants to sponsor the club."
+  ],
+  "navragen": [
+    "to ask for confirmation",
+    "уточнять у кого-либо",
+    "Ik zal het bij de balie navragen.",
+    "I will check with the front desk."
+  ],
+  "regeren": [
+    "to govern",
+    "управлять государством",
+    "De coalitie zal vier jaar regeren.",
+    "The coalition will govern for four years."
+  ],
+  "commercieel": [
+    "commercial",
+    "коммерческий",
+    "Het was een commercieel succes.",
+    "It was a commercial success."
+  ],
+  "pessimistisch": [
+    "pessimistic",
+    "пессимистичный",
+    "Hij is pessimistisch over de toekomst.",
+    "He is pessimistic about the future."
+  ],
+  "mentaal": [
+    "mental",
+    "умственный",
+    "De opdracht vraagt veel mentale inspanning.",
+    "The task requires a lot of mental effort."
+  ],
+  "vooraanstaand": [
+    "prominent",
+    "видный",
+    "Zij is een vooraanstaand onderzoeker.",
+    "She is a prominent researcher."
+  ],
+  "doodop": [
+    "exhausted",
+    "крайне уставший",
+    "Na de reis was ik doodop.",
+    "I was exhausted after the journey."
+  ],
+  "officieel": [
+    "official",
+    "официальный",
+    "We wachten op het officiële bericht.",
+    "We are waiting for the official announcement."
+  ],
+  "burgerlijk": [
+    "civil",
+    "гражданский",
+    "Zij bestudeert het burgerlijk recht.",
+    "She studies civil law."
+  ],
+  "gotisch": [
+    "Gothic in style",
+    "готический",
+    "De kerk heeft gotische ramen.",
+    "The church has Gothic windows."
+  ]
+}

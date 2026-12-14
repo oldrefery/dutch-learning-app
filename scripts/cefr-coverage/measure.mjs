@@ -25,6 +25,7 @@ import { paired } from './automatic/fresh.mjs'
 import { externalRun, formats } from './external/panel.mjs'
 import { bandProfiles, bandRun, bandWorker } from './bands/panel.mjs'
 import { frequencyRun } from './frequency/panel.mjs'
+import { hybridRun } from './hybrid/panel.mjs'
 import { sample } from './sample.mjs'
 
 const [directory, action, profile = 'baseline'] = process.argv.slice(2)
@@ -44,13 +45,16 @@ assert.ok(
     ...formats,
     ...bandProfiles,
     'frequency',
+    'hybrid',
   ].includes(profile)
 )
-const current = bandProfiles.includes(profile) || profile === 'frequency'
+const defaultPrompt = ['bands-guard', 'frequency', 'hybrid'].includes(profile)
+const current = bandProfiles.includes(profile) || defaultPrompt
 const workerHash = current ? bandWorker : historicalWorker
 const candidate = profile === 'candidate'
 const arm = profile.replace(/^confirm-/, '')
 function experiment() {
+  if (profile === 'hybrid') return hybridRun()
   if (profile === 'frequency') return frequencyRun()
   if (bandProfiles.includes(profile)) return bandRun(profile)
   if (formats.includes(profile)) return externalRun(profile)
@@ -112,7 +116,7 @@ function preparePayload(options, items) {
       items[i].meaning
     )
     assert.equal(row.request.generationConfig.maxOutputTokens, 256)
-    if (profile === 'bands-guard' || profile === 'frequency') {
+    if (defaultPrompt) {
       assert.equal(pair.prompt, guardedPrompt)
       assert.equal(row.request.systemInstruction.parts[0].text, pair.prompt)
       continue

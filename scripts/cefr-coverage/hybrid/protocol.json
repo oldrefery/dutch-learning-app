@@ -1,0 +1,9 @@
+{
+  "method": "nl-hybrid-20261214-v1",
+  "target": "Kardamone alone. Each half has 8 A1, 8 A2, 16 B1, 16 B2. One quarter in each level are nouns missing from the CEFR.nl index. Ignore its ratings.",
+  "controls": "Each format has 12 pairs with one wrong translation in either direction. No conflict can receive a grade. Preserve Gemini A1 and A2 without lookup. No newly raised reference A1/A2. Require at least 90% coverage per early level per half.",
+  "rule": "Only B1 can change. One exact lemma and POS, at least three observations A1-B2, none at A1-A2, at least two at B2 and U@B2 at least twice U@B1. No inference for missing or ambiguous entries.",
+  "comparison": "Apply Gemini alone, the frozen original frequency rule, and protected hybrid to identical Gemini observations. Report each format, half and noun subset outside CEFR.nl. Recheck the older frequency set as regression only.",
+  "checks": "Apply existing B1/B2 criteria and require B1 exact at least 50% in each half. Both formats need more exact B2, no decrease in B1 and no loss of any correct A1/A2. No unmetered or failed replies.",
+  "qualified": false
+}
