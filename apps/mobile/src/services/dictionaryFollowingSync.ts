@@ -255,6 +255,41 @@ const hydrate = async (
   )
 }
 
+const loadChanges = async (after: string, owner: DictionaryOwnerGuard) => {
+  const args = { p_after: after, p_limit: PAGE_SIZE }
+  const name = 'get_dictionary_content_changes_v2'
+  let response = await supabase.rpc(name, {
+    ...args,
+    p_include_word_cefr: true,
+  })
+  await owner.check()
+  assertEnabled(owner)
+  if (response.error?.code === 'PGRST202' || response.error?.code === '42883') {
+    response = await supabase.rpc(name, args)
+    await owner.check()
+    assertEnabled(owner)
+  }
+  if (response.error) throw response.error
+  const raw: unknown = response.data
+  if (raw && typeof raw === 'object' && 'word_ids' in raw) {
+    const { word_ids: ids, ...page } = raw
+    if (
+      !Array.isArray(ids) ||
+      ids.some(
+        id =>
+          typeof id !== 'string' ||
+          !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)
+      )
+    )
+      throw new Error('Invalid CEFR word identifiers')
+    return {
+      page: parsed(parseDictionaryChangePageV2(page)),
+      ids: boundedDictionaryWordIds(ids),
+    }
+  }
+  return { page: parsed(parseDictionaryChangePageV2(raw)), ids: [] }
+}
+
 const refreshPages = async (
   userId: string,
   owner: DictionaryOwnerGuard,
@@ -264,20 +299,11 @@ const refreshPages = async (
   let refreshedChanges = 0
   for (let count = 0; count < MAX_CHANGE_PAGES; count++) {
     assertEnabled(owner)
-    const { data, error } = await supabase.rpc(
-      'get_dictionary_content_changes_v2',
-      {
-        p_after: after,
-        p_limit: PAGE_SIZE,
-      }
-    )
-    await owner.check()
-    assertEnabled(owner)
-    if (error) throw error
-    const page = parsed(parseDictionaryChangePageV2(data))
+    const { page, ids } = await loadChanges(after, owner)
     if (page.after !== after || page.changes.length > PAGE_SIZE)
       throw new Error('Invalid dictionary following page boundary')
     const reused =
+      ids.length === 0 &&
       snapshot &&
       (await repository.reuseHydratedPage(
         snapshot.request,
@@ -289,11 +315,21 @@ const refreshPages = async (
       const wordIds = await repository.getWordIdsByEntryIds(userId, [
         ...new Set(page.changes.map(change => change.entry_id)),
       ])
-      await hydrate(userId, wordIds, owner, page)
+      const personal = ids.length
+        ? await repository.getLocalCefrWordIds(userId, ids)
+        : []
+      await hydrate(
+        userId,
+        uniqueBoundedIds([...wordIds, ...personal]),
+        owner,
+        page
+      )
     }
-    refreshedChanges += page.changes.length
+    refreshedChanges += page.changes.length + ids.length
     after = page.next_cursor
-    if (!page.has_more) return refreshedChanges
+    // A private publication may follow the last visible shared event.
+    if (!page.has_more && page.next_cursor === page.latest_cursor)
+      return refreshedChanges
   }
   throw new Error(
     'Dictionary change refresh limit reached; retry synchronization'

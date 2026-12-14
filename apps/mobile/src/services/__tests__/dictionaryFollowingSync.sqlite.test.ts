@@ -361,6 +361,83 @@ describe('dormant protocol2 sync against file-backed SQLite', () => {
     expect((await cached([WORD_A, WORD_A2])).size).toBe(2)
   })
 
+  it('refreshes a private estimate without a shared change or a personal edit', async () => {
+    rpc.mockImplementation(async (name, args) => {
+      if (name === CHANGES_RPC)
+        return response({
+          ...followingPage('0', '10'),
+          changes: [],
+          word_ids: [WORD_A, WORD_B],
+        })
+      if (name !== EFFECTIVE_RPC) return defaultRpc(name, args)
+      return response({
+        protocol_version: 2,
+        watermark: sequence,
+        revisions: [],
+        cards: [
+          {
+            mode: 'legacy',
+            word_id: WORD_A,
+            content_version: '0',
+            reference: null,
+            adopted_revision_id: null,
+            head_sequence: null,
+            legacy_content: followingContent,
+            removed_fields: [],
+            cefr:
+              sequence === '9'
+                ? { level: null, status: 'unknown', confidence: null }
+                : { level: 'A2', status: 'estimated', confidence: 0.87 },
+          },
+        ],
+      })
+    })
+    await seed()
+    sequence = '10'
+    await sync.refreshChanges(OWNER_A)
+    expect(rpc).toHaveBeenCalledWith(EFFECTIVE_RPC, { p_word_ids: [WORD_A] })
+    restart()
+    expect((await cached()).get(WORD_A)?.card.cefr.level).toBe('A2')
+    expect(await repository.getChangeCursor(OWNER_A)).toBe('10')
+    expect(await repository.getChangeCursor(OWNER_B)).toBe('0')
+  })
+
+  it('drains a private tail after the last visible shared event', async () => {
+    await seed()
+    const starts: string[] = []
+    rpc.mockImplementation(async (name, args) => {
+      if (name !== CHANGES_RPC) return defaultRpc(name, args)
+      starts.push(args!.p_after!)
+      if (args?.p_after === '0')
+        return response({
+          ...followingPage('0', '9'),
+          latest_cursor: '10',
+          word_ids: [],
+        })
+      sequence = '10'
+      return response({
+        ...followingPage('9', '10'),
+        changes: [],
+        word_ids: [WORD_A],
+      })
+    })
+    await sync.refreshChanges(OWNER_A)
+    expect(starts).toEqual(['0', '9'])
+    expect(await repository.getChangeCursor(OWNER_A)).toBe('10')
+  })
+
+  it('rejects malformed personal change identifiers before moving the cursor', async () => {
+    rpc.mockImplementation(async (name, args) =>
+      name === CHANGES_RPC
+        ? response({ ...followingPage('0', '9'), word_ids: ['invalid'] })
+        : defaultRpc(name, args)
+    )
+    await expect(sync.refreshChanges(OWNER_A)).rejects.toThrow(
+      'Invalid CEFR word identifiers'
+    )
+    expect(await repository.getChangeCursor(OWNER_A)).toBe('0')
+  })
+
   it('acknowledges an exact BIGINT page only with every affected reference and dependency', async () => {
     addWord(WORD_A2)
     await seed([WORD_A, WORD_A2])
@@ -376,6 +453,7 @@ describe('dormant protocol2 sync against file-backed SQLite', () => {
     expect(rpc).toHaveBeenCalledWith(CHANGES_RPC, {
       p_after: '0',
       p_limit: 200,
+      p_include_word_cefr: true,
     })
     expect(rpc).toHaveBeenCalledWith(EFFECTIVE_RPC, {
       p_word_ids: [WORD_A, WORD_A2].sort(),

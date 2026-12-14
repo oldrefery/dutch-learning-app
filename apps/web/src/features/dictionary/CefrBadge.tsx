@@ -8,11 +8,22 @@ export function CefrBadge({
 }) {
   if (!dictionary) return null
   const { level, status } = dictionary.cefr
-  const label =
-    level === null
-      ? 'CEFR unknown'
-      : `${level}${status === 'estimated' ? ' · estimated' : ' · reviewed'}`
-  return (
-    <Badge tone={status === 'reviewed' ? 'success' : 'neutral'}>{label}</Badge>
+  if (level && status === 'estimated') {
+    return (
+      <Badge tone="accent">
+        <span
+          role="img"
+          title="Estimated CEFR level"
+          aria-label={`Estimated CEFR level ${level}`}
+        >
+          ≈ {level}
+        </span>
+      </Badge>
+    )
+  }
+  return level && status === 'reviewed' ? (
+    <Badge tone="success">{level} · reviewed</Badge>
+  ) : (
+    <Badge>CEFR unknown</Badge>
   )
 }

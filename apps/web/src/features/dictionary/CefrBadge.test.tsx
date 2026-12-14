@@ -22,7 +22,8 @@ it.each(['light', 'dark'])(
         }}
       />
     )
-    expect(screen.getByText('B2 · estimated')).toBeVisible()
+    expect(screen.getByText('≈ B2')).toBeVisible()
+    expect(screen.getByLabelText('Estimated CEFR level B2')).toBeVisible()
     rerender(
       <CefrBadge
         dictionary={{

@@ -272,6 +272,26 @@ export class DictionaryFollowingRepository {
     return rows.map(row => row.word_id)
   }
 
+  // The server can already know about a word created on another device.
+  // Its initial hydration fetches the latest grade once the word arrives.
+  async getLocalCefrWordIds(
+    userId: string,
+    ids: readonly string[]
+  ): Promise<string[]> {
+    const db = await getDatabase()
+    const result: string[] = []
+    for (let offset = 0; offset < ids.length; offset += CHUNK_SIZE) {
+      const chunk = ids.slice(offset, offset + CHUNK_SIZE)
+      const rows = await db.getAllAsync<{ word_id: string }>(
+        `SELECT word_id FROM words WHERE user_id=? AND deleted_at IS NULL
+          AND word_id IN (${chunk.map(() => '?').join(',')})`,
+        [userId, ...chunk]
+      )
+      result.push(...rows.map(row => row.word_id))
+    }
+    return result
+  }
+
   async getWordIdsByEntryIds(
     userId: string,
     entryIds: readonly string[]
