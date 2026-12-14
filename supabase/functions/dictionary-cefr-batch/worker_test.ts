@@ -85,7 +85,8 @@ Deno.test(
             name: 'batches/job',
             ...(operation
               ? {
-                  metadata: { state: 'JOB_STATE_SUCCEEDED' },
+                  done: true,
+                  metadata: { state: 'BATCH_STATE_SUCCEEDED' },
                   response: { inlinedResponses: { inlinedResponses: items } },
                 }
               : {
@@ -156,3 +157,43 @@ Deno.test(
     )
   }
 )
+
+Deno.test('distinguishes unfinished and terminal REST batches', async () => {
+  const provider_name = 'batches/test'
+  let settled = 0
+  const store: BatchStore = {
+    next: () =>
+      Promise.resolve({
+        action: 'poll',
+        batch_id: 'our-id',
+        provider_name,
+        entry_ids: ['one'],
+      }),
+    record: () => Promise.reject(new Error('Unexpected receipt')),
+    finish: (_id, results) => {
+      deepStrictEqual(results, { one: { outcome: 'failed' } })
+      settled++
+      return Promise.resolve()
+    },
+  }
+  for (const prefix of ['BATCH', 'JOB']) {
+    for (const status of [
+      'PENDING',
+      'RUNNING',
+      'FAILED',
+      'EXPIRED',
+      'CANCELLED',
+    ]) {
+      const state = prefix + '_STATE_' + status
+      const pending = status === 'PENDING' || status === 'RUNNING'
+      const before = settled
+      const result = await runBatch(store, 'test', () =>
+        Promise.resolve(
+          Response.json({ name: provider_name, metadata: { state } })
+        )
+      )
+      strictEqual(result, pending ? 'pending' : 'batch_failed')
+      strictEqual(settled, before + (pending ? 0 : 1))
+    }
+  }
+})

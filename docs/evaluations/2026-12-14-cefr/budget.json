@@ -1,0 +1,23 @@
+{
+  "inputTokens": {
+    "shared": 417,
+    "personal": 364
+  },
+  "outputTokens": 16,
+  "screened": {
+    "count": 2347,
+    "batches": 94,
+    "dailyAllowances": 12,
+    "usdAtDecemberRate": 0.4374,
+    "usdAtJanuaryRate": 0.8748,
+    "usdAtJanuaryRateWith256Output": 2.9871
+  },
+  "allIncludingLegacy": {
+    "count": 6488,
+    "batches": 260,
+    "dailyAllowances": 33,
+    "usdAtDecemberRate": 1.1275,
+    "usdAtJanuaryRate": 2.2549,
+    "usdAtJanuaryRateWith256Output": 8.0941
+  }
+}

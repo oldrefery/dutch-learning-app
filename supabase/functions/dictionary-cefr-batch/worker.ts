@@ -219,15 +219,20 @@ export async function runBatch(
       if (!body || body.name !== task.provider_name) {
         throw new Error('Invalid Gemini batch status')
       }
+      // REST long-running operations use BATCH_STATE_*, SDK jobs use JOB_STATE_*.
       const state = body.state ?? record(body.metadata)?.state
-      if (state === 'JOB_STATE_SUCCEEDED') {
+      const status =
+        typeof state === 'string'
+          ? /^(?:BATCH|JOB)_STATE_(\w+)$/.exec(state)?.[1]
+          : undefined
+      if (status === 'SUCCEEDED' && !body.error) {
         await store.finish(task.batch_id, readResults(body, task.entry_ids))
         return 'completed'
       }
       if (
-        state === 'JOB_STATE_FAILED' ||
-        state === 'JOB_STATE_CANCELLED' ||
-        state === 'JOB_STATE_EXPIRED' ||
+        status === 'FAILED' ||
+        status === 'CANCELLED' ||
+        status === 'EXPIRED' ||
         body.error
       ) {
         await store.finish(task.batch_id, failed(task.entry_ids))

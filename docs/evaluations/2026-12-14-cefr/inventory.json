@@ -1,0 +1,32 @@
+{
+  "cards": 6436,
+  "covered_linked": 0,
+  "estimated": 0,
+  "fallback_cards": 529,
+  "incomplete_inputs": 0,
+  "legacy": {
+    "candidate": 10,
+    "different_content": 2851,
+    "grammar_mismatch": 29,
+    "no_spelling": 694,
+    "private_state": 529
+  },
+  "linked": {
+    "same_input": 2276,
+    "source_review": 47
+  },
+  "linked_senses": 2298,
+  "mean_input_bytes": {
+    "legacy": 1265,
+    "shared": 1502
+  },
+  "missing": 2375,
+  "one_prompt_match": 682,
+  "one_translation_match": 2130,
+  "preserve_media": 1,
+  "reviewed": 0,
+  "screened_covered": 0,
+  "screened_senses": 2347,
+  "senses": 2375,
+  "unknown": 0
+}
