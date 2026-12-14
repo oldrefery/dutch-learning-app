@@ -179,3 +179,50 @@ export function compareReturns(a, b, packet = build().packet) {
     qualified: false,
   }
 }
+
+// For the review custodian. Check the complete forms, then expose only
+// aggregate calibration counts to the developer. Agreement is not adjudication.
+export function calibrationSummary(a, b) {
+  const rows = read('./meanings.json')
+  const { packet, manifest } = build(rows)
+  assert.deepEqual(
+    { revision: packet.revision, packet_sha256: packet.sha256, ...manifest },
+    read('./manifest.json')
+  )
+  compareReturns(a, b, packet)
+  const choices = data =>
+    new Map(data.answers.map(x => [x.input_sha256, x.choice]))
+  const first = choices(a),
+    second = choices(b)
+  const families = new Map(CEFR_LEVELS.map(level => [level, new Set()]))
+  const counts = Object.fromEntries(CEFR_LEVELS.map(level => [level, 0]))
+  let unresolved = 0,
+    disagreements = 0,
+    abstentions = 0
+  for (const row of rows.filter(x => x.split === 'calibration')) {
+    const key = hash(canonicalizeCefrInput(contentFor(row)))
+    const left = first.get(key),
+      right = second.get(key)
+    if ([left, right].includes('unsure')) unresolved++
+    else if (left !== right) disagreements++
+    else if (left === 'abstain') abstentions++
+    else {
+      families.get(left).add(normalize(row.lemma))
+      counts[left]++
+    }
+  }
+  return {
+    revision: packet.revision,
+    split: 'calibration',
+    qualified: false,
+    unresolved,
+    disagreements,
+    abstentions,
+    agreements: Object.fromEntries(
+      CEFR_LEVELS.map(level => [
+        level,
+        { items: counts[level], families: families.get(level).size },
+      ])
+    ),
+  }
+}

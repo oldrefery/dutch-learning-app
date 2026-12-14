@@ -1,5 +1,10 @@
 import { readFileSync, writeFileSync } from 'node:fs'
-import { build, validateReturn, compareReturns } from './packet.mjs'
+import {
+  build,
+  validateReturn,
+  compareReturns,
+  calibrationSummary,
+} from './packet.mjs'
 import assert from 'node:assert/strict'
 const [action, file, second] = process.argv.slice(2)
 const { packet, manifest } = build()
@@ -9,13 +14,15 @@ if (action !== 'audit')
     { revision: packet.revision, packet_sha256: packet.sha256, ...manifest },
     JSON.parse(readFileSync(new URL('./manifest.json', import.meta.url)))
   )
-if (action === 'compare' || action === 'check') {
+if (['compare', 'check', 'calibration'].includes(action)) {
   // Parsing errors and failed assertions can contain reviewer input.
   try {
-    const result =
-      action === 'compare'
-        ? compareReturns(answer(file), answer(second), packet)
-        : validateReturn(answer(file), packet)
+    const first = answer(file)
+    const result = {
+      check: () => validateReturn(first, packet),
+      compare: () => compareReturns(first, answer(second), packet),
+      calibration: () => calibrationSummary(first, answer(second)),
+    }[action]()
     console.log(JSON.stringify(result))
   } catch {
     console.error(
@@ -41,5 +48,5 @@ if (action === 'compare' || action === 'check') {
   )
 } else
   throw Error(
-    'Use audit, form <output.html> check <answers.json> or compare <first.json> <second.json>'
+    'Use audit, form <output.html>, check <answers.json> or calibration|compare <first.json> <second.json>'
   )

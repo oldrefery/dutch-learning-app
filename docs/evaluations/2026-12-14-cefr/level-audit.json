@@ -1,0 +1,254 @@
+{
+  "qualified": false,
+  "reference": "external-lemma-list-only",
+  "original": [
+    {
+      "threshold": 0.75,
+      "counts": [
+        {
+          "level": "A1",
+          "reference": 8,
+          "accepted": 8,
+          "below": 0,
+          "above": 0,
+          "predicted": 11,
+          "correct": 8
+        },
+        {
+          "level": "A2",
+          "reference": 8,
+          "accepted": 8,
+          "below": 3,
+          "above": 0,
+          "predicted": 6,
+          "correct": 5
+        },
+        {
+          "level": "B1",
+          "reference": 8,
+          "accepted": 8,
+          "below": 1,
+          "above": 0,
+          "predicted": 12,
+          "correct": 7
+        },
+        {
+          "level": "B2",
+          "reference": 8,
+          "accepted": 8,
+          "below": 5,
+          "above": 0,
+          "predicted": 3,
+          "correct": 3
+        }
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "counts": [
+        {
+          "level": "A1",
+          "reference": 8,
+          "accepted": 8,
+          "below": 0,
+          "above": 0,
+          "predicted": 11,
+          "correct": 8
+        },
+        {
+          "level": "A2",
+          "reference": 8,
+          "accepted": 8,
+          "below": 3,
+          "above": 0,
+          "predicted": 6,
+          "correct": 5
+        },
+        {
+          "level": "B1",
+          "reference": 8,
+          "accepted": 8,
+          "below": 1,
+          "above": 0,
+          "predicted": 12,
+          "correct": 7
+        },
+        {
+          "level": "B2",
+          "reference": 8,
+          "accepted": 8,
+          "below": 5,
+          "above": 0,
+          "predicted": 3,
+          "correct": 3
+        }
+      ]
+    },
+    {
+      "threshold": 0.95,
+      "counts": [
+        {
+          "level": "A1",
+          "reference": 8,
+          "accepted": 8,
+          "below": 0,
+          "above": 0,
+          "predicted": 11,
+          "correct": 8
+        },
+        {
+          "level": "A2",
+          "reference": 8,
+          "accepted": 8,
+          "below": 3,
+          "above": 0,
+          "predicted": 6,
+          "correct": 5
+        },
+        {
+          "level": "B1",
+          "reference": 8,
+          "accepted": 5,
+          "below": 1,
+          "above": 0,
+          "predicted": 8,
+          "correct": 4
+        },
+        {
+          "level": "B2",
+          "reference": 8,
+          "accepted": 4,
+          "below": 4,
+          "above": 0,
+          "predicted": 0,
+          "correct": 0
+        }
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "threshold": 0.75,
+      "counts": [
+        {
+          "level": "A1",
+          "reference": 8,
+          "accepted": 8,
+          "below": 0,
+          "above": 0,
+          "predicted": 12,
+          "correct": 8
+        },
+        {
+          "level": "A2",
+          "reference": 8,
+          "accepted": 8,
+          "below": 4,
+          "above": 0,
+          "predicted": 8,
+          "correct": 4
+        },
+        {
+          "level": "B1",
+          "reference": 8,
+          "accepted": 8,
+          "below": 4,
+          "above": 0,
+          "predicted": 10,
+          "correct": 4
+        },
+        {
+          "level": "B2",
+          "reference": 8,
+          "accepted": 8,
+          "below": 6,
+          "above": 0,
+          "predicted": 2,
+          "correct": 2
+        }
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "counts": [
+        {
+          "level": "A1",
+          "reference": 8,
+          "accepted": 8,
+          "below": 0,
+          "above": 0,
+          "predicted": 12,
+          "correct": 8
+        },
+        {
+          "level": "A2",
+          "reference": 8,
+          "accepted": 8,
+          "below": 4,
+          "above": 0,
+          "predicted": 8,
+          "correct": 4
+        },
+        {
+          "level": "B1",
+          "reference": 8,
+          "accepted": 8,
+          "below": 4,
+          "above": 0,
+          "predicted": 10,
+          "correct": 4
+        },
+        {
+          "level": "B2",
+          "reference": 8,
+          "accepted": 8,
+          "below": 6,
+          "above": 0,
+          "predicted": 2,
+          "correct": 2
+        }
+      ]
+    },
+    {
+      "threshold": 0.95,
+      "counts": [
+        {
+          "level": "A1",
+          "reference": 8,
+          "accepted": 8,
+          "below": 0,
+          "above": 0,
+          "predicted": 12,
+          "correct": 8
+        },
+        {
+          "level": "A2",
+          "reference": 8,
+          "accepted": 7,
+          "below": 4,
+          "above": 0,
+          "predicted": 6,
+          "correct": 3
+        },
+        {
+          "level": "B1",
+          "reference": 8,
+          "accepted": 3,
+          "below": 3,
+          "above": 0,
+          "predicted": 1,
+          "correct": 0
+        },
+        {
+          "level": "B2",
+          "reference": 8,
+          "accepted": 1,
+          "below": 1,
+          "above": 0,
+          "predicted": 0,
+          "correct": 0
+        }
+      ]
+    }
+  ]
+}

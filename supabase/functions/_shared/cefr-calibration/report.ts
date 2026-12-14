@@ -4,7 +4,7 @@ import {
   REQUIRED_SLICES,
   validateFixture,
 } from './fixture.ts'
-import { parseCandidate, score, summarize } from './metrics.ts'
+import { byLevel, parseCandidate, score, summarize } from './metrics.ts'
 import { validatePolicy, validateProfile } from './profile.ts'
 import {
   digest,
@@ -109,6 +109,7 @@ export const buildCalibrationReport = async (input: ReportInputs) => {
         split,
         {
           ...summarize(selected, bins),
+          levels: byLevel(selected),
           slices: Object.fromEntries(
             REQUIRED_SLICES.map(slice => [
               slice,

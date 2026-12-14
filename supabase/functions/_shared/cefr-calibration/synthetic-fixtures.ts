@@ -34,6 +34,10 @@ export const syntheticPolicy = () => ({
   minimum_items_per_slice: 1,
   minimum_scored_items: 1,
   minimum_accepted_items: 1,
+  minimum_accepted_families_per_level: 1,
+  minimum_accepted_coverage_per_level: 0.8,
+  maximum_underestimate_rate_per_level: 0.1,
+  minimum_precision_per_level: 0.9,
   minimum_abstention_accuracy: 1,
   minimum_coverage: 0.5,
   minimum_exact: 0.8,
@@ -104,9 +108,17 @@ export const syntheticItem = async (
 
 export const syntheticInputs = async (reviewedShape = false) => {
   const items = []
+  const levels = new Map([
+    ['compounds', 'A1'],
+    ['idioms', 'B1'],
+    ['ordinary', 'B2'],
+    ['specialized', 'C1'],
+    ['rare-missing', 'C2'],
+  ])
   for (const split of ['calibration', 'held_out']) {
     for (const slice of REQUIRED_SLICES) {
       const item = await syntheticItem(`${split}-${slice}`, split, slice)
+      if (levels.has(slice)) item.expectation.levels = [levels.get(slice)!]
       if (reviewedShape)
         item.review = {
           state: 'reviewed',
@@ -140,7 +152,10 @@ export const syntheticInputs = async (reviewedShape = false) => {
       response_id: `TEST-ONLY-response-${item.id}`,
       candidate: item.ambiguous
         ? { level: null as string | null, confidence: null as number | null }
-        : { level: 'A2' as string | null, confidence: 0.9 as number | null },
+        : {
+            level: item.expectation.levels[0] as string | null,
+            confidence: 0.9 as number | null,
+          },
     })),
   }
   return { fixture, profile, policy: syntheticPolicy(), responses }

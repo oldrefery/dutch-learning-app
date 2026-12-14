@@ -19,7 +19,7 @@ Deno.test(
     })
     assertEquals(report.total.abstentions, 4)
     assertEquals(report.splits.held_out.items, 11)
-    assertEquals(report.total.confusion.A2.A2, 18)
+    assertEquals(report.total.confusion.A2.A2, 8)
     assertEquals(report.profile.resolved_model_version, null)
   }
 )
@@ -95,7 +95,7 @@ Deno.test(
     const report = await buildCalibrationReport(input)
     assertEquals(report.total.exact.numerator, 18)
     assertEquals(report.total.acceptable_set_items, 1)
-    assertEquals(report.total.confusion.A2.A2, 17)
+    assertEquals(report.total.confusion.A2.A2, 7)
   }
 )
 

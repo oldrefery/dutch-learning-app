@@ -162,3 +162,48 @@ export const summarize = (rows: ScoredItem[], bins: number[]) => {
 }
 
 export type Metrics = ReturnType<typeof summarize>
+
+// Keep both directions. A systematic B2 -> B1 error affects both the people
+// studying B2 meanings and the people filtering their vocabulary by B1.
+export const byLevel = (rows: ScoredItem[]) =>
+  Object.fromEntries(
+    CEFR_LEVELS.map((level, index) => {
+      const references = rows.filter(
+        ({ item: { expectation } }) =>
+          expectation.kind === 'levels' &&
+          expectation.levels.length === 1 &&
+          expectation.levels[0] === level
+      )
+      const accepted = references.filter(row => row.accepted)
+      const deltas = accepted.map(({ candidate }) => {
+        if (candidate.kind !== 'known')
+          throw new Error('Invalid accepted level')
+        return CEFR_LEVELS.indexOf(candidate.level) - index
+      })
+      // Include accepted forced answers in the prediction denominator. An
+      // allowed set counts here only if the chosen label belongs to that set.
+      const predictions = rows.filter(
+        ({ accepted, candidate }) =>
+          accepted && candidate.kind === 'known' && candidate.level === level
+      )
+      const fraction = (predicate: (delta: number) => boolean) =>
+        rate(deltas.filter(predicate).length, deltas.length)
+      return [
+        level,
+        {
+          accepted_families: new Set(accepted.map(row => row.item.family)).size,
+          accepted_coverage: rate(accepted.length, references.length),
+          accepted_accuracy: fraction(d => d === 0),
+          underestimated: fraction(d => d < 0),
+          overestimated: fraction(d => d > 0),
+          severe_errors: fraction(d => Math.abs(d) > 1),
+          prediction_precision: rate(
+            predictions.filter(row => row.distance === 0).length,
+            predictions.length
+          ),
+        },
+      ] as const
+    })
+  )
+
+export type LevelMetrics = ReturnType<typeof byLevel>[string]

@@ -66,6 +66,10 @@ export interface AcceptancePolicy {
   minimum_items_per_slice: number
   minimum_scored_items: number
   minimum_accepted_items: number
+  minimum_accepted_families_per_level: number
+  minimum_accepted_coverage_per_level: number
+  maximum_underestimate_rate_per_level: number
+  minimum_precision_per_level: number
   minimum_abstention_accuracy: number
   minimum_coverage: number
   minimum_exact: number
@@ -88,6 +92,10 @@ export const validatePolicy = (value: unknown): AcceptancePolicy => {
     'minimum_items_per_slice',
     'minimum_scored_items',
     'minimum_accepted_items',
+    'minimum_accepted_families_per_level',
+    'minimum_accepted_coverage_per_level',
+    'maximum_underestimate_rate_per_level',
+    'minimum_precision_per_level',
     'minimum_abstention_accuracy',
     'minimum_coverage',
     'minimum_exact',
@@ -126,6 +134,16 @@ export const validatePolicy = (value: unknown): AcceptancePolicy => {
     minimum_items_per_slice: count(raw.minimum_items_per_slice),
     minimum_scored_items: count(raw.minimum_scored_items),
     minimum_accepted_items: count(raw.minimum_accepted_items),
+    minimum_accepted_families_per_level: count(
+      raw.minimum_accepted_families_per_level
+    ),
+    minimum_accepted_coverage_per_level: unit(
+      raw.minimum_accepted_coverage_per_level
+    ),
+    maximum_underestimate_rate_per_level: unit(
+      raw.maximum_underestimate_rate_per_level
+    ),
+    minimum_precision_per_level: unit(raw.minimum_precision_per_level),
     minimum_abstention_accuracy: unit(raw.minimum_abstention_accuracy),
     minimum_coverage: unit(raw.minimum_coverage),
     minimum_exact: unit(raw.minimum_exact),
