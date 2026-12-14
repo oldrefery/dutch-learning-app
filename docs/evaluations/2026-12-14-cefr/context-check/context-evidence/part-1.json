@@ -1,0 +1,324 @@
+{
+  "automaticHash": "cae23df071725363ea46be3f7aed2648af87ae32e388b20b6ec32c761bffdcac",
+  "submittedWorkerHash": "62cbdfc7aa7bf7c644272563e3ffc4452d9efb4708be5a9f487abdac92f00387",
+  "workerHash": "62cbdfc7aa7bf7c644272563e3ffc4452d9efb4708be5a9f487abdac92f00387",
+  "sampleHash": "e05b72affd275ead44b67507f2459d196db37315f535c6f1baa13069bbae63ce",
+  "observations": [
+    {
+      "id": "46157bf51f0f4d1c",
+      "outcome": "estimated",
+      "level": "B1",
+      "confidence": 0.95,
+      "agreement": "consistent",
+      "usage": {
+        "input": 261,
+        "output": 17,
+        "thinking": 0,
+        "total": 278,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "4bb87949ac8778b3",
+      "outcome": "estimated",
+      "level": "B1",
+      "confidence": 0.95,
+      "agreement": "consistent",
+      "usage": {
+        "input": 268,
+        "output": 30,
+        "thinking": 0,
+        "total": 298,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "4cd645c4139f1539",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "agreement": "consistent",
+      "usage": {
+        "input": 263,
+        "output": 17,
+        "thinking": 0,
+        "total": 280,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "4cfa8adbe9647e4a",
+      "outcome": "unknown",
+      "agreement": "conflict",
+      "usage": {
+        "input": 267,
+        "output": 24,
+        "thinking": 0,
+        "total": 291,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "5007e2ec667d7a7b",
+      "outcome": "unknown",
+      "agreement": "uncertain",
+      "usage": {
+        "input": 264,
+        "output": 13,
+        "thinking": 0,
+        "total": 277,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "516ce5f38145a5da",
+      "outcome": "unknown",
+      "agreement": "conflict",
+      "usage": {
+        "input": 273,
+        "output": 13,
+        "thinking": 0,
+        "total": 286,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "51a0db0f7ab604af",
+      "outcome": "unknown",
+      "agreement": "uncertain",
+      "usage": {
+        "input": 258,
+        "output": 13,
+        "thinking": 0,
+        "total": 271,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "59e2f883aa920f46",
+      "outcome": "estimated",
+      "level": "B1",
+      "confidence": 0.95,
+      "agreement": "consistent",
+      "usage": {
+        "input": 267,
+        "output": 30,
+        "thinking": 0,
+        "total": 297,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "621dfd94d3dbf506",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "agreement": "consistent",
+      "usage": {
+        "input": 262,
+        "output": 30,
+        "thinking": 0,
+        "total": 292,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "6464225894d56335",
+      "outcome": "unknown",
+      "agreement": "uncertain",
+      "usage": {
+        "input": 260,
+        "output": 13,
+        "thinking": 0,
+        "total": 273,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "64edfc672073b9c5",
+      "outcome": "estimated",
+      "level": "B1",
+      "confidence": 0.95,
+      "agreement": "consistent",
+      "usage": {
+        "input": 258,
+        "output": 30,
+        "thinking": 0,
+        "total": 288,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "68673334d9cda1d0",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "agreement": "consistent",
+      "usage": {
+        "input": 268,
+        "output": 30,
+        "thinking": 0,
+        "total": 298,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "686b7d204cb645a0",
+      "outcome": "unknown",
+      "agreement": "uncertain",
+      "usage": {
+        "input": 260,
+        "output": 13,
+        "thinking": 0,
+        "total": 273,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "68d3fe1455c179fc",
+      "outcome": "estimated",
+      "level": "B1",
+      "confidence": 0.95,
+      "agreement": "consistent",
+      "usage": {
+        "input": 266,
+        "output": 30,
+        "thinking": 0,
+        "total": 296,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "6a518c1f1b27267a",
+      "outcome": "unknown",
+      "agreement": "uncertain",
+      "usage": {
+        "input": 259,
+        "output": 13,
+        "thinking": 0,
+        "total": 272,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "6a550011fb9c64b1",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "agreement": "consistent",
+      "usage": {
+        "input": 270,
+        "output": 30,
+        "thinking": 0,
+        "total": 300,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "6b7d801a76a8434b",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "agreement": "consistent",
+      "usage": {
+        "input": 265,
+        "output": 17,
+        "thinking": 0,
+        "total": 282,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "6e356ed0c7f471c4",
+      "outcome": "unknown",
+      "agreement": "uncertain",
+      "usage": {
+        "input": 260,
+        "output": 24,
+        "thinking": 0,
+        "total": 284,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "74677e3a13ece8f3",
+      "outcome": "estimated",
+      "level": "B1",
+      "confidence": 0.95,
+      "agreement": "consistent",
+      "usage": {
+        "input": 270,
+        "output": 30,
+        "thinking": 0,
+        "total": 300,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "76de4dcc57beb4b6",
+      "outcome": "unknown",
+      "agreement": "conflict",
+      "usage": {
+        "input": 261,
+        "output": 24,
+        "thinking": 0,
+        "total": 285,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "7701c80c5c25c204",
+      "outcome": "unknown",
+      "agreement": "conflict",
+      "usage": {
+        "input": 270,
+        "output": 13,
+        "thinking": 0,
+        "total": 283,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "7a488e5cc54a9cc3",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "agreement": "consistent",
+      "usage": {
+        "input": 260,
+        "output": 30,
+        "thinking": 0,
+        "total": 290,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "7f15abe78b9e61f9",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "agreement": "consistent",
+      "usage": {
+        "input": 275,
+        "output": 30,
+        "thinking": 0,
+        "total": 305,
+        "model": "gemini-3.6-flash"
+      }
+    },
+    {
+      "id": "8299f92780c50e50",
+      "outcome": "estimated",
+      "level": "A2",
+      "confidence": 0.95,
+      "agreement": "consistent",
+      "usage": {
+        "input": 259,
+        "output": 17,
+        "thinking": 0,
+        "total": 276,
+        "model": "gemini-3.6-flash"
+      }
+    }
+  ]
+}

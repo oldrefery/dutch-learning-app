@@ -1,0 +1,237 @@
+{
+  "qualified": false,
+  "exploratory": true,
+  "run": {
+    "hash": "cae23df071725363ea46be3f7aed2648af87ae32e388b20b6ec32c761bffdcac",
+    "count": 96,
+    "usage": {
+      "input": 25383,
+      "outputIncludingThinking": 2149,
+      "unmetered": 0,
+      "observedUsd": 0.013548,
+      "usdPerEstimate": 0.00026565
+    },
+    "pricedPerMillionUsd": {
+      "input": 0.375,
+      "output": 1.875
+    },
+    "failed": 0,
+    "complete": true
+  },
+  "complete": true,
+  "examples": {
+    "first": {
+      "n": 24,
+      "support": 24,
+      "unclear": 0,
+      "conflict": 0,
+      "invalid": 0
+    },
+    "other": {
+      "n": 24,
+      "support": 0,
+      "unclear": 0,
+      "conflict": 24,
+      "invalid": 0
+    },
+    "second": {
+      "n": 24,
+      "support": 24,
+      "unclear": 0,
+      "conflict": 0,
+      "invalid": 0
+    },
+    "short": {
+      "n": 24,
+      "support": 3,
+      "unclear": 20,
+      "conflict": 1,
+      "invalid": 0
+    }
+  },
+  "cards": {
+    "mixed": {
+      "n": 24,
+      "before": 23,
+      "unanimous": 3,
+      "after": 23
+    },
+    "single": {
+      "n": 24,
+      "before": 24,
+      "unanimous": 24,
+      "after": 24
+    },
+    "alternate": {
+      "n": 24,
+      "before": 0,
+      "unanimous": 0,
+      "after": 0
+    },
+    "double": {
+      "n": 24,
+      "before": 24,
+      "unanimous": 24,
+      "after": 24
+    },
+    "middleWrong": {
+      "n": 24,
+      "before": 8,
+      "unanimous": 0,
+      "after": 0
+    },
+    "firstWrong": {
+      "n": 24,
+      "before": 10,
+      "unanimous": 0,
+      "after": 0
+    },
+    "short": {
+      "n": 24,
+      "before": 22,
+      "unanimous": 3,
+      "after": 3
+    },
+    "wrong": {
+      "n": 24,
+      "before": 0,
+      "unanimous": 0,
+      "after": 0
+    },
+    "lastWrong": {
+      "n": 24,
+      "before": 5,
+      "unanimous": 0,
+      "after": 0
+    }
+  },
+  "deviations": [
+    {
+      "lemma": "tip",
+      "pos": "noun",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true,
+      "unanimous": true
+    },
+    {
+      "lemma": "oppakken",
+      "pos": "verb",
+      "kind": "mixed",
+      "base": true,
+      "strict": false,
+      "before": false,
+      "all": false,
+      "after": false,
+      "unanimous": false
+    },
+    {
+      "lemma": "verslaan",
+      "pos": "verb",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true,
+      "unanimous": true
+    },
+    {
+      "lemma": "peper",
+      "pos": "noun",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true,
+      "unanimous": true
+    }
+  ],
+  "changed": [
+    {
+      "kind": "mixed",
+      "lemma": "innemen"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "kater"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "aanslag"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "opvolgen"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "afnemen"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "vleugel"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "verzetten"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "recept"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "temperatuur"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "verklaren"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "verband"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "verstoppen"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "vertrek"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "beker"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "zender"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "oproepen"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "college"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "ontslaan"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "uitpakken"
+    },
+    {
+      "kind": "mixed",
+      "lemma": "aflopen"
+    }
+  ],
+  "ambiguousAccepted": ["peper", "verslaan", "tip"]
+}

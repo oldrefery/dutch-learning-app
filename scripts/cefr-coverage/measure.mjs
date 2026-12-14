@@ -34,6 +34,11 @@ import {
   profiles as contextProfiles,
   contextRun,
 } from './context-check/panel.mjs'
+import {
+  evidenceProfile,
+  evidenceRun,
+  readAgreement,
+} from './context-check/evidence.mjs'
 import { sample } from './sample.mjs'
 
 const [directory, action, profile = 'baseline'] = process.argv.slice(2)
@@ -58,6 +63,7 @@ assert.ok(
     ...anchorProfiles,
     ...nuanceProfiles,
     ...contextProfiles,
+    evidenceProfile,
     exampleProfile,
   ].includes(profile)
 )
@@ -73,6 +79,7 @@ const defaultPrompt = [
 const current =
   bandProfiles.includes(profile) ||
   defaultPrompt ||
+  profile === evidenceProfile ||
   contextProfiles.includes(profile) ||
   profile === exampleProfile ||
   nuanceProfiles.includes(profile) ||
@@ -82,6 +89,7 @@ const workerHash = current ? bandWorker : historicalWorker
 const candidate = profile === 'candidate'
 const arm = profile.replace(/^confirm-/, '')
 function experiment() {
+  if (profile === evidenceProfile) return evidenceRun()
   if (contextProfiles.includes(profile)) return contextRun(profile)
   if (profile === exampleProfile) return exampleRun()
   if (nuanceProfiles.includes(profile)) return nuanceRun(profile)
@@ -205,6 +213,7 @@ for (const [index, group] of groups.entries()) {
           entry_ids: items.map(x => x.id),
         }
   const metering = new Map()
+  const agreements = profile === evidenceProfile ? new Map() : null
   const invoke = async (url, options) => {
     assert.equal(
       new URL(url).origin,
@@ -229,6 +238,7 @@ for (const [index, group] of groups.entries()) {
         data.dest?.inlinedResponses ?? data.response?.inlinedResponses
       for (const row of (Array.isArray(rows) ? rows : rows?.inlinedResponses) ??
         []) {
+        agreements?.set(row.metadata?.key, readAgreement(row.response))
         const usage = row.response?.usageMetadata
         if (usage)
           metering.set(row.metadata.key, {
@@ -258,6 +268,9 @@ for (const [index, group] of groups.entries()) {
             : {
                 id,
                 ...values[id],
+                ...(agreements
+                  ? { agreement: agreements.get(id) ?? null }
+                  : {}),
                 usage: metering.get(id) ?? null,
               }
         })

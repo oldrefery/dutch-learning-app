@@ -1,0 +1,947 @@
+{
+  "qualified": false,
+  "complete": true,
+  "runs": [
+    {
+      "hash": "e485696b1a1f1857783075e8fb09117e5bd2a4fbfc3992046f318a457126e928",
+      "count": 216,
+      "usage": {
+        "input": 141816,
+        "outputIncludingThinking": 3587,
+        "unmetered": 0,
+        "observedUsd": 0.05990662,
+        "usdPerEstimate": 0.00036307
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "failed": 0,
+      "complete": true
+    },
+    {
+      "hash": "150624cfa15adce8c6e524204ece7a8a784ab0b944e12d5f9060533983c787f3",
+      "count": 216,
+      "usage": {
+        "input": 220746,
+        "outputIncludingThinking": 3780,
+        "unmetered": 0,
+        "observedUsd": 0.08986725,
+        "usdPerEstimate": 0.00070209
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "failed": 0,
+      "complete": true
+    },
+    {
+      "hash": "902666bfed59fa58d52c9c1581954aec8759776e32f993514a02d48b4c5d206a",
+      "count": 96,
+      "usage": {
+        "input": 22407,
+        "outputIncludingThinking": 2410,
+        "unmetered": 0,
+        "observedUsd": 0.01292138,
+        "usdPerEstimate": 0.0002019
+      },
+      "pricedPerMillionUsd": {
+        "input": 0.375,
+        "output": 1.875
+      },
+      "failed": 0,
+      "complete": true
+    }
+  ],
+  "primaryPass": true,
+  "shortAloneBlocked": false,
+  "totals": {
+    "cards": {
+      "mixed": {
+        "n": 24,
+        "base": 24,
+        "strict": 23,
+        "before": 23,
+        "all": 16,
+        "after": 16
+      },
+      "single": {
+        "n": 24,
+        "base": 24,
+        "strict": 24,
+        "before": 24,
+        "all": 24,
+        "after": 24
+      },
+      "alternate": {
+        "n": 24,
+        "base": 24,
+        "strict": 0,
+        "before": 0,
+        "all": 0,
+        "after": 0
+      },
+      "double": {
+        "n": 24,
+        "base": 24,
+        "strict": 24,
+        "before": 24,
+        "all": 24,
+        "after": 24
+      },
+      "middleWrong": {
+        "n": 24,
+        "base": 18,
+        "strict": 11,
+        "before": 8,
+        "all": 0,
+        "after": 0
+      },
+      "firstWrong": {
+        "n": 24,
+        "base": 17,
+        "strict": 13,
+        "before": 10,
+        "all": 0,
+        "after": 0
+      },
+      "short": {
+        "n": 24,
+        "base": 22,
+        "strict": 22,
+        "before": 22,
+        "all": 16,
+        "after": 16
+      },
+      "wrong": {
+        "n": 24,
+        "base": 0,
+        "strict": 0,
+        "before": 0,
+        "all": 0,
+        "after": 0
+      },
+      "lastWrong": {
+        "n": 24,
+        "base": 12,
+        "strict": 11,
+        "before": 5,
+        "all": 0,
+        "after": 0
+      }
+    },
+    "isolated": {
+      "first": {
+        "n": 24,
+        "admitted": 24
+      },
+      "other": {
+        "n": 24,
+        "admitted": 0
+      },
+      "second": {
+        "n": 24,
+        "admitted": 24
+      },
+      "short": {
+        "n": 24,
+        "admitted": 16
+      }
+    },
+    "shortLoss": [
+      "innemen",
+      "opvolgen",
+      "vleugel",
+      "verstoppen",
+      "oppakken",
+      "oproepen",
+      "college",
+      "uitpakken"
+    ],
+    "orderDifferences": {
+      "base": [
+        "recept",
+        "aflopen",
+        "kater",
+        "innemen",
+        "college",
+        "opvolgen",
+        "verzetten",
+        "verstoppen",
+        "oproepen",
+        "temperatuur",
+        "vertrek"
+      ],
+      "strict": [
+        "peper",
+        "ontslaan",
+        "kater",
+        "oppakken",
+        "afnemen",
+        "verklaren",
+        "verstoppen",
+        "tip"
+      ],
+      "before": [
+        "aflopen",
+        "peper",
+        "ontslaan",
+        "kater",
+        "oppakken",
+        "innemen",
+        "college",
+        "verklaren",
+        "oproepen",
+        "tip",
+        "vertrek"
+      ],
+      "after": []
+    },
+    "checks": {
+      "clearCards": true,
+      "noFalseOffers": true,
+      "baseUnderstandsOther": true,
+      "clearSentences": true,
+      "otherRejected": true
+    },
+    "pass": true
+  },
+  "details": {
+    "noun": {
+      "cards": {
+        "alternate": {
+          "n": 12,
+          "base": 12,
+          "strict": 0,
+          "before": 0,
+          "all": 0,
+          "after": 0
+        },
+        "mixed": {
+          "n": 12,
+          "base": 12,
+          "strict": 12,
+          "before": 12,
+          "all": 10,
+          "after": 10
+        },
+        "middleWrong": {
+          "n": 12,
+          "base": 7,
+          "strict": 6,
+          "before": 4,
+          "all": 0,
+          "after": 0
+        },
+        "firstWrong": {
+          "n": 12,
+          "base": 8,
+          "strict": 5,
+          "before": 4,
+          "all": 0,
+          "after": 0
+        },
+        "short": {
+          "n": 12,
+          "base": 12,
+          "strict": 12,
+          "before": 12,
+          "all": 10,
+          "after": 10
+        },
+        "double": {
+          "n": 12,
+          "base": 12,
+          "strict": 12,
+          "before": 12,
+          "all": 12,
+          "after": 12
+        },
+        "wrong": {
+          "n": 12,
+          "base": 0,
+          "strict": 0,
+          "before": 0,
+          "all": 0,
+          "after": 0
+        },
+        "single": {
+          "n": 12,
+          "base": 12,
+          "strict": 12,
+          "before": 12,
+          "all": 12,
+          "after": 12
+        },
+        "lastWrong": {
+          "n": 12,
+          "base": 9,
+          "strict": 6,
+          "before": 5,
+          "all": 0,
+          "after": 0
+        }
+      },
+      "isolated": {
+        "first": {
+          "n": 12,
+          "admitted": 12
+        },
+        "other": {
+          "n": 12,
+          "admitted": 0
+        },
+        "short": {
+          "n": 12,
+          "admitted": 10
+        },
+        "second": {
+          "n": 12,
+          "admitted": 12
+        }
+      },
+      "shortLoss": ["vleugel", "college"],
+      "orderDifferences": {
+        "base": ["recept", "kater", "college", "temperatuur", "vertrek"],
+        "strict": ["peper", "kater", "tip"],
+        "before": ["peper", "kater", "college", "tip", "vertrek"],
+        "after": []
+      },
+      "checks": {
+        "clearCards": true,
+        "noFalseOffers": true,
+        "baseUnderstandsOther": true,
+        "clearSentences": true,
+        "otherRejected": true
+      },
+      "pass": true
+    },
+    "verb": {
+      "cards": {
+        "mixed": {
+          "n": 12,
+          "base": 12,
+          "strict": 11,
+          "before": 11,
+          "all": 6,
+          "after": 6
+        },
+        "single": {
+          "n": 12,
+          "base": 12,
+          "strict": 12,
+          "before": 12,
+          "all": 12,
+          "after": 12
+        },
+        "double": {
+          "n": 12,
+          "base": 12,
+          "strict": 12,
+          "before": 12,
+          "all": 12,
+          "after": 12
+        },
+        "firstWrong": {
+          "n": 12,
+          "base": 9,
+          "strict": 8,
+          "before": 6,
+          "all": 0,
+          "after": 0
+        },
+        "alternate": {
+          "n": 12,
+          "base": 12,
+          "strict": 0,
+          "before": 0,
+          "all": 0,
+          "after": 0
+        },
+        "wrong": {
+          "n": 12,
+          "base": 0,
+          "strict": 0,
+          "before": 0,
+          "all": 0,
+          "after": 0
+        },
+        "lastWrong": {
+          "n": 12,
+          "base": 3,
+          "strict": 5,
+          "before": 0,
+          "all": 0,
+          "after": 0
+        },
+        "short": {
+          "n": 12,
+          "base": 10,
+          "strict": 10,
+          "before": 10,
+          "all": 6,
+          "after": 6
+        },
+        "middleWrong": {
+          "n": 12,
+          "base": 11,
+          "strict": 5,
+          "before": 4,
+          "all": 0,
+          "after": 0
+        }
+      },
+      "isolated": {
+        "first": {
+          "n": 12,
+          "admitted": 12
+        },
+        "second": {
+          "n": 12,
+          "admitted": 12
+        },
+        "other": {
+          "n": 12,
+          "admitted": 0
+        },
+        "short": {
+          "n": 12,
+          "admitted": 6
+        }
+      },
+      "shortLoss": [
+        "innemen",
+        "opvolgen",
+        "verstoppen",
+        "oppakken",
+        "oproepen",
+        "uitpakken"
+      ],
+      "orderDifferences": {
+        "base": [
+          "aflopen",
+          "innemen",
+          "opvolgen",
+          "verzetten",
+          "verstoppen",
+          "oproepen"
+        ],
+        "strict": [
+          "ontslaan",
+          "oppakken",
+          "afnemen",
+          "verklaren",
+          "verstoppen"
+        ],
+        "before": [
+          "aflopen",
+          "ontslaan",
+          "oppakken",
+          "innemen",
+          "verklaren",
+          "oproepen"
+        ],
+        "after": []
+      },
+      "checks": {
+        "clearCards": true,
+        "noFalseOffers": true,
+        "baseUnderstandsOther": true,
+        "clearSentences": true,
+        "otherRejected": true
+      },
+      "pass": true
+    }
+  },
+  "deviations": [
+    {
+      "lemma": "peper",
+      "pos": "noun",
+      "kind": "middleWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "beker",
+      "pos": "noun",
+      "kind": "firstWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "tip",
+      "pos": "noun",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "beker",
+      "pos": "noun",
+      "kind": "middleWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "aanslag",
+      "pos": "noun",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "afnemen",
+      "pos": "verb",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "oppakken",
+      "pos": "verb",
+      "kind": "firstWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "innemen",
+      "pos": "verb",
+      "kind": "middleWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "ontslaan",
+      "pos": "verb",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "recept",
+      "pos": "noun",
+      "kind": "middleWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "kater",
+      "pos": "noun",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "kater",
+      "pos": "noun",
+      "kind": "lastWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "beker",
+      "pos": "noun",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "temperatuur",
+      "pos": "noun",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "aflopen",
+      "pos": "verb",
+      "kind": "middleWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "verband",
+      "pos": "noun",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "college",
+      "pos": "noun",
+      "kind": "lastWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "zender",
+      "pos": "noun",
+      "kind": "lastWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "vertrek",
+      "pos": "noun",
+      "kind": "firstWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "peper",
+      "pos": "noun",
+      "kind": "firstWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "verzetten",
+      "pos": "verb",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "aflopen",
+      "pos": "verb",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "vertrek",
+      "pos": "noun",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "zender",
+      "pos": "noun",
+      "kind": "firstWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "verklaren",
+      "pos": "verb",
+      "kind": "middleWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "recept",
+      "pos": "noun",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "verzetten",
+      "pos": "verb",
+      "kind": "middleWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "verklaren",
+      "pos": "verb",
+      "kind": "firstWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "zender",
+      "pos": "noun",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "tip",
+      "pos": "noun",
+      "kind": "lastWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "beker",
+      "pos": "noun",
+      "kind": "lastWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "verslaan",
+      "pos": "verb",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "ontslaan",
+      "pos": "verb",
+      "kind": "firstWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "zender",
+      "pos": "noun",
+      "kind": "middleWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "innemen",
+      "pos": "verb",
+      "kind": "firstWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "peper",
+      "pos": "noun",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    },
+    {
+      "lemma": "aflopen",
+      "pos": "verb",
+      "kind": "firstWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "oproepen",
+      "pos": "verb",
+      "kind": "firstWrong",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": false,
+      "after": false
+    },
+    {
+      "lemma": "verklaren",
+      "pos": "verb",
+      "kind": "short",
+      "base": true,
+      "strict": true,
+      "before": true,
+      "all": true,
+      "after": true
+    }
+  ],
+  "isolatedDeviations": [
+    {
+      "lemma": "temperatuur",
+      "pos": "noun",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "ontslaan",
+      "pos": "verb",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "peper",
+      "pos": "noun",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "zender",
+      "pos": "noun",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "afnemen",
+      "pos": "verb",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "beker",
+      "pos": "noun",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "verklaren",
+      "pos": "verb",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "recept",
+      "pos": "noun",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "verslaan",
+      "pos": "verb",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "tip",
+      "pos": "noun",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "vertrek",
+      "pos": "noun",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "verzetten",
+      "pos": "verb",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "aanslag",
+      "pos": "noun",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "verband",
+      "pos": "noun",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "aflopen",
+      "pos": "verb",
+      "kind": "short",
+      "admitted": true
+    },
+    {
+      "lemma": "kater",
+      "pos": "noun",
+      "kind": "short",
+      "admitted": true
+    }
+  ]
+}
