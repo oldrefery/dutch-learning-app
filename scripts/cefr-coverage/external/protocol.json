@@ -1,0 +1,12 @@
+{
+  "primary": "Kardamone A1-B2, 20 per level, always include disagreements",
+  "secondary": "CEFR.nl, descriptive on the same 80 lemmas",
+  "supplement": "CEFR.nl C1 only, 8 descriptive items, no C2",
+  "halves": [
+    [0, 1],
+    [2, 3]
+  ],
+  "checks": "Apply automatic/criteria.json coverage, exact, within one, B2, abstention, metering and failures separately per half on primary plus conflict controls. No stress claim.",
+  "comparison": "Report both formats and paired changes by lemma. No prompt changes or re-runs based on results.",
+  "qualified": false
+}

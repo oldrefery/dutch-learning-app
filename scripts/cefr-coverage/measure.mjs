@@ -14,6 +14,7 @@ import { candidateHash, sampleHash, original, workerHash } from './baseline.mjs'
 import { followupRun } from './automatic/followup.mjs'
 import { boundaryRun } from './automatic/boundaries.mjs'
 import { paired } from './automatic/fresh.mjs'
+import { externalRun, formats } from './external/panel.mjs'
 import { sample } from './sample.mjs'
 
 const [directory, action, profile = 'baseline'] = process.argv.slice(2)
@@ -30,11 +31,13 @@ assert.ok(
     'contrast',
     'repeat',
     'extended',
+    ...formats,
   ].includes(profile)
 )
 const candidate = profile === 'candidate'
 const arm = profile.replace(/^confirm-/, '')
 function experiment() {
+  if (formats.includes(profile)) return externalRun(profile)
   if (['repeat', 'extended'].includes(profile)) return followupRun(profile)
   if (['reference', 'contrast'].includes(profile)) return boundaryRun(profile)
   if (['base', 'anchored'].includes(arm)) return paired(arm, profile !== arm)

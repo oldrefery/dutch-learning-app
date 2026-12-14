@@ -1,0 +1,520 @@
+{
+  "trein": [
+    "train",
+    "поезд",
+    "Mijn trein komt om acht uur aan.",
+    "My train arrives at eight."
+  ],
+  "pen": [
+    "pen for writing",
+    "ручка для письма",
+    "Mag ik je pen lenen?",
+    "May I borrow your pen?"
+  ],
+  "toilet": [
+    "restroom",
+    "туалет",
+    "Waar is het toilet?",
+    "Where is the restroom?"
+  ],
+  "boot": [
+    "boat",
+    "лодка",
+    "We varen met een kleine boot.",
+    "We are sailing in a small boat."
+  ],
+  "film": [
+    "movie",
+    "фильм",
+    "We kijken samen naar een film.",
+    "We are watching a movie together."
+  ],
+  "badkamer": [
+    "bathroom",
+    "ванная комната",
+    "De badkamer is boven.",
+    "The bathroom is upstairs."
+  ],
+  "reis": [
+    "trip",
+    "поездка",
+    "De reis duurt drie dagen.",
+    "The trip takes three days."
+  ],
+  "drankje": [
+    "beverage",
+    "напиток",
+    "Wil je een koud drankje?",
+    "Would you like a cold drink?"
+  ],
+  "lepel": [
+    "spoon",
+    "ложка",
+    "Ik eet soep met een lepel.",
+    "I eat soup with a spoon."
+  ],
+  "park": [
+    "park",
+    "парк",
+    "Het park is dicht bij mijn huis.",
+    "The park is near my home."
+  ],
+  "openen": [
+    "to open",
+    "открывать",
+    "We openen het raam.",
+    "We open the window."
+  ],
+  "veranderen": [
+    "to change",
+    "меняться",
+    "Het weer verandert snel.",
+    "The weather changes quickly."
+  ],
+  "sluiten": [
+    "to close",
+    "закрывать",
+    "Hij sluit de poort.",
+    "He closes the gate."
+  ],
+  "studeren": [
+    "to study",
+    "учиться в вузе",
+    "Ze studeert in Delft.",
+    "She studies in Delft."
+  ],
+  "regenen": [
+    "to rain",
+    "идти (о дожде)",
+    "Het regent alweer.",
+    "It is raining again."
+  ],
+  "ontmoeten": [
+    "to meet",
+    "встречать",
+    "Ik ontmoet mijn collega in de hal.",
+    "I meet my colleague in the hall."
+  ],
+  "beroemd": [
+    "famous",
+    "знаменитый",
+    "De zanger is beroemd.",
+    "The singer is famous."
+  ],
+  "bang": [
+    "afraid",
+    "испуганный",
+    "Het kind is bang voor honden.",
+    "The child is afraid of dogs."
+  ],
+  "slim": [
+    "clever",
+    "умный",
+    "Dat is een slim idee.",
+    "That is a clever idea."
+  ],
+  "klaar": ["ready", "готовый", "Het eten is klaar.", "The food is ready."],
+  "podium": [
+    "stage",
+    "сцена для выступлений",
+    "De band staat op het podium.",
+    "The band is on stage."
+  ],
+  "veld": [
+    "field",
+    "поле",
+    "De koeien staan in het veld.",
+    "The cows are in the field."
+  ],
+  "huur": [
+    "rent",
+    "арендная плата",
+    "Wij betalen de huur elke maand.",
+    "We pay the rent every month."
+  ],
+  "biologie": [
+    "biology",
+    "биология",
+    "Morgen hebben we biologie.",
+    "We have biology tomorrow."
+  ],
+  "eiland": [
+    "island",
+    "остров",
+    "Zij woont op een eiland.",
+    "She lives on an island."
+  ],
+  "schouder": [
+    "shoulder",
+    "плечо",
+    "Mijn schouder doet pijn.",
+    "My shoulder hurts."
+  ],
+  "wiel": [
+    "wheel",
+    "колесо",
+    "Het wiel draait langzaam.",
+    "The wheel turns slowly."
+  ],
+  "kapper": [
+    "hairdresser",
+    "парикмахер",
+    "De kapper knipt mijn haar.",
+    "The hairdresser cuts my hair."
+  ],
+  "mok": [
+    "mug",
+    "кружка",
+    "Hij drinkt thee uit een mok.",
+    "He drinks tea from a mug."
+  ],
+  "wekker": [
+    "alarm clock",
+    "будильник",
+    "Mijn wekker gaat om zeven uur.",
+    "My alarm clock goes off at seven."
+  ],
+  "opschieten": [
+    "to hurry up",
+    "поторопиться",
+    "Schiet op, de bus komt eraan!",
+    "Hurry up, the bus is coming!"
+  ],
+  "nadenken": [
+    "to think something over",
+    "обдумывать",
+    "Ik denk er nog even over na.",
+    "I will think it over a little longer."
+  ],
+  "schijnen": [
+    "to shine",
+    "светить",
+    "De zon schijnt door de ramen.",
+    "The sun shines through the windows."
+  ],
+  "oversteken": [
+    "to cross a street",
+    "переходить улицу",
+    "Hier steken we de straat over.",
+    "We cross the street here."
+  ],
+  "inloggen": [
+    "to log in",
+    "входить в систему",
+    "Ik log in op de website.",
+    "I log in to the website."
+  ],
+  "doden": [
+    "to kill",
+    "убивать",
+    "De vorst doodde de jonge planten.",
+    "The frost killed the young plants."
+  ],
+  "vervelend": [
+    "annoying",
+    "раздражающий",
+    "Dat geluid is vervelend.",
+    "That noise is annoying."
+  ],
+  "voorzichtig": [
+    "careful",
+    "осторожный",
+    "Wees voorzichtig op de trap.",
+    "Be careful on the stairs."
+  ],
+  "nationaal": [
+    "national",
+    "национальный",
+    "Dit is een nationale feestdag.",
+    "This is a national holiday."
+  ],
+  "serieus": [
+    "serious",
+    "серьёзный",
+    "Ze stelde een serieuze vraag.",
+    "She asked a serious question."
+  ],
+  "verbouwing": [
+    "renovation",
+    "ремонт с перестройкой",
+    "De verbouwing van de keuken is klaar.",
+    "The renovation of the kitchen is complete."
+  ],
+  "uitspraak": [
+    "pronunciation",
+    "произношение",
+    "Wij oefenen de uitspraak van de klinkers.",
+    "We practise the pronunciation of the vowels."
+  ],
+  "dief": [
+    "thief",
+    "вор",
+    "De dief nam de fiets mee.",
+    "The thief took the bicycle."
+  ],
+  "ijsbeer": [
+    "polar bear",
+    "белый медведь",
+    "Een ijsbeer zwemt langs het ijs.",
+    "A polar bear swims past the ice."
+  ],
+  "ronde": [
+    "lap of a track",
+    "круг по дорожке",
+    "Nog één ronde en dan ben ik klaar.",
+    "One more lap and then I am done."
+  ],
+  "gymnastiek": [
+    "gymnastics",
+    "гимнастика",
+    "Mijn dochter doet aan gymnastiek.",
+    "My daughter does gymnastics."
+  ],
+  "behandeling": [
+    "medical treatment",
+    "лечение",
+    "De arts bespreekt de behandeling.",
+    "The doctor discusses the treatment."
+  ],
+  "staart": [
+    "tail",
+    "хвост",
+    "De hond kwispelt met zijn staart.",
+    "The dog wags its tail."
+  ],
+  "duim": [
+    "thumb",
+    "большой палец руки",
+    "Hij steekt zijn duim op.",
+    "He gives a thumbs-up."
+  ],
+  "winst": [
+    "financial profit",
+    "прибыль",
+    "Het bedrijf maakte dit jaar winst.",
+    "The company made a profit this year."
+  ],
+  "overnachten": [
+    "to stay overnight",
+    "переночевать",
+    "We overnachten in een hotel.",
+    "We stay overnight at a hotel."
+  ],
+  "overleggen": [
+    "to consult with someone",
+    "советоваться",
+    "Ik overleg eerst met mijn team.",
+    "I consult my team first."
+  ],
+  "scoren": [
+    "to score a goal",
+    "забивать гол",
+    "De spits scoorde twee keer.",
+    "The striker scored twice."
+  ],
+  "selecteren": [
+    "to select",
+    "отбирать",
+    "De jury selecteert tien kandidaten.",
+    "The jury selects ten candidates."
+  ],
+  "uitvinden": [
+    "to invent",
+    "изобретать",
+    "Zij heeft een nieuwe machine uitgevonden.",
+    "She invented a new machine."
+  ],
+  "rondhangen": [
+    "to hang around",
+    "слоняться без дела",
+    "De jongeren hangen op het plein rond.",
+    "The young people hang around the square."
+  ],
+  "verlegen": [
+    "shy",
+    "застенчивый",
+    "Zij is verlegen in grote groepen.",
+    "She is shy in large groups."
+  ],
+  "efficiënt": [
+    "efficient",
+    "эффективный",
+    "Deze methode is efficiënt.",
+    "This method is efficient."
+  ],
+  "lokaal": [
+    "local",
+    "местный",
+    "Ze leest een lokale krant.",
+    "She reads a local newspaper."
+  ],
+  "indrukwekkend": [
+    "impressive",
+    "впечатляющий",
+    "De waterval was indrukwekkend.",
+    "The waterfall was impressive."
+  ],
+  "meningsuiting": [
+    "expression of opinion",
+    "выражение мнения",
+    "Het debat ging over vrijheid van meningsuiting.",
+    "The debate concerned freedom of expression."
+  ],
+  "geduld": [
+    "patience",
+    "терпение",
+    "Deze klus vraagt veel geduld.",
+    "This job requires a lot of patience."
+  ],
+  "achteruitgang": [
+    "deterioration",
+    "ухудшение",
+    "Het rapport toont een achteruitgang van de luchtkwaliteit.",
+    "The report shows a deterioration in air quality."
+  ],
+  "diversiteit": [
+    "diversity",
+    "разнообразие",
+    "Het bos kent een grote diversiteit aan vogels.",
+    "The forest has a great diversity of birds."
+  ],
+  "ooglid": ["eyelid", "веко", "Mijn ooglid trilt.", "My eyelid is twitching."],
+  "lezing": [
+    "public lecture",
+    "лекция",
+    "Zij geeft een lezing over architectuur.",
+    "She gives a lecture on architecture."
+  ],
+  "leed": [
+    "suffering",
+    "страдание",
+    "De overstroming veroorzaakte veel leed.",
+    "The flood caused much suffering."
+  ],
+  "divisie": [
+    "division in a sports league",
+    "дивизион спортивной лиги",
+    "De club speelt in de eerste divisie.",
+    "The club plays in the first division."
+  ],
+  "urine": [
+    "urine",
+    "моча",
+    "Het laboratorium onderzoekt de urine.",
+    "The laboratory examines the urine."
+  ],
+  "cyclus": [
+    "recurring cycle",
+    "повторяющийся цикл",
+    "De cyclus begint elk voorjaar opnieuw.",
+    "The cycle starts again each spring."
+  ],
+  "versterken": [
+    "to strengthen",
+    "укреплять",
+    "Ze versterken de dijk.",
+    "They strengthen the embankment."
+  ],
+  "beperken": [
+    "to limit",
+    "ограничивать",
+    "We moeten het aantal bezoekers beperken.",
+    "We must limit the number of visitors."
+  ],
+  "verlichten": [
+    "to ease pain",
+    "облегчать боль",
+    "De warmte verlicht de pijn.",
+    "The warmth eases the pain."
+  ],
+  "persen": [
+    "to squeeze juice",
+    "выжимать сок",
+    "Hij perst de sinaasappels.",
+    "He squeezes the oranges."
+  ],
+  "kerven": [
+    "to carve into a surface",
+    "вырезать на поверхности",
+    "Zij kerfde haar naam in het hout.",
+    "She carved her name into the wood."
+  ],
+  "vervalsen": [
+    "to falsify",
+    "фальсифицировать",
+    "Hij vervalste de resultaten.",
+    "He falsified the results."
+  ],
+  "grondig": [
+    "thorough",
+    "тщательный",
+    "Een grondig onderzoek is nodig.",
+    "A thorough investigation is needed."
+  ],
+  "dromerig": [
+    "dreamy",
+    "мечтательный",
+    "Zij had een dromerige blik.",
+    "She had a dreamy look."
+  ],
+  "eeuwenlang": [
+    "lasting for centuries",
+    "многовековой",
+    "De stad heeft een eeuwenlange traditie.",
+    "The city has a centuries-old tradition."
+  ],
+  "marmeren": [
+    "made of marble",
+    "мраморный",
+    "De hal heeft een marmeren vloer.",
+    "The hall has a marble floor."
+  ],
+  "sensibilisering": [
+    "awareness raising",
+    "повышение осведомлённости",
+    "De campagne richt zich op sensibilisering rond armoede.",
+    "The campaign focuses on raising awareness of poverty."
+  ],
+  "saamhorigheid": [
+    "sense of togetherness",
+    "чувство сплочённости",
+    "Het feest versterkte de saamhorigheid in de wijk.",
+    "The festival strengthened the sense of togetherness in the neighbourhood."
+  ],
+  "bewustmaking": [
+    "making people aware",
+    "привлечение внимания к проблеме",
+    "Bewustmaking is de eerste stap naar verandering.",
+    "Raising awareness is the first step towards change."
+  ],
+  "matiging": [
+    "moderation",
+    "умеренность",
+    "Hij pleitte voor matiging bij de uitgaven.",
+    "He advocated moderation in spending."
+  ],
+  "doding": [
+    "act of killing",
+    "умерщвление",
+    "De wet regelt de doding van dieren.",
+    "The law regulates the killing of animals."
+  ],
+  "achtbaar": [
+    "honourable",
+    "почтенный",
+    "Hij gold als een achtbaar man.",
+    "He was regarded as an honourable man."
+  ],
+  "doening": [
+    "farmstead",
+    "фермерское хозяйство",
+    "De boer woonde op een kleine doening.",
+    "The farmer lived on a small farmstead."
+  ],
+  "penning": [
+    "medallion",
+    "памятная медаль",
+    "Zij kreeg een penning voor haar inzet.",
+    "She received a medallion for her dedication."
+  ]
+}
