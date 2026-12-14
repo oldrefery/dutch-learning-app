@@ -1,0 +1,73 @@
+{
+  "source": "https://kardamone.eu/nl/woordenschat/nederlands/",
+  "qualified": false,
+  "kind": "exploratory-lemma-only",
+  "inputs": 64,
+  "total": {
+    "matched": 29,
+    "codex": 17,
+    "previous": 18,
+    "candidate": 18,
+    "disagreements": 13,
+    "listSupportsPrevious": 7,
+    "listSupportsCodex": 6
+  },
+  "bySeries": {
+    "contrast": {
+      "matched": 9,
+      "codex": 7,
+      "previous": 5,
+      "candidate": 7,
+      "disagreements": 4,
+      "listSupportsPrevious": 1,
+      "listSupportsCodex": 3
+    },
+    "extended": {
+      "matched": 20,
+      "codex": 10,
+      "previous": 13,
+      "candidate": 11,
+      "disagreements": 9,
+      "listSupportsPrevious": 6,
+      "listSupportsCodex": 3
+    }
+  },
+  "byOriginalLevel": {
+    "A2": {
+      "matched": 11,
+      "codex": 5,
+      "previous": 5,
+      "candidate": 5,
+      "disagreements": 4,
+      "listSupportsPrevious": 2,
+      "listSupportsCodex": 2
+    },
+    "B1": {
+      "matched": 11,
+      "codex": 8,
+      "previous": 7,
+      "candidate": 8,
+      "disagreements": 7,
+      "listSupportsPrevious": 3,
+      "listSupportsCodex": 4
+    },
+    "B2": {
+      "matched": 6,
+      "codex": 4,
+      "previous": 5,
+      "candidate": 4,
+      "disagreements": 1,
+      "listSupportsPrevious": 1,
+      "listSupportsCodex": 0
+    },
+    "C1": {
+      "matched": 1,
+      "codex": 0,
+      "previous": 1,
+      "candidate": 1,
+      "disagreements": 1,
+      "listSupportsPrevious": 1,
+      "listSupportsCodex": 0
+    }
+  }
+}

@@ -30,6 +30,7 @@ const normalize = s =>
 const used = new Set(
   [...previous, ...sample.map(x => x.meaning.lemma)].map(normalize)
 )
+export const previouslySeen = lemma => used.has(normalize(lemma))
 export const revision = 'nl-review-20261214-v1'
 export function contentFor(x) {
   const content = {
