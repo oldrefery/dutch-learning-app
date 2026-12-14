@@ -34,6 +34,9 @@ export function buildLate() {
 }
 export function lateRun() {
   const run = buildLate()
-  assert.equal(run.hash, '2d211f66b411682012aa287eb7d48d69f5a3c24ec9d1957008fff5c914670972')
+  assert.equal(
+    run.hash,
+    '2d211f66b411682012aa287eb7d48d69f5a3c24ec9d1957008fff5c914670972'
+  )
   return run
 }
