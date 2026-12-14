@@ -39,7 +39,7 @@ const make = async (user = owner, lemma = 'bank' + ++n) => {
   await update(
     word,
     `dutch_lemma='${lemma}',part_of_speech='noun',article='de',translations='{"en":["sofa","other gloss"],"ru":["диван"],"extra":"personal"}',
-  examples=ARRAY['{"nl":"personal example"}'::jsonb],analysis_notes='private note',image_url='https://example.invalid/img'`
+  examples=ARRAY['{"nl":"Dit is een bank.","en":"This is a sofa."}'::jsonb],analysis_notes='private note',image_url='https://example.invalid/img'`
   )
   return word
 }
@@ -122,7 +122,7 @@ test('private fallback takes precedence, edits and deletion invalidate pending w
   const word = await make()
   const job = await prepare(word)
   await db.sql(`INSERT INTO public.word_content_state(user_id,word_id,content_version,fallback_content,overrides)
-    SELECT user_id,word_id,1,jsonb_set(private.legacy_word_content(w),'{translations}','{"en":["financial institution"]}'),'{}'
+    SELECT user_id,word_id,1,jsonb_set(jsonb_set(private.legacy_word_content(w),'{translations}','{"en":["financial institution"]}'),'{examples}','[]'),'{}'
     FROM public.words w WHERE word_id='${word}'`)
   await update(word, "dutch_lemma='stale'")
   const { meaning } = JSON.parse(await input(word))

@@ -38,18 +38,72 @@ LANGUAGE sql STABLE SET search_path = '' AS $$
       AND w.dictionary_entry_id IS NULL AND w.dictionary_revision_id IS NULL
   ), fields AS (
     SELECT content, content->>'dutch_lemma' AS lemma, content->>'part_of_speech' AS pos,
-      CASE WHEN jsonb_typeof(content#>'{translations,en}') = 'array'
-        AND jsonb_typeof(content#>'{translations,en,0}') = 'string'
-        THEN nullif(btrim(content#>>'{translations,en,0}'),'') END AS en,
-      CASE WHEN jsonb_typeof(content#>'{translations,ru}') = 'array'
-        AND jsonb_typeof(content#>'{translations,ru,0}') = 'string'
-        THEN nullif(btrim(content#>>'{translations,ru,0}'),'') END AS ru
+      resolved.en, resolved.ru, resolved.unresolved
     FROM source
+    CROSS JOIN LATERAL (
+      -- Keep examples local. A match is evidence for one gloss, not a grade.
+      WITH options AS (
+        SELECT lang, btrim(t.value #>> '{}') AS gloss,
+          jsonb_typeof(t.value) = 'string' AS is_text
+        FROM (VALUES ('en'),('ru')) languages(lang)
+        CROSS JOIN LATERAL jsonb_array_elements(
+          CASE WHEN jsonb_typeof(content->'translations'->lang)='array'
+            THEN content->'translations'->lang ELSE '[]'::jsonb END
+        ) t(value)
+      ), examples AS MATERIALIZED (
+        SELECT lang, ' ' || regexp_replace(lower(e.value->>lang),
+          '[^a-z0-9à-öø-ÿа-яёА-ЯЁ]+',' ','g') || ' ' AS sentence
+        FROM (VALUES ('en'),('ru')) languages(lang)
+        CROSS JOIN LATERAL jsonb_array_elements(
+          CASE WHEN jsonb_typeof(content->'examples')='array'
+            THEN content->'examples' ELSE '[]'::jsonb END
+        ) e(value)
+        WHERE jsonb_typeof(e.value->lang)='string'
+          AND nullif(btrim(e.value->>lang),'') IS NOT NULL
+          AND jsonb_typeof(e.value->'nl')='string'
+          AND nullif(btrim(e.value->>'nl'),'') IS NOT NULL
+      ), terms AS (
+        SELECT *, btrim(regexp_replace(lower(gloss),
+          '[^a-z0-9à-öø-ÿа-яёА-ЯЁ]+',' ','g')) AS term,
+          lang='en' AND content->>'part_of_speech'='noun' AS english_noun
+        FROM options
+      ), hits AS (
+        SELECT t.*, EXISTS (SELECT FROM examples e WHERE e.lang=t.lang) AS has_context,
+          EXISTS (
+            SELECT FROM examples e WHERE e.lang=t.lang AND term <> '' AND (
+              strpos(sentence,' ' || term || ' ') > 0
+              OR (english_noun AND strpos(sentence,' ' || CASE
+                WHEN term ~ '[^aeiou]y$' THEN left(term,-1) || 'ies'
+                WHEN term ~ '(s|x|z|ch|sh)$' THEN term || 'es'
+                ELSE term || 's' END || ' ') > 0)
+            )
+          ) AS matched
+        FROM terms t
+      ), per_language AS (
+        SELECT lang,CASE
+          WHEN NOT bool_and(is_text AND term <> '') THEN NULL
+          -- A lone English noun absent from all translated examples can be a
+          -- paraphrase or a conflicting sense. Defer both for a second pass.
+          WHEN bool_or(english_noun AND has_context) AND NOT bool_or(matched) THEN NULL
+          WHEN count(DISTINCT lower(gloss))=1 THEN min(gloss)
+          WHEN count(DISTINCT lower(gloss)) FILTER (WHERE matched)=1
+            THEN min(gloss) FILTER (WHERE matched)
+          END AS chosen
+        FROM hits GROUP BY lang
+      )
+      SELECT max(chosen) FILTER (WHERE lang='en') AS en,
+        max(chosen) FILTER (WHERE lang='ru') AS ru,
+        coalesce(bool_or(chosen IS NULL),false) AS unresolved
+      FROM per_language
+    ) resolved
   )
   SELECT encode(extensions.digest(convert_to(private.dictionary_canonical_json(
     jsonb_build_object('version',1,'user',p_user,'word',p_word,'content',content)
   ),'UTF8'),'sha256'),'hex'),
-  CASE WHEN jsonb_typeof(content->'dutch_lemma') = 'string'
+  CASE WHEN NOT unresolved
+    AND coalesce(jsonb_typeof(content#>'{translations,en}'),'array')='array'
+    AND coalesce(jsonb_typeof(content#>'{translations,ru}'),'array')='array'
+    AND jsonb_typeof(content->'dutch_lemma') = 'string'
     AND jsonb_typeof(content->'part_of_speech') = 'string'
     AND length(lemma) BETWEEN 1 AND 160 AND lemma ~ '[A-Za-zÀ-öø-ÿĲĳ]' AND btrim(lemma) !~ '[?].|…|\.\.'
     AND pos ~ '^[a-zA-Z _-]{1,40}$' AND btrim(pos) <> ''
