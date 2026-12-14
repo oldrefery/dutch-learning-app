@@ -4,18 +4,24 @@ import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync, writeFileSync, statSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { runBatch } from '../../supabase/functions/dictionary-cefr-batch/worker.ts'
-import { sampleHash, original, workerHash } from './baseline.mjs'
+import { instruction, hasEvidence } from './candidate.mjs'
+import { candidateHash, sampleHash, original, workerHash } from './baseline.mjs'
 import { sample } from './sample.mjs'
 
-const [directory, action] = process.argv.slice(2)
+const [directory, action, profile = 'baseline'] = process.argv.slice(2)
+assert.ok(['candidate', 'baseline'].includes(profile))
+const candidate = profile === 'candidate'
+const preview = action === 'preview'
 assert.ok(directory && statSync(directory).isDirectory())
-assert.ok(['submit', 'poll'].includes(action))
-assert.ok(process.env.GEMINI_API_KEY)
+assert.ok(['submit', 'poll', 'preview'].includes(action))
+if (!preview) assert.ok(process.env.GEMINI_API_KEY)
 const digest = path =>
   createHash('sha256')
     .update(readFileSync(new URL(path, import.meta.url)))
     .digest('hex')
 assert.equal(digest('./sample.mjs'), sampleHash)
+if (candidate) assert.equal(digest('./candidate.mjs'), candidateHash)
+const variant = candidate ? { candidateHash } : {}
 assert.equal(
   digest('../../supabase/functions/dictionary-cefr-batch/worker.ts'),
   workerHash
@@ -26,17 +32,39 @@ const write = (path, obj) =>
     mode: 0o600,
   })
 const read = path => JSON.parse(readFileSync(path, 'utf8'))
+function preparePayload(options, items) {
+  const payload = JSON.parse(options.body)
+  const body = payload.batch.input_config.requests.requests
+  assert.equal(body.length, items.length)
+  for (const [i, row] of body.entries()) {
+    assert.equal(row.metadata.key, items[i].id)
+    assert.deepEqual(
+      JSON.parse(row.request.contents[0].parts[0].text),
+      items[i].meaning
+    )
+    assert.equal(row.request.generationConfig.maxOutputTokens, 256)
+    if (candidate)
+      row.request.systemInstruction = { parts: [{ text: instruction }] }
+  }
+  options.body = JSON.stringify(payload)
+}
 for (const index of [0, 1]) {
-  const items = sample.filter((_, i) => i % 2 === index)
+  const group = sample.filter((_, i) => i % 2 === index)
+  const items = candidate ? group.filter(x => hasEvidence(x.meaning)) : group
+  assert.equal(items.length, candidate ? 22 : 24)
   const requests = items.map(({ id, meaning }) => ({ entry_id: id, meaning }))
   const prefix = join(directory, 'part-' + index)
   const lock = prefix + '.lock',
     receipt = prefix + '.receipt',
     result = prefix + '.json'
-  if (existsSync(result)) continue
-  if (action === 'submit')
-    write(lock, { batch_id: randomUUID(), workerHash, sampleHash })
-  const run = read(lock)
+  if (!preview && existsSync(result)) {
+    assert.equal(read(result).candidateHash, variant.candidateHash)
+    continue
+  }
+  const fresh = { batch_id: randomUUID(), workerHash, sampleHash, ...variant }
+  if (action === 'submit') write(lock, fresh)
+  const run = preview ? fresh : read(lock)
+  assert.equal(run.candidateHash, variant.candidateHash)
   assert.ok(
     run.workerHash === workerHash ||
       (action === 'poll' && run.workerHash === original)
@@ -45,8 +73,8 @@ for (const index of [0, 1]) {
   const batch_id = run.batch_id
   if (action === 'poll') assert.equal(read(receipt).batch_id, batch_id)
   const task =
-    action === 'submit'
-      ? { action, batch_id, requests }
+    action !== 'poll'
+      ? { action: 'submit', batch_id, requests }
       : {
           action,
           batch_id,
@@ -59,19 +87,11 @@ for (const index of [0, 1]) {
       new URL(url).origin,
       'https://generativelanguage.googleapis.com'
     )
-    if (action === 'submit') {
+    if (action !== 'poll') {
       assert.equal(options.method, 'POST')
       assert.ok(url.endsWith('/gemini-3.6-flash:batchGenerateContent'))
-      const body = JSON.parse(options.body).batch.input_config.requests.requests
-      assert.equal(body.length, 24)
-      for (const [i, row] of body.entries()) {
-        assert.equal(row.metadata.key, items[i].id)
-        assert.deepEqual(
-          JSON.parse(row.request.contents[0].parts[0].text),
-          items[i].meaning
-        )
-        assert.equal(row.request.generationConfig.maxOutputTokens, 256)
-      }
+      preparePayload(options, items)
+      if (preview) return Response.json({ name: 'batches/local' })
     } else assert.equal(options.method, 'GET')
     const response = await fetch(url, options)
     if (!response.ok)
@@ -104,16 +124,21 @@ for (const index of [0, 1]) {
       next: async () => task,
       record: async (id, name) => {
         assert.equal(id, batch_id)
-        write(receipt, { name, batch_id })
+        if (!preview) write(receipt, { name, batch_id })
       },
       finish: async (id, values) => {
         assert.equal(id, batch_id)
-        const observations = items.map(({ id }) => ({
-          id,
-          ...values[id],
-          usage: metering.get(id) ?? null,
-        }))
+        const observations = group.map(({ id, meaning }) =>
+          candidate && !hasEvidence(meaning)
+            ? { id, outcome: 'unknown', local: true, usage: null }
+            : {
+                id,
+                ...values[id],
+                usage: metering.get(id) ?? null,
+              }
+        )
         write(result, {
+          ...variant,
           submittedWorkerHash: run.workerHash,
           workerHash,
           sampleHash,
@@ -121,8 +146,16 @@ for (const index of [0, 1]) {
         })
       },
     },
-    process.env.GEMINI_API_KEY,
+    preview ? 'local' : process.env.GEMINI_API_KEY,
     invoke
   )
-  console.log('part', index, status)
+  console.log(
+    'part',
+    index,
+    preview ? 'preview' : status,
+    items.length,
+    'requests',
+    group.length - items.length,
+    'local'
+  )
 }

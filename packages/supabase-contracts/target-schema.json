@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "disposable-local-postgres",
   "schemas": ["public"],
-  "migrationHead": "20261213215000_shared_word_illustrations.sql",
+  "migrationHead": "20261214103000_prepare_private_word_cefr.sql",
   "postgresImage": "postgres@sha256:20edbde7749f822887a1a022ad526fde0a47d6b2be9a8364433605cf65099416",
   "generator": "supabase-postgres-meta",
   "generatorVersion": "0.99.0",

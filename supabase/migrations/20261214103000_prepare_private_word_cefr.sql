@@ -1,0 +1,140 @@
+-- Dormant, operator-only preparation. No backfill, trigger, RPC, schedule or provider access.
+BEGIN;
+
+CREATE TABLE private.word_cefr_jobs (
+  job_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  word_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  input_sha256 text NOT NULL CHECK (input_sha256 ~ '^[0-9a-f]{64}$'),
+  method_sha256 text NOT NULL CHECK (method_sha256 ~ '^[0-9a-f]{64}$'),
+  state text NOT NULL CHECK (state IN ('pending','needs_review','estimated','reviewed','obsolete')),
+  level text CHECK (level IN ('A1','A2','B1','B2','C1','C2')),
+  confidence numeric CHECK (confidence BETWEEN 0.75 AND 1),
+  queued_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  finished_at timestamptz,
+  FOREIGN KEY (word_id,user_id) REFERENCES public.words(word_id,user_id) ON DELETE CASCADE,
+  CHECK ((level IS NOT NULL) = (state IN ('estimated','reviewed'))),
+  CHECK ((confidence IS NOT NULL) = (state = 'estimated')),
+  CHECK ((finished_at IS NULL) = (state = 'pending'))
+);
+ALTER TABLE private.word_cefr_jobs ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON private.word_cefr_jobs FROM PUBLIC, anon, authenticated, service_role;
+CREATE UNIQUE INDEX word_cefr_current_input ON private.word_cefr_jobs
+  (word_id,user_id,input_sha256) WHERE state <> 'obsolete';
+CREATE INDEX word_cefr_pending ON private.word_cefr_jobs (queued_at,job_id) WHERE state = 'pending';
+
+-- Only owner-bound, unlinked legacy words qualify. Hash all non-media fields locally.
+-- Never persist another copy of text. Project only typed linguistic scalars.
+CREATE FUNCTION private.word_cefr_input_v1(p_user uuid, p_word uuid)
+RETURNS TABLE(input_sha256 text, meaning jsonb)
+LANGUAGE sql STABLE SET search_path = '' AS $$
+  WITH source AS MATERIALIZED (
+    SELECT private.resolve_word_effective_content(w,s,NULL::public.dictionary_revisions)
+      - ARRAY['image_url','tts_url'] AS content
+    FROM public.words w
+    LEFT JOIN public.word_content_state s USING (user_id,word_id)
+    WHERE w.user_id = p_user AND w.word_id = p_word AND w.deleted_at IS NULL
+      AND w.dictionary_content_mode = 'legacy'
+      AND w.dictionary_entry_id IS NULL AND w.dictionary_revision_id IS NULL
+  ), fields AS (
+    SELECT content, content->>'dutch_lemma' AS lemma, content->>'part_of_speech' AS pos,
+      CASE WHEN jsonb_typeof(content#>'{translations,en}') = 'array'
+        AND jsonb_typeof(content#>'{translations,en,0}') = 'string'
+        THEN nullif(btrim(content#>>'{translations,en,0}'),'') END AS en,
+      CASE WHEN jsonb_typeof(content#>'{translations,ru}') = 'array'
+        AND jsonb_typeof(content#>'{translations,ru,0}') = 'string'
+        THEN nullif(btrim(content#>>'{translations,ru,0}'),'') END AS ru
+    FROM source
+  )
+  SELECT encode(extensions.digest(convert_to(private.dictionary_canonical_json(
+    jsonb_build_object('version',1,'user',p_user,'word',p_word,'content',content)
+  ),'UTF8'),'sha256'),'hex'),
+  CASE WHEN jsonb_typeof(content->'dutch_lemma') = 'string'
+    AND jsonb_typeof(content->'part_of_speech') = 'string'
+    AND length(lemma) BETWEEN 1 AND 160 AND lemma ~ '[A-Za-zÀ-öø-ÿĲĳ]' AND btrim(lemma) !~ '[?].|…|\.\.'
+    AND pos ~ '^[a-zA-Z _-]{1,40}$' AND btrim(pos) <> ''
+    AND coalesce(en,ru) IS NOT NULL AND greatest(length(en),length(ru)) <= 200
+    AND concat_ws(' ',en,ru) ~ '[A-Za-zÀ-öø-ÿА-Яа-яЁё]'
+    AND concat_ws(' ',lemma,en,ru) !~ '(@|://|[[:cntrl:]])'
+  THEN jsonb_build_object('lemma',lemma,'part_of_speech',pos,
+    'article',CASE WHEN content->>'article' IN ('de','het') THEN content->>'article' END,
+    'translations',jsonb_build_object(
+      'en',CASE WHEN en IS NULL THEN '[]'::jsonb ELSE jsonb_build_array(en) END,
+      'ru',CASE WHEN ru IS NULL THEN '[]'::jsonb ELSE jsonb_build_array(ru) END))
+  END FROM fields;
+$$;
+
+-- Writers lock the parent first. This also serializes insertion of a missing
+-- word_content_state row via its FK. Re-read the effective meaning after waiting.
+CREATE FUNCTION private.lock_word_cefr_input_v1(p_user uuid,p_word uuid)
+RETURNS TABLE(input_sha256 text, meaning jsonb)
+LANGUAGE plpgsql SET search_path = '' AS $$
+BEGIN
+  PERFORM 1 FROM public.words WHERE user_id=p_user AND word_id=p_word FOR UPDATE;
+  IF NOT FOUND THEN RETURN; END IF;
+  PERFORM 1 FROM public.word_content_state WHERE user_id=p_user AND word_id=p_word FOR UPDATE;
+  RETURN QUERY SELECT * FROM private.word_cefr_input_v1(p_user,p_word);
+END;
+$$;
+
+CREATE FUNCTION private.prepare_word_cefr_v1(p_user uuid,p_word uuid,p_method text)
+RETURNS uuid LANGUAGE plpgsql SET search_path = '' AS $$
+DECLARE current_input record; result uuid;
+BEGIN
+  SELECT * INTO current_input FROM private.lock_word_cefr_input_v1(p_user,p_word);
+  UPDATE private.word_cefr_jobs SET state='obsolete',finished_at=clock_timestamp()
+    WHERE user_id=p_user AND word_id=p_word AND state='pending'
+      AND input_sha256 IS DISTINCT FROM current_input.input_sha256;
+  IF current_input.input_sha256 IS NULL THEN RETURN NULL; END IF;
+  INSERT INTO private.word_cefr_jobs(user_id,word_id,input_sha256,method_sha256,state,finished_at)
+    VALUES(p_user,p_word,current_input.input_sha256,p_method,
+      CASE WHEN current_input.meaning IS NULL THEN 'needs_review' ELSE 'pending' END,
+      CASE WHEN current_input.meaning IS NULL THEN clock_timestamp() END)
+    ON CONFLICT (word_id,user_id,input_sha256) WHERE state <> 'obsolete' DO NOTHING
+    RETURNING job_id INTO result;
+  RETURN result;
+END;
+$$;
+
+-- Single terminal write. A delayed or replayed response cannot change a
+-- different owner, revision, method, or an already adjudicated level.
+CREATE FUNCTION private.finish_word_cefr_v1(p_user uuid,p_job uuid,p_method text,
+  p_level text,p_confidence numeric)
+RETURNS text LANGUAGE plpgsql SET search_path = '' AS $$
+DECLARE job private.word_cefr_jobs%ROWTYPE; current_input record; disposition text;
+BEGIN
+  SELECT * INTO job FROM private.word_cefr_jobs
+    WHERE job_id=p_job AND user_id=p_user AND method_sha256=p_method AND state='pending';
+  IF NOT FOUND THEN RETURN 'ignored'; END IF;
+  SELECT * INTO current_input FROM private.lock_word_cefr_input_v1(p_user,job.word_id);
+  IF current_input.input_sha256 IS DISTINCT FROM job.input_sha256 OR current_input.meaning IS NULL THEN
+    disposition := 'obsolete';
+  ELSIF p_level IN ('A1','A2','B1','B2','C1','C2') AND p_confidence BETWEEN 0.75 AND 1 THEN
+    disposition := 'estimated';
+  ELSE
+    disposition := 'needs_review';
+  END IF;
+  UPDATE private.word_cefr_jobs SET state=disposition,finished_at=clock_timestamp(),
+    level=CASE WHEN disposition='estimated' THEN p_level END,
+    confidence=CASE WHEN disposition='estimated' THEN p_confidence END
+    WHERE job_id=p_job AND user_id=p_user AND method_sha256=p_method AND state='pending';
+  IF NOT FOUND THEN RETURN 'ignored'; END IF;
+  RETURN disposition;
+END;
+$$;
+
+-- Only current assessments may be used for future delivery. No access for clients.
+CREATE FUNCTION private.current_word_cefr_v1(p_user uuid,p_word uuid)
+RETURNS TABLE(level text,status text,confidence numeric)
+LANGUAGE sql STABLE SET search_path = '' AS $$
+  SELECT j.level,j.state,j.confidence
+  FROM private.word_cefr_input_v1(p_user,p_word) i
+  JOIN private.word_cefr_jobs j USING (input_sha256)
+  WHERE j.user_id=p_user AND j.word_id=p_word AND j.state IN ('estimated','reviewed');
+$$;
+REVOKE ALL ON FUNCTION private.word_cefr_input_v1(uuid,uuid),
+  private.lock_word_cefr_input_v1(uuid,uuid),private.prepare_word_cefr_v1(uuid,uuid,text),
+  private.finish_word_cefr_v1(uuid,uuid,text,text,numeric),private.current_word_cefr_v1(uuid,uuid)
+  FROM PUBLIC,anon,authenticated,service_role;
+
+COMMIT;

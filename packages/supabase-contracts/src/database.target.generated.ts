@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261213215000_shared_word_illustrations.sql.
+// Generated from local migrations through 20261214103000_prepare_private_word_cefr.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string

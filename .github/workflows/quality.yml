@@ -62,6 +62,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check frozen CEFR diagnostics offline
+        run: node --test scripts/cefr-coverage/*.test.mjs
+
       - name: Install isolated database test prerequisites
         run: |
           sudo apt-get update

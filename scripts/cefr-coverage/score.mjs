@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { CEFR_LEVELS } from '../../packages/domain/src/shared-dictionary.ts'
-import { sampleHash, original, workerHash } from './baseline.mjs'
+import { hasEvidence, compare } from './candidate.mjs'
+import { candidateHash, sampleHash, original, workerHash } from './baseline.mjs'
 import { sample } from './sample.mjs'
 
 const rate = { input: 0.375, output: 1.875 }
@@ -38,7 +39,8 @@ function spend(items) {
   let input = 0,
     output = 0,
     unmetered = 0
-  for (const { usage } of items) {
+  for (const { usage, local } of items) {
+    if (local) continue
     if (!usage) {
       unmetered++
       continue
@@ -123,12 +125,13 @@ export function score(rows, fixture = sample) {
   }
 }
 
-export function readRun(dir) {
+export function readRun(dir, candidate = false) {
   const digest = path =>
     createHash('sha256')
       .update(readFileSync(new URL(path, import.meta.url)))
       .digest('hex')
   assert.equal(digest('./sample.mjs'), sampleHash)
+  if (candidate) assert.equal(digest('./candidate.mjs'), candidateHash)
   let submittedWorkerHash
   const observations = [0, 1].flatMap(index => {
     const part = JSON.parse(
@@ -138,7 +141,22 @@ export function readRun(dir) {
     submittedWorkerHash ??= part.submittedWorkerHash
     assert.equal(part.submittedWorkerHash, submittedWorkerHash)
     assert.equal(part.workerHash, workerHash)
+    assert.equal(part.candidateHash, candidate ? candidateHash : undefined)
+    if (candidate) assert.equal(part.submittedWorkerHash, workerHash)
     for (const row of part.observations) {
+      const fixture = sample.find(x => x.id === row.id)
+      assert.ok(fixture)
+      assert.equal(
+        row.local,
+        candidate && !hasEvidence(fixture.meaning) ? true : undefined
+      )
+      if (row.local)
+        assert.deepEqual(row, {
+          id: row.id,
+          outcome: 'unknown',
+          local: true,
+          usage: null,
+        })
       if (row.usage) assert.equal(row.usage.model, 'gemini-3.6-flash')
     }
     assert.equal(part.sampleHash, sampleHash)
@@ -148,7 +166,30 @@ export function readRun(dir) {
     )
     return part.observations
   })
-  return { sampleHash, submittedWorkerHash, workerHash, ...score(observations) }
+  const summary = {
+    sampleHash,
+    submittedWorkerHash,
+    workerHash,
+    ...score(observations),
+  }
+  if (!candidate) return summary
+  const baseline = readRun(
+    fileURLToPath(
+      new URL('../../docs/evaluations/2026-12-14-cefr/', import.meta.url)
+    )
+  )
+  return {
+    ...summary,
+    candidateHash,
+    local: observations.filter(x => x.local).map(x => x.id),
+    ...compare(baseline, summary),
+  }
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
-  console.log(JSON.stringify(readRun(process.argv[2]), null, 2))
+  console.log(
+    JSON.stringify(
+      readRun(process.argv[2], process.argv[3] === 'candidate'),
+      null,
+      2
+    )
+  )
