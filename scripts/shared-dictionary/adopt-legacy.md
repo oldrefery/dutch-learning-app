@@ -19,3 +19,11 @@ Only active, unlinked cards in a collection owned by the learner qualify. Exclud
 4. Commit successful shards one at a time. Verify receipts against the raw legacy projections, effective content, collections, progress and review history. Compare CEFR coverage and check the owner-only delivery cursor. Client refresh uses the existing metadata and v2 protocols.
 
 The original lexical fields remain on the same row. The receipts store checksums and references only and cascade on erasure. If an issue occurs, stop subsequent shards. Before commit use rollback. After commit preserve new learning and edits, verify the receipt, original hash, override hash, version and published head, and use managed recovery for a return from following mode. A database-only mode reversal can strand offline clients.
+
+## Optional expansion from the shared analysis cache
+
+Migration 20261215194500 stores immutable, automated provenance. Installing it publishes nothing. Only an administrator may use this procedure. Never load a list from cards or auto-approve cache hits.
+
+1. Review the projected shared cache entries independently. Check Dutch headword, grammar, both glosses, safe examples and the domain parser. Reject uncertain meanings, identifiers and free-form inputs. Bind the accepted canonical hashes to this review. Keep manifests outside git. The SQL projection drops notes and media and replaces original requests with the lemma.
+2. In a separate repeatable-read transaction include `expand-cache.sql` and call `pg_temp.publish_cache_expansion` with 1–100 distinct hashes. Rehearse with rollback first. Commit each group separately. Verify visibility and delivery. A stale list or an existing spelling aborts the group. Reconcile against private receipts before retrying.
+3. For each linking transaction in the procedure above, populate `pg_temp.expansion_scope` with the selected hashes. This limits matching to these machine-validated revisions. Use the same exclusions, evidence, preview, digest, rollback and checks. Unmodified version-one copies identical to the raw record with no overrides or command receipts can also qualify. They advance to version two. New links pin the exact revision and preserve the effective fields and owner CEFR input. Sibling cards competing for a single meaning are excluded. Empty scope retains the reviewed-source procedure.
