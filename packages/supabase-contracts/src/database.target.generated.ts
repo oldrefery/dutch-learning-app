@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261215170000_share_legacy_cefr.sql.
+// Generated from local migrations through 20261215183000_record_legacy_dictionary_links.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
