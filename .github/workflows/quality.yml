@@ -13,18 +13,50 @@ on:
 
 concurrency:
   group: quality-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
 
 jobs:
+  lint-e2e-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '24.20.0'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate Maestro test files
+        run: npm run validate:maestro
+
+      - name: Check testID coverage
+        run: |
+          echo "Checking components for testID coverage..."
+          echo ""
+          echo "Components with testID in auth flows:"
+          grep -r "testID=" apps/mobile/src/app/\(auth\)/ --include="*.tsx" | grep -o 'testID="[^"]*"' | sort -u || echo "No testIDs found"
+
   web-fixtures:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Check out code
         uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2
 
       - name: Setup Node.js
         uses: actions/setup-node@v7.0.0
@@ -44,9 +76,22 @@ jobs:
       - name: Test isolated navigation backend contracts
         run: npm run web:performance:navigation:test
 
+      - name: Check pinned mobile runtimes on delivery PRs without credentials
+        if: github.event_name == 'pull_request'
+        working-directory: apps/mobile
+        env:
+          EXPO_NO_DOTENV: '1'
+          EXPO_NO_TELEMETRY: '1'
+          EAS_NO_VCS: '1'
+          EAS_PROJECT_ROOT: ${{ github.workspace }}
+        run: |
+          if ! git diff --quiet HEAD^ HEAD -- ../../scripts/production-delivery ../../.github/workflows/production.yml; then
+            node ../../scripts/production-delivery/mobile.mjs fingerprint
+          fi
+
   database:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       WOORDENAAR_PG_BIN: /usr/lib/postgresql/16/bin
     steps:
@@ -61,6 +106,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Test production delivery safeguards
+        run: node --test scripts/production-delivery/*.test.mjs
 
       - name: Check frozen CEFR diagnostics offline
         run: node --test scripts/cefr-coverage/*.test.mjs
@@ -167,3 +215,17 @@ jobs:
           path: reports/mutation/
           if-no-files-found: warn
           retention-days: 14
+
+  delivery:
+    needs: [lint-e2e-tests, database, web-fixtures, quality]
+    if: >-
+      github.repository == 'oldrefery/dutch-learning-app' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      vars.PRODUCTION_DELIVERY_PAUSED != 'true'
+    permissions:
+      contents: read
+      deployments: read
+      actions: read
+    uses: ./.github/workflows/production.yml
+    secrets:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

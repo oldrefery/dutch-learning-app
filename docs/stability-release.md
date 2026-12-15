@@ -1,5 +1,8 @@
 # Stability release boundary
 
+> Historical release notes. The [current production workflow](production-delivery.md)
+> publishes eligible main revisions after CI. Direct Git deployments stay disabled.
+
 The synchronization and swipe lifetime fixes are merged independently of a release.
 Automatic Vercel Git deployments are disabled for `main` and
 `feature/app-stability-after-transition`, `feature/add-word-screen-recovery`, and

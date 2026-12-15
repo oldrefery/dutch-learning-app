@@ -1,0 +1,58 @@
+# Production delivery from main
+
+Quality runs on pull requests and pushes. Only a successful push run on main in
+oldrefery/dutch-learning-app can call production.yml. A manual Quality run
+does not publish. The main run waits for quality, database, web-fixtures and
+lint-e2e-tests. Runs on main are serialized. A stale revision cannot start a
+promotion or a new OTA. The Vercel Git trigger for main stays disabled.
+
+## Release boundaries
+
+- The plan compares the checked commit with the last successful GitHub deployment
+  in each environment. The initial reference is 5006a1b, verified on the live site
+  and both mobile platforms. Changes to shared packages and root dependencies
+  select both clients. Documentation, tests and tooling alone publish nothing.
+- Functions and migrations are never deployed by this workflow. When either has
+  changed since the last confirmed server release, verify production Supabase
+  first. Set the repository variable PRODUCTION_BACKEND_SHA to the full main
+  revision containing the deployed server code, then rerun the failed jobs.
+- Keep both GitHub environments restricted to the main branch. Store VERCEL_TOKEN
+  in woordenaar-web-production. The CLI stages the production build without moving
+  the domain. After verifying the project, SHA and previous domain target it
+  promotes the ready deployment and checks woordenaar.app.
+- Use the repository EXPO_TOKEN and store SENTRY_AUTH_TOKEN (org:ci for oldrefery)
+  and OTA_ARCHIVE_KEY (32 random bytes in hex) in woordenaar-ota-production.
+  The runner reproduces 2.6.3 build 98 in its checkout only. Both native fingerprints
+  must match before export. A native change needs a separate store release and
+  review of the pins in mobile.mjs. No EAS Build, store submission or pilot
+  deployment runs here.
+- Both JS exports are validated before publication. Each platform uses the
+  production channel, checks the live manifest ID, runtime and bundle SHA-256,
+  then uploads the same bundle and map to Sentry oldrefery/dutch-learning-app.
+  Check the Debug IDs in the release log.
+
+## Recovery
+
+Set PRODUCTION_DELIVERY_PAUSED to true in repository variables to stop subsequent
+automatic releases. Check any in-flight jobs separately. For a failed map upload,
+rerun the failed job on the original current main run within seven days. It
+restores the authenticated encrypted export and skips an identical live bundle.
+Never rotate the archive key while recovery is pending. For a superseded run,
+download production-ota with gh run download, check out its SHA in isolation,
+and run the following in apps/mobile with GITHUB_SHA and OTA_ARCHIVE_KEY set
+securely, the matching dependencies installed and Sentry CLI authenticated.
+Only run maps for platforms already published. Never regenerate a missing map.
+
+```sh
+node ../../scripts/production-delivery/archive.mjs open
+tar -xzf ota.tar.gz
+export SENTRY_ORG=oldrefery SENTRY_PROJECT=dutch-learning-app
+node ../../scripts/production-delivery/mobile.mjs maps ios
+node ../../scripts/production-delivery/mobile.mjs maps android
+```
+
+For rollback, pause deliveries, use the previous verified Vercel deployment ID
+recorded in the job and restore the last verified Expo production groups for the
+same runtimes if affected. Verify live clients, revert the breaking change by
+PR and reconcile main with production before clearing the pause. Rerun the
+current main push after clearing the pause if delivery was skipped.
