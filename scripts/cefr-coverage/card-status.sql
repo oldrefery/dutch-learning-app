@@ -10,10 +10,12 @@ WITH personal AS MATERIALIZED (
       convert_to((i.content-ARRAY['image_url','tts_url'])::text,'UTF8'),'sha256') END
 ), cards AS (
   SELECT w.created_at,p.word_id IS NOT NULL AS personal,
-    CASE WHEN p.word_id IS NOT NULL THEN p.state ELSE a.status END AS status,
+    l.word_id IS NOT NULL AS shared_level_only,
+    CASE WHEN p.word_id IS NOT NULL THEN p.state ELSE coalesce(l.status,a.status) END AS status,
     p.queued_at
   FROM public.words w
   LEFT JOIN personal p USING(user_id,word_id)
+  LEFT JOIN private.live_legacy_cefr l USING(user_id,word_id)
   LEFT JOIN public.dictionary_entry_heads h ON h.entry_id=w.dictionary_entry_id
   LEFT JOIN public.dictionary_revisions r ON r.entry_id=w.dictionary_entry_id
     AND r.revision_id=CASE WHEN w.dictionary_content_mode='follow' THEN h.revision_id ELSE w.dictionary_revision_id END
@@ -22,7 +24,8 @@ WITH personal AS MATERIALIZED (
   WHERE w.deleted_at IS NULL
 )
 SELECT count(*) AS active_cards, count(*) FILTER(WHERE personal) AS personal_cards,
-  count(*) FILTER(WHERE NOT personal) AS linked_cards,
+  count(*) FILTER(WHERE NOT personal AND NOT shared_level_only) AS linked_cards,
+  count(*) FILTER(WHERE shared_level_only) AS shared_level_only,
   count(*) FILTER(WHERE status='estimated') AS estimated,
   count(*) FILTER(WHERE status='reviewed') AS reviewed,
   count(*) FILTER(WHERE status='needs_review') AS deferred_personal,
