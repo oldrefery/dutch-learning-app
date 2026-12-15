@@ -14,6 +14,16 @@ The v2 effective snapshot supplies both clients with the current grade. The web 
 
 Use [card-status.sql](../scripts/cefr-coverage/card-status.sql) as the database operator in a read-only transaction. Its active-card denominator includes entries without a usable projection, uncertain results and queued work. The report measures server-side availability. Check actual client delivery separately.
 
+### Shared levels on legacy cards
+
+Migration `20261215170000` links a plain legacy card to a published assessment for CEFR only. The original card keeps its content mode, text, media, collection, history and schedule. The operation never publishes a user's material. The report counts these references separately under `shared_level_only`.
+
+The match requires one published Dutch meaning with the same lemma, part of speech, article and translations. The original wording, expression type and examples must also match. An ungraded competing meaning blocks reuse. The source and revision hashes, locked editorial decision or completed Gemini batch, and agreement of the translations in context are checked before admission. Cards with explicit content state or a reviewed personal result are excluded.
+
+The rolling worker refreshes references before reserving work, even during the hourly cooldown. For an immediate first refresh after deployment, the operator can run `SELECT private.refresh_legacy_cefr_links()` once. The result counts changes. A repeat on unchanged data returns zero. This step consumes no provider budget.
+
+Reads validate the current card and published head again. A mismatch falls back to the original owner-bound result if its digest is still current. Active references are excluded from both private queues. The next refresh announces additions and withdrawals on the existing owner-only change feed. Deleting the word also removes its reference.
+
 ## Deployment
 
 1. Apply the batch migration `20261126180000` and the three card migrations `20261214103000`, `20261214190000`, `20261214193000` in order. Then deploy the `dictionary-cefr-batch` Edge Function with `--no-verify-jwt`. The function authenticates a dedicated `x-cefr-batch-secret` header and uses the existing `GEMINI_API_KEY` and Supabase service role internally.
