@@ -6,6 +6,17 @@ does not publish. The main run waits for quality, database, web-fixtures and
 lint-e2e-tests. Runs on main are serialized. A stale revision cannot start a
 promotion or a new OTA. The Vercel Git trigger for main stays disabled.
 
+## Check credentials without a release
+
+After rotating a secret, run **Actions → Check production access → Run workflow**
+on `main`. The two jobs access their respective environments with
+[`deployment: false`](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/deploy-to-environment)
+so the release baselines stay unchanged. The web check compares the Vercel API
+and CLI deployment IDs and loads the site. The OTA check reads the Expo channel
+and both live manifests, verifies Sentry authentication and artifact support,
+and encrypts and decrypts random data in memory. A successful check confirms
+read access. Publishing and map uploads are exercised by actual releases.
+
 ## Release boundaries
 
 - The plan compares the checked commit with the last successful GitHub deployment

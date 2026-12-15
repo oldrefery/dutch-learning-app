@@ -49,6 +49,21 @@ function vercel(...args) {
   )
 }
 
+export async function checkWebAccess() {
+  assert.ok(process.env.VERCEL_TOKEN, 'Missing VERCEL_TOKEN')
+  const current = await inspect(domain)
+  let summary
+  try {
+    summary = JSON.parse(vercel('inspect', domain, '--json'))
+  } catch {
+    // The failed command can contain the token in its arguments.
+    throw Error('Vercel CLI could not inspect the production domain')
+  }
+  assert.equal(summary.id, current.id)
+  await smoke()
+  console.log('Verified Vercel API, CLI and website', domain, current.id)
+}
+
 async function release() {
   assertMain()
   assert.ok(process.env.VERCEL_TOKEN, 'Missing VERCEL_TOKEN')

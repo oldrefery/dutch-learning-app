@@ -1,0 +1,97 @@
+name: Check production access
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never create deployments here. The release plan uses the last successful
+# deployment in each environment as its baseline.
+jobs:
+  web:
+    if: github.repository == 'oldrefery/dutch-learning-app' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: woordenaar-web-production
+      deployment: false
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '24.20.0'
+      - run: npm install --global vercel@68.5.0
+      - name: Verify the production domain using the Vercel API and CLI
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import { checkWebAccess } from './scripts/production-delivery/web.mjs'
+          await checkWebAccess()
+          JS
+
+  ota:
+    if: github.repository == 'oldrefery/dutch-learning-app' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: woordenaar-ota-production
+      deployment: false
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '24.20.0'
+          cache: npm
+      - name: Round-trip synthetic data with the OTA archive key
+        env:
+          OTA_ARCHIVE_KEY: ${{ secrets.OTA_ARCHIVE_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { randomBytes } from 'node:crypto'
+          import { open, seal } from './scripts/production-delivery/archive.mjs'
+          const key = Buffer.from(process.env.OTA_ARCHIVE_KEY.trim(), 'hex')
+          const data = randomBytes(32)
+          const revision = process.env.GITHUB_SHA
+          assert.deepEqual(open(seal(data, key, revision), key, revision), data)
+          JS
+      - run: npm ci && npm install --global eas-cli@27.11.0
+      - name: Check Sentry scope and artifact upload configuration without sending files
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: oldrefery
+          SENTRY_PROJECT: dutch-learning-app
+          SENTRY_URL: https://sentry.io/
+        shell: bash
+        run: |
+          test -n "$SENTRY_AUTH_TOKEN"
+          node_modules/.bin/sentry-cli info | grep 'org:ci' > /dev/null
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          const response = await fetch('https://sentry.io/api/0/organizations/oldrefery/chunk-upload/', {
+            headers: { authorization: 'Bearer ' + process.env.SENTRY_AUTH_TOKEN },
+            signal: AbortSignal.timeout(15000),
+            redirect: 'error'
+          })
+          assert.equal(response.status, 200)
+          assert.ok((await response.json()).accept.includes('artifact_bundles_v2'))
+          JS
+      - name: Verify production channel and live iOS and Android manifests
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_NO_VCS: '1'
+          EAS_PROJECT_ROOT: ${{ github.workspace }}
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_NO_DOTENV: '1'
+        run: |
+          node --input-type=module <<'JS'
+          import { checkExpoAccess } from '../../scripts/production-delivery/mobile.mjs'
+          await checkExpoAccess()
+          JS
