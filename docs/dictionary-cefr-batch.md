@@ -31,3 +31,22 @@ cat supabase/functions/dictionary-cefr-batch/worker.ts \
 ```
 
 The scheduler wakes every 15 minutes. The database limits paid submissions to at most one per hour, with one active batch at a time. If the receipt is lost, the worker looks for the original display name before proceeding. An unresolved receipt stays pending for operator reconciliation by batch ID. To pause the scheduler, set `private.dictionary_cefr_batch_settings.enabled` to false. Completed results remain available. A recorded in-flight batch can resume after re-enabling the same source.
+
+## One-time second pass
+
+Migration `20261215140000` adds a dormant private reservation step. It changes no client contract and adds no endpoint, cron job or provider credentials. Keep the existing worker, method digest, settlement and the 0.75 confidence floor. The original source, method and personal-gloss approval must still be active. A limited or allowlisted run cannot activate a recheck.
+
+The existing batch lock and receipt reconciliation run first. A regular batch always wins. The second pass starts only after the shared selector found no work and every current private input has a matching, nonpending first-pass job. This extra check covers a page of locally rejected inputs. A new word can interrupt the second pass. Reservations count against both the existing window and the second-pass allowance, including failed attempts. A later empty scan closes the run. Expiration blocks new rechecks even if the temporary schedule has been removed. No existing level is replaced.
+
+- Shared entries require a previous unknown result, the current input hash, an eligible publication and no previous recheck for that input.
+- For personal cards, only the matching unresolved snapshot can be superseded. The first job and receipt remain auditable. A new recheck keeps the same owner-bound digest. An edit, deletion or late result cannot apply a stale level. There is one attempt. A failed recheck returns to needs_review.
+- Personal examples stay in the database. The second pass reports whether literal gloss matches are in different sentences. Lists retain every alternative in order. Only explicitly recognized part-of-speech combinations and abbreviations can be expanded before running the original safety checks. Unsafe inputs stay unresolved.
+- The optional frequency fallback is a low-confidence reading hint. Gemini receives only a coarse elementary/intermediate description on prior abstentions. The exact weak band is operator-only. A missing match, unresolved conflict, refusal or low-confidence response never manufactures a grade. The client continues to display accepted estimates with ≈.
+
+### Operator notes
+
+Generate the hint insert with `node scripts/cefr-coverage/recheck-hints.mjs reports/vocabulary-organization/sources/NT2Lex-CGN-v01.tsv` in a private directory. Use the resulting SQL only in the approved non-commercial project. It stores opaque keys for current vocabulary and a derived weak band. Keep generated files and the original corpus outside version control. The input is [NT2Lex-CGN-v01](https://cental.uclouvain.be/cefrlex/nt2lex/download/), Tack, François, Desmet and Fairon (2018), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The transformation requires a unique exact word and part of speech, at least five occurrences in A1–B2, and two occurrences with normalized frequency at least 60% of the peak for the earliest selected band. Early attestations block a later-only suggestion.
+
+The operator arms a single row in private.cefr_recheck_run with the approved source and method, the original start and expiry, and both item caps. The December catch-up permits at most 580 rechecks and 6,750 requests across both passes together. Read [recheck-status.sql](../scripts/cefr-coverage/recheck-status.sql) and [card-status.sql](../scripts/cefr-coverage/card-status.sql) in read-only transactions. Set paused=true on the singleton to stop additional rechecks while allowing receipt settlement and ordinary first-pass work.
+
+On 15 December, a synthetic Gemini Batch probe with 12 inputs abstained on all four contradictory cases and one compatible chair translation. A second probe described separate example matches neutrally. It returned estimates for all 12 compatible examples and abstained on all five contradictions, including an incompatible pair with an elementary frequency signal. This small check tests selection and abstention, without measuring population-level accuracy.
