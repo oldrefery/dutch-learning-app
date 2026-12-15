@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261214205000_scope_cefr_batch_allowance.sql.
+// Generated from local migrations through 20261215140000_cefr_second_pass.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string

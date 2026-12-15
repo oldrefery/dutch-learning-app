@@ -57,7 +57,15 @@ test('web, mobile, shared packages and backend are selected independently', () =
     'packages/content/src/data.json',
   ])
     assert.deepEqual(targets([path]), { web: true, ota: true, backend: false })
-  assert.equal(targets(['supabase/migrations/new.sql']).backend, true)
+  assert.deepEqual(
+    targets([
+      'supabase/migrations/new.sql',
+      'packages/supabase-contracts/target-schema.json',
+      'packages/supabase-contracts/src/database.target.generated.ts',
+    ]),
+    { web: false, ota: false, backend: true }
+  )
+  assert.equal(targets(['packages/supabase-contracts/src/index.ts']).ota, true)
   assert.equal(targets(['supabase/functions/a/index.ts']).backend, true)
 })
 test('failed and unfinished deployments do not advance the baseline', () => {
