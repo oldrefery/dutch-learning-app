@@ -11,6 +11,7 @@ test('infrastructure, documentation and tests alone publish nothing', () => {
   assert.deepEqual(
     targets([
       '.github/workflows/production.yml',
+      '.github/workflows/production-access.yml',
       'docs/sample.md',
       'apps/mobile/src/__tests__/example.ts',
       'apps/web/e2e/home.ts',
@@ -19,6 +20,24 @@ test('infrastructure, documentation and tests alone publish nothing', () => {
       'scripts/production-delivery/web.mjs',
     ]),
     { web: false, ota: false, backend: false }
+  )
+})
+test('access checks are manual and preserve both deployment baselines', () => {
+  const workflow = readFileSync(
+    new URL('../../.github/workflows/production-access.yml', import.meta.url),
+    'utf8'
+  )
+  assert.match(workflow, /^on:\s+workflow_dispatch:\s+permissions:/m)
+  for (const target of ['web', 'ota']) {
+    assert.ok(
+      workflow.includes(
+        'name: woordenaar-' + target + '-production\n      deployment: false'
+      )
+    )
+  }
+  assert.doesNotMatch(
+    workflow,
+    /eas update|vercel (deploy|promote)|sourcemaps upload|upload-artifact/
   )
 })
 test('web, mobile, shared packages and backend are selected independently', () => {

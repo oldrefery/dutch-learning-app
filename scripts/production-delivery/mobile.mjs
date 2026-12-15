@@ -126,6 +126,15 @@ export async function live(p) {
   return manifest
 }
 
+export async function checkExpoAccess() {
+  assert.ok(process.env.EXPO_TOKEN, 'Missing EXPO_TOKEN')
+  checkChannel(eas('channel:view', 'production').currentPage)
+  for (const p of platforms) {
+    const manifest = await live(p)
+    console.log('Verified production manifest', p, manifest.id)
+  }
+}
+
 async function publish(p) {
   const { dir, hash } = inspect(p)
   checkChannel(eas('channel:view', 'production').currentPage)
