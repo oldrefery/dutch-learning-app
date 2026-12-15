@@ -1,21 +1,36 @@
 import { strict as assert } from 'node:assert'
-import { execFileSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { assertMain, sha } from './plan.mjs'
 
 const project = 'prj_AOPsndnmPiS7TSHfk6fTYuO9hZs4'
 const team = 'team_SrQAwLVdBT8RevDdFwTk6kEg'
+const repoId = 1049799465
 const domain = 'woordenaar.app'
-async function inspect(name) {
+const deployments = '/v13/deployments'
+
+// Project-scoped tokens cannot perform the CLI's user lookup. Only access
+// deployment and promotion endpoints, never account or team resources.
+async function vercel(path, payload) {
+  assert.ok(process.env.VERCEL_TOKEN, 'Missing VERCEL_TOKEN')
   const response = await fetch(
-    'https://api.vercel.com/v13/deployments/' + name + '?teamId=' + team,
+    'https://api.vercel.com' + path + '?teamId=' + team,
     {
-      headers: { authorization: 'Bearer ' + process.env.VERCEL_TOKEN },
-      signal: AbortSignal.timeout(15000),
+      method: payload ? 'POST' : 'GET',
+      headers: {
+        authorization: 'Bearer ' + process.env.VERCEL_TOKEN,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+      redirect: 'error',
+      signal: AbortSignal.timeout(30000),
     }
   )
-  assert.ok(response.ok, 'Vercel inspect HTTP ' + response.status)
-  const deployment = await response.json()
+  assert.ok(response.ok, 'Vercel ' + path + ' HTTP ' + response.status)
+  if (path.startsWith(deployments)) return response.json()
+}
+
+function verifyDeployment(deployment) {
+  assert.match(deployment.id, /^dpl_[a-zA-Z0-9]+$/)
   assert.equal(deployment.projectId, project)
   assert.equal(deployment.target, 'production')
   assert.equal(deployment.readyState, 'READY')
@@ -31,83 +46,80 @@ export async function smoke() {
   assert.match(await page.text(), /De Woordenaar/i)
 }
 
-function vercel(...args) {
-  return execFileSync(
-    'vercel',
-    [
-      ...args,
-      '--scope',
-      'rustems-projects',
-      '--token',
-      process.env.VERCEL_TOKEN,
-    ],
-    {
-      env: { ...process.env, VERCEL_PROJECT_ID: project, VERCEL_ORG_ID: team },
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'inherit'],
+export async function checkWebAccess(request = vercel, verifySite = smoke) {
+  const current = verifyDeployment(await request(deployments + '/' + domain))
+  const byId = verifyDeployment(await request(deployments + '/' + current.id))
+  assert.equal(byId.id, current.id)
+  await verifySite()
+  console.log('Verified Vercel deployment and website', domain, current.id)
+}
+
+async function stage(revision, request, wait) {
+  const source = { type: 'github', repoId, ref: 'main', sha: revision }
+  const created = await request(deployments, {
+    project,
+    name: 'woordenaar-web',
+    target: 'production',
+    // Same per-deployment option as Vercel CLI --skip-domain.
+    autoAssignCustomDomains: false,
+    gitSource: source,
+  })
+  assert.match(created.id, /^dpl_[a-zA-Z0-9]+$/)
+  console.log('Staged deployment', created.id)
+  for (let attempt = 0; attempt < 90; attempt++) {
+    const build = await request(deployments + '/' + created.id)
+    assert.equal(build.id, created.id)
+    if (build.readyState === 'READY') {
+      verifyDeployment(build)
+      assert.equal(build.gitSource?.type, source.type)
+      assert.equal(String(build.gitSource.repoId), String(repoId))
+      assert.equal(build.gitSource.ref, source.ref)
+      assert.equal(build.gitSource.sha, revision)
+      return build
     }
-  )
-}
-
-export async function checkWebAccess() {
-  assert.ok(process.env.VERCEL_TOKEN, 'Missing VERCEL_TOKEN')
-  const current = await inspect(domain)
-  let summary
-  try {
-    summary = JSON.parse(vercel('inspect', domain, '--json'))
-  } catch {
-    // The failed command can contain the token in its arguments.
-    throw Error('Vercel CLI could not inspect the production domain')
+    assert.ok(
+      ['INITIALIZING', 'QUEUED', 'BUILDING', 'PENDING'].includes(
+        build.readyState
+      ),
+      'Unexpected Vercel build state: ' + build.readyState
+    )
+    await wait(10000)
   }
-  assert.equal(summary.id, current.id)
-  await smoke()
-  console.log('Verified Vercel API, CLI and website', domain, current.id)
+  throw Error('Vercel build timed out')
 }
 
-async function release() {
-  assertMain()
-  assert.ok(process.env.VERCEL_TOKEN, 'Missing VERCEL_TOKEN')
-  const previous = await inspect(domain)
+export async function releaseWeb({
+  revision = sha,
+  guard = assertMain,
+  request = vercel,
+  verifySite = smoke,
+  wait = sleep,
+} = {}) {
+  guard()
+  assert.match(revision, /^[a-f0-9]{40}$/)
+  const current = async () =>
+    verifyDeployment(await request(deployments + '/' + domain))
+  const previous = await current()
   console.log('Previous deployment', previous.id)
-  if (previous.meta.githubCommitSha === sha) return smoke()
-  const url = vercel(
-    'deploy',
-    '--prod',
-    '--yes',
-    '--skip-domain',
-    '--meta',
-    'githubCommitSha=' + sha,
-    '--meta',
-    'githubCommitRef=main'
-  ).trim()
-  const hostname = new URL(url).hostname
-  assert.ok(hostname.endsWith('.vercel.app'))
-  const next = await inspect(hostname)
-  assert.equal(next.meta.githubCommitSha, sha)
+  if ((previous.gitSource?.sha ?? previous.meta?.githubCommitSha) === revision)
+    return verifySite()
+  const next = await stage(revision, request, wait)
   assert.equal(
-    (await inspect(domain)).id,
+    (await current()).id,
     previous.id,
     'Production changed during build'
   )
-  assertMain()
-  vercel('promote', url, '--yes')
+  guard()
+  await request('/v10/projects/' + project + '/promote/' + next.id, {})
   for (let attempt = 0; attempt < 12; attempt++) {
-    if ((await inspect(domain)).id === next.id) {
-      await smoke()
-      console.log('Verified', domain, next.id, sha)
+    if ((await current()).id === next.id) {
+      await verifySite()
+      console.log('Verified', domain, next.id, revision)
       return
     }
-    await sleep(5000)
+    await wait(5000)
   }
   throw Error('Production domain did not switch to ' + next.id)
 }
 
-if (import.meta.main) {
-  // Avoid printing CLI arguments, which include the Vercel credential.
-  try {
-    await release()
-  } catch (error) {
-    console.error(error.cmd ? 'Vercel CLI failed' : error.message)
-    process.exitCode = 1
-  }
-}
+if (import.meta.main) await releaseWeb()

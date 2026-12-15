@@ -23,8 +23,7 @@ jobs:
       - uses: actions/setup-node@v7.0.0
         with:
           node-version: '24.20.0'
-      - run: npm install --global vercel@68.5.0
-      - name: Verify the production domain using the Vercel API and CLI
+      - name: Verify the production domain using the project-scoped Vercel API
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |

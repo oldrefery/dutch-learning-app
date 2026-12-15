@@ -11,8 +11,8 @@ promotion or a new OTA. The Vercel Git trigger for main stays disabled.
 After rotating a secret, run **Actions → Check production access → Run workflow**
 on `main`. The two jobs access their respective environments with
 [`deployment: false`](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/deploy-to-environment)
-so the release baselines stay unchanged. The web check compares the Vercel API
-and CLI deployment IDs and loads the site. The OTA check reads the Expo channel
+so the release baselines stay unchanged. The web check reads the live Vercel
+deployment by domain and ID and loads the site. The OTA check reads the Expo channel
 and both live manifests, verifies Sentry authentication and artifact support,
 and encrypts and decrypts random data in memory. A successful check confirms
 read access. Publishing and map uploads are exercised by actual releases.
@@ -28,9 +28,11 @@ read access. Publishing and map uploads are exercised by actual releases.
   first. Set the repository variable PRODUCTION_BACKEND_SHA to the full main
   revision containing the deployed server code, then rerun the failed jobs.
 - Keep both GitHub environments restricted to the main branch. Store VERCEL_TOKEN
-  in woordenaar-web-production. The CLI stages the production build without moving
-  the domain. After verifying the project, SHA and previous domain target it
-  promotes the ready deployment and checks woordenaar.app.
+  in woordenaar-web-production. Limit it to the woordenaar-web project. The
+  [Vercel API](https://vercel.com/docs/rest-api/reference/endpoints/deployments/create-a-new-deployment)
+  builds the exact GitHub revision with automatic domain assignment disabled.
+  The workflow checks the project, repository, branch, SHA, previous domain
+  target and latest main before promoting the build and checking woordenaar.app.
 - Use the repository EXPO_TOKEN and store SENTRY_AUTH_TOKEN (org:ci for oldrefery)
   and OTA_ARCHIVE_KEY (32 random bytes in hex) in woordenaar-ota-production.
   The runner reproduces 2.6.3 build 98 in its checkout only. Both native fingerprints
