@@ -11,7 +11,7 @@ import { open, seal } from './archive.mjs'
 test('infrastructure, documentation and tests alone publish nothing', () => {
   assert.deepEqual(
     targets([
-      '.github/workflows/production.yml',
+      '.github/workflows/quality.yml',
       '.github/workflows/production-access.yml',
       'docs/sample.md',
       'apps/mobile/src/__tests__/example.ts',
@@ -41,19 +41,33 @@ test('access checks are manual and preserve both deployment baselines', () => {
     /eas update|vercel (deploy|promote)|sourcemaps upload|upload-artifact/
   )
 })
-test('only Expo is passed by the caller and each job reads its own environment', () => {
+test('only a successful main push can plan releases and each job reads its own secrets', () => {
   const workflow = readFileSync(
-    new URL('../../.github/workflows/production.yml', import.meta.url),
+    new URL('../../.github/workflows/quality.yml', import.meta.url),
     'utf8'
   )
-  const [inputs, jobs] = workflow.split(/^jobs:$/m)
-  assert.match(inputs, /EXPO_TOKEN:/)
-  assert.doesNotMatch(inputs, /VERCEL_TOKEN|SENTRY_AUTH_TOKEN|OTA_ARCHIVE_KEY/)
-  const [web, ota] = jobs.split(/^  ota:$/m)
+  const [checks, plan, web, ota] = workflow.split(/^  (?:plan|web|ota):$/m)
+  assert.match(
+    plan,
+    /needs: \[lint-e2e-tests, database, web-fixtures, quality\]/
+  )
+  assert.match(plan, /github\.repository == 'oldrefery\/dutch-learning-app'/)
+  assert.match(
+    plan,
+    /github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/
+  )
+  assert.match(plan, /vars\.PRODUCTION_DELIVERY_PAUSED != 'true'/)
+  assert.doesNotMatch(checks + plan, /secrets\.|secrets: inherit/)
+  assert.match(web, /needs: plan\s+if: needs\.plan\.outputs\.web == 'true'/)
   assert.match(web, /name: woordenaar-web-production/)
   assert.match(web, /secrets\.VERCEL_TOKEN/)
-  assert.doesNotMatch(web, /secrets\.(SENTRY_AUTH_TOKEN|OTA_ARCHIVE_KEY)/)
+  assert.doesNotMatch(
+    web,
+    /secrets\.(EXPO_TOKEN|SENTRY_AUTH_TOKEN|OTA_ARCHIVE_KEY)/
+  )
+  assert.match(ota, /needs: plan\s+if: needs\.plan\.outputs\.ota == 'true'/)
   assert.match(ota, /environment: woordenaar-ota-production/)
+  assert.match(ota, /secrets\.EXPO_TOKEN/)
   assert.match(ota, /secrets\.SENTRY_AUTH_TOKEN/)
   assert.match(ota, /secrets\.OTA_ARCHIVE_KEY/)
   assert.doesNotMatch(ota, /secrets\.VERCEL_TOKEN/)
