@@ -167,3 +167,40 @@ test('publishes a shared estimate once, skips stale meanings and preserves revie
   )
   assert.equal((await next()).action, 'idle')
 })
+
+test('rolling limits count prior bursts without enlarging finite runs', async () => {
+  // Leave the previous test's database untouched.
+  const cluster = await createCluster()
+  try {
+    await seedUsers(cluster)
+    const source = randomUUID()
+    await cluster.sql(`INSERT INTO private.dictionary_sources
+      (source_id,source_kind,provenance_locator,review_state,reviewed_by,reviewed_at,approved_content_sha256,license_metadata)
+      VALUES('${source}','provider','gemini-batch:cefr-estimate-v1','approved','${owner}',now(),repeat('a',64),'{"private_glosses":true}');
+      UPDATE private.dictionary_cefr_batch_settings SET enabled=true,source_id='${source}',
+        card_method_sha256=repeat('a',64) WHERE singleton;
+      INSERT INTO public.words(user_id,dutch_lemma,part_of_speech,translations,tts_url)
+        SELECT '${owner}', 'een beurs aanvragen '||chr(97+i/26)||chr(97+i%26),
+        'expression','{"en":["apply for a scholarship"],"ru":["подать заявку на стипендию"]}',''
+        FROM generate_series(0,50) i;
+      INSERT INTO private.dictionary_cefr_batches(source_id,created_at,finished_at)
+        SELECT '${source}',now()-interval '2 hours',now()-interval '1 hour' FROM generate_series(1,50);`)
+    const reserve = () =>
+      call(cluster, 'SELECT public.next_dictionary_cefr_batch_v1()')
+    assert.deepEqual(await reserve(), { action: 'idle' })
+    await cluster.sql(`UPDATE private.dictionary_cefr_batches SET created_at=now()-interval '25 hours'
+      WHERE batch_id=(SELECT batch_id FROM private.dictionary_cefr_batches LIMIT 1);
+      UPDATE private.dictionary_cefr_batch_settings SET remaining_batches=1 WHERE singleton;`)
+    assert.deepEqual(await reserve(), { action: 'idle' })
+    await cluster.sql(
+      `UPDATE private.dictionary_cefr_batch_settings SET remaining_batches=NULL WHERE singleton;`
+    )
+    const task = await reserve()
+    assert.equal(task.action, 'submit')
+    assert.equal(task.requests.length, 50)
+    assert.equal(new Set(task.requests.map(r => r.entry_id)).size, 50)
+    assert.equal((await reserve()).action, 'awaiting_receipt')
+  } finally {
+    await cluster.close()
+  }
+})
