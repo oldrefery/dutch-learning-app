@@ -166,6 +166,7 @@ export type Database = Omit<GeneratedDatabase, 'public'> & {
           p_response_time_ms: number | null
         }
       }
+      get_web_search_candidates_v1: { Args: { p_query: string }; Returns: Json }
       get_web_collection_overviews_v1: {
         Args: {
           p_today: string
