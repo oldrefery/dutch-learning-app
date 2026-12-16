@@ -1,7 +1,7 @@
 # Production delivery from main
 
 Quality runs on pull requests and pushes. Only a successful push run on main in
-oldrefery/dutch-learning-app can call production.yml. A manual Quality run
+oldrefery/dutch-learning-app can start the release jobs in quality.yml. A manual Quality run
 does not publish. The main run waits for quality, database, web-fixtures and
 lint-e2e-tests. Runs on main are serialized. A stale revision cannot start a
 promotion or a new OTA. The Vercel Git trigger for main stays disabled.
@@ -35,9 +35,9 @@ read access. Publishing and map uploads are exercised by actual releases.
   changed since the last confirmed server release, verify production Supabase
   first. Set the repository variable PRODUCTION_BACKEND_SHA to the full main
   revision containing the deployed server code, then rerun the failed jobs.
-- Keep both GitHub environments restricted to the main branch. Only EXPO_TOKEN
-  is a workflow input. Resolve environment secrets directly in the corresponding
-  job and leave their names out of the workflow inputs. Store VERCEL_TOKEN
+- Keep both GitHub environments restricted to the main branch. The web and OTA
+  jobs read their respective environment secrets directly, just like the
+  standalone access check. The plan job has no production secrets. Store VERCEL_TOKEN
   in woordenaar-web-production. Limit it to the woordenaar-web project. The
   [Vercel API](https://vercel.com/docs/rest-api/reference/endpoints/deployments/create-a-new-deployment)
   builds the exact GitHub revision with automatic domain assignment disabled.

@@ -85,7 +85,7 @@ jobs:
           EAS_NO_VCS: '1'
           EAS_PROJECT_ROOT: ${{ github.workspace }}
         run: |
-          if ! git diff --quiet HEAD^ HEAD -- ../../scripts/production-delivery ../../.github/workflows/production.yml; then
+          if ! git diff --quiet HEAD^ HEAD -- ../../scripts/production-delivery ../../.github/workflows/quality.yml; then
             node ../../scripts/production-delivery/mobile.mjs fingerprint
           fi
 
@@ -216,7 +216,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  delivery:
+  # Resolve secrets directly in the protected job environments, as in production-access.yml.
+  plan:
     needs: [lint-e2e-tests, database, web-fixtures, quality]
     if: >-
       github.repository == 'oldrefery/dutch-learning-app' &&
@@ -225,7 +226,135 @@ jobs:
     permissions:
       contents: read
       deployments: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      web: ${{ steps.diff.outputs.web }}
+      ota: ${{ steps.diff.outputs.ota }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '24.20.0'
+      - id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRODUCTION_BACKEND_SHA: ${{ vars.PRODUCTION_BACKEND_SHA }}
+        run: node scripts/production-delivery/plan.mjs
+
+  web:
+    needs: plan
+    if: needs.plan.outputs.web == 'true'
+    environment:
+      name: woordenaar-web-production
+      url: https://woordenaar.app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '24.20.0'
+      - name: Stage, promote and verify the main revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node scripts/production-delivery/web.mjs
+
+  ota:
+    permissions:
+      contents: read
       actions: read
-    uses: ./.github/workflows/production.yml
-    secrets:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    needs: plan
+    if: needs.plan.outputs.ota == 'true'
+    environment: woordenaar-ota-production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+        shell: bash
+    env:
+      DELIVERY: ../../scripts/production-delivery
+      EAS_NO_VCS: '1'
+      EAS_PROJECT_ROOT: ${{ github.workspace }}
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_NO_DOTENV: '1'
+      WOORDENAAR_QA_BUILD: 'false'
+      EXPO_PUBLIC_E2E_TEST_MODE: 'false'
+      EXPO_PUBLIC_DICTIONARY_CONTENT_ENABLED: 'true'
+      EXPO_PUBLIC_DICTIONARY_FOLLOWING_ENABLED: 'true'
+      EXPO_PUBLIC_DICTIONARY_FOLLOWING_IMPORTS_ENABLED: 'true'
+      EXPO_PUBLIC_DICTIONARY_SHARED_ANALYSIS_ENABLED: 'true'
+      SENTRY_ORG: oldrefery
+      SENTRY_PROJECT: dutch-learning-app
+      SENTRY_URL: https://sentry.io/
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '24.20.0'
+          cache: npm
+      - run: npm ci && npm install --global eas-cli@27.11.0
+        working-directory: .
+      - name: Verify both native fingerprints before any publication
+        run: node "$DELIVERY/mobile.mjs" fingerprint
+      - name: Check Sentry authentication before publishing
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: |
+          test -n "$SENTRY_AUTH_TOKEN"
+          ../../node_modules/.bin/sentry-cli info | grep -q 'org:ci'
+      - name: Find the original export on a retry
+        id: backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node "$DELIVERY/plan.mjs" guard
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=production-ota" --jq .total_count)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          if [[ "$count" != 0 ]]; then
+            gh run download "$GITHUB_RUN_ID" --name production-ota --repo "$GITHUB_REPOSITORY"
+          fi
+      - name: Export JS sequentially with production settings
+        if: steps.backup.outputs.count == '0'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          SENTRY_DISABLE_AUTO_UPLOAD: 'true'
+        run: eas env:exec production 'unset SENTRY_AUTH_TOKEN; node ../../scripts/production-delivery/mobile.mjs export' --non-interactive
+      - name: Encrypt or recover this revision's exports
+        env:
+          OTA_ARCHIVE_KEY: ${{ secrets.OTA_ARCHIVE_KEY }}
+        run: |
+          if [[ -f ota.enc ]]; then
+            node "$DELIVERY/archive.mjs" open
+            tar -xzf ota.tar.gz
+          else
+            tar -czf ota.tar.gz dist-ios dist-android
+            node "$DELIVERY/archive.mjs" seal
+          fi
+      - uses: actions/upload-artifact@v7.0.1
+        if: steps.backup.outputs.count == '0'
+        with:
+          name: production-ota
+          path: apps/mobile/ota.enc
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 0
+      - name: Publish and verify production OTA, then upload matching maps
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: |
+          for platform in ios android; do
+            env -u SENTRY_AUTH_TOKEN node "$DELIVERY/mobile.mjs" publish "$platform"
+            env -u EXPO_TOKEN -u GH_TOKEN node "$DELIVERY/mobile.mjs" maps "$platform"
+          done
