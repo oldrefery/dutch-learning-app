@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { transpileModule, ModuleKind } from 'typescript'
 import { targets, baseline, lastSuccess } from './plan.mjs'
 import { checkChannel, checkEnv, releaseConfig } from './mobile.mjs'
 import { open, seal } from './archive.mjs'
@@ -38,6 +39,39 @@ test('access checks are manual and preserve both deployment baselines', () => {
   assert.doesNotMatch(
     workflow,
     /eas update|vercel (deploy|promote)|sourcemaps upload|upload-artifact/
+  )
+})
+test('only Expo is passed by the caller and each job reads its own environment', () => {
+  const workflow = readFileSync(
+    new URL('../../.github/workflows/production.yml', import.meta.url),
+    'utf8'
+  )
+  const [inputs, jobs] = workflow.split(/^jobs:$/m)
+  assert.match(inputs, /EXPO_TOKEN:/)
+  assert.doesNotMatch(inputs, /VERCEL_TOKEN|SENTRY_AUTH_TOKEN|OTA_ARCHIVE_KEY/)
+  const [web, ota] = jobs.split(/^  ota:$/m)
+  assert.match(web, /name: woordenaar-web-production/)
+  assert.match(web, /secrets\.VERCEL_TOKEN/)
+  assert.doesNotMatch(web, /secrets\.(SENTRY_AUTH_TOKEN|OTA_ARCHIVE_KEY)/)
+  assert.match(ota, /environment: woordenaar-ota-production/)
+  assert.match(ota, /secrets\.SENTRY_AUTH_TOKEN/)
+  assert.match(ota, /secrets\.OTA_ARCHIVE_KEY/)
+  assert.doesNotMatch(ota, /secrets\.VERCEL_TOKEN/)
+})
+test('a type-only RPC overlay alongside a web change does not publish an OTA', () => {
+  const path = 'packages/supabase-contracts/src/database.ts'
+  const source = readFileSync(new URL('../../' + path, import.meta.url), 'utf8')
+  const { outputText } = transpileModule(source, {
+    compilerOptions: { module: ModuleKind.ESNext, removeComments: true },
+  })
+  assert.equal(outputText.trim(), 'export {};')
+  assert.deepEqual(
+    targets([path, 'apps/web/src/features/search/repository.ts']),
+    {
+      web: true,
+      ota: false,
+      backend: false,
+    }
   )
 })
 test('web, mobile, shared packages and backend are selected independently', () => {

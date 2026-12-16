@@ -22,12 +22,16 @@ read access. Publishing and map uploads are exercised by actual releases.
 - The plan compares the checked commit with the last successful GitHub deployment
   in each environment. The initial reference is 5006a1b, verified on the live site
   and both mobile platforms. Changes to shared packages and root dependencies
-  select both clients. Documentation, tests and tooling alone publish nothing.
+  select both clients. The type-only database overlay and generated schema
+  metadata do not trigger client releases. A test checks that the overlay
+  emits no runtime code. Documentation, tests and tooling alone publish nothing.
 - Functions and migrations are never deployed by this workflow. When either has
   changed since the last confirmed server release, verify production Supabase
   first. Set the repository variable PRODUCTION_BACKEND_SHA to the full main
   revision containing the deployed server code, then rerun the failed jobs.
-- Keep both GitHub environments restricted to the main branch. Store VERCEL_TOKEN
+- Keep both GitHub environments restricted to the main branch. Only EXPO_TOKEN
+  is a workflow input. Resolve environment secrets directly in the corresponding
+  job and leave their names out of the workflow inputs. Store VERCEL_TOKEN
   in woordenaar-web-production. Limit it to the woordenaar-web project. The
   [Vercel API](https://vercel.com/docs/rest-api/reference/endpoints/deployments/create-a-new-deployment)
   builds the exact GitHub revision with automatic domain assignment disabled.
