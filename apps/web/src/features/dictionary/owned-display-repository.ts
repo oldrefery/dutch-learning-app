@@ -56,7 +56,7 @@ export async function readOwnedDisplayWord(
 }
 
 type CollectionView = { view: 'collection'; collectionId: string }
-type SearchView = { view: 'search' }
+type SearchView = { view: 'search'; query: string }
 type InsightsView = { view: 'insights' }
 type PracticeView = { view: 'practice' }
 type DisplayWord =
@@ -64,6 +64,20 @@ type DisplayWord =
   | WordSearchRow
   | InsightWord
   | VocabularyPracticeWord
+
+function isSearchRow(value: unknown): value is WordSearchRow {
+  if (!value || typeof value !== 'object') return false
+  const row = value as Partial<WordSearchRow>
+  return (
+    typeof row.word_id === 'string' &&
+    typeof row.dutch_lemma === 'string' &&
+    typeof row.collection_id === 'string' &&
+    (row.article === null || typeof row.article === 'string') &&
+    (row.part_of_speech === null || typeof row.part_of_speech === 'string') &&
+    (row.dutch_original === null || typeof row.dutch_original === 'string') &&
+    'translations' in row
+  )
+}
 
 const LIST_ERRORS = {
   collection: 'Could not load collection words.',
@@ -115,6 +129,20 @@ export async function listOwnedDisplayWords(
     })
 
   if (isMetadataReadEnabled()) {
+    if (scope.view === 'search') {
+      const { data, error } = await client.rpc('get_web_search_candidates_v1', {
+        p_query: scope.query,
+      })
+      const candidates: unknown = data
+      if (
+        error ||
+        !Array.isArray(candidates) ||
+        !candidates.every(isSearchRow)
+      ) {
+        throw new Error(errorMessage)
+      }
+      return candidates
+    }
     const { data, error } = await list(listFields)
     if (error) throw new Error(errorMessage)
     return hydrateFollowingWords(client, data ?? [])

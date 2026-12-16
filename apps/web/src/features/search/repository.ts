@@ -20,6 +20,7 @@ export async function searchOwnedWords(
     .eq('user_id', userId)
   const wordsRequest = listOwnedDisplayWords(supabase, userId, {
     view: 'search',
+    query: normalizedQuery,
   })
 
   const [collectionsResult, words] = await Promise.all([

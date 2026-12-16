@@ -41,6 +41,7 @@ const metadataFlag = 'DICTIONARY_WEB_METADATA_READS_ENABLED'
 const flags = [contentFlag, followingFlag, metadataFlag] as const
 const original = flags.map(flag => process.env[flag])
 const v2 = '/rest/v1/rpc/get_dictionary_effective_content_v2'
+const searchPath = '/rest/v1/rpc/get_web_search_candidates_v1'
 const wordPath = '/rest/v1/words'
 const rows = [linked, privateWord]
 const requests: URL[] = []
@@ -89,6 +90,18 @@ function makeClient(
           const ids = JSON.parse(String(init?.body ?? '{}')).p_word_ids ?? []
           const custom = override?.(url, ids)
           if (custom) return custom
+          if (url.pathname === searchPath) {
+            expect(JSON.parse(String(init?.body))).toEqual({
+              p_query: 'dwelling',
+            })
+            return response([
+              {
+                ...linked,
+                dutch_lemma: 'huis',
+                translations: { en: ['dwelling'] },
+              },
+            ])
+          }
           if (url.pathname === v2) return response(content(ids))
           if (
             url.pathname === '/rest/v1/rpc/get_dictionary_effective_content_v1'
@@ -178,7 +191,7 @@ it('routes five screens through owned metadata and resolves public and private c
   ])
   expect(insights.words[0]).not.toHaveProperty('dictionary')
   const reads = requests.filter(url => url.pathname === wordPath)
-  expect(reads).toHaveLength(5)
+  expect(reads).toHaveLength(4)
   for (const { searchParams } of reads) {
     expect(searchParams.get('select')).not.toMatch(
       /\*|dutch_lemma|translations|image_url/
@@ -189,7 +202,8 @@ it('routes five screens through owned metadata and resolves public and private c
   expect(
     reads.filter(url => url.searchParams.has('collection_id'))
   ).toHaveLength(2)
-  expect(requests.filter(url => url.pathname === v2)).toHaveLength(5)
+  expect(requests.filter(url => url.pathname === v2)).toHaveLength(4)
+  expect(requests.filter(url => url.pathname === searchPath)).toHaveLength(1)
 })
 
 it('pages metadata and keeps dictionary requests batched with stable ordering', async () => {
@@ -204,7 +218,7 @@ it('pages metadata and keeps dictionary requests batched with stable ordering', 
     return undefined
   })
   const words = await listOwnedDisplayWords(client, linked.user_id, {
-    view: 'search',
+    view: 'practice',
   })
   expect(words.map(word => word.word_id)).toEqual(
     many.map(word => word.word_id)
@@ -277,6 +291,32 @@ it.each([metadataFlag, followingFlag, contentFlag])(
     ).toEqual(linked.translations)
     expect(
       requests.slice(requestCount).some(url => url.pathname.includes('/rpc/'))
+    ).toBe(false)
+  }
+)
+
+it('search skips full content requests and uses the normalized query', async () => {
+  makeClient()
+  expect(await searchOwnedWords(linked.user_id, '  DWELLING ')).toHaveLength(1)
+  expect(requests.map(url => url.pathname).sort()).toEqual([
+    '/rest/v1/collections',
+    searchPath,
+  ])
+})
+
+it.each([null, [{ dutch_lemma: 'incomplete' }], 'failure'])(
+  'does not retry the full library on invalid search data %j',
+  async body => {
+    makeClient(rows, url =>
+      url.pathname === searchPath
+        ? response(body, body === 'failure' ? 500 : 200)
+        : undefined
+    )
+    await expect(searchOwnedWords(linked.user_id, 'huis')).rejects.toThrow(
+      'Could not search'
+    )
+    expect(
+      requests.some(url => url.pathname === v2 || url.pathname === wordPath)
     ).toBe(false)
   }
 )

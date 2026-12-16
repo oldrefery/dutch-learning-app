@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261216113000_cefr_rolling_limits.sql.
+// Generated from local migrations through 20261216114000_web_search_candidates.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1520,6 +1520,7 @@ export type Database = {
       get_web_review_snapshot_v1: { Args: never; Returns: Json }
       get_web_review_snapshot_v2: { Args: never; Returns: Json }
       get_web_review_snapshot_v3: { Args: never; Returns: Json }
+      get_web_search_candidates_v1: { Args: { p_query: string }; Returns: Json }
       import_dictionary_copies_v1: {
         Args: { p_collection_id: string; p_contents: Json }
         Returns: {
