@@ -168,7 +168,7 @@ test('both ends of a backlog advance and an unapproved private scope cannot subm
   const source = randomUUID()
   const next = () => call(db, 'SELECT public.next_dictionary_cefr_batch_v1()')
   await db.sql(`INSERT INTO public.words(word_id,user_id,dutch_lemma,part_of_speech,translations,tts_url,created_at)
-    SELECT gen_random_uuid(),'${owner}', 'woord'||chr(97+(n/20))||chr(97+(n%20)),'noun','{"en":["word"]}','','2026-01-01'::timestamptz+n*interval '1 day' FROM generate_series(0,39) n;
+    SELECT gen_random_uuid(),'${owner}', 'woord'||chr(97+(n/20))||chr(97+(n%20)),'noun','{"en":["word"]}','','2026-01-01'::timestamptz+n*interval '1 day' FROM generate_series(0,79) n;
     INSERT INTO private.dictionary_sources(source_id,source_kind,provenance_locator,review_state,reviewed_by,reviewed_at,approved_content_sha256,license_metadata)
       VALUES('${source}','provider','gemini-batch:cefr-estimate-v1','approved','${owner}',now(),repeat('a',64),'{"private_glosses":true}');
     update private.dictionary_cefr_batch_settings set enabled=true,source_id='${source}';`)
@@ -181,12 +181,12 @@ test('both ends of a backlog advance and an unapproved private scope cannot subm
     "update private.dictionary_cefr_batch_settings set card_method_sha256=repeat('a',64)"
   )
   const task = await next()
-  assert.equal(task.requests.length, 25)
+  assert.equal(task.requests.length, 50)
   const lemmas = task.requests.map(r => r.meaning.lemma)
-  assert.ok(lemmas.includes('woordaa') && lemmas.includes('woordbt'))
+  assert.ok(lemmas.includes('woordaa') && lemmas.includes('woorddt'))
   assert.equal(
     await db.sql('select count(*) from private.word_cefr_batch_items'),
-    '25'
+    '50'
   )
 })
 
