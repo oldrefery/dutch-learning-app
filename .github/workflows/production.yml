@@ -2,16 +2,11 @@ name: Production delivery
 
 on:
   workflow_call:
+    # Environment secrets are resolved by the web and ota jobs. Declaring
+    # optional inputs with the same names can supply empty values on reruns.
     secrets:
       EXPO_TOKEN:
         required: true
-      # Supplied by main-only job environments, never inherited from PR jobs.
-      VERCEL_TOKEN:
-        required: false
-      SENTRY_AUTH_TOKEN:
-        required: false
-      OTA_ARCHIVE_KEY:
-        required: false
 
 permissions:
   contents: read

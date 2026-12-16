@@ -17,6 +17,8 @@ export function targets(files) {
         path === 'packages/supabase-contracts/target-schema.json' ||
         path ===
           'packages/supabase-contracts/src/database.target.generated.ts' ||
+        // The overlay contains only TS types. A test guards against runtime exports.
+        path === 'packages/supabase-contracts/src/database.ts' ||
         /(^|\/)(__tests__|__mocks__|e2e|\.maestro)\//.test(path) ||
         /\.(test|spec)\.[jt]sx?$|\.md$/.test(path) ||
         /^apps\/(mobile|web)\/(jest\.|eslint\.|playwright\.|env\.)/.test(path)
