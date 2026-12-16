@@ -107,8 +107,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Test production delivery safeguards
-        run: node --test scripts/production-delivery/*.test.mjs
+      - name: Test production delivery and schema image safeguards
+        run: node --test scripts/production-delivery/*.test.mjs scripts/schema-postgres-image.test.mjs
 
       - name: Check frozen CEFR diagnostics offline
         run: node --test scripts/cefr-coverage/*.test.mjs

@@ -4,6 +4,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { setTimeout } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
+import { pullSchemaPostgres } from './schema-postgres-image.mjs'
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const manifestPath = resolve(
@@ -52,11 +53,17 @@ const password = randomUUID().replaceAll('-', '')
 const createdContainers = []
 let networkCreated = false
 
+const mirrored = process.env.GITHUB_ACTIONS === 'true'
+const postgresImage = mirrored
+  ? pullSchemaPostgres(manifest.postgresImage, run)
+  : manifest.postgresImage
+
 try {
   run('docker', ['network', 'create', '--internal', network])
   networkCreated = true
   run('docker', [
     'create',
+    ...(mirrored ? ['--pull=never'] : []),
     '--name',
     container,
     '--network',
@@ -67,7 +74,7 @@ try {
     `POSTGRES_PASSWORD=${password}`,
     '--env',
     'POSTGRES_DB=postgres',
-    manifest.postgresImage,
+    postgresImage,
   ])
   createdContainers.push(container)
   run('docker', ['start', container])

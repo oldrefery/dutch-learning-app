@@ -6,6 +6,12 @@ does not publish. The main run waits for quality, database, web-fixtures and
 lint-e2e-tests. Runs on main are serialized. A stale revision cannot start a
 promotion or a new OTA. The Vercel Git trigger for main stays disabled.
 
+The schema check in GitHub Actions pulls the PostgreSQL image pinned in
+`packages/supabase-contracts/target-schema.json` from `mirror.gcr.io/library`,
+then tries `public.ecr.aws/docker/library` if the first pull fails. Both use
+the same SHA-256 digest. If neither registry serves the image, the check
+blocks delivery. Local generation still uses the original Docker reference.
+
 ## Check credentials without a release
 
 After rotating a secret, run **Actions → Check production access → Run workflow**
