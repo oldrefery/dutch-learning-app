@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261217102000_dictionary_cache_corrections.sql.
+// Generated from local migrations through 20261217153500_dictionary_republication.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { publicationContentHashes } from '../shared-dictionary/owner-publication-contract.mjs'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { createCluster } from './cluster.mjs'
@@ -104,5 +106,48 @@ test('cache expansion verifies content, pins untouched copies and leaves edits p
         AND st.overrides#>>'{analysis_notes,value}'='Owner notes' AND st.overrides#>>'{image_url,value}'='https://example.invalid/mine')
       OR (w.user_id='${other}' AND w.dictionary_entry_id IS NULL AND st.content_version=2 AND st.fallback_content IS NOT NULL)`),
     '2'
+  )
+  // The initial receipt has no predecessor. Its first correction must
+  // advance the shared head without changing either private snapshot.
+  const snapshot = () =>
+    db.sql(`SELECT jsonb_agg(jsonb_build_array(to_jsonb(w),to_jsonb(st)) ORDER BY w.word_id)
+    FROM public.words w JOIN public.word_content_state st USING(word_id,user_id)`)
+  const before = await snapshot()
+  const src = randomUUID()
+  const next = randomUUID()
+  const edited = {
+    ...content,
+    plural: 'fietsen',
+    register: 'neutral',
+    examples: [
+      'Mijn fiets is rood.',
+      'Hier staat een fiets.',
+      'Waar is de fiets?',
+      'Ik heb een fiets.',
+    ].map(nl => ({ nl, en: 'A bicycle.', ru: 'Велосипед.' })),
+  }
+  const { content_sha256: hash, cefr_input_sha256: cefr } =
+    publicationContentHashes(edited)
+  const id = await db.sql(
+    `SELECT entry_id FROM public.dictionary_revisions WHERE revision_id='${revision_id}'`
+  )
+  await db.sql(`BEGIN;
+    INSERT INTO private.dictionary_cache_publications(source_id,entry_id,revision_id,content_hash,cache_version,previous_revision_id)
+    VALUES('${src}','${id}','${next}','${hash}',3,'${revision_id}');
+    INSERT INTO private.dictionary_sources(source_id,source_kind,provenance_locator,review_state,license_metadata)
+    VALUES('${src}','provider','validated-cache:${src}','machine_validated',${json({ content_sha256: hash, previous_content_sha256: digest, evaluation_sha256: 'a'.repeat(64) })});
+    INSERT INTO public.dictionary_revisions(entry_id,revision_id,revision_no,content,content_sha256,cefr_input_sha256,source_id,review_status,published_at)
+    VALUES('${id}','${next}',2,${json(edited)},'${hash}','${cefr}','${src}','published',now());
+    UPDATE public.dictionary_entry_heads SET revision_id='${next}' WHERE entry_id='${id}' AND revision_id='${revision_id}';
+    COMMIT;`)
+  assert.equal(await snapshot(), before)
+  assert.equal(
+    await db.sql('SELECT revision_id FROM public.readable_dictionary_content'),
+    next
+  )
+  await assert.rejects(
+    db.sql(`INSERT INTO private.dictionary_cache_publications(source_id,entry_id,revision_id,content_hash,cache_version)
+    VALUES(gen_random_uuid(),'${id}',gen_random_uuid(),repeat('f',64),3)`),
+    /dictionary_cache_one_successor/
   )
 })
