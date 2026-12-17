@@ -30,18 +30,20 @@ test('cache correction requires the live head, matching identity and machine evi
     proof = 'a'.repeat(64),
     base = old,
     number = 2,
+    revision = rid,
+    publish = true,
   } = {}) => {
     const src = randomUUID()
     const { content_sha256: h, cefr_input_sha256: ch } =
       publicationContentHashes(content)
     return db.sql(`BEGIN;
       INSERT INTO private.dictionary_cache_publications(source_id,entry_id,revision_id,content_hash,cache_version,previous_revision_id)
-      VALUES('${src}','${f.entry}','${rid}','${h}',3,${previous ? "'" + previous + "'" : 'null'});
+      VALUES('${src}','${f.entry}','${revision}','${h}',3,${previous ? "'" + previous + "'" : 'null'});
       INSERT INTO private.dictionary_sources(source_id,source_kind,provenance_locator,review_state,license_metadata)
       VALUES('${src}','provider','validated-cache:${src}','machine_validated',${json({ content_sha256: h, previous_content_sha256: base, evaluation_sha256: proof })});
       INSERT INTO public.dictionary_revisions(entry_id,revision_id,revision_no,content,content_sha256,cefr_input_sha256,source_id,review_status,published_at)
-      VALUES('${f.entry}','${rid}',${number},${json(content)},'${h}','${ch}','${src}','published',now());
-      UPDATE public.dictionary_entry_heads SET revision_id='${rid}' WHERE entry_id='${f.entry}';
+      VALUES('${f.entry}','${revision}',${number},${json(content)},'${h}','${ch}','${src}','published',now());
+      ${publish ? `UPDATE public.dictionary_entry_heads SET revision_id='${revision}' WHERE entry_id='${f.entry}' AND revision_id='${previous}';` : ''}
       COMMIT;`)
   }
   for (const params of [
@@ -90,4 +92,76 @@ test('cache correction requires the live head, matching identity and machine evi
     /cache_correction_distinct_revisions/
   )
   await assert.rejects(run(), /duplicate key/)
+
+  const next = randomUUID()
+  const second = {
+    content: { ...corrected, translations: { en: ['a book'], ru: ['книга'] } },
+    revision: next,
+    number: 4,
+    previous: rid,
+    base: proof.content_sha256,
+  }
+  await assert.rejects(
+    run({ ...second, publish: false }),
+    /cache-correction-head-mismatch/
+  )
+  await assert.rejects(
+    run({ ...second, base: old }),
+    /guarded-machine-publication-required/
+  )
+  await assert.rejects(
+    run({ ...second, previous: newer }),
+    /dictionary_cache_one_successor/
+  )
+  await run(second)
+  assert.equal(
+    await db.sql(
+      `SELECT revision_id FROM public.dictionary_entry_heads WHERE entry_id='${f.entry}'`
+    ),
+    next
+  )
+  assert.equal(
+    await db.sql(
+      `SELECT count(*) FROM private.dictionary_cache_publications WHERE entry_id='${f.entry}'`
+    ),
+    '2'
+  )
+  const history = JSON.parse(
+    await db.sql(
+      asUser(
+        owner,
+        `SELECT public.get_dictionary_revision_provenance_v2(ARRAY['${rid}'::uuid,'${next}'::uuid])`
+      )
+    )
+  )
+  assert.deepEqual(
+    history.map(x => x.content_sha256).sort(),
+    [
+      proof.content_sha256,
+      publicationContentHashes(second.content).content_sha256,
+    ].sort()
+  )
+  await assert.rejects(
+    run({
+      ...second,
+      revision: randomUUID(),
+      content: {
+        ...corrected,
+        translations: { en: ['book'], ru: ['книга', 'книжка'] },
+      },
+    }),
+    /dictionary_cache_one_successor/
+  )
+  await assert.rejects(
+    db.sql(
+      `DELETE FROM private.dictionary_cache_publications WHERE revision_id='${rid}'`
+    ),
+    /immutable|history|append.only/i
+  )
+  assert.equal(
+    await db.sql(
+      `SELECT revision_id FROM public.dictionary_entry_heads WHERE entry_id='${f.entry}'`
+    ),
+    next
+  )
 })
