@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261216114000_web_search_candidates.sql.
+// Generated from local migrations through 20261217102000_dictionary_cache_corrections.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
