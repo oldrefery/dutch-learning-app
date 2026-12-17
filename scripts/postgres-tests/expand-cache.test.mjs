@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { createCluster } from './cluster.mjs'
 import { asUser, owner, other, seedUsers, seedWord } from './fixtures.mjs'
-import { json } from './cefr-queue-fixtures.mjs'
+import { asService, call, json } from './cefr-queue-fixtures.mjs'
 
 const read = name =>
   readFile(
@@ -131,6 +131,62 @@ test('cache expansion verifies content, pins untouched copies and leaves edits p
   const id = await db.sql(
     `SELECT entry_id FROM public.dictionary_revisions WHERE revision_id='${revision_id}'`
   )
+  const provider = randomUUID()
+  assert.equal(
+    await db.sql(`SELECT private.cefr_published_meaning(
+      content || '{"translations":{"en":["user@example.org"]}}'::jsonb) IS NULL
+      FROM public.readable_dictionary_content`),
+    't'
+  )
+  assert.equal(
+    await db.sql(
+      `SELECT private.dictionary_cefr_revision_eligible_v1('${revision_id}')`
+    ),
+    'f'
+  )
+  await assert.rejects(
+    db.sql(
+      `SET ROLE authenticated; SELECT private.cefr_batch_revision_eligible('${revision_id}')`
+    ),
+    /permission denied/
+  )
+  await db.sql(`INSERT INTO private.dictionary_sources
+    (source_id,source_kind,provenance_locator,review_state,reviewed_by,reviewed_at,approved_content_sha256)
+    VALUES('${provider}','provider','gemini-batch:cefr-estimate-v1','approved','${owner}',now(),repeat('a',64));
+    UPDATE private.dictionary_cefr_batch_settings SET enabled=true,source_id='${provider}',
+      pilot_entry_ids=ARRAY['${id}'::uuid],remaining_batches=1;`)
+  const reserve = () =>
+    call(db, 'SELECT public.next_dictionary_cefr_batch_v1()')
+  assert.equal((await reserve()).action, 'idle')
+  await db.sql(
+    'UPDATE private.dictionary_cefr_batch_settings SET pilot_entry_ids=NULL,remaining_batches=NULL'
+  )
+  const pending = await reserve()
+  assert.deepEqual(pending.requests, [
+    {
+      entry_id: id,
+      meaning: {
+        lemma: 'fiets',
+        article: 'de',
+        part_of_speech: 'noun',
+        translations: entry.translations,
+      },
+    },
+  ])
+  assert.equal((await reserve()).action, 'awaiting_receipt')
+  const finish = async task => {
+    const result = {
+      [id]: { outcome: 'estimated', level: 'A1', confidence: 0.96 },
+    }
+    await db.sql(
+      asService(`SELECT public.record_dictionary_cefr_batch_v1('${task.batch_id}','batches/test${task.batch_id}');
+      SELECT public.finish_dictionary_cefr_batch_v1('${task.batch_id}',${json(result)});
+      SELECT public.finish_dictionary_cefr_batch_v1('${task.batch_id}',${json(result)});`)
+    )
+    return db.sql(
+      `SELECT outcome FROM private.dictionary_cefr_batch_items WHERE batch_id='${task.batch_id}'`
+    )
+  }
   await db.sql(`BEGIN;
     INSERT INTO private.dictionary_cache_publications(source_id,entry_id,revision_id,content_hash,cache_version,previous_revision_id)
     VALUES('${src}','${id}','${next}','${hash}',3,'${revision_id}');
@@ -140,6 +196,21 @@ test('cache expansion verifies content, pins untouched copies and leaves edits p
     VALUES('${id}','${next}',2,${json(edited)},'${hash}','${cefr}','${src}','published',now());
     UPDATE public.dictionary_entry_heads SET revision_id='${next}' WHERE entry_id='${id}' AND revision_id='${revision_id}';
     COMMIT;`)
+  assert.equal(await finish(pending), 'obsolete')
+  await db.sql(
+    "UPDATE private.dictionary_cefr_batches SET created_at=now()-interval '2 hours'"
+  )
+  const replacement = await reserve()
+  assert.deepEqual(replacement.requests, pending.requests)
+  assert.equal(await finish(replacement), 'estimated')
+  assert.equal(
+    await db.sql('SELECT cefr_level FROM public.readable_dictionary_content'),
+    'A1'
+  )
+  await db.sql(
+    "UPDATE private.dictionary_cefr_batches SET created_at=now()-interval '2 hours'"
+  )
+  assert.equal((await reserve()).action, 'idle')
   assert.equal(await snapshot(), before)
   assert.equal(
     await db.sql('SELECT revision_id FROM public.readable_dictionary_content'),
