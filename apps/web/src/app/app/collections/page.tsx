@@ -162,9 +162,13 @@ export default async function CollectionsPage() {
       )}
       <div className={styles.intro}>
         <div className={styles.introCopy}>
-          <p className={styles.eyebrow}>
-            {collections.length} collections · {totals.words} words
-          </p>
+          {!firstLesson && (
+            <p className={styles.eyebrow}>
+              {collections.length}{' '}
+              {collections.length === 1 ? 'collection' : 'collections'} ·{' '}
+              {totals.words} {totals.words === 1 ? 'word' : 'words'}
+            </p>
+          )}
           <h1 className="dw-page-title">Collections</h1>
           {!firstLesson && (
             <p className={styles.description}>

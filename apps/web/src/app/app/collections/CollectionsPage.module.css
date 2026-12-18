@@ -293,7 +293,7 @@
     align-items: start;
   }
 
-  .description,
+  .introCopy .description,
   .headerActions > a {
     display: none;
   }

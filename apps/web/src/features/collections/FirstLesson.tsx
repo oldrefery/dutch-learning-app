@@ -22,8 +22,11 @@ export async function recordLessonStep(userId: string, step: OnboardingStep) {
 export function FirstLesson({ userId, day }: { userId: string; day: string }) {
   const router = useRouter()
   const running = useRef(false)
+  const shown = useRef<string | null>(null)
   const [status, setStatus] = useState<'idle' | 'loading' | 'failed'>('idle')
   useEffect(() => {
+    if (shown.current === userId) return
+    shown.current = userId
     void recordLessonStep(userId, 'shown')
   }, [userId])
 
