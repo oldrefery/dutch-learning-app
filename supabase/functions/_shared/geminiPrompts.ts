@@ -191,6 +191,16 @@ Respond ONLY with valid JSON, no additional text.`,
   },
 } as const
 
+// The shared dictionary evaluator pins the base prompt by digest. These
+// interactive instructions apply to personal analysis and its cache only.
+export const INTERACTIVE_PREPOSITIONS = `
+FIXED PREPOSITIONS: Distinguish a fixed complement of the exact sense from a frequent example or a separable particle. A short elliptical reply or an archaic exception does not make a fixed complement optional. A pronominal adverb (e.g. "erover") still contains the preposition.
+- For a bare reflexive verb whose sense requires this complement, keep "zich" in dutch_lemma, set is_reflexive true, and return the fixed word in preposition. For example "zich ontfermen" takes "over" and "zich kenmerken" takes "door". Include the construction in usage_notes and natural inflected examples.
+- If the supplied lemma already includes the preposition, keep the full lemma and return preposition null. Never append a second copy.
+- Do not infer a fixed preposition from repetition in examples. For ordinary standalone use ("Iedereen mag meebeslissen"), multiple patterns on one card ("zich verheugen op/over/in"), or a separable particle ("De tuin bloeit op"), return null and explain the patterns in usage_notes instead.
+- Check the final number of English and Russian translations. Keep one equivalent per language per sense, in matching order. Do not list extra synonyms on just one side.
+`
+
 // Helper function to format prompt with word
 export function formatWordAnalysisPrompt(word: string): string {
   return `${GEMINI_PROMPTS.WORD_ANALYSIS}\n\nDutch input (JSON string): ${JSON.stringify(word)}`

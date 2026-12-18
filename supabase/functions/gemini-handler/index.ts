@@ -16,7 +16,7 @@ import {
   isSingleWordSpellingCorrection,
   wordVariantInstruction,
 } from './wordVariants.ts'
-import { additionalPreposition } from '../../../packages/domain/src/dutch-headword.ts'
+import { analysisPreposition } from './analysisPreposition.ts'
 import { assertRussianScript } from '../_shared/russianText.ts'
 // Edge Function for secure Gemini AI integration
 import { CORS_HEADERS } from './constants.ts'
@@ -31,7 +31,10 @@ import {
   parseWordInput,
   normalizeUsageNotes,
 } from './geminiUtils.ts'
-import { formatWordAnalysisPrompt } from '../_shared/geminiPrompts.ts'
+import {
+  formatWordAnalysisPrompt,
+  INTERACTIVE_PREPOSITIONS,
+} from '../_shared/geminiPrompts.ts'
 import {
   ANALYSIS_CEFR_PROMPT,
   createGeminiCefrEstimate,
@@ -377,8 +380,9 @@ Deno.serve(async (req: Request) => {
         antonyms: cachedAnalysis.antonyms || [],
         plural: cachedAnalysis.plural,
         conjugation: cachedAnalysis.conjugation,
-        preposition: additionalPreposition(
+        preposition: analysisPreposition(
           cachedAnalysis.dutch_lemma,
+          cachedAnalysis.part_of_speech,
           cachedAnalysis.preposition
         ),
         analysis_notes: cachedAnalysis.analysis_notes || '',
@@ -433,16 +437,13 @@ Deno.serve(async (req: Request) => {
       (phrase && selected
         ? '\nAnalyze the whole supplied phrase exactly as entered. Keep every word in dutch_lemma. Translate the complete utterance into natural English and Russian, preserving its person, tense, negation and mood. Do not replace it with an infinitive construction.\n'
         : '') +
+      INTERACTIVE_PREPOSITIONS +
       (cefrEnabled ? ANALYSIS_CEFR_PROMPT : '')
     meta.source = 'gemini'
     const geminiResponse = await callGeminiAPI(prompt, cefrEnabled)
     if (typeof geminiResponse?.modelVersion === 'string')
       meta.model = geminiResponse.modelVersion
     const analysis = parseGeminiResponse(geminiResponse)
-    analysis.preposition = additionalPreposition(
-      analysis.dutch_lemma || word,
-      analysis.preposition
-    )
     // Discovery may use a bare infinitive for a reflexive verb. Accept the
     // canonical "zich" headword only for the same automatically inferred verb.
     const reflexive =
@@ -451,6 +452,11 @@ Deno.serve(async (req: Request) => {
       analysis.dutch_lemma = reflexive
       requested = { ...requested, lemma: reflexive }
     }
+    analysis.preposition = analysisPreposition(
+      analysis.dutch_lemma || word,
+      analysis.part_of_speech,
+      analysis.preposition
+    )
     if (deNounForm && isPluralOfAnalyzedNoun(deNounForm, analysis)) {
       analysis.dutch_lemma = deNounForm
       analysis.article = 'de'

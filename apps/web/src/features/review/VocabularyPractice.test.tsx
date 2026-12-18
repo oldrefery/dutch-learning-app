@@ -192,7 +192,7 @@ test('opens the weekly input from synced history and sends a hinted answer under
     fireEvent.click(await screen.findByRole('button', { name: 'op' }))
     await waitFor(() =>
       expect(rpc).toHaveBeenCalledWith(
-        'sync_preposition_practice_v2',
+        'sync_preposition_practice_v3',
         expect.objectContaining({
           p_user_id: owner,
           p_events: expect.arrayContaining([

@@ -111,6 +111,25 @@ test('v2 merges offline devices, isolates accounts and reports the first recall 
       /23514/
     )
     assert.deepEqual(JSON.parse(await send({}, [])), history)
+    const v3 = (user, goals, events) =>
+      db.sql(asUser(user, call(owner, goals, events).replace('_v2', '_v3')))
+    const goals = ['zich-ontfermen-over', 'zich-kenmerken-door']
+    const lessons = Object.fromEntries(
+      goals.map(id => [id, { seen: ['context'], first, latestDay: day }])
+    )
+    const answers = goals.map((goal, i) => ({
+      ...recall,
+      goal,
+      id: secondRun + '/' + (i + 2),
+      correct: true,
+      answeredDay: week,
+    }))
+    await assert.rejects(v3(other, lessons, answers), /42501/)
+    const expanded = JSON.parse(await v3(owner, lessons, answers))
+    for (const id of goals) assert.deepEqual(expanded[id], lessons[id])
+    assert.deepEqual(JSON.parse(await send({}, [])), history)
+    assert.deepEqual(JSON.parse(await v3(owner, {}, [])), expanded)
+    await assert.rejects(v3(owner, { bogus: { seen: [] } }, []), /23514/)
     await db.sql(`DELETE FROM auth.users WHERE id='${owner}'`)
     assert.equal(
       await db.sql('SELECT count(*) FROM private.preposition_observations_v2'),

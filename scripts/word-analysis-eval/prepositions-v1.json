@@ -1,0 +1,158 @@
+[
+  {
+    "id": "P01",
+    "split": "regression",
+    "kind": "fixed",
+    "input": "zich ontfermen",
+    "action": "analyze",
+    "targets": ["zich ontfermen"],
+    "fields": {
+      "part_of_speech": "verb",
+      "preposition": "over"
+    },
+    "meaning": "take care of someone"
+  },
+  {
+    "id": "P02",
+    "split": "regression",
+    "kind": "fixed",
+    "input": "zich kenmerken",
+    "action": "analyze",
+    "targets": ["zich kenmerken"],
+    "fields": {
+      "part_of_speech": "verb",
+      "preposition": "door"
+    },
+    "meaning": "be characterised by"
+  },
+  {
+    "id": "P03",
+    "split": "regression",
+    "kind": "explicit",
+    "input": "zich ontfermen over",
+    "action": "analyze",
+    "targets": ["zich ontfermen over"],
+    "fields": {
+      "part_of_speech": "verb",
+      "preposition": null
+    },
+    "meaning": "explicit construction"
+  },
+  {
+    "id": "P04",
+    "split": "regression",
+    "kind": "explicit",
+    "input": "zich kenmerken door",
+    "action": "analyze",
+    "targets": ["zich kenmerken door"],
+    "fields": {
+      "part_of_speech": "verb",
+      "preposition": null
+    },
+    "meaning": "explicit construction"
+  },
+  {
+    "id": "P05",
+    "split": "control",
+    "kind": "fixed",
+    "input": "zich bekommeren",
+    "action": "analyze",
+    "targets": ["zich bekommeren"],
+    "fields": {
+      "part_of_speech": "verb",
+      "preposition": "om"
+    },
+    "meaning": "care about someone"
+  },
+  {
+    "id": "P06",
+    "split": "control",
+    "kind": "fixed",
+    "input": "zich baseren",
+    "action": "analyze",
+    "targets": ["zich baseren"],
+    "fields": {
+      "part_of_speech": "verb",
+      "preposition": "op"
+    },
+    "meaning": "base oneself on something"
+  },
+  {
+    "id": "P07",
+    "split": "control",
+    "kind": "optional-or-particle",
+    "input": "werken",
+    "action": "analyze",
+    "targets": ["werken"],
+    "fields": {
+      "part_of_speech": "verb",
+      "preposition": null
+    },
+    "meaning": "work or function"
+  },
+  {
+    "id": "P08",
+    "split": "control",
+    "kind": "optional-or-particle",
+    "input": "genieten",
+    "action": "analyze",
+    "targets": ["genieten"],
+    "fields": {
+      "part_of_speech": "verb",
+      "preposition": null
+    },
+    "meaning": "enjoy"
+  },
+  {
+    "id": "P09",
+    "split": "control",
+    "kind": "optional-or-particle",
+    "input": "opbloeien",
+    "action": "analyze",
+    "targets": ["opbloeien"],
+    "fields": {
+      "part_of_speech": "verb",
+      "preposition": null
+    },
+    "meaning": "flourish"
+  },
+  {
+    "id": "P10",
+    "split": "control",
+    "kind": "optional-or-particle",
+    "input": "zich verheugen",
+    "action": "analyze",
+    "targets": ["zich verheugen"],
+    "fields": {
+      "part_of_speech": "verb",
+      "preposition": null
+    },
+    "meaning": "look forward to or be glad about"
+  },
+  {
+    "id": "P11",
+    "split": "control",
+    "kind": "optional-or-particle",
+    "input": "meebeslissen",
+    "action": "analyze",
+    "targets": ["meebeslissen"],
+    "fields": {
+      "part_of_speech": "verb",
+      "preposition": null
+    },
+    "meaning": "take part in a decision"
+  },
+  {
+    "id": "P12",
+    "split": "control",
+    "kind": "optional-or-particle",
+    "input": "inwonen",
+    "action": "analyze",
+    "targets": ["inwonen"],
+    "fields": {
+      "part_of_speech": "verb",
+      "preposition": null
+    },
+    "meaning": "live in someone else’s home"
+  }
+]
