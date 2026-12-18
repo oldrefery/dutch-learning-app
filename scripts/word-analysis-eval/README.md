@@ -58,6 +58,6 @@ The one-off operator script `scripts/shared-dictionary/repair-fixed-prepositions
 
 ### Cache regression check
 
-For every delivered card the harness repeats the request against the same in-memory tables. Provider calls are blocked on the repeat. Check `repeats_requiring_provider` separately from `same_warm_cache_cards`, which also requires a case-sensitive headword, the same translations and the same preposition. Clarifications have no card to cache.
+For every delivered card the harness repeats the request against the same in-memory tables. Provider calls are blocked on the repeat. Check `repeats_requiring_provider` separately from `same_warm_cache_cards`, which also requires a case-sensitive headword, the same translations, preposition and irregularity flag. Clarifications have no card to cache.
 
 In the 40-input recording from 74c8127, the old handler reproduced 30/38 cards exactly. Four typos (sjofeur, fakansie, waarschijnljik, kadoow) attempted another provider call and four phrases lost capitalization. Replaying the same provider responses with automatic lookups and phrase display casing reproduced 38/38 with zero provider calls on repeat. This checks cache behavior independently of provider variation.

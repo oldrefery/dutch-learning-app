@@ -1311,3 +1311,70 @@ Deno.test(
     }
   }
 )
+
+Deno.test(
+  'spelen is regular before CEFR hashing, on write and on old cache hits',
+  async () => {
+    const options = { resolveVariants: true }
+    const conjugation = {
+      present: 'speel',
+      simple_past: 'speelde',
+      simple_past_plural: 'speelden',
+      past_participle: 'gespeeld',
+    }
+    cachedChoices = [
+      {
+        lemma: 'spelen',
+        partOfSpeech: 'verb',
+        translations: { en: 'play', ru: 'играть' },
+      },
+    ]
+    providerOverrides = {
+      dutch_lemma: 'spelen',
+      part_of_speech: 'verb',
+      article: null,
+      is_irregular: true,
+      conjugation,
+      translations: { en: ['to play'], ru: ['играть'] },
+    }
+    try {
+      const fresh = await request(true, 200, 'spelen', options)
+      assertEquals(fresh.data.is_irregular, false)
+      assertEquals(fresh.data.conjugation, conjugation)
+      const saved = calls.find(
+        c => c.method === 'POST' && c.path.endsWith('/word_analysis_cache')
+      )
+      assert(saved)
+      assertEquals(saved.body.is_irregular, false)
+      assert(saved.body.cefr_estimate)
+      const old = { ...saved.body, is_irregular: true }
+      cached = [old]
+      const hit = await request(true, 200, 'spelen', options)
+      assertEquals(hit.meta.source, 'cache')
+      assertEquals(hit.data.is_irregular, false)
+      assertEquals(hit.data.cefr, fresh.data.cefr)
+      assertEquals(hit.data.conjugation, conjugation)
+      assert(
+        !calls.some(
+          c =>
+            c.path.includes('/models/') ||
+            c.path.endsWith('consume_edge_function_quota')
+        )
+      )
+      cached = [
+        {
+          ...old,
+          cefr_estimate: await createGeminiCefrEstimate(analysis.cefr, old),
+        },
+      ]
+      assertEquals(
+        (await request(true, 200, 'spelen', options)).data.cefr,
+        null
+      )
+    } finally {
+      cached = []
+      providerOverrides = {}
+      cachedChoices = null
+    }
+  }
+)
