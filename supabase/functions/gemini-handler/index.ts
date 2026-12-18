@@ -21,6 +21,7 @@ import {
   findAutomaticAnalysis,
   phraseDisplay,
 } from './analysisCache.ts'
+import { hasReviewedRegularForms } from './verbRegularity.ts'
 import { analysisPreposition } from './analysisPreposition.ts'
 import { assertRussianScript } from '../_shared/russianText.ts'
 // Edge Function for secure Gemini AI integration
@@ -376,6 +377,13 @@ Deno.serve(async (req: Request) => {
 
     if (cachedAnalysis) {
       meta.source = 'cache'
+      // Verify CEFR against the same grammatical flag we return.
+      if (
+        cachedAnalysis.is_irregular &&
+        hasReviewedRegularForms(cachedAnalysis)
+      ) {
+        cachedAnalysis = { ...cachedAnalysis, is_irregular: false }
+      }
       // Build result from the cache
       const result = {
         dutch_original: originalWord,
@@ -469,6 +477,9 @@ Deno.serve(async (req: Request) => {
     if (reflexive) {
       analysis.dutch_lemma = reflexive
       requested = { ...requested, lemma: reflexive }
+    }
+    if (analysis.is_irregular && hasReviewedRegularForms(analysis)) {
+      analysis.is_irregular = false
     }
     analysis.preposition = analysisPreposition(
       analysis.dutch_lemma || word,

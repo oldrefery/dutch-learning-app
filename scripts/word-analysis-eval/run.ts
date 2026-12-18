@@ -219,6 +219,7 @@ async function measure(c: Case) {
       sameCard:
         again.body.data?.dutch_lemma === data.dutch_lemma &&
         again.body.data?.preposition === data.preposition &&
+        again.body.data?.is_irregular === data.is_irregular &&
         JSON.stringify(again.body.data?.translations) ===
           JSON.stringify(data.translations),
     }
