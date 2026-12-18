@@ -22,6 +22,15 @@ export function localBackend() {
         return new Response(null, { status: 201 })
       }
       const row = choices.get(q.get('lookup_form')?.slice(3) ?? '')
+      if (req.method === 'PATCH') {
+        if (
+          row &&
+          q.get('choices') === 'eq.[]' &&
+          JSON.stringify(row.choices) === '[]'
+        )
+          Object.assign(row, await req.json())
+        return new Response(null, { status: 204 })
+      }
       return json(row ? [row] : [])
     }
     if (pathname === '/rest/v1/word_analysis_cache') {

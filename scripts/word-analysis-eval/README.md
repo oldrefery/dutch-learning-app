@@ -55,3 +55,9 @@ The initial live run scored 8/12 for both provider and card. All four bare refle
 Use `scripts/shared-dictionary/audit-fixed-prepositions.sql` read-only to find candidates. The December 18 scan covered 3,128 published entries, 3,463 cache rows and 6,489 active cards. The screen looks for 23 standalone tokens in every nonempty Dutch example (minimum two). It misses pronominal adverbs and examples with omitted complements. Of 30 distinct verb/token pairs, only two were approved for repair. See [Onze Taal on ontfermen](https://onzetaal.nl/taalloket/ontferm-u-onzer) and [the ANW example with kenmerkt zich door](https://anw.ivdnt.org/article/algemeen). Particles such as _op_ in _opbloeien_ and ambiguous patterns such as _zich verheugen_ must not be filled in mechanically.
 
 The one-off operator script `scripts/shared-dictionary/repair-fixed-prepositions.sql` requires migration 20261218182000. It expects exactly one legacy card, two following cards, two unlinked cache rows and a specific prior published revision. Rehearse in a single transaction with ROLLBACK and review any failed precondition before applying. Do not schedule it. Pinned revisions stay pinned.
+
+### Cache regression check
+
+For every delivered card the harness repeats the request against the same in-memory tables. Provider calls are blocked on the repeat. Check `repeats_requiring_provider` separately from `same_warm_cache_cards`, which also requires a case-sensitive headword, the same translations and the same preposition. Clarifications have no card to cache.
+
+In the 40-input recording from 74c8127, the old handler reproduced 30/38 cards exactly. Four typos (sjofeur, fakansie, waarschijnljik, kadoow) attempted another provider call and four phrases lost capitalization. Replaying the same provider responses with automatic lookups and phrase display casing reproduced 38/38 with zero provider calls on repeat. This checks cache behavior independently of provider variation.

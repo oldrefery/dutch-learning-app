@@ -29,6 +29,7 @@ let providerFailures: { status: number; retryAfter?: string }[] = []
 let duplicate = false
 let providerChoices: unknown[] = []
 let cachedChoices: unknown[] | null = null
+let resolvedVariant: unknown = null
 for (const [key, value] of Object.entries({
   SUPABASE_URL: 'http://127.0.0.1:54321',
   SUPABASE_ANON_KEY: 'synthetic-anon-key',
@@ -100,7 +101,11 @@ globalThis.fetch = async (input, init) => {
     return new Response(null, { status: 204 })
   if (url.pathname === '/rest/v1/word_variant_choices_cache') {
     return req.method === 'GET'
-      ? reply(cachedChoices === null ? [] : [{ choices: cachedChoices }])
+      ? reply(
+          cachedChoices === null
+            ? []
+            : [{ choices: cachedChoices, resolved_variant: resolvedVariant }]
+        )
       : new Response(null, { status: 201 })
   }
   if (url.pathname === '/rest/v1/word_analysis_cache') {
@@ -993,7 +998,7 @@ Deno.test(
       const fresh = await request(false, 200, 'Ik  heb er zin in', {
         resolveVariants: true,
       })
-      assertEquals(fresh.data.dutch_lemma, phrase)
+      assertEquals(fresh.data.dutch_lemma, 'Ik heb er zin in')
       assertEquals(fresh.data.preposition, null)
       assertEquals(new URL(fresh.data.tts_url).searchParams.get('q'), phrase)
       const write = calls.find(
@@ -1135,6 +1140,173 @@ Deno.test(
     } finally {
       cached = []
       cachedChoices = null
+      providerOverrides = {}
+    }
+  }
+)
+
+Deno.test(
+  'empty discovery remembers a canonical variant across alternate spellings without a quota charge',
+  async () => {
+    const options = { resolveVariants: true }
+    const typed = 'kadoow'
+    cachedChoices = []
+    providerOverrides = {
+      dutch_lemma: 'cadeau',
+      article: 'het',
+      analysis_notes: "Input 'kadoow' was corrected to 'cadeau'.",
+    }
+    try {
+      const fresh = await request(false, 200, typed, options)
+      const saved = calls.find(
+        c => c.method === 'POST' && c.path.endsWith('/word_analysis_cache')
+      )
+      const link = calls.find(
+        c =>
+          c.method === 'PATCH' && c.path.endsWith('/word_variant_choices_cache')
+      )
+      assert(saved && link)
+      const params = new URLSearchParams(link.query)
+      assertEquals(params.get('lookup_form'), 'eq.kadoow')
+      assertEquals(params.get('choices'), 'eq.[]')
+      assertEquals(link.body, {
+        resolved_variant: {
+          lemma: 'cadeau',
+          partOfSpeech: 'noun',
+          article: 'het',
+        },
+      })
+      cached = [saved.body]
+      // A pre-migration alias has no stored link.
+      const old = await request(false, 200, typed, options)
+      assertEquals(old.meta.source, 'cache')
+      resolvedVariant = link.body.resolved_variant
+      // A second spelling refreshes the same semantic row.
+      cached = [
+        { ...saved.body, article: 'de' },
+        { ...saved.body, dutch_original: 'kadoo', analysis_notes: '' },
+      ]
+      const repeat = await request(false, 200, 'Kadoow', options)
+      assertEquals(repeat.meta.source, 'cache')
+      assertEquals(repeat.data.dutch_original, 'Kadoow')
+      assertEquals(repeat.data.dutch_lemma, fresh.data.dutch_lemma)
+      assertEquals(repeat.data.article, 'het')
+      assert(
+        !calls.some(
+          c =>
+            c.path.includes('/models/') ||
+            c.path.includes('consume_edge_function_quota')
+        )
+      )
+      const forced = await request(false, 200, typed, {
+        ...options,
+        forceRefresh: true,
+      })
+      assertEquals(forced.meta.source, 'gemini')
+      cached = [{ ...saved.body, last_used_at: '2000-01-01T00:00:00Z' }]
+      assertEquals(
+        (await request(false, 200, typed, options)).meta.source,
+        'gemini'
+      )
+    } finally {
+      cached = []
+      cachedChoices = null
+      resolvedVariant = null
+      providerOverrides = {}
+    }
+  }
+)
+
+Deno.test(
+  'empty discovery ignores conflicting corrections, unrelated aliases and filtered choices',
+  async () => {
+    const opts = { resolveVariants: true }
+    const row = {
+      ...analysis,
+      cache_version: 3,
+      dutch_original: 'huiz',
+      analysis_notes: 'Corrected huiz to huis.',
+    }
+    cachedChoices = []
+    try {
+      for (const entries of [
+        [{ ...row, analysis_notes: '' }],
+        [
+          row,
+          {
+            ...row,
+            dutch_lemma: 'huid',
+            analysis_notes: 'Corrected huiz to huid.',
+          },
+        ],
+      ]) {
+        cached = entries
+        assertEquals(
+          (await request(false, 200, 'huiz', opts)).meta.source,
+          'gemini'
+        )
+      }
+      cached = [row]
+      cachedChoices = [
+        {
+          lemma: 'huizen',
+          partOfSpeech: 'verb',
+          translations: { en: 'reside', ru: 'жить' },
+        },
+      ]
+      assertEquals(
+        (await request(false, 200, 'huiz noun', opts)).meta.source,
+        'gemini'
+      )
+      assert(!calls.some(c => c.method === 'PATCH'))
+    } finally {
+      cached = []
+      cachedChoices = null
+    }
+  }
+)
+
+Deno.test(
+  'phrase cache separates the normalized key from casing and never restores a typo',
+  async () => {
+    const opts = { resolveVariants: true }
+    const phrase = 'Ik woon in Den Haag.'
+    const typo = 'Ik wono in Den Haag.'
+    providerOverrides = {
+      dutch_lemma: phrase,
+      part_of_speech: 'expression',
+      article: null,
+      analysis_notes: 'Spelling correction: wono → woon.',
+    }
+    try {
+      await request(false, 200, typo, opts)
+      const saved = calls.find(
+        c => c.method === 'POST' && c.path.endsWith('/word_analysis_cache')
+      )
+      assert(saved)
+      assertEquals(saved.body.dutch_lemma, phrase.toLowerCase())
+      assertEquals(saved.body.display_lemma, phrase)
+      cached = [saved.body]
+      for (const input of [typo, phrase, phrase.toUpperCase()]) {
+        const hit = await request(false, 200, input, opts)
+        assertEquals(hit.meta.source, 'cache')
+        assertEquals(hit.data.dutch_lemma, input === typo ? phrase : input)
+        assert(
+          !calls.some(
+            c =>
+              c.path.includes('/models/') ||
+              c.path.includes('consume_edge_function_quota')
+          )
+        )
+      }
+      for (const display_lemma of [null, 'Wrong phrase']) {
+        cached = [{ ...saved.body, display_lemma }]
+        const legacy = await request(false, 200, phrase, opts)
+        assertEquals(legacy.meta.source, 'cache')
+        assertEquals(legacy.data.dutch_lemma, phrase)
+      }
+    } finally {
+      cached = []
       providerOverrides = {}
     }
   }
