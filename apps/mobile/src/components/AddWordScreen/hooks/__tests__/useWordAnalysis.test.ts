@@ -160,3 +160,45 @@ it('returns the existing phrase card before any shared lookup or provider reques
   expect(lookupPublishedMeanings).not.toHaveBeenCalled()
   expect(wordService.analyzeWord).not.toHaveBeenCalled()
 })
+
+it('ignores double taps and drops late results after the input changes', async () => {
+  const one = {
+    lemma: 'overleden',
+    partOfSpeech: 'adjective',
+    translations: { en: 'deceased', ru: 'покойный' },
+  }
+  const two = {
+    lemma: 'overlijden',
+    partOfSpeech: 'verb',
+    translations: { en: 'to pass away', ru: 'скончаться' },
+  }
+  const service = jest.mocked(wordService.analyzeWord)
+  service.mockClear()
+  let fail!: (error: Error) => void
+  service
+    .mockResolvedValueOnce({ success: true, choices: [one, two] })
+    .mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          fail = reject
+        })
+    )
+  const { result } = await renderHook(() => useWordAnalysis())
+  await act(async () => result.current.analyzeWord('overleden'))
+  const choice = result.current.choices[0]
+  let request!: Promise<void>
+  await act(async () => {
+    request = result.current.analyzeWord('overleden', false, choice)
+    await result.current.analyzeWord('overleden', false, choice)
+  })
+  expect(service).toHaveBeenCalledTimes(2)
+  expect(result.current.selectedChoice).toEqual(one)
+  await act(async () => result.current.clearAnalysis())
+  await act(async () => {
+    fail(new Error('late'))
+    await request
+  })
+  expect(result.current.analysisError).toBeNull()
+  expect(result.current.selectedChoice).toBeUndefined()
+  expect(result.current.choices).toHaveLength(0)
+})

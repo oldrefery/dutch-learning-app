@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { useActionState } from 'react'
 import { CreateCollectionForm } from './CreateCollectionForm'
 import { DeleteCollectionForm } from './DeleteCollectionForm'
@@ -37,6 +37,7 @@ describe('collection forms', () => {
     })
 
     render(<CreateCollectionForm />)
+    fireEvent.click(screen.getByText('New collection'))
 
     expect(screen.getByLabelText('Collection name')).toHaveAttribute(
       'maxlength',
@@ -52,17 +53,45 @@ describe('collection forms', () => {
     expect(screen.getByText('Enter a collection name.')).toBeVisible()
   })
 
-  test('resets a successful create form and exposes pending state', () => {
-    const reset = jest
-      .spyOn(HTMLFormElement.prototype, 'reset')
-      .mockImplementation(() => undefined)
-    mockFormState({ status: 'success', message: 'Collection created.' }, true)
-
+  test('prevents a second submit while creating', () => {
+    mockFormState(INITIAL_COLLECTION_FORM_STATE, true)
     render(<CreateCollectionForm />)
-
-    expect(reset).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('status')).toHaveTextContent('Collection created.')
+    fireEvent.click(screen.getByText('New collection'))
     expect(screen.getByRole('button', { name: 'Creating…' })).toBeDisabled()
+  })
+
+  test('closes the form and focuses the created collection by ID, even on consecutive successes', () => {
+    const view = () => (
+      <>
+        <CreateCollectionForm />
+        <a id="collection-one" href="/one">
+          One
+        </a>
+        <a id="collection-two" href="/two">
+          Two
+        </a>
+      </>
+    )
+    const { rerender } = render(view())
+    for (const id of ['one', 'two']) {
+      fireEvent.click(screen.getByText('New collection'))
+      expect(screen.getByLabelText('Collection name')).toBeVisible()
+      mockFormState({
+        status: 'success',
+        collectionId: id,
+        message: 'Collection created.',
+      })
+      rerender(view())
+      expect(screen.getByLabelText('Collection name')).not.toBeVisible()
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Collection created.'
+      )
+      expect(screen.getByRole('link', { name: 'Open' })).toHaveAttribute(
+        'href',
+        '/app/collections/' + id
+      )
+      expect(document.getElementById('collection-' + id)).toHaveFocus()
+    }
   })
 
   test('renders rename defaults, field errors, and pending state', () => {

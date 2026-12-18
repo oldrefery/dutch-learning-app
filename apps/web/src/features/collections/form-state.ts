@@ -1,5 +1,6 @@
 export interface CollectionFormState {
   status: 'idle' | 'success' | 'error'
+  collectionId?: string
   message: string | null
   fieldErrors?: {
     confirmation?: string

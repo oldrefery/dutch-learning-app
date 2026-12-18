@@ -147,7 +147,7 @@ export const calculateReviewStreak = (
   return streak
 }
 
-export async function getReviewStreak(userId: string): Promise<number> {
+export async function getReviewHistorySummary(userId: string) {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('review_events')
@@ -156,16 +156,17 @@ export async function getReviewStreak(userId: string): Promise<number> {
     .order('reviewed_at', { ascending: false })
     .limit(1000)
 
-  if (error) {
-    throw new Error('Could not load the review streak.')
-  }
+  if (error || !data) return null
 
   const calendar = await getReviewCalendar()
-  return calculateReviewStreak(
-    (data ?? []).map(event => event.reviewed_at),
-    calendarReferenceDate(calendar.dateKey),
-    calendar.timeZone
-  )
+  return {
+    hasReviews: data.length > 0,
+    streak: calculateReviewStreak(
+      data.map(event => event.reviewed_at),
+      calendarReferenceDate(calendar.dateKey),
+      calendar.timeZone
+    ),
+  }
 }
 
 export async function getOwnedCollectionDetail(

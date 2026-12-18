@@ -34,12 +34,23 @@ export async function createCollection(
 
   const name = nameValidation.value
   const supabase = await createClient()
-  const { error } = await supabase.from('collections').insert({
-    name,
-    user_id: auth.userId,
-  })
+  const { data, error } = await supabase
+    .from('collections')
+    .insert({
+      name,
+      user_id: auth.userId,
+    })
+    .select('collection_id')
+    .single()
 
-  if (error) {
+  if (error?.code === '23505') {
+    return {
+      status: 'error',
+      message: null,
+      fieldErrors: { name: 'You already have a collection with this name.' },
+    }
+  }
+  if (error || !data) {
     return {
       status: 'error',
       message: 'Could not create the collection. Please try again.',
@@ -50,6 +61,7 @@ export async function createCollection(
 
   return {
     status: 'success',
+    collectionId: data.collection_id,
     message: `Collection “${name}” created.`,
   }
 }

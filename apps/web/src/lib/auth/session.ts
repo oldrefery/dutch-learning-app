@@ -8,10 +8,12 @@ import { createClient } from '@/lib/supabase/server'
 export interface AuthContext {
   userId: string
   email: string | null
+  isGuest?: boolean
   accessLevel: AccessLevel
 }
 
 export interface AuthenticatedIdentity {
+  isGuest?: boolean
   email: string | null
   userId: string
 }
@@ -34,7 +36,11 @@ export const requireAuthenticatedIdentity = cache(
       redirect('/login')
     }
 
-    return { userId: user.id, email: user.email ?? null }
+    return {
+      userId: user.id,
+      email: user.email ?? null,
+      ...(user.is_anonymous ? { isGuest: true } : {}),
+    }
   }
 )
 
@@ -52,8 +58,7 @@ export const requireAuthContext = cache(async (): Promise<AuthContext> => {
     data?.access_level === 'full_access' ? 'full_access' : 'read_only'
 
   return {
-    userId: identity.userId,
-    email: identity.email,
+    ...identity,
     accessLevel,
   }
 })

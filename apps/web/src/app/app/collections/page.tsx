@@ -1,13 +1,13 @@
 import { quickReviewLabel } from '@woordenaar/domain'
 import { getReviewCalendar } from '@/lib/review-calendar/server'
 import { ReviewCalendarSnapshot } from '@/lib/review-calendar/ReviewCalendarProvider'
-import { BarChart3, MoreHorizontal, Plus, Share2 } from 'lucide-react'
+import { BarChart3, MoreHorizontal, Share2 } from 'lucide-react'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/Badge'
 import { CreateCollectionForm } from '@/features/collections/CreateCollectionForm'
 import type { CollectionOverview } from '@/features/collections/collection-overview'
 import {
-  getReviewStreak,
+  getReviewHistorySummary,
   listCollectionOverviews,
 } from '@/features/collections/repository'
 import { requireAuthContext } from '@/lib/auth/session'
@@ -21,7 +21,7 @@ function Metric({
 }: {
   label: string
   suffix?: string
-  value: number
+  value: number | string
 }) {
   return (
     <div className={styles.metric}>
@@ -48,6 +48,7 @@ function CollectionRow({
     <article className={styles.collectionRow}>
       <div>
         <Link
+          id={`collection-${collection.id}`}
           className={styles.collectionName}
           href={`/app/collections/${collection.id}`}
         >
@@ -120,9 +121,9 @@ function CollectionRow({
 export default async function CollectionsPage() {
   const auth = await requireAuthContext()
   const calendar = await getReviewCalendar()
-  const [collections, streak] = await Promise.all([
+  const [collections, history] = await Promise.all([
     listCollectionOverviews(auth.userId),
-    getReviewStreak(auth.userId),
+    getReviewHistorySummary(auth.userId),
   ])
   const totals = collections.reduce(
     (result, collection) => ({
@@ -135,6 +136,10 @@ export default async function CollectionsPage() {
   )
   const masteredPercentage =
     totals.words === 0 ? 0 : Math.round((totals.mastered / totals.words) * 100)
+  const quick =
+    auth.isGuest ||
+    (history?.hasReviews === false &&
+      collections.every(c => c.totalWords === c.newWords))
   const canEdit = auth.accessLevel === 'full_access'
 
   return (
@@ -166,17 +171,7 @@ export default async function CollectionsPage() {
           >
             Starter pack
           </Link>
-          {canEdit && (
-            <details className={styles.creator}>
-              <summary className="dw-button dw-button--secondary">
-                <Plus aria-hidden="true" size={16} />
-                New collection
-              </summary>
-              <div className={styles.creatorPanel}>
-                <CreateCollectionForm />
-              </div>
-            </details>
-          )}
+          {canEdit && <CreateCollectionForm />}
         </div>
       </div>
 
@@ -189,14 +184,34 @@ export default async function CollectionsPage() {
         />
         <Metric label="Due today" value={totals.due} />
         <Metric label="Difficult" value={totals.difficult} />
-        <Metric label="Streak" suffix="days" value={streak} />
+        <Metric
+          label="Streak"
+          suffix={history ? 'days' : undefined}
+          value={history?.streak ?? '—'}
+        />
         <div className={styles.metricActions}>
-          <Link
-            className={`dw-button dw-button--primary ${styles.reviewButton}`}
-            href={totals.due ? '/app/review?quick=1' : '/app/review/practice'}
-          >
-            {quickReviewLabel(totals.due)}
-          </Link>
+          {quick || totals.due > 0 ? (
+            <Link
+              className={`dw-button dw-button--primary ${styles.reviewButton}`}
+              href={
+                !quick
+                  ? '/app/review'
+                  : totals.due
+                    ? '/app/review?quick=1'
+                    : '/app/review/practice'
+              }
+            >
+              {quick
+                ? quickReviewLabel(totals.due)
+                : `Start review · ${totals.due}`}
+            </Link>
+          ) : (
+            <span
+              className={`dw-button ${styles.reviewButton} ${styles.disabledButton}`}
+            >
+              Nothing due
+            </span>
+          )}
           <Link
             aria-label="Open insights"
             className="dw-icon-button"

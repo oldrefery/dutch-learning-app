@@ -306,9 +306,16 @@ it('lets full-access users choose a verb or adjective before opening a full anal
     partOfSpeech: 'verb',
     translations: { en: 'to pass away', ru: 'скончаться' },
   }
+  let fail!: (e: Error) => void
   const analyze = jest.mocked(analyzeWordVariant)
   analyze
     .mockResolvedValueOnce({ kind: 'choices', choices: [adjective, verb] })
+    .mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          fail = reject
+        })
+    )
     .mockRejectedValueOnce(new Error('Try again'))
   render(
     <AddWordWorkflow
@@ -331,7 +338,16 @@ it('lets full-access users choose a verb or adjective before opening a full anal
   ).toBeVisible()
   expect(saveWordToCollection).not.toHaveBeenCalled()
   fireEvent.click(select)
+  expect(screen.queryByText('Choose a meaning')).toBeNull()
+  expect(screen.queryByText(/to pass away/)).toBeNull()
+  expect(screen.getByRole('status')).toHaveTextContent(/Analyzing… .*deceased/)
+  expect(analyze).toHaveBeenCalledTimes(2)
+  await act(async () => fail(new Error('Connection lost')))
   await screen.findByRole('alert')
+  expect(screen.queryByText('Choose a meaning')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Try again')
+  fireEvent.click(screen.getByRole('button', { name: 'Change meaning' }))
   expect(analyze).toHaveBeenLastCalledWith(
     TRANSFER_OWNER,
     'overleden',
@@ -403,4 +419,46 @@ it('opens an exact published phrase without resolving an infinitive first', asyn
     true
   )
   expect(analyzeWordVariant).not.toHaveBeenCalled()
+})
+
+it('ignores a late choice response after entering another word', async () => {
+  let finish!: () => void
+  const analyze = jest.mocked(analyzeWordVariant)
+  const choices = [
+    {
+      lemma: 'overleden',
+      partOfSpeech: 'adjective',
+      translations: { en: 'deceased', ru: 'покойный' },
+    },
+    {
+      lemma: 'overlijden',
+      partOfSpeech: 'verb',
+      translations: { en: 'to pass away', ru: 'скончаться' },
+    },
+  ]
+  analyze
+    .mockResolvedValueOnce({ kind: 'choices', choices })
+    .mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          finish = () => resolve({ kind: 'choices', choices })
+        })
+    )
+  render(
+    <AddWordWorkflow
+      userId={TRANSFER_OWNER}
+      initialCollectionId={TRANSFER_OTHER}
+      collections={collections}
+      canAnalyze
+    />
+  )
+  const field = screen.getByLabelText(INPUT)
+  fireEvent.change(field, { target: { value: 'overleden' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Analyze' }))
+  fireEvent.click(await screen.findByRole('button', { name: /deceased/ }))
+  fireEvent.change(field, { target: { value: 'huis' } })
+  await act(async () => finish())
+  expect(field).toHaveValue('huis')
+  expect(screen.queryByText('Choose a meaning')).toBeNull()
+  expect(screen.queryByText(/deceased/)).toBeNull()
 })

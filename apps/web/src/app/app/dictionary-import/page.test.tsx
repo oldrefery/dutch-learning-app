@@ -6,7 +6,7 @@ import { getTransferContext } from '@/features/sharing/dictionary-transfer-comma
 import {
   getOwnedCollectionDetail,
   listCollectionOverviews,
-  getReviewStreak,
+  getReviewHistorySummary,
 } from '@/features/collections/repository'
 import {
   OWNER,
@@ -35,7 +35,7 @@ jest.mock('@/features/sharing/dictionary-transfer-commands', () => ({
 jest.mock('@/features/collections/repository', () => ({
   getOwnedCollectionDetail: jest.fn(),
   listCollectionOverviews: jest.fn(),
-  getReviewStreak: jest.fn(),
+  getReviewHistorySummary: jest.fn(),
 }))
 jest.mock('@/features/collections/CreateCollectionForm', () => ({
   CreateCollectionForm: () => null,
@@ -103,7 +103,9 @@ beforeEach(() => {
     isShared: false,
   } as never)
   jest.mocked(listCollectionOverviews).mockResolvedValue([])
-  jest.mocked(getReviewStreak).mockResolvedValue(0)
+  jest
+    .mocked(getReviewHistorySummary)
+    .mockResolvedValue({ hasReviews: false, streak: 0 })
 })
 afterAll(() => {
   if (priorFlag === undefined) delete process.env.DICTIONARY_CONTENT_ENABLED

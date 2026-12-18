@@ -80,3 +80,15 @@ it('supports a verified user without an email and a failed access-level lookup',
     accessLevel: 'read_only',
   })
 })
+
+it('recognizes an anonymous session independently of access level', async () => {
+  getUser.mockResolvedValue({
+    data: { user: { id: 'guest', is_anonymous: true } },
+    error: null,
+  })
+  maybeSingle.mockResolvedValue({ data: { access_level: 'read_only' } })
+  expect(await requireAuthContext()).toMatchObject({
+    userId: 'guest',
+    isGuest: true,
+  })
+})
