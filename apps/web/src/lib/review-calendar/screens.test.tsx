@@ -6,7 +6,11 @@ import { buildCollectionDetail } from '@/features/collections/collection-detail'
 import { InsightsDashboard } from '@/features/insights/InsightsDashboard'
 import { ReviewWorkspace } from '@/features/review/ReviewWorkspace'
 import { buildCollectionOverviews } from '@/features/collections/collection-overview'
-import { listCollectionOverviews } from '@/features/collections/repository'
+import { requireAuthContext } from '@/lib/auth/session'
+import {
+  getReviewHistorySummary,
+  listCollectionOverviews,
+} from '@/features/collections/repository'
 import { makeData, makeWord } from '@/features/review/__fixtures__/session'
 import { DEFAULT_WEB_SETTINGS } from '@/features/settings/settings-storage'
 import { getReviewCalendar } from './server'
@@ -19,17 +23,20 @@ jest.mock('next/navigation', () => ({
   usePathname: () => '/app/collections',
 }))
 jest.mock('@/lib/auth/session', () => ({
-  requireAuthContext: async () => ({
+  requireAuthContext: jest.fn(async () => ({
     userId: 'owner',
     accessLevel: 'full_access',
-  }),
+  })),
 }))
 jest.mock('@/lib/review-calendar/server', () => ({
   getReviewCalendar: jest.fn(),
 }))
 jest.mock('@/features/collections/repository', () => ({
   listCollectionOverviews: jest.fn(),
-  getReviewStreak: async () => 2,
+  getReviewHistorySummary: jest.fn(async () => ({
+    streak: 2,
+    hasReviews: true,
+  })),
 }))
 jest.mock('@/features/collections/CreateCollectionForm', () => ({
   CreateCollectionForm: () => null,
@@ -195,7 +202,7 @@ test('rendered Collections, Review and Insights agree before and after midnight'
     const collections = within(screen.getByTestId('collections'))
     expect(
       collections.getByRole('link', {
-        name: new RegExp(`^Review ${due} words? · about`),
+        name: `Start review · ${due}`,
       })
     ).toBeInTheDocument()
     expect(
@@ -227,3 +234,74 @@ test('rendered Collections, Review and Insights agree before and after midnight'
     jest.useRealTimers()
   }
 })
+
+describe.each(['guest', 'new', 'returning', 'legacy', 'unavailable'])(
+  'Collections for %s',
+  kind => {
+    test.each([0, 2, 6])(
+      'chooses the correct review entry for %i due words',
+      async due => {
+        const calendar = { dateKey: '2026-12-18', timeZone: 'Europe/Amsterdam' }
+        jest.mocked(getReviewCalendar).mockResolvedValue(calendar)
+        jest.mocked(requireAuthContext).mockResolvedValueOnce({
+          userId: 'owner',
+          email: null,
+          accessLevel: 'read_only',
+          isGuest: kind === 'guest',
+        })
+        jest.mocked(getReviewHistorySummary).mockResolvedValueOnce(
+          kind === 'unavailable'
+            ? null
+            : {
+                streak: 0,
+                hasReviews: kind === 'returning' || kind === 'guest',
+              }
+        )
+        jest.mocked(listCollectionOverviews).mockResolvedValue([
+          {
+            id: 'one',
+            name: 'Words',
+            createdAt: '2026-01-01',
+            updatedAt: null,
+            isShared: false,
+            totalWords: 6,
+            newWords: kind === 'legacy' ? 4 : 6,
+            masteredWords: 0,
+            dueWords: due,
+            difficultWords: 0,
+            progressPercentage: 0,
+          },
+        ])
+        render(
+          <ReviewCalendarProvider calendar={calendar}>
+            {await CollectionsPage()}
+          </ReviewCalendarProvider>
+        )
+        if (kind === 'new' || kind === 'guest') {
+          const name =
+            due === 0
+              ? 'Practise articles and prepositions'
+              : due === 2
+                ? 'Review 2 words · about 1 min'
+                : 'Review 5 words · about 2 min'
+          expect(screen.getByRole('link', { name })).toHaveAttribute(
+            'href',
+            due === 0 ? '/app/review/practice' : '/app/review?quick=1'
+          )
+        } else {
+          expect(
+            screen.queryByText(
+              /words · about|Practise articles and prepositions/
+            )
+          ).toBeNull()
+          if (due)
+            expect(
+              screen.getByRole('link', { name: 'Start review · ' + due })
+            ).toHaveAttribute('href', '/app/review')
+          else
+            expect(screen.getAllByText('Nothing due').length).toBeGreaterThan(0)
+        }
+      }
+    )
+  }
+)

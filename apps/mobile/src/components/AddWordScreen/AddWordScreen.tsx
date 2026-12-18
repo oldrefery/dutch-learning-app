@@ -302,6 +302,8 @@ export function LegacyAddWordScreen({
   const {
     isAnalyzing,
     choices,
+    selectedChoice,
+    changeMeaning,
     ownedPhrase,
     analysisResult,
     analysisMetadata,
@@ -468,6 +470,10 @@ export function LegacyAddWordScreen({
   }, [analysisResult, currentUserId, collections, isAdding, savedWord])
 
   const handleAnalyze = async () => {
+    if (selectedChoice) {
+      if (!isAnalyzing) await analyzeWord(inputWord, false, selectedChoice)
+      return
+    }
     // Normalize input: trim, remove periods, replace multiple spaces with a single space
     const normalizedWord = inputWord.trim().replace(/\s+/g, ' ')
 
@@ -709,29 +715,69 @@ export function LegacyAddWordScreen({
         />
       </View>
 
-      {choices.length > 0 && (
+      {selectedChoice ? (
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={variantStyles.list}
         >
-          <TextThemed accessibilityRole="header">Choose a meaning</TextThemed>
-          {choices.map(choice => (
-            <TouchableOpacity
-              key={JSON.stringify([
-                choice.lemma,
-                choice.partOfSpeech,
-                choice.article,
-              ])}
-              accessibilityRole="button"
-              disabled={isAnalyzing}
-              style={variantStyles.choice}
-              onPress={() => void analyzeWord(inputWord, false, choice)}
-            >
-              <TextThemed>{wordVariantChoiceLabel(choice, 'en')}</TextThemed>
-              <TextThemed>{choice.translations.ru}</TextThemed>
-            </TouchableOpacity>
-          ))}
+          <TextThemed
+            accessibilityLiveRegion="polite"
+            accessibilityRole="header"
+          >
+            {isAnalyzing ? 'Analyzing… ' : 'Selected meaning · '}
+            {wordVariantChoiceLabel(selectedChoice, 'en')}
+          </TextThemed>
+          <TextThemed>{selectedChoice.translations.ru}</TextThemed>
+          {analysisError && (
+            <>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={variantStyles.choice}
+                onPress={() =>
+                  void analyzeWord(inputWord, false, selectedChoice)
+                }
+              >
+                <TextThemed style={batchReviewStyles.backButtonText}>
+                  Retry
+                </TextThemed>
+              </TouchableOpacity>
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={variantStyles.choice}
+                onPress={changeMeaning}
+              >
+                <TextThemed style={batchReviewStyles.backButtonText}>
+                  Change meaning
+                </TextThemed>
+              </TouchableOpacity>
+            </>
+          )}
         </ScrollView>
+      ) : (
+        choices.length > 0 && (
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={variantStyles.list}
+          >
+            <TextThemed accessibilityRole="header">Choose a meaning</TextThemed>
+            {choices.map(choice => (
+              <TouchableOpacity
+                key={JSON.stringify([
+                  choice.lemma,
+                  choice.partOfSpeech,
+                  choice.article,
+                ])}
+                accessibilityRole="button"
+                disabled={isAnalyzing}
+                style={variantStyles.choice}
+                onPress={() => void analyzeWord(inputWord, false, choice)}
+              >
+                <TextThemed>{wordVariantChoiceLabel(choice, 'en')}</TextThemed>
+                <TextThemed>{choice.translations.ru}</TextThemed>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        )
       )}
       {!ownedPhrase &&
         !analysisResult &&

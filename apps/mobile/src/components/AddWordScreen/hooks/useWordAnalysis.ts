@@ -84,6 +84,7 @@ const applyAnalysisMetadata = (
 export const useWordAnalysis = (ownerId?: string | null) => {
   const [ownedPhrase, setOwnedPhrase] = useState<OwnedPhrase | null>(null)
   const requestId = useRef(0)
+  const choosing = useRef(false)
   const [choices, setChoices] = useState<WordVariantChoice[]>([])
   const [selectedVariant, setSelectedVariant] = useState<WordVariant>()
   const [isAnalyzing, setIsAnalyzing] = useState(false)
@@ -130,6 +131,7 @@ export const useWordAnalysis = (ownerId?: string | null) => {
     forceRefresh = false,
     choice?: WordVariant
   ) => {
+    if (choosing.current) return
     if (!inputWord.trim()) {
       ToastService.show('Please enter a Dutch word', ToastType.ERROR)
       return
@@ -144,7 +146,8 @@ export const useWordAnalysis = (ownerId?: string | null) => {
     }
 
     const selected = choice ?? (forceRefresh ? selectedVariant : undefined)
-    if (choice) setSelectedVariant(choice)
+    choosing.current = Boolean(choice)
+    setSelectedVariant(selected)
     const currentRequest = ++requestId.current
 
     // Clear previous results before starting new analysis
@@ -177,6 +180,7 @@ export const useWordAnalysis = (ownerId?: string | null) => {
         const nextChoices = readWordVariantChoices(response.choices)
         if (nextChoices.length < 2)
           throw new Error('The word choices were incomplete. Please try again.')
+        setSelectedVariant(undefined)
         setChoices(nextChoices)
         return
       }
@@ -244,12 +248,16 @@ export const useWordAnalysis = (ownerId?: string | null) => {
       if (currentRequest === requestId.current)
         setAnalysisError(handleWordAnalysisError(error))
     } finally {
-      if (currentRequest === requestId.current) setIsAnalyzing(false)
+      if (currentRequest === requestId.current) {
+        choosing.current = false
+        setIsAnalyzing(false)
+      }
     }
   }
 
   const clearAnalysis = () => {
     setOwnedPhrase(null)
+    choosing.current = false
     requestId.current += 1
     setIsAnalyzing(false)
     setChoices([])
@@ -276,6 +284,11 @@ export const useWordAnalysis = (ownerId?: string | null) => {
     ownedPhrase,
     isAnalyzing,
     choices,
+    selectedChoice: choices.find(choice => choice === selectedVariant),
+    changeMeaning: () => {
+      setSelectedVariant(undefined)
+      setAnalysisError(null)
+    },
     analysisResult,
     analysisMetadata,
     analysisError,

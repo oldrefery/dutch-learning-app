@@ -118,6 +118,8 @@ beforeEach(() => {
     analysisMetadata: null,
     analysisError: null,
     choices: [],
+    selectedChoice: undefined,
+    changeMeaning: jest.fn(),
     analyzeWord: jest.fn(),
     clearAnalysis: jest.fn(),
     forceRefreshAnalysis: jest.fn(),
@@ -154,4 +156,44 @@ it('shows a real duplicate in the card and blocks the save button', async () => 
   await waitFor(() => expect(view.queryByTestId(SAVE_WORD_BUTTON)).toBeNull())
   expect(addWord).not.toHaveBeenCalled()
   expect(ToastService.show).not.toHaveBeenCalled()
+})
+
+it('shows only the chosen meaning while waiting and lets the user retry or change it on failure', async () => {
+  const selectedChoice = {
+    lemma: 'overleden',
+    partOfSpeech: 'adjective',
+    translations: { en: 'deceased', ru: 'покойный' },
+  }
+  const other = {
+    lemma: 'overlijden',
+    partOfSpeech: 'verb',
+    translations: { en: 'to pass away', ru: 'скончаться' },
+  }
+  const state = {
+    ...jest.mocked(useWordAnalysis)()!,
+    analysisResult: null,
+    choices: [selectedChoice, other],
+    selectedChoice,
+    isAnalyzing: true,
+  }
+  jest.mocked(useWordAnalysis).mockReturnValue(state)
+  const view = await render(<LegacyAddWordScreen />)
+  expect(view.getByText(/Analyzing… .*deceased/)).toBeVisible()
+  expect(view.getByText('покойный')).toBeVisible()
+  expect(view.queryByText('Choose a meaning')).toBeNull()
+  expect(view.queryByText(/to pass away/)).toBeNull()
+  jest.mocked(useWordAnalysis).mockReturnValue({
+    ...state,
+    isAnalyzing: false,
+    analysisError: 'Try later',
+  })
+  await view.rerender(<LegacyAddWordScreen />)
+  await fireEvent.press(view.getByText('Retry'))
+  expect(state.analyzeWord).toHaveBeenCalledWith(
+    expect.any(String),
+    false,
+    selectedChoice
+  )
+  await fireEvent.press(view.getByText('Change meaning'))
+  expect(state.changeMeaning).toHaveBeenCalled()
 })

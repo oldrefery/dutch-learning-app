@@ -15,7 +15,13 @@ import {
 } from '@woordenaar/domain'
 import { lookupPublishedMeanings } from './dictionary-meaning-lookup'
 import { PublishedWordReview } from './PublishedWordReview'
-import { useActionState, useMemo, useState, useSyncExternalStore } from 'react'
+import {
+  useActionState,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { WordDetailCard } from '@/features/words/WordDetailCard'
@@ -238,6 +244,8 @@ function AnalyzeWordWorkflow({
   const [inputWord, setInputWord] = useState(initialWord)
   const [choices, setChoices] = useState<WordVariantChoice[]>([])
   const [selectedVariant, setSelectedVariant] = useState<WordVariant>()
+  const selectedChoice = choices.find(choice => choice === selectedVariant)
+  const activeRequest = useRef<symbol | null>(null)
   const [analysis, setAnalysis] = useState<WordAnalysis | null>(null)
   const [usingIllustration, setUsingIllustration] = useState(false)
   const [metadata, setMetadata] = useState<AnalysisMetadata | null>(null)
@@ -278,20 +286,25 @@ function AnalyzeWordWorkflow({
     update({ lastSelectedCollectionId: collectionId })
   }
 
-  const checkDuplicate = async (nextAnalysis: WordAnalysis) => {
+  const checkDuplicate = async (
+    nextAnalysis: WordAnalysis,
+    request: symbol
+  ) => {
     setDuplicate(null)
     setDuplicateError(null)
     try {
       const result = await findOwnedSemanticDuplicate(
         serializeWordAnalysis(nextAnalysis)
       )
-      setDuplicate(result)
+      if (activeRequest.current === request) setDuplicate(result)
     } catch {
+      if (activeRequest.current !== request) return
       setDuplicateError('Duplicate check is temporarily unavailable.')
     }
   }
 
   const runAnalysis = async (forceRefresh: boolean, choice?: WordVariant) => {
+    if (activeRequest.current) return
     const requested = parseWordVariantInput(inputWord)
     const validation = normalizeDutchInput(requested.word)
     if (requested.error || validation.error) {
@@ -299,6 +312,9 @@ function AnalyzeWordWorkflow({
       return
     }
 
+    const request = Symbol()
+    activeRequest.current = request
+    const stale = () => activeRequest.current !== request
     const selected = choice ?? selectedVariant
     if (choice) setSelectedVariant(choice)
     setIsAnalyzing(true)
@@ -316,6 +332,7 @@ function AnalyzeWordWorkflow({
       const phrase = exactPhraseInput(inputWord)
       if (phrase && !forceRefresh && !selected) {
         const owned = await findOwnedPhrase(userId, phrase)
+        if (stale()) return
         if (owned) {
           setDuplicate(owned)
           setChoices([])
@@ -329,6 +346,7 @@ function AnalyzeWordWorkflow({
             () => {},
             true
           )
+          if (stale()) return
           if (document.entries.length) {
             setPublished(document)
             setChoices([])
@@ -344,6 +362,7 @@ function AnalyzeWordWorkflow({
         (selected || requested.partOfSpeech)
       ) {
         const document = await lookup(selected?.lemma ?? inputWord)
+        if (stale()) return
         const entries = selected
           ? matchingPublishedEntries(document, selected)
           : document.entries
@@ -365,7 +384,9 @@ function AnalyzeWordWorkflow({
         forceRefresh,
         selected
       )
+      if (stale()) return
       if (result.kind === 'choices') {
+        setSelectedVariant(undefined)
         setChoices(result.choices)
         return
       }
@@ -384,6 +405,7 @@ function AnalyzeWordWorkflow({
         resolved
       ) {
         const document = await lookup(resolved.lemma)
+        if (stale()) return
         const entries = matchingPublishedEntries(document, resolved)
         if (entries.length) {
           setPublished({ ...document, entries })
@@ -392,15 +414,19 @@ function AnalyzeWordWorkflow({
       }
       setAnalysis(result.analysis)
       setMetadata(result.metadata)
-      await checkDuplicate(result.analysis)
+      await checkDuplicate(result.analysis, request)
     } catch (error) {
+      if (stale()) return
       setAnalysisError(
         error instanceof Error
           ? error.message
           : 'Could not analyze this word. Please try again.'
       )
     } finally {
-      setIsAnalyzing(false)
+      if (!stale()) {
+        activeRequest.current = null
+        setIsAnalyzing(false)
+      }
     }
   }
 
@@ -426,6 +452,8 @@ function AnalyzeWordWorkflow({
   }
 
   const startOver = () => {
+    activeRequest.current = null
+    setIsAnalyzing(false)
     setPublished(null)
     setInputWord('')
     setChoices([])
@@ -462,7 +490,6 @@ function AnalyzeWordWorkflow({
           <input
             autoComplete="off"
             className={styles.captureInput}
-            disabled={isAnalyzing}
             id="dutch-word"
             maxLength={120}
             onChange={event => {
@@ -478,7 +505,11 @@ function AnalyzeWordWorkflow({
             disabled={isAnalyzing || !isOnline}
             type="submit"
           >
-            {isAnalyzing ? 'Analyzing…' : 'Analyze'}
+            {isAnalyzing
+              ? 'Analyzing…'
+              : selectedChoice && analysisError
+                ? 'Retry'
+                : 'Analyze'}
           </Button>
         </div>
         <div className={styles.collectionRow}>
@@ -502,18 +533,40 @@ function AnalyzeWordWorkflow({
           </div>
         </div>
         <p className={styles.hint}>{wordVariantInputLabel(inputWord)}</p>
-        {isAnalyzing && (
-          <div aria-live="polite" className={styles.analyzing}>
-            <div className="dw-progress">
-              <span style={{ width: '58%' }} />
-            </div>
-            <div className={styles.checklist}>
-              <span>✓ Checked for duplicates</span>
-              <span>✓ Translations</span>
-              <span>◴ Examples and grammar</span>
-              <span>· Image options</span>
-            </div>
+        {selectedChoice ? (
+          <div className={styles.analyzing}>
+            <p role="status">
+              {isAnalyzing ? 'Analyzing… ' : 'Selected meaning · '}
+              {wordVariantChoiceLabel(selectedChoice, 'en')} /{' '}
+              {selectedChoice.translations.ru}
+            </p>
+            {analysisError && (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setSelectedVariant(undefined)
+                  setAnalysisError(null)
+                }}
+              >
+                Change meaning
+              </Button>
+            )}
           </div>
+        ) : (
+          isAnalyzing && (
+            <div aria-live="polite" className={styles.analyzing}>
+              <div className="dw-progress">
+                <span style={{ width: '58%' }} />
+              </div>
+              <div className={styles.checklist}>
+                <span>✓ Checked for duplicates</span>
+                <span>✓ Translations</span>
+                <span>◴ Examples and grammar</span>
+                <span>· Image options</span>
+              </div>
+            </div>
+          )
         )}
         {analysisError && (
           <p aria-live="polite" className={styles.error} role="alert">
@@ -522,7 +575,7 @@ function AnalyzeWordWorkflow({
         )}
       </form>
 
-      {choices.length > 0 && (
+      {!selectedChoice && choices.length > 0 && (
         <section
           aria-label="Choose a meaning"
           className={styles.variantChoices}
