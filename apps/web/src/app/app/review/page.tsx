@@ -1,3 +1,4 @@
+import { firstLessonEnabled } from '@woordenaar/domain'
 import { isBoundedReviewEnabled } from '@/features/review/bounded-review-config'
 import { isUuid } from '@/features/words/word-detail'
 import { ReviewWorkspace } from '@/features/review/ReviewWorkspace'
@@ -38,6 +39,12 @@ export default async function ReviewPage({
 
   return (
     <ReviewWorkspace
+      firstLesson={
+        getQueryValue(query.firstLesson) === '1' &&
+        !!initialCollectionId &&
+        !auth.isGuest &&
+        firstLessonEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)
+      }
       quick={getQueryValue(query.quick) === '1'}
       bounded={bounded}
       canUseAi={auth.accessLevel === 'full_access'}

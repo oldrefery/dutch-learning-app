@@ -305,3 +305,35 @@ describe.each(['guest', 'new', 'returning', 'legacy', 'unavailable'])(
     )
   }
 )
+
+test('empty registered accounts see a lesson instead of an empty queue', async () => {
+  const original = process.env.NEXT_PUBLIC_SUPABASE_URL
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://example.supabase.co'
+  try {
+    const calendar = { dateKey: '2026-12-18', timeZone: 'Europe/Amsterdam' }
+    jest.mocked(getReviewCalendar).mockResolvedValue(calendar)
+    jest.mocked(requireAuthContext).mockResolvedValueOnce({
+      userId: 'owner',
+      email: null,
+      accessLevel: 'read_only',
+      isGuest: false,
+    })
+    jest
+      .mocked(getReviewHistorySummary)
+      .mockResolvedValueOnce({ hasReviews: false, streak: 0 })
+    jest.mocked(listCollectionOverviews).mockResolvedValueOnce([])
+    render(
+      <ReviewCalendarProvider calendar={calendar}>
+        {await CollectionsPage()}
+      </ReviewCalendarProvider>
+    )
+    expect(
+      screen.getByRole('button', { name: 'Start first lesson' })
+    ).toBeVisible()
+    expect(screen.queryByText('Nothing due')).not.toBeInTheDocument()
+    expect(screen.queryByText('Total words')).not.toBeInTheDocument()
+  } finally {
+    if (original === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL
+    else process.env.NEXT_PUBLIC_SUPABASE_URL = original
+  }
+})

@@ -25,6 +25,7 @@ import { getNativeReviewSession } from '@/features/review/session'
 import { attachNativeReviewLifecycle } from '@/features/review/lifecycle'
 import { TextThemed, ViewThemed } from '@/components/Themed'
 import { StarterPracticeAction } from '@/components/StarterPracticePrompt'
+import { recordLessonStep } from '@/services/firstLesson'
 import { hasCompletedStarterTrial } from '@/services/starterPractice'
 import { ManualRecognitionPreference } from './ManualRecognitionPreference'
 import { ReviewFlowButton } from './ReviewFlowButton'
@@ -98,6 +99,20 @@ export function NativeReviewSession({
   }
   const starterWordIds =
     session.config.scope === 'starter-practice' ? session.config.wordIds : null
+  const reported = useRef(false)
+  useFocusEffect(
+    useCallback(() => {
+      if (
+        starterWordIds &&
+        displayedId &&
+        historyIndex === null &&
+        !reported.current
+      ) {
+        reported.current = true
+        void recordLessonStep(userId, 'question')
+      }
+    }, [userId, starterWordIds, displayedId, historyIndex])
+  )
   const starterPracticeFinished = useApplicationStore(
     state =>
       starterWordIds !== null &&

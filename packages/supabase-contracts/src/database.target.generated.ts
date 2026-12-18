@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261217165000_auto_cefr_publications.sql.
+// Generated from local migrations through 20261218170000_first_lesson.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1957,6 +1957,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      record_onboarding_step_v1: {
+        Args: { p_platform: string; p_step: string; p_user_id: string }
+        Returns: boolean
+      }
       record_review_assessment: {
         Args: {
           p_answered_correctly: boolean
@@ -2101,6 +2105,10 @@ export type Database = {
           p_prompt_sha256: string
           p_version: string
         }
+        Returns: Json
+      }
+      start_first_lesson_v1: {
+        Args: { p_day: string; p_platform: string; p_user_id: string }
         Returns: Json
       }
       sync_preposition_practice_v2: {
