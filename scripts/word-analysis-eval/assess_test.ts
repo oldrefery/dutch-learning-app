@@ -1,5 +1,6 @@
 import assert, { deepStrictEqual as assertEquals } from 'node:assert/strict'
 import corpus from './cases.json' with { type: 'json' }
+import prepositions from './prepositions-v1.json' with { type: 'json' }
 import mixed from './mixed-v1.json' with { type: 'json' }
 import { inspectCard, target } from './assess.ts'
 
@@ -71,6 +72,23 @@ Deno.test(
       const original = corpus.find(c => c.id === control.id)
       assert(original)
       assertEquals(control, { ...original, split: 'control' })
+    }
+  }
+)
+
+Deno.test(
+  'preposition corpus detects missing complements and double mentions',
+  () => {
+    assertEquals(new Set(prepositions.map(c => c.input)).size, 12)
+    for (const c of prepositions) {
+      const sample = { dutch_lemma: c.input, ...c.fields }
+      assert(!inspectCard(c, sample).includes('preposition'))
+      assert(
+        inspectCard(c, {
+          ...sample,
+          preposition: c.fields.preposition ? null : 'over',
+        }).includes('preposition')
+      )
     }
   }
 )

@@ -13,7 +13,7 @@ export const exchangePractice: PrepositionExchange = async (
   signal
 ) => {
   const { data, error } = await supabase
-    .rpc('sync_preposition_practice_v2', {
+    .rpc('sync_preposition_practice_v3', {
       p_user_id: owner,
       p_goals: goals,
       p_events: events,

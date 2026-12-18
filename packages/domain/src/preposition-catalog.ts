@@ -285,6 +285,58 @@ export const prepositionCatalog: readonly PrepositionGoal[] = [
       /^((?:dank je wel|dank u wel|bedankt) )voor( [^.!?]+[.!?])$/iu,
     reserve: ['Bedankt ___ de mooie bloemen!', 'Dank u wel ___ uw geduld.'],
   },
+  {
+    id: 'zich-ontfermen-over',
+    verb: 'zich ontfermen',
+    topics: { 'daily-life': 'lesson:care' },
+    answer: 'over',
+    options: ['voor', 'over', 'om'],
+    meaning: {
+      en: 'taking someone or something into your care',
+      ru: 'взять кого-то или что-то под свою опеку',
+    },
+    explanation: {
+      en: 'Use zich ontfermen over for the person or thing you take care of.',
+      ru: 'Zich ontfermen over iemand of iets — взять кого-то под опеку или заняться чем-то.',
+    },
+    examples: [
+      ['lesson:care', 'De buren ontfermen zich ___ de zwerfkat.', 'extended'],
+    ],
+    personalPattern:
+      /^((?:[^.!?]*?\s)?(?:ontferm(?:t|en|de|den)? (?:me|mij|je|jou|zich|ons|u)|(?:me|je|zich|ons|u)(?= [^.!?]+ ontferm(?:d|en|t|de|den)?\b)) )over( [^.!?]+[.!?])$/iu,
+    reserve: [
+      'Toen ik ziek was, ontfermde mijn zus zich ___ de kinderen.',
+      'Niemand zorgt voor de tuin. Wie wil zich ___ de planten ontfermen?',
+    ],
+  },
+  {
+    id: 'zich-kenmerken-door',
+    verb: 'zich kenmerken',
+    topics: { work: 'lesson:teamwork' },
+    answer: 'door',
+    options: ['met', 'aan', 'door'],
+    meaning: {
+      en: 'being characterised by a distinctive quality',
+      ru: 'характеризоваться отличительным признаком',
+    },
+    explanation: {
+      en: 'Use zich kenmerken door before the feature that makes something distinctive.',
+      ru: 'В конструкции zich kenmerken door предлог door вводит отличительный признак.',
+    },
+    examples: [
+      [
+        'lesson:teamwork',
+        'Dit team kenmerkt zich ___ een open sfeer.',
+        'extended',
+      ],
+    ],
+    personalPattern:
+      /^((?:[^.!?]*?\s)?(?:kenmerk(?:t|en|te|ten)? (?:me|mij|je|jou|zich|ons|u)|zich (?:gekenmerkt|kenmerken))(?: altijd)? )door( [^.!?]+[.!?])$/iu,
+    reserve: [
+      'Het klimaat hier kenmerkt zich ___ lange, droge zomers.',
+      'Haar eerste romans kenmerken zich ___ korte zinnen.',
+    ],
+  },
 ]
 
 export const prepositionThemeLabels = {

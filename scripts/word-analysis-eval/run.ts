@@ -5,11 +5,15 @@ import { API_CONFIG } from '../../supabase/functions/gemini-handler/constants.ts
 import { parseGeminiResponse } from '../../supabase/functions/gemini-handler/geminiUtils.ts'
 
 const dataset = Deno.env.get('EVAL_CORPUS') ?? 'original'
-if (dataset !== 'original' && dataset !== 'mixed-v1')
+if (
+  dataset !== 'original' &&
+  dataset !== 'mixed-v1' &&
+  dataset !== 'prepositions-v1'
+)
   throw new Error('Unknown EVAL_CORPUS')
 const corpusBytes = await Deno.readFile(
   new URL(
-    dataset === 'original' ? './cases.json' : './mixed-v1.json',
+    dataset === 'original' ? './cases.json' : './' + dataset + '.json',
     import.meta.url
   )
 )
@@ -214,6 +218,7 @@ async function measure(c: Case) {
       status: again.status,
       sameCard:
         again.body.data?.dutch_lemma === data.dutch_lemma &&
+        again.body.data?.preposition === data.preposition &&
         JSON.stringify(again.body.data?.translations) ===
           JSON.stringify(data.translations),
     }

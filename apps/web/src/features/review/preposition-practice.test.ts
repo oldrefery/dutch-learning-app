@@ -388,3 +388,53 @@ test('keeps unsynced progress visible through local saves, distinguishes a faile
     ['recovery/0']
   )
 })
+
+test.each([
+  [
+    'zich ontfermen',
+    'over',
+    'Zij ontfermde zich over de hondjes.',
+    'Zij ontfermde zich ___ de hondjes.',
+  ],
+  [
+    'zich kenmerken',
+    'door',
+    'Deze regio kenmerkt zich door haar heuvels.',
+    'Deze regio kenmerkt zich ___ haar heuvels.',
+  ],
+])(
+  'offers %s in personal examples, expressions and a fresh weekly recall',
+  (lemma, answer, example, masked) => {
+    const words = [word('one', lemma, example, answer)]
+    const first = buildPrepositionDeck(words, fresh(), firstDay).questions[0]
+    expect(first).toMatchObject({
+      source: 'personal-example',
+      mode: 'choice',
+      prompt: masked,
+      answer,
+    })
+    expect(
+      buildPrepositionDeck([word('two', lemma, '', answer)], fresh(), firstDay)
+        .questions[0]
+    ).toMatchObject({ source: 'personal-expression', answer })
+    const state = submitPrepositionAnswer(
+      openPrepositionQuestion(fresh(), first, 'intro'),
+      'intro',
+      answer,
+      firstDay
+    )
+    const next = buildPrepositionDeck(words, state, week).questions[0]
+    expect(next.mode).toBe('recall')
+    expect(next.prompt).not.toBe(first.prompt)
+    const result = submitPrepositionAnswer(
+      openPrepositionQuestion(state, next, 'next'),
+      'next',
+      answer,
+      week
+    )
+    expect(result.goals[first.goalId].transfer).toMatchObject({
+      method: 'typed',
+      correct: true,
+    })
+  }
+)

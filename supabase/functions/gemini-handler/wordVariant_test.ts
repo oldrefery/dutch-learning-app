@@ -2,6 +2,7 @@ import {
   additionalPreposition,
   wordVariantChoiceLabel,
 } from '../../../packages/domain/src/dutch-headword.ts'
+import { analysisPreposition } from './analysisPreposition.ts'
 import { assertEquals } from '@std/assert'
 import { isPhraseSpellingCorrection } from './wordVariants.ts'
 import {
@@ -160,5 +161,30 @@ Deno.test(
     assertEquals(additionalPreposition('Ik heb er zin in!', 'in'), null)
     assertEquals(additionalPreposition('wachten', 'op'), 'op')
     assertEquals(additionalPreposition('zin', 'in'), 'in')
+  }
+)
+
+Deno.test(
+  'fixed reflexive complements survive cold and cached analysis without duplicate particles',
+  () => {
+    for (const [lemma, prep] of [
+      ['zich ontfermen', 'over'],
+      ['zich kenmerken', 'door'],
+      ['zich baseren', 'op'],
+      ['zich bekommeren', 'om'],
+    ]) {
+      assertEquals(analysisPreposition(lemma, 'verb', null), prep)
+      assertEquals(analysisPreposition(lemma.toUpperCase(), 'verb', prep), prep)
+      assertEquals(analysisPreposition(lemma + ' ' + prep, 'verb', prep), null)
+      assertEquals(analysisPreposition(lemma, 'noun', null), null)
+    }
+    for (const lemma of [
+      'kenmerken',
+      'genieten',
+      'opbloeien',
+      'zich verheugen',
+      'meebeslissen',
+    ])
+      assertEquals(analysisPreposition(lemma, 'verb', null), null)
   }
 )

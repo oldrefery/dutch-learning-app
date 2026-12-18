@@ -306,7 +306,7 @@ test('sync mode restores a weekly check to the native input and records a typed 
     )
     await waitFor(() =>
       expect(rpc).toHaveBeenCalledWith(
-        'sync_preposition_practice_v2',
+        'sync_preposition_practice_v3',
         expect.objectContaining({
           p_user_id: owner,
           p_events: expect.arrayContaining([

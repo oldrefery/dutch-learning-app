@@ -28,7 +28,7 @@ def summarize(run_path):
         metadata = json.loads(next(stream))
         rows = [json.loads(line) for line in stream]
     dataset = metadata.get("dataset", "original")
-    filenames = {"original": "cases.json", "mixed-v1": "mixed-v1.json"}
+    filenames = {"original": "cases.json", "mixed-v1": "mixed-v1.json", "prepositions-v1": "prepositions-v1.json"}
     corpus_path = Path(__file__).with_name(filenames[dataset])
     cases = json.loads(corpus_path.read_text())
     if metadata["corpusSha256"] != hashlib.sha256(corpus_path.read_bytes()).hexdigest():
@@ -47,6 +47,15 @@ def summarize(run_path):
             "outcomes": dict(Counter(row["outcome"] for row in group)),
         }
 
+    prepositions = [r for c, r in zip(cases, rows) if "preposition" in c["fields"]]
+
+    def prep_passes(key):
+        return sum(
+            isinstance(row[key], list)
+            and not {"target", "preposition"}.intersection(row[key])
+            for row in prepositions
+        )
+
     calls = [call for row in rows for call in row["calls"]]
     usage = Counter()
     for call in calls:
@@ -59,6 +68,11 @@ def summarize(run_path):
     direct = [row for row in correctable if row["outcome"] == "direct-card"]
     return {
         "total": counts(rows),
+        "prepositions": {
+            "inputs": len(prepositions),
+            "provider_passes": prep_passes("rawFailures"),
+            "card_passes": prep_passes("failures"),
+        },
         "known_translation_regressions": known_translation_regressions(rows),
         "by_kind": {k: counts([r for r in rows if r["kind"] == k]) for k in sorted({r["kind"] for r in rows})},
         "by_split": {s: counts([r for r in rows if r["split"] == s]) for s in sorted({r["split"] for r in rows})},
