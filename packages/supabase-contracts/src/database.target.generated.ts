@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261217165000_auto_cefr_publications.sql.
+// Generated from local migrations through 20261218170000_first_lesson.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
