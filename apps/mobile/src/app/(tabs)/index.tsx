@@ -37,6 +37,7 @@ import { CreateCollectionSheet } from '@/components/glass/modals/CreateCollectio
 import { RenameCollectionSheet } from '@/components/glass/modals/RenameCollectionSheet'
 import { ImportCollectionSheet } from '@/components/glass/modals/ImportCollectionSheet'
 import { DictionaryImportRecoveryLink } from '@/components/DictionaryImportRecoveryLink'
+import { canUseFirstLesson } from '@/services/firstLesson'
 import { StarterPracticePrompt } from '@/components/StarterPracticePrompt'
 
 export default function CollectionsScreen() {
@@ -296,6 +297,18 @@ export default function CollectionsScreen() {
     streakDays: calculateStreak(validWords),
   }
 
+  const hasPrivateTarget =
+    collections.length === 0 || collections.some(c => !c.is_shared)
+  const firstLesson = Boolean(
+    currentUserId &&
+    userAccessLevel &&
+    !wordsLoading &&
+    !collectionsLoading &&
+    words.length === 0 &&
+    hasPrivateTarget &&
+    canUseFirstLesson()
+  )
+
   return (
     <ViewThemed
       testID="screen-collections"
@@ -306,14 +319,18 @@ export default function CollectionsScreen() {
         },
       ]}
     >
-      <StatsCard
-        stats={stats}
-        loading={collectionsLoading || wordsLoading}
-        reviewAction={
-          <QuickReviewButton onReview={() => router.push(ROUTES.TABS.REVIEW)} />
-        }
-        onOpenInsights={handleOpenInsights}
-      />
+      {!firstLesson && (
+        <StatsCard
+          stats={stats}
+          loading={collectionsLoading || wordsLoading}
+          reviewAction={
+            <QuickReviewButton
+              onReview={() => router.push(ROUTES.TABS.REVIEW)}
+            />
+          }
+          onOpenInsights={handleOpenInsights}
+        />
+      )}
 
       <DictionaryImportRecoveryLink />
       {currentUserId && userAccessLevel && (
@@ -322,7 +339,12 @@ export default function CollectionsScreen() {
           userId={currentUserId}
           ready={!collectionsLoading && !wordsLoading}
           empty={words.length === 0}
-          canStart={collections.length > 0 || userAccessLevel === 'full_access'}
+          firstLesson={firstLesson}
+          canStart={
+            firstLesson ||
+            collections.length > 0 ||
+            userAccessLevel === 'full_access'
+          }
           canAddWord={userAccessLevel === 'full_access'}
         />
       )}

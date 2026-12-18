@@ -1,4 +1,5 @@
-import { quickReviewLabel } from '@woordenaar/domain'
+import { FirstLesson } from '@/features/collections/FirstLesson'
+import { firstLessonEnabled, quickReviewLabel } from '@woordenaar/domain'
 import { getReviewCalendar } from '@/lib/review-calendar/server'
 import { ReviewCalendarSnapshot } from '@/lib/review-calendar/ReviewCalendarProvider'
 import { BarChart3, MoreHorizontal, Share2 } from 'lucide-react'
@@ -140,21 +141,37 @@ export default async function CollectionsPage() {
     auth.isGuest ||
     (history?.hasReviews === false &&
       collections.every(c => c.totalWords === c.newWords))
+  const firstLesson =
+    !auth.isGuest &&
+    history?.hasReviews === false &&
+    totals.words === 0 &&
+    (!collections.length || collections.some(c => !c.isShared)) &&
+    isDictionaryContentEnabled() &&
+    firstLessonEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)
   const canEdit = auth.accessLevel === 'full_access'
 
   return (
     <section className={styles.page}>
       <ReviewCalendarSnapshot dateKey={calendar.dateKey} />
+      {firstLesson && (
+        <FirstLesson
+          key={auth.userId}
+          userId={auth.userId}
+          day={calendar.dateKey}
+        />
+      )}
       <div className={styles.intro}>
         <div className={styles.introCopy}>
           <p className={styles.eyebrow}>
             {collections.length} collections · {totals.words} words
           </p>
           <h1 className="dw-page-title">Collections</h1>
-          <p className={styles.description}>
-            See what needs attention today and continue from the collection that
-            matters most.
-          </p>
+          {!firstLesson && (
+            <p className={styles.description}>
+              See what needs attention today and continue from the collection
+              that matters most.
+            </p>
+          )}
         </div>
         <div className={styles.headerActions}>
           {isDictionaryContentEnabled() && (
@@ -165,93 +182,99 @@ export default async function CollectionsPage() {
               Import JSON
             </Link>
           )}
-          <Link
-            className="dw-button dw-button--secondary"
-            href="/app/starter-pack"
-          >
-            Starter pack
-          </Link>
+          {!firstLesson && (
+            <Link
+              className="dw-button dw-button--secondary"
+              href="/app/starter-pack"
+            >
+              Starter pack
+            </Link>
+          )}
           {canEdit && <CreateCollectionForm />}
         </div>
       </div>
 
-      <div className={styles.metricsBand}>
-        <Metric label="Total words" value={totals.words} />
-        <Metric
-          label="Reviewed 3+ times"
-          suffix={`${masteredPercentage}%`}
-          value={totals.mastered}
-        />
-        <Metric label="Due today" value={totals.due} />
-        <Metric label="Difficult" value={totals.difficult} />
-        <Metric
-          label="Streak"
-          suffix={history ? 'days' : undefined}
-          value={history?.streak ?? '—'}
-        />
-        <div className={styles.metricActions}>
-          {quick || totals.due > 0 ? (
+      {!firstLesson && (
+        <div className={styles.metricsBand}>
+          <Metric label="Total words" value={totals.words} />
+          <Metric
+            label="Reviewed 3+ times"
+            suffix={`${masteredPercentage}%`}
+            value={totals.mastered}
+          />
+          <Metric label="Due today" value={totals.due} />
+          <Metric label="Difficult" value={totals.difficult} />
+          <Metric
+            label="Streak"
+            suffix={history ? 'days' : undefined}
+            value={history?.streak ?? '—'}
+          />
+          <div className={styles.metricActions}>
+            {quick || totals.due > 0 ? (
+              <Link
+                className={`dw-button dw-button--primary ${styles.reviewButton}`}
+                href={
+                  !quick
+                    ? '/app/review'
+                    : totals.due
+                      ? '/app/review?quick=1'
+                      : '/app/review/practice'
+                }
+              >
+                {quick
+                  ? quickReviewLabel(totals.due)
+                  : `Start review · ${totals.due}`}
+              </Link>
+            ) : (
+              <span
+                className={`dw-button ${styles.reviewButton} ${styles.disabledButton}`}
+              >
+                Nothing due
+              </span>
+            )}
             <Link
-              className={`dw-button dw-button--primary ${styles.reviewButton}`}
-              href={
-                !quick
-                  ? '/app/review'
-                  : totals.due
-                    ? '/app/review?quick=1'
-                    : '/app/review/practice'
-              }
+              aria-label="Open insights"
+              className="dw-icon-button"
+              href="/app/insights"
             >
-              {quick
-                ? quickReviewLabel(totals.due)
-                : `Start review · ${totals.due}`}
+              <BarChart3 aria-hidden="true" size={18} />
             </Link>
+          </div>
+        </div>
+      )}
+
+      {(!firstLesson || collections.length > 0) && (
+        <div>
+          <div className={styles.sectionHeading}>
+            <span className="dw-label">Your collections</span>
+            <span className={styles.sort}>SORT · DUE FIRST</span>
+          </div>
+
+          {collections.length === 0 ? (
+            <div className={`${styles.emptyState} mt-3`}>
+              <h2>No collections yet</h2>
+              <p>
+                Create your first collection or import the A1 starter pack to
+                get to a reviewable set quickly.
+              </p>
+            </div>
           ) : (
-            <span
-              className={`dw-button ${styles.reviewButton} ${styles.disabledButton}`}
-            >
-              Nothing due
-            </span>
+            <div className={`${styles.collectionList} mt-3`}>
+              {[...collections]
+                .sort((left, right) => right.dueWords - left.dueWords)
+                .map(collection => (
+                  <CollectionRow
+                    canEdit={canEdit}
+                    collection={collection}
+                    key={collection.id}
+                  />
+                ))}
+            </div>
           )}
-          <Link
-            aria-label="Open insights"
-            className="dw-icon-button"
-            href="/app/insights"
-          >
-            <BarChart3 aria-hidden="true" size={18} />
-          </Link>
         </div>
-      </div>
+      )}
 
-      <div>
-        <div className={styles.sectionHeading}>
-          <span className="dw-label">Your collections</span>
-          <span className={styles.sort}>SORT · DUE FIRST</span>
-        </div>
-
-        {collections.length === 0 ? (
-          <div className={`${styles.emptyState} mt-3`}>
-            <h2>No collections yet</h2>
-            <p>
-              Create your first collection or import the A1 starter pack to get
-              to a reviewable set quickly.
-            </p>
-          </div>
-        ) : (
-          <div className={`${styles.collectionList} mt-3`}>
-            {[...collections]
-              .sort((left, right) => right.dueWords - left.dueWords)
-              .map(collection => (
-                <CollectionRow
-                  canEdit={canEdit}
-                  collection={collection}
-                  key={collection.id}
-                />
-              ))}
-          </div>
-        )}
-      </div>
-
-      {!canEdit && (
+      {!canEdit && !firstLesson && (
         <div className="dw-surface p-5">
           <Badge>🔒 Read-only</Badge>
           <p className="dw-support mt-3">

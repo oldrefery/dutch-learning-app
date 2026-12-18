@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { StyleSheet } from 'react-native'
+import { ScrollView, StyleSheet } from 'react-native'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { ReviewFlowButton } from '@/components/ReviewFlow/ReviewFlowButton'
 import { TextThemed, ViewThemed } from '@/components/Themed'
@@ -10,17 +10,20 @@ import {
   runStarterPractice,
   STARTER_PRACTICE_SIZE,
 } from '@/services/starterPractice'
+import { recordLessonStep } from '@/services/firstLesson'
 import { useApplicationStore } from '@/stores/useApplicationStore'
 
 export function StarterPracticeAction({
   userId,
   trial,
   label,
+  firstLesson = false,
   onComplete,
 }: {
   userId: string
   trial: boolean
   label: string
+  firstLesson?: boolean
   onComplete?: () => void
 }) {
   const router = useRouter()
@@ -39,7 +42,8 @@ export function StarterPracticeAction({
         router.push(ROUTES.TABS.REVIEW)
         return
       }
-      const draft = await runStarterPractice(userId, trial)
+      if (firstLesson) void recordLessonStep(userId, 'started')
+      const draft = await runStarterPractice(userId, trial, firstLesson)
       const current = useApplicationStore.getState()
       if (current.currentUserId !== userId) return
       if (draft.complete) {
@@ -59,6 +63,7 @@ export function StarterPracticeAction({
       if (!useApplicationStore.getState().reviewSession) throw new Error()
       router.push(ROUTES.TABS.REVIEW)
     } catch {
+      if (firstLesson) void recordLessonStep(userId, 'failed')
       setError(true)
     } finally {
       running.current = false
@@ -72,7 +77,13 @@ export function StarterPracticeAction({
   return (
     <>
       <ReviewFlowButton
-        label={loading ? 'Preparing the A1 pack…' : label}
+        label={
+          loading
+            ? trial
+              ? 'Preparing your cards…'
+              : 'Preparing the A1 pack…'
+            : label
+        }
         disabled={loading}
         onPress={() => void run()}
       />
@@ -90,12 +101,14 @@ export function StarterPracticePrompt({
   ready,
   empty,
   canStart,
+  firstLesson = false,
   canAddWord,
 }: {
   userId: string
   ready: boolean
   empty: boolean
   canStart: boolean
+  firstLesson?: boolean
   canAddWord: boolean
 }) {
   const router = useRouter()
@@ -119,6 +132,12 @@ export function StarterPracticePrompt({
     }, [userId])
   )
 
+  useFocusEffect(
+    useCallback(() => {
+      if (firstLesson && draft === null) void recordLessonStep(userId, 'shown')
+    }, [firstLesson, draft, userId])
+  )
+
   if (draft === undefined || draft?.complete || (!draft && (!empty || !ready)))
     return null
   if (completedHere)
@@ -129,18 +148,33 @@ export function StarterPracticePrompt({
     )
   const readyForFullPack =
     draft && hasCompletedStarterTrial(userId, draft.trialWordIds, words)
-  return (
+  const actions = (
     <ViewThemed style={styles.actions}>
+      {firstLesson && !draft && (
+        <>
+          <TextThemed style={styles.title} accessibilityRole="header">
+            Learn your first 3 words
+          </TextThemed>
+          <TextThemed style={styles.note}>Dutch A1 · About a minute</TextThemed>
+          <TextThemed style={styles.copy}>
+            This lesson adds de kat, het bos and de klok to your collection.
+            Think of each meaning, reveal the answer, then rate your recall.
+          </TextThemed>
+        </>
+      )}
       {(canStart || draft) && (
         <StarterPracticeAction
           userId={userId}
+          firstLesson={firstLesson && !draft}
           trial={!readyForFullPack}
           label={
             readyForFullPack
               ? 'Continue with the A1 pack'
               : draft
                 ? 'Resume the A1 practice'
-                : 'Try 3 A1 words'
+                : firstLesson
+                  ? 'Start first lesson'
+                  : 'Try 3 A1 words'
           }
           onComplete={() => setCompletedHere(true)}
         />
@@ -153,8 +187,23 @@ export function StarterPracticePrompt({
       )}
     </ViewThemed>
   )
+  return firstLesson ? (
+    <ScrollView
+      style={styles.intro}
+      contentContainerStyle={styles.introContent}
+    >
+      {actions}
+    </ScrollView>
+  ) : (
+    actions
+  )
 }
 
 const styles = StyleSheet.create({
+  intro: { maxHeight: '65%', flexGrow: 0 },
+  introContent: { paddingBottom: 8 },
+  title: { fontSize: 24, fontWeight: '700', marginTop: 16 },
+  note: { fontSize: 14, fontWeight: '600' },
+  copy: { fontSize: 16, lineHeight: 22, marginBottom: 8 },
   actions: { paddingHorizontal: 16, paddingBottom: 12, gap: 8 },
 })

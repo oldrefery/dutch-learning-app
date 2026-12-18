@@ -5,6 +5,7 @@ import {
   reconcileReviewHistory,
   type ReviewFlowHistoryEntry,
 } from '@woordenaar/domain'
+import { recordLessonStep } from '@/features/collections/FirstLesson'
 import { ReviewWorkspace } from './ReviewWorkspace'
 import { getReviewMistakeWords } from './ReviewMistakes'
 import { ReviewDetails } from './ReviewDetails'
@@ -23,6 +24,9 @@ import type { ReviewQuestionPayload } from './session-questions'
 const router = { refresh: jest.fn() }
 jest.mock('next/navigation', () => ({ useRouter: () => router }))
 
+jest.mock('@/features/collections/FirstLesson', () => ({
+  recordLessonStep: jest.fn(),
+}))
 jest.mock('./actions', () => ({ submitReviewAssessment: jest.fn() }))
 jest.mock('./correction-actions', () => ({ submitReviewCorrection: jest.fn() }))
 jest.mock('./correction-refresh', () => ({
@@ -870,4 +874,26 @@ describe.each([false, true])('quick review with bounded queue %s', bounded => {
       }
     }
   )
+})
+
+test('first lesson opens the first of three cards and records a question without assessing it', async () => {
+  const data = makeData(['kat', 'bos', 'klok'].map(id => makeWord(id, id)))
+  render(
+    <ReviewWorkspace
+      data={data}
+      userId="owner"
+      initialScope="collection-due"
+      initialCollectionId="collection-1"
+      canUseAi={false}
+      firstLesson
+      quick
+    />
+  )
+  await flush()
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(0)
+  })
+  expect(screen.getByText('1 / 3')).toBeVisible()
+  expect(recordLessonStep).toHaveBeenCalledWith('owner', 'question')
+  expect(persist).not.toHaveBeenCalled()
 })

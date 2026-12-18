@@ -16,6 +16,7 @@ import {
   importStarterPracticeFollowing,
   selectMappedStarterPack,
 } from '../starterPracticeFollowingImport'
+import { prepareFirstLesson } from '../firstLesson'
 import { syncManager } from '../syncManager'
 
 jest.mock('@/constants/dictionaryContent', () => ({
@@ -40,6 +41,7 @@ jest.mock('../starterPracticeFollowingImport', () => ({
 jest.mock('../officialContentCatalogService', () => ({
   officialContentCatalogService: { getPack: jest.fn() },
 }))
+jest.mock('../firstLesson', () => ({ prepareFirstLesson: jest.fn() }))
 jest.mock('../syncManager', () => ({
   syncManager: { performSync: jest.fn() },
 }))
@@ -55,6 +57,7 @@ let state: Pick<
   | 'words'
   | 'collections'
   | 'fetchWords'
+  | 'fetchCollections'
   | 'createNewCollection'
 >
 const storeWord = (id: string) =>
@@ -76,6 +79,7 @@ beforeEach(() => {
     userAccessLevel: 'read_only',
     words: [],
     collections: [collection],
+    fetchCollections: jest.fn(),
     fetchWords: async () => {
       state.words = [...words]
     },
@@ -235,4 +239,45 @@ test('continues a hosted 122-word pack in resumable transfer batches', async () 
   expect(completed.complete).toBe(true)
   expect(words).toHaveLength(122)
   expect(words[0].last_reviewed_at).toBe(reviewedAt)
+})
+
+const receipt = {
+  collectionId: collection.collection_id,
+  packId: 'dutch-a1-01',
+  version: '1.0.0',
+  entryIds: ['kat', 'bos', 'klok'],
+  wordIds: ['id-a', 'id-b', 'id-c'],
+}
+test('first lesson persists the receipt before syncing and retries without importing twice', async () => {
+  jest.mocked(prepareFirstLesson).mockResolvedValue(receipt)
+  jest.mocked(syncManager.performSync).mockResolvedValue({
+    success: true,
+    wordsSynced: 3,
+    progressSynced: 0,
+    timestamp: reviewedAt,
+  })
+  await expect(runStarterPractice(userId, true, true)).rejects.toThrow(
+    'not synced'
+  )
+  expect((await readStarterPractice(userId))?.trialWordIds).toEqual(
+    receipt.wordIds
+  )
+  words = receipt.wordIds.map(storeWord)
+  expect((await runStarterPractice(userId, true, true)).trialWordIds).toEqual(
+    receipt.wordIds
+  )
+  expect(prepareFirstLesson).toHaveBeenCalledTimes(1)
+  expect(state.fetchCollections).toHaveBeenCalledTimes(2)
+  await expect(runStarterPractice(userId, false)).rejects.toThrow('Finish')
+})
+test('a late first lesson response cannot enter the next account', async () => {
+  jest.mocked(prepareFirstLesson).mockImplementation(async () => {
+    state.currentUserId = 'other'
+    return receipt
+  })
+  await expect(runStarterPractice(userId, true, true)).rejects.toThrow(
+    'account changed'
+  )
+  expect(await readStarterPractice(userId)).toBeNull()
+  expect(syncManager.performSync).not.toHaveBeenCalled()
 })

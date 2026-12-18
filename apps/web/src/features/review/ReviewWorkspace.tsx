@@ -14,6 +14,7 @@ import {
 } from 'react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { recordLessonStep } from '@/features/collections/FirstLesson'
 import { useWebSettings } from '@/features/settings/useWebSettings'
 import { ReviewCard } from './ReviewCard'
 import { ReviewSetup } from './ReviewSetup'
@@ -147,6 +148,7 @@ function AccountReviewWorkspace({
   canUseAi,
   bounded = false,
   quick = false,
+  firstLesson = false,
   data,
   initialCollectionId,
   initialScope,
@@ -204,7 +206,7 @@ function AccountReviewWorkspace({
       settings.lastSelectedReviewMode !== 'adaptive'
         ? settings.lastSelectedReviewMode
         : 'meaning-recall'
-    setSessionMode(preferredMode)
+    setSessionMode(firstLesson ? 'meaning-recall' : preferredMode)
     setManualRecognition(settings.manualRecognition)
 
     if (
@@ -219,6 +221,7 @@ function AccountReviewWorkspace({
     setPreferencesApplied(true)
   }, [
     bounded,
+    firstLesson,
     collections,
     session.batchCollections,
     initialCollectionId,
@@ -250,6 +253,18 @@ function AccountReviewWorkspace({
     settings.autoPlayPronunciation,
   ])
 
+  const questionReported = useRef(false)
+  useEffect(() => {
+    if (
+      firstLesson &&
+      session.stage === 'review' &&
+      session.currentWord &&
+      !questionReported.current
+    ) {
+      questionReported.current = true
+      void recordLessonStep(userId, 'question')
+    }
+  }, [firstLesson, session.stage, session.currentWord, userId])
   const quickRequested = useRef(quick)
   useEffect(() => {
     if (
@@ -504,6 +519,7 @@ function AccountReviewWorkspace({
 
 interface ReviewWorkspaceProps {
   quick?: boolean
+  firstLesson?: boolean
   bounded?: boolean
   canUseAi: boolean
   data: ReviewWorkspaceData | SerializedReviewWorkspaceData
@@ -519,7 +535,11 @@ export function ReviewWorkspace(props: ReviewWorkspaceProps) {
   )
   return (
     <AccountReviewWorkspace
-      key={JSON.stringify([props.userId, Boolean(props.quick)])}
+      key={JSON.stringify([
+        props.userId,
+        Boolean(props.quick),
+        Boolean(props.firstLesson),
+      ])}
       {...props}
       data={data}
     />

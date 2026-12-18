@@ -16,6 +16,7 @@ import {
   importStarterPracticeFollowing,
   selectMappedStarterPack,
 } from './starterPracticeFollowingImport'
+import { prepareFirstLesson, importRemainingLessonCards } from './firstLesson'
 import { syncManager } from './syncManager'
 
 const TRIAL_ENTRIES = new Set(['a1-001-huis', 'a1-002-boek', 'a1-003-tafel'])
@@ -27,6 +28,7 @@ interface StarterPracticeDraft {
   version: string
   collectionId: string
   following: boolean
+  firstLesson?: boolean
   trialSessionId: string
   remainingSessionIds: string[]
   trialEntryIds: string[]
@@ -244,7 +246,114 @@ async function completeStarterPack(
   return ids
 }
 
-export async function runStarterPractice(userId: string, trial: boolean) {
+async function syncFirstLesson(userId: string) {
+  // The automatic sign-in sync can still be finishing on the first tap.
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const result = await syncManager.performSync(userId)
+    assertOwner(userId)
+    if (result.error !== 'Sync already in progress') break
+    await new Promise(resolve => setTimeout(resolve, 300))
+    assertOwner(userId)
+  }
+}
+
+async function runFirstLesson(
+  userId: string,
+  saved: StarterPracticeDraft | null,
+  trial: boolean
+) {
+  let draft = saved
+  if (!draft) {
+    const store = useApplicationStore.getState()
+    if (
+      !trial ||
+      !store.userAccessLevel ||
+      store.words.some(word => word.user_id === userId)
+    )
+      throw new Error('The first lesson requires an empty vocabulary.')
+    const receipt = await prepareFirstLesson(userId)
+    assertOwner(userId)
+    draft = {
+      firstLesson: true,
+      following: false,
+      collectionId: receipt.collectionId,
+      packId: receipt.packId,
+      version: receipt.version,
+      trialEntryIds: receipt.entryIds,
+      trialWordIds: receipt.wordIds,
+      copyIds: {},
+      trialSessionId: randomUUID(),
+      remainingSessionIds: [],
+      complete: false,
+    }
+    await AsyncStorage.setItem(key(userId), JSON.stringify(draft))
+    assertOwner(userId)
+  }
+
+  let required = draft.trialWordIds
+  if (!trial) {
+    if (
+      !hasCompletedStarterTrial(
+        userId,
+        draft.trialWordIds,
+        useApplicationStore.getState().words
+      )
+    )
+      throw new Error('Finish the first lesson first.')
+    const { manifest } = await officialContentCatalogService.getPack(
+      draft.packId,
+      draft.version
+    )
+    assertOwner(userId)
+    const selected = new Set(draft.trialEntryIds)
+    const rest = manifest.entries
+      .map(e => e.entry_id)
+      .filter(id => !selected.has(id))
+    if (
+      manifest.content_review.status !== 'approved' ||
+      rest.length !== manifest.entries.length - 3
+    )
+      throw new Error('Starter pack has changed.')
+    required = await importRemainingLessonCards(
+      userId,
+      draft.collectionId,
+      draft.packId,
+      draft.version,
+      rest
+    )
+    assertOwner(userId)
+  }
+  const loaded = () => {
+    const current = useApplicationStore.getState()
+    const ids = new Set(
+      current.words.filter(w => w.user_id === userId).map(w => w.word_id)
+    )
+    return (
+      current.collections.some(
+        c => c.user_id === userId && c.collection_id === draft.collectionId
+      ) && required.every(id => ids.has(id))
+    )
+  }
+  if (!loaded()) {
+    await syncFirstLesson(userId)
+    await useApplicationStore.getState().fetchCollections()
+    assertOwner(userId)
+    await useApplicationStore.getState().fetchWords()
+    assertOwner(userId)
+    if (!loaded()) throw new Error('Starter cards have not synced yet.')
+  }
+  if (!trial) {
+    draft.complete = true
+    await AsyncStorage.setItem(key(userId), JSON.stringify(draft))
+  }
+  return draft
+}
+
+export async function runStarterPractice(
+  userId: string,
+  trial: boolean,
+  firstLesson = false
+) {
   assertOwner(userId)
   if (inFlight.has(userId))
     throw new Error('The starter pack is already loading.')
@@ -253,6 +362,8 @@ export async function runStarterPractice(userId: string, trial: boolean) {
     const saved = await readStarterPractice(userId)
     assertOwner(userId)
     if (saved?.complete) return saved
+    if (saved?.firstLesson || (!saved && firstLesson))
+      return await runFirstLesson(userId, saved, trial)
     const following = isDictionaryFollowingImportsEnabled()
     const manifest = await loadStarterPracticeManifest(saved, following)
     assertOwner(userId)
