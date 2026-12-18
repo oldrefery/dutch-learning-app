@@ -16,6 +16,11 @@ import {
   isSingleWordSpellingCorrection,
   wordVariantInstruction,
 } from './wordVariants.ts'
+import {
+  cachedHeadword,
+  findAutomaticAnalysis,
+  phraseDisplay,
+} from './analysisCache.ts'
 import { analysisPreposition } from './analysisPreposition.ts'
 import { assertRussianScript } from '../_shared/russianText.ts'
 // Edge Function for secure Gemini AI integration
@@ -50,6 +55,7 @@ import {
   getCachedVariants,
   getCachedWordChoices,
   saveWordChoices,
+  rememberAnalysisTarget,
   getCacheDictionaryReference,
   saveToCache,
   normalizeWord,
@@ -327,8 +333,10 @@ Deno.serve(async (req: Request) => {
       )
     }
 
+    let rememberAutomatic = false
     if (findChoices) {
-      let candidates = await getCachedWordChoices(normalizedLemma)
+      const discovery = await getCachedWordChoices(normalizedLemma)
+      let candidates = discovery?.choices ?? null
       if (candidates === null) {
         const denied = await useAnalysisQuota()
         if (denied) return denied
@@ -345,7 +353,17 @@ Deno.serve(async (req: Request) => {
           headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
         })
       }
-      if (choices.length === 1) {
+      if (!candidates.length && !phonetic) {
+        rememberAutomatic = !requested.partOfSpeech && !requested.article
+        if (!forceRefresh) {
+          cachedAnalysis = await findAutomaticAnalysis(
+            normalizedLemma,
+            discovery?.resolved ?? null,
+            requested
+          )
+          cacheStrategy = cachedAnalysis ? 'automatic_hit' : 'automatic_miss'
+        }
+      } else if (choices.length === 1) {
         requested = choices[0]
         if (!forceRefresh) {
           cachedAnalysis = await findVariantCache(requested)
@@ -361,7 +379,7 @@ Deno.serve(async (req: Request) => {
       // Build result from the cache
       const result = {
         dutch_original: originalWord,
-        dutch_lemma: cachedAnalysis.dutch_lemma,
+        dutch_lemma: cachedHeadword(phrase, cachedAnalysis),
         part_of_speech: cachedAnalysis.part_of_speech,
         translations: cachedAnalysis.translations,
         examples: cachedAnalysis.examples || [],
@@ -517,7 +535,7 @@ Deno.serve(async (req: Request) => {
     // Build final result
     const result = {
       dutch_original: originalWord,
-      dutch_lemma: analysis.dutch_lemma || word,
+      dutch_lemma: phraseDisplay(phrase, analysis.dutch_lemma || word),
       part_of_speech:
         analysis.part_of_speech || (analysis.is_separable ? 'verb' : null),
       translations: formattedTranslations,
@@ -550,6 +568,10 @@ Deno.serve(async (req: Request) => {
     const cacheData = {
       ...(cefrEnabled ? { cefr_estimate: cefr } : {}),
       dutch_original: resolveVariants ? normalizedLemma : word,
+      display_lemma:
+        resolveVariants && exactPhraseInput(result.dutch_lemma)
+          ? result.dutch_lemma
+          : null,
       dutch_lemma: resolveVariants
         ? normalizeWord(result.dutch_lemma)
         : normalizedLemma,
@@ -594,9 +616,13 @@ Deno.serve(async (req: Request) => {
       article: cacheData.article,
     })
 
-    await saveToCache(cacheData).catch(err => {
+    try {
+      await saveToCache(cacheData)
+      if (rememberAutomatic)
+        await rememberAnalysisTarget(normalizedLemma, cacheData)
+    } catch (err) {
       console.error('❌ Cache save failed:', err)
-    })
+    }
 
     console.log(`✅ Analysis completed for: "${word}"`)
 

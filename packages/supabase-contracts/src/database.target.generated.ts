@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261218182000_fixed_prepositions.sql.
+// Generated from local migrations through 20261218194000_analysis_cache_reuse.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -840,6 +840,7 @@ export type Database = {
           created_at: string
           dictionary_entry_id: string | null
           dictionary_revision_id: string | null
+          display_lemma: string | null
           dutch_lemma: string
           dutch_original: string
           examples: Json[] | null
@@ -875,6 +876,7 @@ export type Database = {
           created_at?: string
           dictionary_entry_id?: string | null
           dictionary_revision_id?: string | null
+          display_lemma?: string | null
           dutch_lemma: string
           dutch_original: string
           examples?: Json[] | null
@@ -910,6 +912,7 @@ export type Database = {
           created_at?: string
           dictionary_entry_id?: string | null
           dictionary_revision_id?: string | null
+          display_lemma?: string | null
           dutch_lemma?: string
           dutch_original?: string
           examples?: Json[] | null
@@ -982,16 +985,19 @@ export type Database = {
         Row: {
           choices: Json
           lookup_form: string
+          resolved_variant: Json | null
           updated_at: string
         }
         Insert: {
           choices: Json
           lookup_form: string
+          resolved_variant?: Json | null
           updated_at?: string
         }
         Update: {
           choices?: Json
           lookup_form?: string
+          resolved_variant?: Json | null
           updated_at?: string
         }
         Relationships: []

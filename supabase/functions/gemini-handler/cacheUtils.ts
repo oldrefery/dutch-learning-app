@@ -7,6 +7,7 @@ import {
   assertRussianScript,
 } from '../_shared/russianText.ts'
 import {
+  readWordVariant,
   readWordVariantChoices,
   type WordVariantChoice,
 } from '../../../packages/domain/src/word-variant.ts'
@@ -39,7 +40,7 @@ const VARIANT_CHOICES_TTL_MS = 30 * 24 * 60 * 60 * 1000
 export async function getCachedWordChoices(word: string) {
   const { data, error } = await supabase
     .from('word_variant_choices_cache')
-    .select('choices')
+    .select('choices,resolved_variant')
     .eq('lookup_form', word)
     .gte(
       'updated_at',
@@ -47,7 +48,12 @@ export async function getCachedWordChoices(word: string) {
     )
     .maybeSingle()
   if (error || !Array.isArray(data?.choices)) return null
-  return readWordVariantChoices(data.choices)
+  const choices = readWordVariantChoices(data.choices)
+  if (data.choices.length && !choices.length) return null
+  return {
+    choices,
+    resolved: choices.length ? null : readWordVariant(data.resolved_variant),
+  }
 }
 
 export async function saveWordChoices(
@@ -57,9 +63,30 @@ export async function saveWordChoices(
   const { error } = await supabase.from('word_variant_choices_cache').upsert({
     lookup_form: word,
     choices,
+    resolved_variant: null,
     updated_at: new Date().toISOString(),
   })
   if (error) console.warn('Could not cache word variant choices', error.code)
+}
+
+// Only remember an automatic analysis for an empty shortlist. Never turn
+// it into a user selection, overwrite an ambiguous list or extend its TTL.
+export async function rememberAnalysisTarget(
+  word: string,
+  entry: WordAnalysisData
+) {
+  const resolved = readWordVariant({
+    lemma: entry.dutch_lemma,
+    partOfSpeech: entry.part_of_speech,
+    article: entry.article,
+  })
+  if (!resolved) return
+  const { error } = await supabase
+    .from('word_variant_choices_cache')
+    .update({ resolved_variant: resolved })
+    .eq('lookup_form', word)
+    .eq('choices', '[]')
+  if (error) console.warn('Could not remember analysis target', error.code)
 }
 
 export interface CacheEntry {
@@ -69,6 +96,7 @@ export interface CacheEntry {
   dictionary_revision_id: string | null
   dutch_original: string
   dutch_lemma: string
+  display_lemma?: string | null
   part_of_speech: string
   is_irregular: boolean
   article: string | null
@@ -116,6 +144,7 @@ export interface WordAnalysisData {
   cache_version?: number
   dutch_original: string
   dutch_lemma: string
+  display_lemma?: string | null
   part_of_speech: string
   is_irregular: boolean
   article?: string
@@ -292,6 +321,7 @@ export async function saveToCache(
           : {}),
         dutch_lemma: analysisData.dutch_lemma,
         dutch_original: analysisData.dutch_original,
+        display_lemma: analysisData.display_lemma ?? null,
         part_of_speech: analysisData.part_of_speech,
         is_irregular: analysisData.is_irregular,
         article: analysisData.article || null,
@@ -335,6 +365,7 @@ export async function saveToCache(
             : {}),
           // Update ALL analysis fields with fresh data
           dutch_original: analysisData.dutch_original,
+          display_lemma: analysisData.display_lemma ?? null,
           register: analysisData.register || null,
           is_irregular: analysisData.is_irregular,
           is_reflexive: analysisData.is_reflexive,

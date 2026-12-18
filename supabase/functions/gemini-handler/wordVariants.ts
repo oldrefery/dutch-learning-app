@@ -120,6 +120,19 @@ export function isSingleWordSpellingCorrection(
   word: string,
   analysis: SpellingAnalysis
 ) {
+  if (!documentsCorrection(word, analysis)) return false
+  return (
+    nearbySpelling(
+      normalizeForm(word),
+      normalizeForm(analysis.dutch_lemma),
+      false
+    ) || /\bphonetic(?:ally)?\b/u.test(normalizeForm(analysis.analysis_notes))
+  )
+}
+
+// Empty discovery has no binding lemma. Older rows still need explicit
+// evidence naming both spellings, including distant phonetic variants.
+export function documentsCorrection(word: string, analysis: SpellingAnalysis) {
   const typed = normalizeForm(word)
   const lemma = normalizeForm(analysis.dutch_lemma)
   const notes = normalizeForm(analysis.analysis_notes)
@@ -134,14 +147,10 @@ export function isSingleWordSpellingCorrection(
   )
     return false
   const mentioned: string[] = notes.match(/\p{L}+/gu) ?? []
-  if (
-    !mentioned.includes(typed) ||
-    !mentioned.includes(lemma) ||
-    !/\b(?:corrected|correction|misspell(?:ing|ed)|typo)\b/u.test(notes)
-  )
-    return false
   return (
-    nearbySpelling(typed, lemma, false) || /\bphonetic(?:ally)?\b/u.test(notes)
+    mentioned.includes(typed) &&
+    mentioned.includes(lemma) &&
+    /\b(?:corrected|correction|misspell(?:ing|ed)|typo)\b/u.test(notes)
   )
 }
 
