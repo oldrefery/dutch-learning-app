@@ -113,7 +113,8 @@ function RootLayoutNav() {
       }
 
       if (authCallback.kind === 'primary-session') {
-        await handleOAuthCallback(url)
+        // A warm app can still be on the confirmation screen after setSession.
+        if (await handleOAuthCallback(url)) router.replace('/')
         return
       }
 

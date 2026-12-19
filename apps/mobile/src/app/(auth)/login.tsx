@@ -235,11 +235,17 @@ export default function LoginScreen() {
                   lightColor={Colors.neutral[600]}
                   darkColor={Colors.dark.textSecondary}
                 >
-                  Don&apos;t have an account?{' '}
-                  <Link href="/signup" asChild>
-                    <TextThemed style={styles.linkText}>Sign up</TextThemed>
-                  </Link>
+                  Don&apos;t have an account?
                 </TextThemed>
+                <Link href="/signup" asChild>
+                  <TextThemed
+                    testID="open-signup"
+                    accessibilityRole="link"
+                    style={styles.linkText}
+                  >
+                    Sign up
+                  </TextThemed>
+                </Link>
               </ViewThemed>
             </ViewThemed>
           </ScrollView>
@@ -336,12 +342,17 @@ const styles = StyleSheet.create({
     color: Colors.warning.darkTheme,
   },
   footer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     alignItems: 'center',
   },
   footerText: {
     fontSize: 14,
   },
   linkText: {
+    paddingVertical: 14,
+    paddingHorizontal: 6,
     color: Colors.primary.DEFAULT,
     fontWeight: '600',
   },

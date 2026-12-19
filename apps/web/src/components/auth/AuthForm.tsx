@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import type { AuthFormAction } from '@/lib/auth/types'
 import { INITIAL_AUTH_FORM_STATE } from '@/lib/auth/types'
 import styles from './Auth.module.css'
@@ -28,6 +28,37 @@ export function AuthForm({ action, mode, nextPath }: AuthFormProps) {
   const showEmail = mode !== 'reset-password'
   const showPassword = mode !== 'forgot-password'
   const showConfirmation = mode === 'signup' || mode === 'reset-password'
+  // React resets uncontrolled inputs when a server action returns field errors.
+  const [signupEmail, setSignupEmail] = useState('')
+
+  if (mode === 'signup' && state.status === 'success') {
+    return (
+      <section role="status" className={styles.form}>
+        <h2 className="text-xl font-semibold">{state.message}</h2>
+        <p>
+          Open the confirmation link
+          {signupEmail && (
+            <>
+              {' '}
+              sent to{' '}
+              <strong className="[overflow-wrap:anywhere]">
+                {signupEmail}
+              </strong>
+            </>
+          )}{' '}
+          in this browser to start your first lesson. Check your spam folder if
+          the email hasn’t arrived.
+        </p>
+        <p>If you confirmed on another device, sign in below.</p>
+        <a
+          className="underline underline-offset-4"
+          href={`/signup?next=${encodeURIComponent(nextPath ?? '/app/collections')}`}
+        >
+          Use a different email
+        </a>
+      </section>
+    )
+  }
 
   return (
     <form action={formAction} className={styles.form}>
@@ -39,6 +70,13 @@ export function AuthForm({ action, mode, nextPath }: AuthFormProps) {
             autoComplete="email"
             className={styles.input}
             name="email"
+            readOnly={mode === 'signup' && pending}
+            value={mode === 'signup' ? signupEmail : undefined}
+            onChange={
+              mode === 'signup'
+                ? e => setSignupEmail(e.target.value)
+                : undefined
+            }
             required
             type="email"
           />

@@ -30,7 +30,9 @@ interface SimpleAuthState {
 }
 
 interface SimpleAuthActions {
-  testSignUp: (credentials: SignupCredentials) => Promise<void>
+  testSignUp: (
+    credentials: SignupCredentials
+  ) => Promise<'confirm-email' | 'signed-in' | 'failed'>
   testSignIn: (
     credentials: LoginCredentials,
     redirectUrl?: Href
@@ -250,7 +252,9 @@ export function SimpleAuthProvider({
     }
   }, [initializeApp])
 
-  const testSignUp = async (credentials: SignupCredentials) => {
+  const testSignUp: SimpleAuthActions['testSignUp'] = async (
+    credentials: SignupCredentials
+  ) => {
     try {
       setLoading(true)
       setError(null)
@@ -258,22 +262,25 @@ export function SimpleAuthProvider({
       // Basic validation
       if (credentials.password !== credentials.confirmPassword) {
         setError('Passwords do not match.')
-        return
+        return 'failed'
       }
 
       if (credentials.password.length < 6) {
         setError('Password must be at least 6 characters long.')
-        return
+        return 'failed'
       }
 
       const { data, error } = await supabase.auth.signUp({
         email: credentials.email.trim().toLowerCase(),
         password: credentials.password,
+        options: { emailRedirectTo: 'dutchlearning://' },
       })
 
       if (error) {
         // User-friendly error messages
-        if (error.message.includes('already registered')) {
+        if (error.status === 429) {
+          setError('Too many requests. Wait a minute before trying again.')
+        } else if (error.message.includes('already registered')) {
           setError(
             'An account with this email already exists. Try signing in instead.'
           )
@@ -284,18 +291,15 @@ export function SimpleAuthProvider({
         } else {
           setError(`Registration failed: ${error.message}`)
         }
-        return
+        return 'failed'
       }
 
-      if (!data.session) {
-        setError(
-          'Registration successful! Please check your email and click the confirmation link to complete your registration.'
-        )
-      } else {
-        setError('Registration successful! You can now sign in.')
-      }
+      if (!data.session) return 'confirm-email'
+      router.replace('/')
+      return 'signed-in'
     } catch {
       setError(ERROR_MESSAGES.UNEXPECTED)
+      return 'failed'
     } finally {
       setLoading(false)
     }

@@ -11,13 +11,18 @@ import type { ApplicationState } from '@/types/ApplicationStoreTypes'
 import type { Word } from '@/types/database'
 import { officialContentCatalogService } from '../officialContentCatalogService'
 import { importStarterPackCopies } from '../starterPackLegacyImport'
-import { readStarterPractice, runStarterPractice } from '../starterPractice'
+import {
+  flushFirstLesson,
+  readStarterPractice,
+  runStarterPractice,
+} from '../starterPractice'
 import {
   importStarterPracticeFollowing,
   selectMappedStarterPack,
 } from '../starterPracticeFollowingImport'
 import { prepareFirstLesson } from '../firstLesson'
 import { syncManager } from '../syncManager'
+import { learningOperationQueue } from '../learningOperationQueue'
 
 jest.mock('@/constants/dictionaryContent', () => ({
   isDictionaryFollowingImportsEnabled: jest.fn(),
@@ -41,7 +46,10 @@ jest.mock('../starterPracticeFollowingImport', () => ({
 jest.mock('../officialContentCatalogService', () => ({
   officialContentCatalogService: { getPack: jest.fn() },
 }))
-jest.mock('../firstLesson', () => ({ prepareFirstLesson: jest.fn() }))
+jest.mock('../firstLesson', () => ({
+  prepareFirstLesson: jest.fn(),
+  canUseFirstLesson: () => true,
+}))
 jest.mock('../syncManager', () => ({
   syncManager: { performSync: jest.fn() },
 }))
@@ -270,6 +278,44 @@ test('first lesson persists the receipt before syncing and retries without impor
   expect(state.fetchCollections).toHaveBeenCalledTimes(2)
   await expect(runStarterPractice(userId, false)).rejects.toThrow('Finish')
 })
+test('waits for a slow sign-in sync and pulls the three new cards on the first tap', async () => {
+  jest.useFakeTimers()
+  let release!: () => void
+  const pending = new Promise<void>(resolve => {
+    release = resolve
+  })
+  const signIn = learningOperationQueue.run(() => pending)
+  try {
+    jest.mocked(prepareFirstLesson).mockResolvedValue(receipt)
+    const sync = jest.mocked(syncManager.performSync)
+    const empty = { wordsSynced: 0, progressSynced: 0, timestamp: reviewedAt }
+    sync
+      .mockResolvedValueOnce({
+        ...empty,
+        success: false,
+        error: 'Sync already in progress',
+      })
+      .mockImplementationOnce(async () => {
+        words = receipt.wordIds.map(storeWord)
+        return { ...empty, success: true, wordsSynced: 3 }
+      })
+    const firstTap = runStarterPractice(userId, true, true)
+    await jest.advanceTimersByTimeAsync(12000)
+    expect(sync).toHaveBeenCalledTimes(1)
+    expect(state.fetchCollections).not.toHaveBeenCalled()
+    release()
+    await expect(firstTap).resolves.toMatchObject({
+      trialWordIds: receipt.wordIds,
+    })
+    expect(prepareFirstLesson).toHaveBeenCalledTimes(1)
+    expect(sync).toHaveBeenCalledTimes(2)
+  } finally {
+    release()
+    await signIn
+    jest.useRealTimers()
+  }
+})
+
 test('a late first lesson response cannot enter the next account', async () => {
   jest.mocked(prepareFirstLesson).mockImplementation(async () => {
     state.currentUserId = 'other'
@@ -280,4 +326,28 @@ test('a late first lesson response cannot enter the next account', async () => {
   )
   expect(await readStarterPractice(userId)).toBeNull()
   expect(syncManager.performSync).not.toHaveBeenCalled()
+})
+
+test('flushes only matching first-lesson assessments and keeps network failures nonblocking', async () => {
+  const sync = jest.mocked(syncManager.performSync)
+  await flushFirstLesson(userId, receipt.wordIds)
+  expect(sync).not.toHaveBeenCalled()
+  jest.mocked(prepareFirstLesson).mockResolvedValue(receipt)
+  words = receipt.wordIds.map(storeWord)
+  sync.mockResolvedValue({
+    success: true,
+    wordsSynced: 3,
+    progressSynced: 0,
+    timestamp: reviewedAt,
+  })
+  await runStarterPractice(userId, true, true)
+  sync.mockClear()
+  await flushFirstLesson(userId, ['other', 'id-b', 'id-c'])
+  expect(sync).not.toHaveBeenCalled()
+  sync.mockRejectedValueOnce(new Error('offline'))
+  await flushFirstLesson(userId, receipt.wordIds)
+  expect(sync).toHaveBeenCalledTimes(1)
+  state.currentUserId = 'other'
+  await flushFirstLesson(userId, receipt.wordIds)
+  expect(sync).toHaveBeenCalledTimes(1)
 })

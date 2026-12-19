@@ -180,3 +180,17 @@ describe('Google auth callbacks', () => {
     )
   })
 })
+
+it('omits email confirmation tokens from callback diagnostics', async () => {
+  jest.clearAllMocks()
+  ;(supabase.auth.setSession as jest.Mock).mockResolvedValueOnce({
+    error: new Error('expired'),
+  })
+  expect(await handleOAuthCallback(oauthCallbackUrl + '&type=signup')).toBe(
+    false
+  )
+  const diagnostics = JSON.stringify(
+    (Sentry.captureException as jest.Mock).mock.calls
+  )
+  expect(diagnostics).not.toMatch(/oauth-access|oauth-refresh/)
+})

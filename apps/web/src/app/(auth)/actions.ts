@@ -9,11 +9,11 @@ import { createClient } from '@/lib/supabase/server'
 
 const getFormValue = (formData: FormData, name: string) => {
   const value = formData.get(name)
-  return typeof value === 'string' ? value.trim() : ''
+  return typeof value === 'string' ? value : ''
 }
 
 const getCredentials = (formData: FormData) => ({
-  email: getFormValue(formData, 'email').toLowerCase(),
+  email: getFormValue(formData, 'email').trim().toLowerCase(),
   password: getFormValue(formData, 'password'),
 })
 
@@ -91,18 +91,24 @@ export async function signup(
     email,
     password,
     options: {
-      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      emailRedirectTo: `${origin}/auth/callback?flow=signup&next=${encodeURIComponent(next)}`,
     },
   })
 
   if (error) {
-    return { status: 'error', message: getAuthErrorMessage(error.message) }
+    return {
+      status: 'error',
+      message:
+        error.status === 429
+          ? 'Too many requests. Wait a minute before trying again.'
+          : getAuthErrorMessage(error.message),
+    }
   }
 
   if (!data.session) {
     return {
       status: 'success',
-      message: 'Check your email to confirm your account.',
+      message: 'Check your email',
     }
   }
 
@@ -114,7 +120,7 @@ export async function requestPasswordReset(
   _state: AuthFormState,
   formData: FormData
 ): Promise<AuthFormState> {
-  const email = getFormValue(formData, 'email').toLowerCase()
+  const email = getFormValue(formData, 'email').trim().toLowerCase()
   if (!email || !email.includes('@')) {
     return {
       status: 'error',

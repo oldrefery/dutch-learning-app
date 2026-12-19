@@ -22,6 +22,7 @@ describe('getSafeNextPath', () => {
   it.each([
     'https://example.com',
     '//example.com/path',
+    '/nested/..//example.com/path',
     '/\\example.com/path',
     'app/collections',
     '//[',

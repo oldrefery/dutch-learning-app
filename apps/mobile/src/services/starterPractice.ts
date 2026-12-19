@@ -16,8 +16,13 @@ import {
   importStarterPracticeFollowing,
   selectMappedStarterPack,
 } from './starterPracticeFollowingImport'
-import { prepareFirstLesson, importRemainingLessonCards } from './firstLesson'
+import {
+  canUseFirstLesson,
+  prepareFirstLesson,
+  importRemainingLessonCards,
+} from './firstLesson'
 import { syncManager } from './syncManager'
+import { learningOperationQueue } from './learningOperationQueue'
 
 const TRIAL_ENTRIES = new Set(['a1-001-huis', 'a1-002-boek', 'a1-003-tafel'])
 export const STARTER_PRACTICE_SIZE = TRIAL_ENTRIES.size
@@ -247,13 +252,35 @@ async function completeStarterPack(
 }
 
 async function syncFirstLesson(userId: string) {
-  // The automatic sign-in sync can still be finishing on the first tap.
-  for (let attempt = 0; attempt < 20; attempt++) {
+  // Sign-in can still be pulling the old, empty collection. Wait for that
+  // pass to finish, then start a fresh pull outside the non-reentrant queue.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    assertOwner(userId)
     const result = await syncManager.performSync(userId)
     assertOwner(userId)
-    if (result.error !== 'Sync already in progress') break
-    await new Promise(resolve => setTimeout(resolve, 300))
-    assertOwner(userId)
+    if (result.error !== 'Sync already in progress') return
+    await learningOperationQueue.run(async () => assertOwner(userId))
+  }
+}
+
+// A short session often ends before the five-minute periodic sync. Do not
+// block assessment writes with a full sync in the middle of the lesson.
+export async function flushFirstLesson(
+  userId: string,
+  wordIds: readonly string[]
+) {
+  try {
+    if (!canUseFirstLesson()) return
+    const saved = await readStarterPractice(userId)
+    if (
+      !saved?.firstLesson ||
+      wordIds.length !== STARTER_PRACTICE_SIZE ||
+      !saved.trialWordIds.every(id => wordIds.includes(id))
+    )
+      return
+    await syncFirstLesson(userId)
+  } catch {
+    // Committed SQLite events remain queued for normal sync or reconnect.
   }
 }
 

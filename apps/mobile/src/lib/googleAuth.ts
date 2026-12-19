@@ -71,7 +71,7 @@ export async function createSessionFromOAuthUrl(url: string): Promise<void> {
   } catch (error) {
     Sentry.captureException(error, {
       tags: { operation: 'googleOAuthCreateSession' },
-      extra: { message: 'Failed to create session from OAuth URL', url },
+      extra: { message: 'Failed to create session from OAuth URL' },
     })
     throw error
   }
@@ -93,7 +93,7 @@ export async function handleOAuthCallback(url: string): Promise<boolean> {
   } catch (error) {
     Sentry.captureException(error, {
       tags: { operation: 'googleOAuthCallback' },
-      extra: { message: 'Failed to handle OAuth callback', url },
+      extra: { message: 'Failed to handle OAuth callback' },
     })
     return false
   }
