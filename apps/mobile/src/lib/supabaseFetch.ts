@@ -8,10 +8,13 @@ export function createSupabaseFetch(
   transport: typeof fetch
 ): typeof fetch {
   const authPrefix = `${supabaseUrl.replace(/\/$/, '')}/auth/v1/`
-  const durableUrls = new Set(
-    ['dictionary-analysis', 'dictionary-creation', 'word-illustration'].map(
-      name => `${supabaseUrl.replace(/\/$/, '')}/functions/v1/${name}`
-    )
+  const singleAttemptUrls = new Set(
+    [
+      'dictionary-analysis',
+      'dictionary-creation',
+      'word-illustration',
+      'gemini-handler',
+    ].map(name => `${supabaseUrl.replace(/\/$/, '')}/functions/v1/${name}`)
   )
   const retryDataRequest = fetchRetry(transport, {
     retries: 2,
@@ -25,8 +28,9 @@ export function createSupabaseFetch(
         ? input
         : undefined
     const url = request?.url ?? String(input)
-    // Durable paid intents must never be automatically redispatched.
-    if (durableUrls.has(url.split('?')[0].replace(/\/$/, '')))
+    // Keep paid operations single-shot at the transport layer. The word
+    // service decides which analyses can safely be retried.
+    if (singleAttemptUrls.has(url.split('?')[0].replace(/\/$/, '')))
       return transport(input, init)
     if (!url.startsWith(authPrefix)) return retryDataRequest(input, init)
 
