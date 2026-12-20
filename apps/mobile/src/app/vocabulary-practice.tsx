@@ -1,5 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
+  buildSpellingQuestions,
+  spellingLabel,
+  type SpellingQuestion,
   buildVocabularyPracticeQuestions,
   preparePrepositionMaterial,
   preparePracticeSave,
@@ -18,6 +21,7 @@ import {
   PracticeFeedback,
   PracticeError,
 } from '@/components/ReviewFlow/PracticeFeedback'
+import { SpellingPractice } from '@/components/ReviewFlow/SpellingPractice'
 import { PrepositionPractice } from '@/components/ReviewFlow/PrepositionPractice'
 import { APPLICATION_STORE_CONSTANTS } from '@/constants/ApplicationStoreConstants'
 import { isDictionaryFollowingEnabled } from '@/constants/dictionaryContent'
@@ -64,6 +68,7 @@ function Practice({ userId }: { userId: string }) {
       APPLICATION_STORE_CONSTANTS.ERROR_MESSAGES.WORDS_FETCH_FAILED
   )
   const wordsLoading = useApplicationStore(state => state.wordsLoading)
+  const [spelling, setSpelling] = useState<SpellingQuestion[] | null>(null)
   const [kind, setKind] = useState<VocabularyPracticeKind | null>(null)
   const [history, setHistory] = useState<VocabularyPracticeHistory>({})
   const [deck, setDeck] = useState<VocabularyPracticeQuestion[]>([])
@@ -182,6 +187,10 @@ function Practice({ userId }: { userId: string }) {
       </ScrollView>
     )
 
+  if (spelling)
+    return (
+      <SpellingPractice questions={spelling} onBack={() => setSpelling(null)} />
+    )
   if (material) {
     if (wordsLoading || wordError)
       return <ExpressionLoadStatus wordsLoading={wordsLoading} />
@@ -201,9 +210,7 @@ function Practice({ userId }: { userId: string }) {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.scroll}
       >
-        <PracticeHeading step="chooser">
-          Articles and prepositions
-        </PracticeHeading>
+        <PracticeHeading step="chooser">Dutch practice</PracticeHeading>
         <TextThemed>Practise with words from your collections.</TextThemed>
         <ReviewFlowButton
           label="Practise de and het"
@@ -215,6 +222,17 @@ function Practice({ userId }: { userId: string }) {
           disabled={loading || wordsLoading}
           onPress={() =>
             legacy ? void start('prepositions') : setKind('prepositions')
+          }
+        />
+        <ReviewFlowButton
+          label={spellingLabel}
+          disabled={loading || wordsLoading || wordError}
+          onPress={() =>
+            setSpelling(
+              buildSpellingQuestions(
+                words.filter(word => word.user_id === userId)
+              )
+            )
           }
         />
       </ScrollView>

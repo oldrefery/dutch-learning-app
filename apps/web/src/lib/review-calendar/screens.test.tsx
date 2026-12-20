@@ -280,7 +280,7 @@ describe.each(['guest', 'new', 'returning', 'legacy', 'unavailable'])(
         if (kind === 'new' || kind === 'guest') {
           const name =
             due === 0
-              ? 'Practise articles and prepositions'
+              ? 'Practise articles, prepositions and spelling'
               : due === 2
                 ? 'Review 2 words · about 1 min'
                 : 'Review 5 words · about 2 min'
@@ -291,7 +291,7 @@ describe.each(['guest', 'new', 'returning', 'legacy', 'unavailable'])(
         } else {
           expect(
             screen.queryByText(
-              /words · about|Practise articles and prepositions/
+              /words · about|Practise articles, prepositions and spelling/
             )
           ).toBeNull()
           if (due)

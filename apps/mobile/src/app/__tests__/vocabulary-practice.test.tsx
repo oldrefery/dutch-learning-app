@@ -374,3 +374,58 @@ test('retries saving an article after a read and a write failure without double 
     write.mockReset()
   }
 })
+
+test('spells only the current learner’s words and keeps SRS unchanged after a mistake', async () => {
+  const word = createMockWord({
+    user_id: 'spelling-owner',
+    dutch_lemma: 'taugé',
+    article: 'de',
+    part_of_speech: 'noun',
+    preposition: null,
+    translations: { en: ['bean sprouts'] },
+    examples: null,
+    repetition_count: 4,
+  })
+  const previous = useApplicationStore.getState()
+  useApplicationStore.setState({
+    currentUserId: word.user_id,
+    words: [
+      word,
+      {
+        ...word,
+        user_id: 'someone-else',
+        dutch_lemma: 'huis',
+        translations: { en: ['house'] },
+      },
+    ],
+    wordsLoading: false,
+    error: null,
+  })
+  try {
+    await render(<VocabularyPracticeScreen />)
+    const press = async (name: string) =>
+      fireEvent.press(screen.getByRole('button', { name }))
+    await press('Practise spelling')
+    await press('All words · 1')
+    expect(screen.queryByText('de taugé')).toBeNull()
+    const field = () => screen.getByLabelText('Your Dutch answer')
+    expect(field().props.autoCorrect).toBe(false)
+    await fireEvent.changeText(field(), 'de tauge')
+    await press('Check answer')
+    expect(screen.getByText('You wrote “e” instead of “é”.')).toBeVisible()
+    await press(RESULTS_BUTTON)
+    await press('Practise mistakes · 1')
+    expect(field().props.value).toBe('')
+    await fireEvent(field(), 'submitEditing', {
+      nativeEvent: { text: 'de taugé' },
+    })
+    expect(screen.getByText('Correct.')).toBeVisible()
+    await press(RESULTS_BUTTON)
+    expect(screen.getByText(PERFECT_SCORE)).toBeVisible()
+    expect(useApplicationStore.getState().words[0]).toEqual(word)
+  } finally {
+    await act(async () => {
+      useApplicationStore.setState(previous)
+    })
+  }
+})

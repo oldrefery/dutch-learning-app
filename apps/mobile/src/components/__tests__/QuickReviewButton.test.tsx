@@ -8,7 +8,7 @@ import { ROUTES } from '@/constants/Routes'
 import { QuickReviewButton } from '../QuickReviewButton'
 
 it.each([
-  { count: 0, label: 'Practise articles and prepositions' },
+  { count: 0, label: 'Practise articles, prepositions and spelling' },
   { count: 2, label: 'Review 2 words · about 1 min' },
   { count: 6, label: 'Review 5 words · about 2 min' },
 ])(

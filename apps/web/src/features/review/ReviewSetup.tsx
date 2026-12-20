@@ -265,7 +265,7 @@ export function ReviewSetup({
           href="/app/review/practice"
           prefetch={false}
         >
-          Practice articles and prepositions
+          Practise articles, prepositions and spelling
         </Link>
       )}
     </section>

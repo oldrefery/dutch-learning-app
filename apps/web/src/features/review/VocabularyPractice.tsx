@@ -1,6 +1,8 @@
 'use client'
 
 import {
+  spellingLabel,
+  type SpellingQuestion,
   preparePracticeSave,
   readPracticeHistory,
   type PracticeAnswer,
@@ -13,6 +15,7 @@ import {
   type VocabularyPracticeQuestion,
 } from '@woordenaar/domain'
 import { useEffect, useRef, useState } from 'react'
+import { SpellingPractice } from './SpellingPractice'
 import { PrepositionPractice } from './PrepositionPractice'
 import { Button } from '@/components/ui/Button'
 import {
@@ -24,15 +27,18 @@ import { syncVocabularyPracticeMetrics } from './vocabularyPracticeMetrics'
 
 export function VocabularyPractice({
   userId,
+  spelling,
   questions,
   material,
   canAdd = false,
 }: {
   userId: string
+  spelling?: SpellingQuestion[]
   material?: PrepositionMaterial
   canAdd?: boolean
   questions: Record<VocabularyPracticeKind, VocabularyPracticeQuestion[]>
 }) {
+  const [writing, setWriting] = useState(false)
   const [kind, setKind] = useState<VocabularyPracticeKind | null>(null)
   const [history, setHistory] = useState<VocabularyPracticeHistory>({})
   const [deck, setDeck] = useState<VocabularyPracticeQuestion[]>([])
@@ -43,7 +49,7 @@ export function VocabularyPractice({
     null
   )
   const [failedAnswer, setFailedAnswer] = useState<PracticeAnswer | null>(null)
-  const returnTo = useRef<VocabularyPracticeKind | null>(null)
+  const returnTo = useRef<VocabularyPracticeKind | 'spelling' | null>(null)
   const chooser = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!kind && !failedRead && returnTo.current) {
@@ -52,7 +58,7 @@ export function VocabularyPractice({
         ?.focus()
       returnTo.current = null
     }
-  }, [kind, failedRead])
+  }, [kind, failedRead, writing])
   const storageKey = `woordenaar:vocabulary-practice:${userId}`
   const question = deck[index]
 
@@ -145,6 +151,17 @@ export function VocabularyPractice({
       />
     )
 
+  if (writing && spelling)
+    return (
+      <SpellingPractice
+        questions={spelling}
+        onBack={() => {
+          returnTo.current = 'spelling'
+          setWriting(false)
+        }}
+      />
+    )
+
   if (!kind)
     return (
       <div ref={chooser} className="dw-surface mt-4 grid gap-3 p-5">
@@ -165,6 +182,15 @@ export function VocabularyPractice({
         >
           Practise prepositions
         </Button>
+        {spelling && (
+          <Button
+            type="button"
+            data-kind="spelling"
+            onClick={() => setWriting(true)}
+          >
+            {spellingLabel}
+          </Button>
+        )}
       </div>
     )
 
