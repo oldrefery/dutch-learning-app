@@ -212,3 +212,46 @@ test('opens the weekly input from synced history and sends a hinted answer under
     else process.env.NEXT_PUBLIC_PREPOSITION_PRACTICE_MODE = prior
   }
 })
+
+test('checks a whole phrase with a hidden answer and allows a second round without saving the text', () => {
+  const key = 'woordenaar:vocabulary-practice:spelling-owner'
+  render(
+    <VocabularyPractice
+      userId="spelling-owner"
+      spelling={[
+        {
+          answer: 'het zwarte schaap',
+          prompt: 'белая ворона',
+          context: 'Hij is … van de familie.',
+          level: 'B1',
+          topics: ['all', 'phrases'],
+        },
+      ]}
+      questions={{ articles: [], prepositions: [] }}
+    />
+  )
+  const click = (name: string) =>
+    fireEvent.click(screen.getByRole('button', { name }))
+  click('Practise spelling')
+  click('Expressions and fixed prepositions · 1')
+  expect(screen.queryByText('het zwarte schaap')).toBeNull()
+  const field = () => screen.getByRole('textbox', { name: 'Your Dutch answer' })
+  expect(field()).toHaveAttribute('spellcheck', 'false')
+  fireEvent.change(field(), { target: { value: 'het zwarte schap' } })
+  click('Check answer')
+  expect(screen.getByRole('status')).toHaveTextContent('Missing “a”.')
+  click('See results')
+  click('Practise mistakes · 1')
+  expect(field()).toHaveValue('')
+  fireEvent.change(field(), { target: { value: 'het zwarte schaap' } })
+  click('Check answer')
+  expect(screen.getByRole('status')).toHaveTextContent('Correct.')
+  click('See results')
+  expect(screen.getByText('1 of 1 correct')).toBeVisible()
+  expect(localStorage.getItem(key)).toBeNull()
+  click('Choose a topic')
+  click('Choose another practice')
+  expect(
+    screen.getByRole('button', { name: 'Practise spelling' })
+  ).toHaveFocus()
+})

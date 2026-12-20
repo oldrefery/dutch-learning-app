@@ -82,7 +82,7 @@ export function ReviewModeSelector({
         {onOpenVocabularyPractice && (
           <View style={styles.practice}>
             <ReviewFlowButton
-              label="Practise articles and prepositions"
+              label="Practise articles, prepositions and spelling"
               onPress={onOpenVocabularyPractice}
               disabled={isLoading}
             />

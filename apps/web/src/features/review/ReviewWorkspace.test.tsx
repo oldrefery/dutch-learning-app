@@ -843,7 +843,7 @@ describe.each([false, true])('quick review with bounded queue %s', bounded => {
         if (!count) {
           expect(
             screen.getByRole('link', {
-              name: 'Practise articles and prepositions',
+              name: 'Practise articles, prepositions and spelling',
             })
           ).toHaveAttribute('href', '/app/review/practice')
           expect(

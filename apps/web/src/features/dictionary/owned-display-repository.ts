@@ -2,7 +2,7 @@ import 'server-only'
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@woordenaar/supabase-contracts'
-import type { VocabularyPracticeWord } from '@woordenaar/domain'
+import type { SpellingWord } from '@woordenaar/domain'
 import { fetchAllRows } from '@/lib/supabase/fetch-all-rows'
 import type { CollectionWordRow } from '@/features/collections/collection-detail'
 import type { InsightWord } from '@/features/insights/types'
@@ -63,7 +63,7 @@ type DisplayWord =
   | (CollectionWordRow & { dictionary?: DictionaryCardMetadata })
   | WordSearchRow
   | InsightWord
-  | VocabularyPracticeWord
+  | SpellingWord
 
 function isSearchRow(value: unknown): value is WordSearchRow {
   if (!value || typeof value !== 'object') return false
@@ -105,7 +105,7 @@ export function listOwnedDisplayWords(
   client: SupabaseClient<Database>,
   userId: string,
   scope: PracticeView
-): Promise<VocabularyPracticeWord[]>
+): Promise<SpellingWord[]>
 export async function listOwnedDisplayWords(
   client: SupabaseClient<Database>,
   userId: string,
@@ -164,7 +164,7 @@ export async function listOwnedDisplayWords(
   }
   if (scope.view === 'practice') {
     const { data, error } = await list(
-      'word_id, dutch_lemma, part_of_speech, article, preposition, examples'
+      'word_id, dutch_lemma, part_of_speech, article, preposition, examples, translations, is_reflexive, is_separable, is_expression, easiness_factor'
     )
     if (error) throw new Error(errorMessage)
     return hydrateOwnedWords(client, data ?? [])
