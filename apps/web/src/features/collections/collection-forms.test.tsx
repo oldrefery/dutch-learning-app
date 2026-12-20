@@ -36,7 +36,7 @@ describe('collection forms', () => {
       fieldErrors: { name: 'Enter a collection name.' },
     })
 
-    render(<CreateCollectionForm />)
+    render(<CreateCollectionForm collectionIds={[]} />)
     fireEvent.click(screen.getByText('New collection'))
 
     expect(screen.getByLabelText('Collection name')).toHaveAttribute(
@@ -55,7 +55,7 @@ describe('collection forms', () => {
 
   test('prevents a second submit while creating', () => {
     mockFormState(INITIAL_COLLECTION_FORM_STATE, true)
-    render(<CreateCollectionForm />)
+    render(<CreateCollectionForm collectionIds={[]} />)
     fireEvent.click(screen.getByText('New collection'))
     expect(screen.getByRole('button', { name: 'Creating…' })).toBeDisabled()
   })
@@ -63,7 +63,7 @@ describe('collection forms', () => {
   test('closes the form and focuses the created collection by ID, even on consecutive successes', () => {
     const view = () => (
       <>
-        <CreateCollectionForm />
+        <CreateCollectionForm collectionIds={['one', 'two']} />
         <a id="collection-one" href="/one">
           One
         </a>

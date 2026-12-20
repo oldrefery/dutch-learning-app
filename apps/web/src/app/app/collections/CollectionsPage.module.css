@@ -228,6 +228,7 @@
   border-left: 3px solid var(--accent);
   box-shadow: var(--shadow-panel);
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   max-width: min(440px, calc(100vw - 32px));
   overflow-wrap: anywhere;

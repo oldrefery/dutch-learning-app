@@ -8,7 +8,7 @@ export async function ReviewDueCountNavigation({
   auth: AuthContext
 }) {
   const collections = await listCollectionOverviews(auth.userId)
-  const dueCount = collections.reduce(
+  const dueCount = (collections ?? []).reduce(
     (total, collection) => total + collection.dueWords,
     0
   )

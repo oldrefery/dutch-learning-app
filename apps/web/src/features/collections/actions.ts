@@ -34,6 +34,30 @@ export async function createCollection(
 
   const name = nameValidation.value
   const supabase = await createClient()
+  // Names aren't unique in the shared schema. Check the owner's list before
+  // writing, including on a retry after a lost response.
+  const existing = await supabase
+    .from('collections')
+    .select('collection_id')
+    .eq('user_id', auth.userId)
+    .eq('name', name)
+    .limit(1)
+    .maybeSingle()
+  if (existing.error) {
+    return {
+      status: 'error',
+      message: 'Could not check the collection name. Please try again.',
+    }
+  }
+  if (existing.data) {
+    return {
+      status: 'error',
+      collectionId: existing.data.collection_id,
+      message: null,
+      fieldErrors: { name: 'You already have a collection with this name.' },
+    }
+  }
+
   const { data, error } = await supabase
     .from('collections')
     .insert({
@@ -43,17 +67,11 @@ export async function createCollection(
     .select('collection_id')
     .single()
 
-  if (error?.code === '23505') {
-    return {
-      status: 'error',
-      message: null,
-      fieldErrors: { name: 'You already have a collection with this name.' },
-    }
-  }
   if (error || !data) {
     return {
       status: 'error',
-      message: 'Could not create the collection. Please try again.',
+      message:
+        'Could not confirm creation. Check your collections before retrying.',
     }
   }
 

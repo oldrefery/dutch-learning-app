@@ -8,36 +8,51 @@ import { Button } from '@/components/ui/Button'
 import { Field } from '@/components/ui/Field'
 import { createCollection } from './actions'
 import { INITIAL_COLLECTION_FORM_STATE } from './form-state'
+import { RefreshCollections } from './RefreshCollections'
 
-export function CreateCollectionForm() {
+export function CreateCollectionForm({
+  collectionIds,
+}: {
+  collectionIds: readonly string[] | null
+}) {
   const panel = useRef<HTMLDetailsElement>(null)
   const notice = useRef<HTMLDivElement>(null)
   const submitting = useRef(false)
   const [name, setName] = useState('')
+  const [edited, setEdited] = useState(false)
   const [state, action, pending] = useActionState(
     async (previous: typeof INITIAL_COLLECTION_FORM_STATE, form: FormData) => {
       const result = await createCollection(previous, form)
+      setEdited(false)
       if (result.status === 'success') setName('')
       return result
     },
     INITIAL_COLLECTION_FORM_STATE
   )
 
+  const listed = Boolean(
+    state.collectionId && collectionIds?.includes(state.collectionId)
+  )
+  const nameError = !edited && state.fieldErrors?.name
+
   useEffect(() => {
     submitting.current = false
     if (state.status !== 'success' || !state.collectionId) return
     if (panel.current) panel.current.open = false
+    if (notice.current) notice.current.hidden = false
+  }, [state])
+
+  useEffect(() => {
+    const message = notice.current
+    if (!listed || !message || message.hidden || panel.current?.open) return
     const link = document.getElementById('collection-' + state.collectionId)
     link?.focus({ preventScroll: true })
     link?.scrollIntoView?.({ block: 'center' })
-    const message = notice.current
-    if (!message) return
-    message.hidden = false
     const timer = window.setTimeout(() => {
       if (!message.matches(':focus-within')) message.hidden = true
     }, 6500)
     return () => window.clearTimeout(timer)
-  }, [state])
+  }, [state, listed])
 
   return (
     <>
@@ -71,24 +86,38 @@ export function CreateCollectionForm() {
                   Collection name
                 </label>
                 <Field
-                  aria-describedby="collection-name-error"
-                  aria-invalid={Boolean(state.fieldErrors?.name)}
+                  aria-describedby={
+                    nameError ? 'collection-name-error' : undefined
+                  }
+                  aria-invalid={Boolean(nameError)}
                   id="collection-name"
                   maxLength={50}
                   name="name"
                   readOnly={pending}
                   value={name}
-                  onChange={event => setName(event.target.value)}
+                  onChange={event => {
+                    setEdited(true)
+                    setName(event.target.value)
+                  }}
                   placeholder="Collection name"
                   required
                   type="text"
                 />
-                {state.fieldErrors?.name && (
+                {nameError && (
                   <p
                     className="mt-2 text-sm text-red-600 dark:text-red-400"
                     id="collection-name-error"
+                    role={state.message ? undefined : 'alert'}
                   >
-                    {state.fieldErrors.name}
+                    {nameError}
+                    {state.status === 'error' && state.collectionId && (
+                      <Link
+                        className="ml-1 underline"
+                        href={`/app/collections/${state.collectionId}`}
+                      >
+                        Open existing collection
+                      </Link>
+                    )}
                   </p>
                 )}
               </div>
@@ -96,7 +125,7 @@ export function CreateCollectionForm() {
                 {pending ? 'Creating…' : 'Create'}
               </Button>
             </div>
-            {state.status === 'error' && state.message && (
+            {!edited && state.status === 'error' && state.message && (
               <p
                 className="mt-3 text-sm text-red-600 dark:text-red-400"
                 role="alert"
@@ -110,6 +139,9 @@ export function CreateCollectionForm() {
       {state.status === 'success' && state.collectionId && (
         <div ref={notice} className={styles.creationNotice} role="status">
           <span>{state.message}</span>
+          {!listed && collectionIds && (
+            <RefreshCollections missingId={state.collectionId} />
+          )}
           <Link
             className="dw-button dw-button--secondary"
             href={`/app/collections/${state.collectionId}`}

@@ -7,6 +7,7 @@ import {
 } from '@/features/collections/repository'
 
 jest.mock('next/headers', () => ({ cookies: jest.fn() }))
+jest.mock('@sentry/nextjs', () => ({ captureException: jest.fn() }))
 jest.mock('@/lib/supabase/server', () => ({ createClient: jest.fn() }))
 const rpc = jest.fn()
 const from = jest.fn()
@@ -37,6 +38,12 @@ test('reads browser zone and passes its calendar day to the existing aggregate R
   expect(rpc).toHaveBeenCalledWith('get_web_collection_overviews_v1', {
     p_today: '2026-11-14',
   })
+  expect(from).not.toHaveBeenCalled()
+})
+
+test('a failed overview is different from an empty collection list', async () => {
+  rpc.mockResolvedValueOnce({ data: null, error: { code: 'timeout' } })
+  expect(await listCollectionOverviews('owner')).toBeNull()
   expect(from).not.toHaveBeenCalled()
 })
 

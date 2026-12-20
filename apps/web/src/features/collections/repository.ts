@@ -1,4 +1,5 @@
 import 'server-only'
+import * as Sentry from '@sentry/nextjs'
 
 import {
   calendarDateKey,
@@ -55,10 +56,17 @@ export const isMissingCollectionOverviewsRpc = (
   } | null
 ): boolean => error?.code === 'PGRST202' || error?.code === '42883'
 
+// A read can fail during revalidation after a successful insert. Preserve
+// the form result and never treat an unavailable list as an empty vocabulary.
+function unavailableOverview() {
+  Sentry.captureException(new Error('Could not load collections.'))
+  return null
+}
+
 const queryCollectionOverviewsFallback = async (
   userId: string,
   today: Date
-): Promise<CollectionOverview[]> => {
+): Promise<CollectionOverview[] | null> => {
   const supabase = await createClient()
   const collectionsRequest = supabase
     .from('collections')
@@ -83,7 +91,7 @@ const queryCollectionOverviewsFallback = async (
   ])
 
   if (collectionsResult.error || wordsResult.error) {
-    throw new Error('Could not load collections.')
+    return unavailableOverview()
   }
 
   return buildCollectionOverviews(
@@ -95,7 +103,7 @@ const queryCollectionOverviewsFallback = async (
 
 const queryCollectionOverviews = async (
   userId: string
-): Promise<CollectionOverview[]> => {
+): Promise<CollectionOverview[] | null> => {
   const supabase = await createClient()
   const calendar = await getReviewCalendar()
   const { data, error } = await supabase.rpc(
@@ -103,8 +111,8 @@ const queryCollectionOverviews = async (
     { p_today: calendar.dateKey }
   )
 
-  if (!error) {
-    return (data ?? []).map(mapCollectionOverviewRow)
+  if (!error && data) {
+    return data.map(mapCollectionOverviewRow)
   }
 
   if (isMissingCollectionOverviewsRpc(error)) {
@@ -114,7 +122,7 @@ const queryCollectionOverviews = async (
     )
   }
 
-  throw new Error('Could not load collections.')
+  return unavailableOverview()
 }
 
 export const listCollectionOverviews = cache(queryCollectionOverviews)
