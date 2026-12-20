@@ -217,6 +217,7 @@ export async function retrySupabaseFunction<T>(
   context?: {
     functionName?: string
     operation?: string
+    retry?: boolean
   }
 ): Promise<T> {
   const isRetryable = (error: unknown, attempt: number) => {
@@ -247,6 +248,7 @@ export async function retrySupabaseFunction<T>(
       `Edge Function ${context?.functionName || 'call'} timed out after ${API_CONFIG.EDGE_FUNCTION_TIMEOUT_MS}ms`
     )
 
+  if (context?.retry === false) return fnWithTimeout()
   return retryWithBackoff(fnWithTimeout, {
     maxRetries: 3,
     initialDelayMs: 1000,

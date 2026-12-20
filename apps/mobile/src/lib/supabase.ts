@@ -389,7 +389,8 @@ export const wordService = {
       // This prevents hanging requests when offline
       await assertNetworkConnection()
 
-      // Wrap Edge Function call with retry logic
+      // The selected meaning may already have been analyzed when a response
+      // is lost. Leave that retry to the user and retain the request timeout.
       const result = await retrySupabaseFunction(
         async () => {
           const { data, error } = await supabaseFunctions.functions.invoke(
@@ -429,6 +430,7 @@ export const wordService = {
         {
           functionName: GEMINI_HANDLER_FUNCTION,
           operation: 'analyzeWord',
+          retry: !options?.selectedVariant,
         }
       )
 
