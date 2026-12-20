@@ -169,7 +169,6 @@ export const useWordAnalysis = (ownerId?: string | null) => {
         )
       )
         return
-      // Analyze the word - now with retry logic and proper error handling
       const response = await wordService.analyzeWord(normalizedWord, {
         forceRefresh,
         resolveVariants: true,

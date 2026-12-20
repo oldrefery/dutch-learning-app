@@ -364,7 +364,6 @@ function classifyAndThrowImportError(
 }
 
 export const wordService = {
-  // Analyze word using Gemini AI with retry logic
   async analyzeWord(
     word: string,
     options?: {
@@ -376,10 +375,9 @@ export const wordService = {
     // Add breadcrumb for tracking
     Sentry.addBreadcrumb({
       category: WORD_ANALYSIS_CATEGORY,
-      message: `Starting word analysis for: ${word}`,
+      message: 'Starting word analysis',
       level: 'info',
       data: {
-        word,
         forceRefresh: options?.forceRefresh || false,
       },
     })
@@ -389,8 +387,8 @@ export const wordService = {
       // This prevents hanging requests when offline
       await assertNetworkConnection()
 
-      // The selected meaning may already have been analyzed when a response
-      // is lost. Leave that retry to the user and retain the request timeout.
+      // Even the first lookup can miss the cache and start paid work.
+      // A timeout does not cancel it. Only retry on explicit user action.
       const result = await retrySupabaseFunction(
         async () => {
           const { data, error } = await supabaseFunctions.functions.invoke(
@@ -430,7 +428,7 @@ export const wordService = {
         {
           functionName: GEMINI_HANDLER_FUNCTION,
           operation: 'analyzeWord',
-          retry: !options?.selectedVariant,
+          retry: false,
         }
       )
 
@@ -440,7 +438,6 @@ export const wordService = {
         message: `Word analysis completed successfully`,
         level: 'info',
         data: {
-          word,
           source: result.meta?.source || 'unknown',
           cacheHit: result.meta?.cache_hit || false,
         },
@@ -457,9 +454,7 @@ export const wordService = {
         message: `Word analysis failed: ${categorizedError.category}`,
         level: getSentryLevel(categorizedError.severity),
         data: {
-          word,
           errorCategory: categorizedError.category,
-          errorMessage: categorizedError.message,
           isRetryable: categorizedError.isRetryable,
         },
       })
@@ -476,10 +471,8 @@ export const wordService = {
             severity: categorizedError.severity,
           },
           extra: {
-            word,
             forceRefresh: options?.forceRefresh || false,
             isRetryable: categorizedError.isRetryable,
-            userMessage: categorizedError.userMessage,
           },
           level: getSentryLevel(categorizedError.severity),
         })

@@ -308,43 +308,51 @@ describe('wordService analyzeWord Edge Function error handling', () => {
     selectedVariant: { lemma: 'overlijden', partOfSpeech: 'verb' },
   }
 
-  it('dispatches the selected meaning once across both retry layers until an explicit retry', async () => {
-    const base = 'https://qa.example.invalid'
-    const reply = { success: true, data: { dutch_lemma: 'overlijden' } }
-    const transport = jest
-      .fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>()
-      .mockRejectedValueOnce(new TypeError('Network request failed'))
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify(reply), {
-          headers: { 'Content-Type': 'application/json' },
-        })
-      )
-    const sdk = new FunctionsClient(`${base}/functions/v1`, {
-      customFetch: createSupabaseFetch(base, transport),
-    })
-    getSupabaseFunctionsMock().functions.invoke.mockImplementation(
-      sdk.invoke.bind(sdk)
-    )
-
-    const failure = expect(
-      wordService.analyzeWord('overleden', choice)
-    ).rejects.toMatchObject({
-      category: ErrorCategory.NETWORK,
-    })
-    await jest.advanceTimersByTimeAsync(API_CONFIG.EDGE_FUNCTION_TIMEOUT_MS)
-    await failure
-    expect(transport).toHaveBeenCalledTimes(1)
-    await expect(wordService.analyzeWord('overleden', choice)).resolves.toEqual(
-      reply
-    )
-    expect(transport).toHaveBeenCalledTimes(2)
-    for (const [, init] of transport.mock.calls) {
-      expect(JSON.parse(String(init?.body))).toMatchObject({
-        word: 'overleden',
-        ...choice,
+  it.each([
+    ['initial lookup', {}],
+    ['variant discovery', { resolveVariants: true }],
+    ['selected meaning', choice],
+    ['forced refresh', { forceRefresh: true }],
+  ] as const)(
+    'dispatches %s only once until an explicit retry',
+    async (_, options) => {
+      const base = 'https://qa.example.invalid'
+      const reply = { success: true, data: { dutch_lemma: 'overlijden' } }
+      const transport = jest
+        .fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>()
+        .mockRejectedValueOnce(new TypeError('Network request failed'))
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify(reply), {
+            headers: { 'Content-Type': 'application/json' },
+          })
+        )
+      const sdk = new FunctionsClient(`${base}/functions/v1`, {
+        customFetch: createSupabaseFetch(base, transport),
       })
+      getSupabaseFunctionsMock().functions.invoke.mockImplementation(
+        sdk.invoke.bind(sdk)
+      )
+
+      const failure = expect(
+        wordService.analyzeWord('overleden', options)
+      ).rejects.toMatchObject({
+        category: ErrorCategory.NETWORK,
+      })
+      await jest.advanceTimersByTimeAsync(API_CONFIG.EDGE_FUNCTION_TIMEOUT_MS)
+      await failure
+      expect(transport).toHaveBeenCalledTimes(1)
+      await expect(
+        wordService.analyzeWord('overleden', options)
+      ).resolves.toEqual(reply)
+      expect(transport).toHaveBeenCalledTimes(2)
+      for (const [, init] of transport.mock.calls) {
+        expect(JSON.parse(String(init?.body))).toMatchObject({
+          word: 'overleden',
+          ...options,
+        })
+      }
     }
-  })
+  )
 
   it('still times out a stalled meaning without resending the request', async () => {
     const { invoke } = getSupabaseFunctionsMock().functions
@@ -361,16 +369,21 @@ describe('wordService analyzeWord Edge Function error handling', () => {
     expect(invoke).toHaveBeenCalledTimes(1)
   })
 
-  it('retains the service retry for a transient initial lookup failure', async () => {
+  it('keeps the submitted phrase out of analysis breadcrumbs and exception extras', async () => {
+    const phrase = 'een persoonlijke zin'
     const { invoke } = getSupabaseFunctionsMock().functions
-    const reply = { success: true, data: { dutch_lemma: 'huis' } }
     invoke
-      .mockRejectedValueOnce(new TypeError('Network request failed'))
-      .mockResolvedValueOnce({ data: reply, error: null })
-    const lookup = wordService.analyzeWord('huis')
-    await jest.advanceTimersByTimeAsync(2000)
-    await expect(lookup).resolves.toEqual(reply)
-    expect(invoke).toHaveBeenCalledTimes(2)
+      .mockRejectedValueOnce(new Error('Unexpected error'))
+      .mockResolvedValueOnce({ data: { success: true }, error: null })
+    await expect(wordService.analyzeWord(phrase)).rejects.toThrow()
+    await wordService.analyzeWord(phrase)
+    expect(Sentry.captureException).toHaveBeenCalled()
+    expect(
+      JSON.stringify(jest.mocked(Sentry.captureException).mock.calls)
+    ).not.toContain(phrase)
+    expect(
+      JSON.stringify(jest.mocked(Sentry.addBreadcrumb).mock.calls)
+    ).not.toContain(phrase)
   })
 
   it('should classify Edge Function 400 invalid input as validation without Sentry exception capture', async () => {
