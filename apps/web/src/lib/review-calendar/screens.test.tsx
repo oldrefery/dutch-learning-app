@@ -306,6 +306,30 @@ describe.each(['guest', 'new', 'returning', 'legacy', 'unavailable'])(
   }
 )
 
+test('a failed list read offers a refresh without presenting an empty account or lesson', async () => {
+  const calendar = { dateKey: '2026-12-18', timeZone: 'Europe/Amsterdam' }
+  jest.mocked(getReviewCalendar).mockResolvedValue(calendar)
+  jest
+    .mocked(getReviewHistorySummary)
+    .mockResolvedValueOnce({ hasReviews: false, streak: 0 })
+  jest.mocked(listCollectionOverviews).mockResolvedValueOnce(null)
+  render(
+    <ReviewCalendarProvider calendar={calendar}>
+      {await CollectionsPage()}
+    </ReviewCalendarProvider>
+  )
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'Could not load your collections.'
+  )
+  expect(screen.queryByText('Total words')).toBeNull()
+  expect(screen.queryByText('No collections yet')).toBeNull()
+  expect(screen.queryByText('Start first lesson')).toBeNull()
+  // The calendar may have refreshed on mount after a timezone change.
+  router.refresh.mockClear()
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh list' }))
+  expect(router.refresh).toHaveBeenCalledTimes(1)
+})
+
 test('empty registered accounts see a lesson instead of an empty queue', async () => {
   const original = process.env.NEXT_PUBLIC_SUPABASE_URL
   process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://example.supabase.co'

@@ -6,6 +6,7 @@ import { BarChart3, MoreHorizontal, Share2 } from 'lucide-react'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/Badge'
 import { CreateCollectionForm } from '@/features/collections/CreateCollectionForm'
+import { RefreshCollections } from '@/features/collections/RefreshCollections'
 import type { CollectionOverview } from '@/features/collections/collection-overview'
 import {
   getReviewHistorySummary,
@@ -122,10 +123,11 @@ function CollectionRow({
 export default async function CollectionsPage() {
   const auth = await requireAuthContext()
   const calendar = await getReviewCalendar()
-  const [collections, history] = await Promise.all([
+  const [overview, history] = await Promise.all([
     listCollectionOverviews(auth.userId),
     getReviewHistorySummary(auth.userId),
   ])
+  const collections = overview ?? []
   const totals = collections.reduce(
     (result, collection) => ({
       words: result.words + collection.totalWords,
@@ -142,6 +144,7 @@ export default async function CollectionsPage() {
     (history?.hasReviews === false &&
       collections.every(c => c.totalWords === c.newWords))
   const firstLesson =
+    overview !== null &&
     !auth.isGuest &&
     history?.hasReviews === false &&
     totals.words === 0 &&
@@ -162,7 +165,7 @@ export default async function CollectionsPage() {
       )}
       <div className={styles.intro}>
         <div className={styles.introCopy}>
-          {!firstLesson && (
+          {overview && !firstLesson && (
             <p className={styles.eyebrow}>
               {collections.length}{' '}
               {collections.length === 1 ? 'collection' : 'collections'} ·{' '}
@@ -170,7 +173,7 @@ export default async function CollectionsPage() {
             </p>
           )}
           <h1 className="dw-page-title">Collections</h1>
-          {!firstLesson && (
+          {overview && !firstLesson && (
             <p className={styles.description}>
               See what needs attention today and continue from the collection
               that matters most.
@@ -194,11 +197,24 @@ export default async function CollectionsPage() {
               Starter pack
             </Link>
           )}
-          {canEdit && <CreateCollectionForm />}
+          {canEdit && (
+            <CreateCollectionForm
+              key={auth.userId}
+              collectionIds={overview?.map(collection => collection.id) ?? null}
+            />
+          )}
         </div>
       </div>
 
-      {!firstLesson && (
+      {!overview && (
+        <div className="dw-surface p-5">
+          <p role="alert" className="mb-3">
+            Could not load your collections.
+          </p>
+          <RefreshCollections />
+        </div>
+      )}
+      {overview && !firstLesson && (
         <div className={styles.metricsBand}>
           <Metric label="Total words" value={totals.words} />
           <Metric
@@ -247,7 +263,7 @@ export default async function CollectionsPage() {
         </div>
       )}
 
-      {(!firstLesson || collections.length > 0) && (
+      {overview && (!firstLesson || collections.length > 0) && (
         <div>
           <div className={styles.sectionHeading}>
             <span className="dw-label">Your collections</span>
