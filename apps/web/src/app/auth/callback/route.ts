@@ -12,6 +12,14 @@ export async function GET(request: NextRequest) {
     if (!error) {
       return NextResponse.redirect(new URL(nextPath, request.url))
     }
+    // Confirmation may succeed in a browser without the original PKCE cookie.
+    // Never claim success or carry the authorization code into the fallback.
+    if (request.nextUrl.searchParams.get('flow') === 'signup') {
+      const login = new URL('/login', request.url)
+      login.searchParams.set('message', 'confirm-sign-in')
+      login.searchParams.set('next', nextPath)
+      return NextResponse.redirect(login)
+    }
   }
 
   return NextResponse.redirect(new URL('/auth/error', request.url))

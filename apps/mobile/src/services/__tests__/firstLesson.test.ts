@@ -1,3 +1,4 @@
+import { nextLessonReview } from '@woordenaar/domain'
 import { Platform } from 'react-native'
 import { supabase } from '@/lib/supabaseClient'
 import {
@@ -64,4 +65,21 @@ test('rejects mixed-owner completion receipts', async () => {
       ['4']
     )
   ).rejects.toThrow()
+})
+
+describe('first lesson schedule', () => {
+  const jan1 = '2027-01-01'
+  const jan3 = '2027-01-03'
+  const today = new Date(2026, 11, 31, 18)
+  test.each([
+    [[jan3, jan1, jan3], 'tomorrow'],
+    [['2026-12-31', '2027-01-02', '2027-01-04'], 'today'],
+    [['2027-01-06', '2027-01-04', '2027-01-05'], '4 January'],
+  ] as const)('uses the earliest saved date in %j', (dates, label) => {
+    expect(nextLessonReview(dates, today)).toContain(label)
+  })
+  test('does not guess when an assessment is missing', () => {
+    expect(nextLessonReview([jan1, null, jan3], today)).toBeNull()
+    expect(nextLessonReview([jan1], today)).toBeNull()
+  })
 })

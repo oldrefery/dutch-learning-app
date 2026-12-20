@@ -11,6 +11,7 @@ import {
 } from '@/features/review/__tests__/fixtures'
 import { useSettingsStore } from '@/stores/useSettingsStore'
 import { useApplicationStore } from '@/stores/useApplicationStore'
+import * as starterPractice from '@/services/starterPractice'
 import { useNormalizedColorScheme } from '@/hooks/useNormalizedColorScheme'
 import { createNativeCorrectionTransport } from '@/features/review/correctionTransport'
 
@@ -350,4 +351,63 @@ it('falls back to Russian on a production card without English or examples', asy
   expect(screen.getByText('дом')).toBeTruthy()
   expect(screen.queryByLabelText('Show English')).toBeNull()
   expect(screen.getByTestId(GOOD_BUTTON)).toBeEnabled()
+})
+
+function makeFirstLesson() {
+  const session = makeSession('meaning-recall')
+  session.config = {
+    mode: 'meaning-recall',
+    scope: 'starter-practice',
+    wordIds: session.words.map(w => w.word_id),
+  }
+  return session
+}
+
+it.each([false, true])(
+  'syncs on early exit only if rated (rated=%s)',
+  async rated => {
+    const flush = jest
+      .spyOn(starterPractice, 'flushFirstLesson')
+      .mockResolvedValue()
+    try {
+      const session = makeFirstLesson()
+      const screen = await render(
+        <NativeReviewSession session={session} userId={userId} />
+      )
+      await fireEvent.press(screen.getByLabelText(SHOW_ANSWER))
+      if (rated) await fireEvent.press(screen.getByTestId(GOOD_BUTTON))
+      expect(flush).not.toHaveBeenCalled()
+      await fireEvent.press(screen.getByLabelText('Finish session'))
+      expect(flush).toHaveBeenCalledTimes(rated ? 1 : 0)
+    } finally {
+      flush.mockRestore()
+    }
+  }
+)
+
+it('shows the next saved review day only after all three starter answers', async () => {
+  const session = makeFirstLesson()
+  persist.mockImplementation(async ({ wordId }: { wordId: string }) => {
+    useApplicationStore.setState(state => ({
+      words: state.words.map(word =>
+        word.word_id === wordId
+          ? {
+              ...word,
+              last_reviewed_at: new Date().toISOString(),
+              next_review_date: '2026-09-07',
+            }
+          : word
+      ),
+    }))
+  })
+  const screen = await render(
+    <NativeReviewSession session={session} userId={userId} />
+  )
+  for (let i = 0; i < 3; i++) {
+    expect(screen.queryByText(/Come back tomorrow/)).toBeNull()
+    await fireEvent.press(screen.getByLabelText(SHOW_ANSWER))
+    await fireEvent.press(screen.getByTestId(GOOD_BUTTON))
+  }
+  expect(persist).toHaveBeenCalledTimes(3)
+  expect(screen.getByText(/Come back tomorrow/)).toBeTruthy()
 })

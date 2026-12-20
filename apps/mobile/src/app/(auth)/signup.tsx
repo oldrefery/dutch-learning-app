@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import {
   StyleSheet,
   KeyboardAvoidingView,
@@ -18,6 +18,8 @@ import { ROUTES } from '@/constants/Routes'
 import { Sentry } from '@/lib/sentry'
 
 export default function SignupScreen() {
+  const submitting = useRef(false)
+  const [confirming, setConfirming] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -91,21 +93,28 @@ export default function SignupScreen() {
       hasError = true
     }
 
-    if (hasError) return
+    if (hasError || submitting.current) return
+    submitting.current = true
 
     try {
-      await testSignUp({
+      const result = await testSignUp({
         email: email.trim(),
         password,
         confirmPassword,
       })
 
-      router.push(ROUTES.AUTH.LOGIN)
+      if (result === 'confirm-email') {
+        setPassword('')
+        setConfirmPassword('')
+        setConfirming(true)
+      }
     } catch (error) {
       Sentry.captureException(error, {
         tags: { operation: 'signup' },
         extra: { message: 'Signup failed' },
       })
+    } finally {
+      submitting.current = false
     }
   }
 
@@ -125,6 +134,41 @@ export default function SignupScreen() {
       // Error handled by SimpleAuthProvider
       Sentry.captureException(error)
     }
+  }
+
+  if (confirming) {
+    return (
+      <ViewThemed style={styles.container}>
+        <SafeAreaView style={styles.safeArea}>
+          <ScrollView contentContainerStyle={styles.scrollContent}>
+            <ViewThemed style={styles.content}>
+              <ViewThemed style={styles.header}>
+                <TextThemed accessibilityRole="header" style={styles.title}>
+                  Check your email
+                </TextThemed>
+                <TextThemed
+                  accessibilityLiveRegion="polite"
+                  style={styles.subtitle}
+                >
+                  Open the confirmation link sent to {email.trim()} on this
+                  device to start your first lesson. Check your spam folder if
+                  it hasn’t arrived.
+                </TextThemed>
+              </ViewThemed>
+              <AuthButton
+                title="Already confirmed? Sign in"
+                onPress={() => router.replace(ROUTES.AUTH.LOGIN)}
+              />
+              <AuthButton
+                title="Change email"
+                variant="secondary"
+                onPress={() => setConfirming(false)}
+              />
+            </ViewThemed>
+          </ScrollView>
+        </SafeAreaView>
+      </ViewThemed>
+    )
   }
 
   return (
@@ -244,26 +288,11 @@ export default function SignupScreen() {
 
                 {error && (
                   <ViewThemed
-                    style={[
-                      styles.messageContainer,
-                      error.includes('Registration successful')
-                        ? styles.successContainer
-                        : error.includes('check your email') ||
-                            error.includes('confirmation link')
-                          ? styles.warningContainer
-                          : styles.errorContainer,
-                    ]}
+                    style={[styles.messageContainer, styles.errorContainer]}
                   >
                     <TextThemed
-                      style={[
-                        styles.messageText,
-                        error.includes('Registration successful')
-                          ? styles.successText
-                          : error.includes('check your email') ||
-                              error.includes('confirmation link')
-                            ? styles.warningText
-                            : styles.errorText,
-                      ]}
+                      accessibilityRole="alert"
+                      style={[styles.messageText, styles.errorText]}
                     >
                       {error}
                     </TextThemed>
@@ -284,11 +313,17 @@ export default function SignupScreen() {
                   lightColor={Colors.neutral[600]}
                   darkColor={Colors.dark.textSecondary}
                 >
-                  Already have an account?{' '}
-                  <Link href="/login" asChild>
-                    <TextThemed style={styles.linkText}>Sign in</TextThemed>
-                  </Link>
+                  Already have an account?
                 </TextThemed>
+                <Link href="/login" asChild>
+                  <TextThemed
+                    testID="open-login"
+                    accessibilityRole="link"
+                    style={styles.linkText}
+                  >
+                    Sign in
+                  </TextThemed>
+                </Link>
               </ViewThemed>
             </ViewThemed>
           </ScrollView>
@@ -373,14 +408,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.error.light,
     borderColor: Colors.error.border,
   },
-  successContainer: {
-    backgroundColor: Colors.success.light,
-    borderColor: Colors.success.DEFAULT,
-  },
-  warningContainer: {
-    backgroundColor: Colors.warning.light,
-    borderColor: Colors.warning.DEFAULT,
-  },
   messageText: {
     fontSize: 14,
     textAlign: 'center',
@@ -388,19 +415,18 @@ const styles = StyleSheet.create({
   errorText: {
     color: Colors.error.DEFAULT,
   },
-  successText: {
-    color: Colors.success.DEFAULT,
-  },
-  warningText: {
-    color: Colors.warning.darkTheme,
-  },
   footer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     alignItems: 'center',
   },
   footerText: {
     fontSize: 14,
   },
   linkText: {
+    paddingVertical: 14,
+    paddingHorizontal: 6,
     color: Colors.primary.DEFAULT,
     fontWeight: '600',
   },

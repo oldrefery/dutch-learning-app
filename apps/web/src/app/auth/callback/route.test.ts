@@ -59,3 +59,19 @@ it('uses collections after a successful exchange without a next destination', as
   )
   expect(response.headers.get('location')).toBe(`${origin}/app/collections`)
 })
+
+it('offers sign-in after confirmation in another browser without leaking the code', async () => {
+  exchangeCodeForSession.mockResolvedValue({
+    error: { message: 'missing verifier' },
+  })
+  const response = await GET(
+    new NextRequest(
+      origin + '/auth/callback?flow=signup&code=secret&next=/share/invite'
+    )
+  )
+  const target = new URL(response.headers.get('location')!)
+  expect(target.pathname).toBe('/login')
+  expect(target.searchParams.get('message')).toBe('confirm-sign-in')
+  expect(target.searchParams.get('next')).toBe('/share/invite')
+  expect(target.href).not.toContain('secret')
+})

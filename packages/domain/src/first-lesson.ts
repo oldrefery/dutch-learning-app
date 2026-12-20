@@ -1,3 +1,8 @@
+import {
+  normalizeReviewDateToLocalKey,
+  toLocalDateKey,
+  addLocalCalendarDays,
+} from './review-insights'
 import { isLegacyPracticePilot } from './preposition-sync'
 
 export type OnboardingStep = 'shown' | 'started' | 'failed' | 'question'
@@ -40,4 +45,28 @@ export function parseFirstLesson(value: unknown): FirstLesson {
     wordIds: receipt.wordIds,
     entryIds: receipt.entryIds,
   }
+}
+
+// Show only a complete, saved schedule. Treat date-only values as local days.
+export function nextLessonReview(
+  dates: readonly (string | null | undefined)[],
+  today = new Date()
+): string | null {
+  if (dates.length !== 3) return null
+  const days: string[] = []
+  for (const date of dates) {
+    const key = date && normalizeReviewDateToLocalKey(date)
+    if (!key || toLocalDateKey(new Date(key + 'T12:00:00')) !== key) return null
+    days.push(key)
+  }
+  const first = days.sort()[0]
+  if (first <= toLocalDateKey(today))
+    return 'Next review for these words is due today.'
+  if (first === toLocalDateKey(addLocalCalendarDays(today, 1)))
+    return 'Come back tomorrow to review these words.'
+  const label = new Date(first + 'T12:00:00').toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+  })
+  return `Next review for these words is on ${label}.`
 }

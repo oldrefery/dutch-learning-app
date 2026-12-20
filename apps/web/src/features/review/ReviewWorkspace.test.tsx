@@ -896,4 +896,11 @@ test('first lesson opens the first of three cards and records a question without
   expect(screen.getByText('1 / 3')).toBeVisible()
   expect(recordLessonStep).toHaveBeenCalledWith('owner', 'question')
   expect(persist).not.toHaveBeenCalled()
+  for (let i = 0; i < 3; i++) {
+    fireEvent.click(screen.getByRole('button', { name: /Reveal answer/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Good/ }))
+    await flush()
+  }
+  expect(persist).toHaveBeenCalledTimes(3)
+  expect(screen.getByText(/Come back tomorrow/)).toBeVisible()
 })

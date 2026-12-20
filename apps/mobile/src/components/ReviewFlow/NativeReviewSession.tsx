@@ -16,6 +16,7 @@ import {
   closeReviewDetails,
   setReviewManualRecognition,
   summarizeReviewFlow,
+  nextLessonReview,
 } from '@woordenaar/domain'
 import type { ReviewSession } from '@/types/ReviewTypes'
 import { useSettingsStore } from '@/stores/useSettingsStore'
@@ -26,7 +27,10 @@ import { attachNativeReviewLifecycle } from '@/features/review/lifecycle'
 import { TextThemed, ViewThemed } from '@/components/Themed'
 import { StarterPracticeAction } from '@/components/StarterPracticePrompt'
 import { recordLessonStep } from '@/services/firstLesson'
-import { hasCompletedStarterTrial } from '@/services/starterPractice'
+import {
+  flushFirstLesson,
+  hasCompletedStarterTrial,
+} from '@/services/starterPractice'
 import { ManualRecognitionPreference } from './ManualRecognitionPreference'
 import { ReviewFlowButton } from './ReviewFlowButton'
 import { ReviewFlowContent } from './ReviewFlowContent'
@@ -94,11 +98,32 @@ export function NativeReviewSession({
       controller.exit() &&
       useApplicationStore.getState().currentUserId === userId
     ) {
+      if (starterWordIds && !summary.finished && summary.assessed > 0) {
+        void flushFirstLesson(userId, starterWordIds)
+      }
       useApplicationStore.getState().endReviewSession()
     }
   }
   const starterWordIds =
     session.config.scope === 'starter-practice' ? session.config.wordIds : null
+  const flushed = useRef<string | null>(null)
+  useEffect(() => {
+    if (
+      starterWordIds &&
+      summary.finished &&
+      summary.assessed > 0 &&
+      flushed.current !== flow.sessionId
+    ) {
+      flushed.current = flow.sessionId
+      void flushFirstLesson(userId, starterWordIds)
+    }
+  }, [
+    flow.sessionId,
+    starterWordIds,
+    summary.finished,
+    summary.assessed,
+    userId,
+  ])
   const reported = useRef(false)
   useFocusEffect(
     useCallback(() => {
@@ -117,6 +142,18 @@ export function NativeReviewSession({
     state =>
       starterWordIds !== null &&
       hasCompletedStarterTrial(userId, starterWordIds, state.words)
+  )
+  const nextReview = useApplicationStore(state =>
+    starterWordIds && starterPracticeFinished && summary.finished
+      ? nextLessonReview(
+          starterWordIds.map(
+            id =>
+              state.words.find(
+                word => word.word_id === id && word.user_id === userId
+              )?.next_review_date
+          )
+        )
+      : null
   )
   return (
     <ViewThemed
@@ -197,6 +234,9 @@ export function NativeReviewSession({
             Again {summary.counts.again} · Hard {summary.counts.hard} · Good{' '}
             {summary.counts.good} · Easy {summary.counts.easy}
           </TextThemed>
+        )}
+        {nextReview && historyIndex === null && (
+          <TextThemed accessibilityLiveRegion="polite">{nextReview}</TextThemed>
         )}
         {summary.finished &&
           historyIndex === null &&

@@ -131,6 +131,40 @@ describe('SimpleAuthProvider', () => {
     })
   })
 
+  it.each([
+    [null, { message: 'email rate limit exceeded', status: 429 }, 'failed'],
+    [null, null, 'confirm-email'],
+    [{ user: { id: 'new-user' } }, null, 'signed-in'],
+  ] as const)(
+    'routes only active signup sessions (%j, %j)',
+    async (session, error, expected) => {
+      const { result } = await renderAuth()
+      ;(supabase.auth.signUp as jest.Mock).mockResolvedValue({
+        data: { session },
+        error,
+      })
+      await act(async () => {
+        expect(
+          await result.current.testSignUp({
+            email: TEST_EMAIL,
+            password: NEW_PASSWORD,
+            confirmPassword: NEW_PASSWORD,
+          })
+        ).toBe(expected)
+      })
+      expect(supabase.auth.signUp).toHaveBeenCalledWith({
+        email: TEST_EMAIL,
+        password: NEW_PASSWORD,
+        options: { emailRedirectTo: 'dutchlearning://' },
+      })
+      expect(router.replace).toHaveBeenCalledTimes(
+        expected === 'signed-in' ? 1 : 0
+      )
+      if (error) expect(result.current.error).toMatch(/Too many requests/)
+      else expect(result.current.error).toBeNull()
+    }
+  )
+
   afterEach(() => {
     jest.restoreAllMocks()
     jest.useRealTimers()

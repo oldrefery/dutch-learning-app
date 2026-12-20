@@ -248,6 +248,7 @@ export function useReviewSession(
     retryCorrection: controller.retryCorrection,
     keepServerVersion: controller.keepServerVersion,
     flow,
+    words,
     historyEntry,
     summary,
     manualRecognition,

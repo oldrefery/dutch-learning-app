@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { useActionState } from 'react'
 import type { AuthFormAction, AuthFormState } from '@/lib/auth/types'
 import { INITIAL_AUTH_FORM_STATE } from '@/lib/auth/types'
@@ -75,4 +75,27 @@ describe('AuthForm', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Check your inbox.')
     expect(screen.getByRole('button', { name: 'Please wait…' })).toBeDisabled()
   })
+})
+
+test('replaces signup with confirmation instructions and a way to correct the address', () => {
+  mockFormState()
+  const form = (
+    <AuthForm action={action} mode="signup" nextPath="/share/invite" />
+  )
+  const { rerender } = render(form)
+  fireEvent.change(screen.getByLabelText('Email'), {
+    target: { value: 'learner@example.com' },
+  })
+  mockFormState({ status: 'error', message: 'Wait a minute' })
+  rerender(<AuthForm action={action} mode="signup" nextPath="/share/invite" />)
+  expect(screen.getByLabelText('Email')).toHaveValue('learner@example.com')
+  mockFormState({ status: 'success', message: 'Check your email' })
+  rerender(form)
+  expect(screen.getByRole('status')).toHaveTextContent('learner@example.com')
+  expect(screen.getByRole('status')).toHaveTextContent('in this browser')
+  expect(screen.queryByRole('button')).toBeNull()
+  expect(screen.getByRole('link')).toHaveAttribute(
+    'href',
+    '/signup?next=%2Fshare%2Finvite'
+  )
 })

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Check, Headphones, Volume2, X } from 'lucide-react'
-import { formatDutchHeadword } from '@woordenaar/domain'
+import { formatDutchHeadword, nextLessonReview } from '@woordenaar/domain'
 import {
   useCallback,
   useEffect,
@@ -53,6 +53,7 @@ function Completion({
   detailRevision,
   mistakes,
   counts,
+  nextReview,
   onChangeMode,
   onRestart,
   refreshing,
@@ -62,6 +63,7 @@ function Completion({
   detailCache: ReviewDetailCache
   detailRevision: number
   mistakes: ReturnType<typeof getReviewMistakeWords>
+  nextReview: string | null
   counts: Record<ReviewAssessment, number>
   onChangeMode: () => void
   onRestart: () => void
@@ -94,6 +96,7 @@ function Completion({
         saved.
       </p>
 
+      {nextReview && <p role="status">{nextReview}</p>}
       <dl className={styles.completionStats}>
         {(Object.entries(counts) as [ReviewAssessment, number][]).map(
           ([assessment, count]) => (
@@ -367,6 +370,18 @@ function AccountReviewWorkspace({
   }
 
   if (session.stage === 'complete') {
+    const nextReview =
+      firstLesson && session.flow
+        ? nextLessonReview(
+            session.flow.history.map(entry =>
+              entry.result.kind === 'assessed'
+                ? session.words.find(
+                    word => word.id === entry.question.question.wordId
+                  )?.nextReviewDate
+                : null
+            )
+          )
+        : null
     return (
       <>
         <ReviewSessionNavigation session={session} />
@@ -377,6 +392,7 @@ function AccountReviewWorkspace({
           detailCache={detailCache}
           detailRevision={session.detailRevision}
           mistakes={getReviewMistakeWords(session.flow?.history ?? [])}
+          nextReview={nextReview}
           counts={session.assessmentCounts}
           onChangeMode={session.changeMode}
           onRestart={session.start}

@@ -8,7 +8,7 @@ export const getSafeNextPath = (value: FormDataEntryValue | string | null) => {
 
   try {
     const url = new URL(value, INTERNAL_ORIGIN)
-    if (url.origin !== INTERNAL_ORIGIN) {
+    if (url.origin !== INTERNAL_ORIGIN || url.pathname.startsWith('//')) {
       return DEFAULT_AUTHENTICATED_PATH
     }
 

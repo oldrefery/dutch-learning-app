@@ -24,3 +24,29 @@ timestamp and use the same follow-up window on both sides.
 - No new metrics store submitted words, translations, answers, tokens or emails.
   The private import receipt retains card and pack identifiers for safe retries.
   Account deletion cascades to both private tables.
+
+## Release checks
+
+Use a fresh disposable account per client. Keep these out of the learner
+cohort with the test address filter or the test cohort tag. Never include a
+confirmation link, credentials or session data in a test report.
+
+1. Submit mismatched passwords, then simulate a registration error. Check that
+   the form remains editable. Correct the data and submit once.
+2. With email confirmation enabled, check the instructions and the fallback
+   sign-in action. Follow the newest link. Check both the original browser and
+   another browser without its session cookie. On mobile, check that the link
+   leaves the waiting screen. A generated Auth link can exercise verification
+   without SMTP, but cannot demonstrate inbox delivery or the web PKCE exchange.
+3. On Collections, confirm one invitation. Start once. Verify three imported
+   words and the first question. Revealing an answer alone must not count.
+4. Save the first rating and then finish all three. Check the next review day
+   against the earliest saved date. On mobile, finishing or explicitly ending
+   a partially answered first lesson requests sync. An offline device still
+   needs to reconnect before server metrics can include its ratings.
+5. For a read-only QA check, use a copy of the funnel query with the cohort
+   restricted to the exact disposable user IDs in place of the learner filters.
+   Check the platform, shown, started, saved and question columns. One saved
+   lesson rating counts as a first review and zero completions. Three distinct
+   ratings count as one completion. Check raw event counts for duplicates.
+   Remove only the test fixtures, then verify the regular cohort is unchanged.

@@ -18,6 +18,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
         Your words, collections and review schedule stay in sync across devices.
       </p>
+      {params.message === 'confirm-sign-in' && (
+        <p className="mt-5 text-sm" role="status">
+          We couldn’t sign you in automatically. If you confirmed your email,
+          sign in here. Otherwise, open the latest link in the browser you used
+          to register.
+        </p>
+      )}
       {params.message === 'password-updated' && (
         <p
           className="mt-5 text-sm text-emerald-700 dark:text-emerald-400"
