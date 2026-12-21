@@ -376,6 +376,15 @@ test('retries saving an article after a read and a write failure without double 
 })
 
 test('spells only the current learner’s words and keeps SRS unchanged after a mistake', async () => {
+  const stored = new Map<string, string>()
+  const read = jest
+    .mocked(AsyncStorage.getItem)
+    .mockImplementation(async key => stored.get(key) ?? null)
+  const write = jest
+    .mocked(AsyncStorage.setItem)
+    .mockImplementation(async (key, value) => {
+      stored.set(key, value)
+    })
   const word = createMockWord({
     user_id: 'spelling-owner',
     dutch_lemma: 'taugé',
@@ -423,7 +432,20 @@ test('spells only the current learner’s words and keeps SRS unchanged after a 
     await press(RESULTS_BUTTON)
     expect(screen.getByText(PERFECT_SCORE)).toBeVisible()
     expect(useApplicationStore.getState().words[0]).toEqual(word)
+    await press('Choose a topic')
+    await press('Choose another practice')
+    await press('Practise spelling')
+    await screen.findByRole('button', { name: 'My mistakes · 1' })
+    await press('My mistakes · 1')
+    expect(screen.getByText('0 of 1 recovered · 0 due')).toBeVisible()
+    expect(stored.get('woordenaar:spelling:v1:spelling-owner')).not.toContain(
+      'tauge'
+    )
+    await press('Practise early · 1')
+    expect(screen.queryByText('de taugé')).toBeNull()
   } finally {
+    read.mockReset()
+    write.mockReset()
     await act(async () => {
       useApplicationStore.setState(previous)
     })

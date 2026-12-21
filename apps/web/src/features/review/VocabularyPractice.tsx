@@ -154,6 +154,8 @@ export function VocabularyPractice({
   if (writing && spelling)
     return (
       <SpellingPractice
+        key={userId}
+        userId={userId}
         questions={spelling}
         onBack={() => {
           returnTo.current = 'spelling'

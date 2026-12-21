@@ -1,4 +1,7 @@
 import {
+  SpellingHistory,
+  spellingSyncEnabled,
+  type SpellingExchange,
   flushSavedPrepositions,
   readPracticeGoals,
   type PrepositionExchange,
@@ -22,7 +25,25 @@ export const exchangePractice: PrepositionExchange = async (
   return readPracticeGoals(data)
 }
 
+const exchangeSpelling: SpellingExchange = async (owner, days, signal) => {
+  const { data, error } = await createClient()
+    .rpc('sync_spelling_practice_v1', { p_user_id: owner, p_events: days })
+    .abortSignal(signal)
+  if (error) throw new Error('Could not sync spelling')
+  return data
+}
+const enableSpelling = () =>
+  spellingSyncEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)
+export function spellingHistory(owner: string) {
+  return new SpellingHistory(
+    owner,
+    practiceStorage,
+    enableSpelling() ? exchangeSpelling : undefined
+  )
+}
+
 export function flushPractice(owner: string) {
+  if (enableSpelling()) void spellingHistory(owner).sync(false)
   if (webPracticeDelivery(owner) === 'sync')
     return flushSavedPrepositions(owner, practiceStorage, exchangePractice)
 }

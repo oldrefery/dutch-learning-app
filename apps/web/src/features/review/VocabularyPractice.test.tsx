@@ -213,13 +213,14 @@ test('opens the weekly input from synced history and sends a hinted answer under
   }
 })
 
-test('checks a whole phrase with a hidden answer and allows a second round without saving the text', () => {
+test('checks a whole phrase with a hidden answer and allows a second round without saving the text', async () => {
   const key = 'woordenaar:vocabulary-practice:spelling-owner'
   render(
     <VocabularyPractice
       userId="spelling-owner"
       spelling={[
         {
+          wordId: 'sheep',
           answer: 'het zwarte schaap',
           prompt: 'белая ворона',
           context: 'Hij is … van de familie.',
@@ -250,8 +251,81 @@ test('checks a whole phrase with a hidden answer and allows a second round witho
   expect(screen.getByText('1 of 1 correct')).toBeVisible()
   expect(localStorage.getItem(key)).toBeNull()
   click('Choose a topic')
+  await screen.findByRole('button', { name: 'My mistakes · 1' })
+  click('Choose another practice')
+  click('Practise spelling')
+  await screen.findByRole('button', { name: 'My mistakes · 1' })
+  click('My mistakes · 1')
+  expect(screen.getByText('0 of 1 recovered · 0 due')).toBeVisible()
+  expect(screen.getByText('het zwarte schaap')).toBeVisible()
+  const raw = localStorage.getItem('woordenaar:spelling:v1:spelling-owner')
+  expect(raw).not.toContain('het zwarte')
+  expect(JSON.parse(raw!).rows).toEqual([
+    { word_id: 'sheep', day: expect.any(String), correct: false },
+  ])
+  click('Practise early · 1')
+  expect(screen.queryByText('het zwarte schaap')).toBeNull()
+  click('Choose a topic')
   click('Choose another practice')
   expect(
     screen.getByRole('button', { name: 'Practise spelling' })
   ).toHaveFocus()
+})
+
+test('offers a due spelling card from a second device without exposing the answer', async () => {
+  const prior = process.env.NEXT_PUBLIC_SUPABASE_URL
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'http://127.0.0.1:54321'
+  const { toLocalDateKey, spellingHistoryKey } =
+    await import('@woordenaar/domain')
+  const yesterday = new Date()
+  yesterday.setDate(yesterday.getDate() - 1)
+  const owner = 'spelling-connected'
+  const day = toLocalDateKey(yesterday)
+  const rpc = jest.fn((_name: string, args: { p_events: unknown[] }) => ({
+    abortSignal: async () => ({
+      data: args.p_events.length
+        ? args.p_events
+        : [{ word_id: 'card', day, correct: false }],
+      error: null,
+    }),
+  }))
+  jest
+    .mocked(createClient)
+    .mockReturnValue({ rpc } as unknown as ReturnType<typeof createClient>)
+  try {
+    render(
+      <VocabularyPractice
+        userId={owner}
+        spelling={[
+          {
+            wordId: 'card',
+            answer: 'de zeestraat',
+            prompt: 'strait',
+            topics: ['all'],
+            context: null,
+            level: null,
+          },
+        ]}
+        questions={{ articles: [], prepositions: [] }}
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Practise spelling' }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Practise due · 1' })
+    )
+    expect(screen.queryByText('de zeestraat')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Show answer' }))
+    await waitFor(() =>
+      expect(rpc).toHaveBeenLastCalledWith('sync_spelling_practice_v1', {
+        p_user_id: owner,
+        p_events: [
+          { word_id: 'card', day: toLocalDateKey(new Date()), correct: false },
+        ],
+      })
+    )
+  } finally {
+    localStorage.removeItem(spellingHistoryKey(owner))
+    if (prior === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL
+    else process.env.NEXT_PUBLIC_SUPABASE_URL = prior
+  }
 })
