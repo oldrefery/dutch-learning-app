@@ -41,6 +41,7 @@ import {
 import {
   formatWordAnalysisPrompt,
   INTERACTIVE_PREPOSITIONS,
+  INTERACTIVE_GLOSS_CHECK,
 } from '../_shared/geminiPrompts.ts'
 import {
   ANALYSIS_CEFR_PROMPT,
@@ -485,6 +486,7 @@ Deno.serve(async (req: Request) => {
         ? '\nAnalyze the whole supplied phrase exactly as entered. Keep every word in dutch_lemma. Translate the complete utterance into natural English and Russian, preserving its person, tense, negation and mood. Do not replace it with an infinitive construction.\n'
         : '') +
       INTERACTIVE_PREPOSITIONS +
+      INTERACTIVE_GLOSS_CHECK +
       (cefrEnabled ? ANALYSIS_CEFR_PROMPT : '')
     meta.source = 'gemini'
     const geminiResponse = await callGeminiAPI(prompt, cefrEnabled)

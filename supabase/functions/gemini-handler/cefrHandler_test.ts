@@ -1,4 +1,8 @@
 import { assertEquals, assert } from '@std/assert'
+import {
+  INTERACTIVE_GLOSS_CHECK,
+  formatWordAnalysisPrompt,
+} from '../_shared/geminiPrompts.ts'
 import { estimateAnalysisCost } from './analysisDispatch.ts'
 import { createGeminiCefrEstimate } from './cefr.ts'
 
@@ -240,6 +244,26 @@ for (const failure of [{ status: 429 }, { status: 503, retryAfter: '30' }]) {
     }
   )
 }
+
+Deno.test(
+  'checks Russian glosses in interactive analysis only, with or without CEFR',
+  async () => {
+    assert(!formatWordAnalysisPrompt('huis').includes(INTERACTIVE_GLOSS_CHECK))
+    assert(INTERACTIVE_GLOSS_CHECK.includes('adjective'))
+    assert(INTERACTIVE_GLOSS_CHECK.includes('proverb'))
+    for (const enabled of [false, true]) {
+      cached = []
+      await request(enabled)
+      const provider = calls.find(c => c.path.includes('/models/'))
+      assert(provider)
+      const contents = provider.body.contents as { parts: { text: string }[] }[]
+      assertEquals(
+        contents[0].parts[0].text.split(INTERACTIVE_GLOSS_CHECK).length,
+        2
+      )
+    }
+  }
+)
 
 Deno.test(
   'default-off handler preserves legacy prompt, response and cache write',
