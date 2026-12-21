@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  skillDay,
   spellingLabel,
   type SpellingQuestion,
   preparePracticeSave,
@@ -15,6 +16,8 @@ import {
   type VocabularyPracticeQuestion,
 } from '@woordenaar/domain'
 import { useEffect, useRef, useState } from 'react'
+import { MyMistakes } from './MyMistakes'
+import { skillHistory } from './prepositionExchange'
 import { SpellingPractice } from './SpellingPractice'
 import { PrepositionPractice } from './PrepositionPractice'
 import { Button } from '@/components/ui/Button'
@@ -39,6 +42,7 @@ export function VocabularyPractice({
   questions: Record<VocabularyPracticeKind, VocabularyPracticeQuestion[]>
 }) {
   const [writing, setWriting] = useState(false)
+  const [personal, setPersonal] = useState(false)
   const [kind, setKind] = useState<VocabularyPracticeKind | null>(null)
   const [history, setHistory] = useState<VocabularyPracticeHistory>({})
   const [deck, setDeck] = useState<VocabularyPracticeQuestion[]>([])
@@ -49,7 +53,9 @@ export function VocabularyPractice({
     null
   )
   const [failedAnswer, setFailedAnswer] = useState<PracticeAnswer | null>(null)
-  const returnTo = useRef<VocabularyPracticeKind | 'spelling' | null>(null)
+  const returnTo = useRef<
+    VocabularyPracticeKind | 'spelling' | 'personal' | null
+  >(null)
   const chooser = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!kind && !failedRead && returnTo.current) {
@@ -58,7 +64,7 @@ export function VocabularyPractice({
         ?.focus()
       returnTo.current = null
     }
-  }, [kind, failedRead, writing])
+  }, [kind, failedRead, writing, personal])
   const storageKey = `woordenaar:vocabulary-practice:${userId}`
   const question = deck[index]
 
@@ -99,6 +105,7 @@ export function VocabularyPractice({
         pending
       )
       if (changed) localStorage.setItem(storageKey, JSON.stringify(next))
+      void skillHistory(userId).recordDays([skillDay(pending)])
       setHistory(next)
       setFailedAnswer(null)
       if (paired) void syncVocabularyPracticeMetrics(userId, storageKey)
@@ -151,6 +158,23 @@ export function VocabularyPractice({
       />
     )
 
+  if (personal)
+    return (
+      <MyMistakes
+        key={userId}
+        userId={userId}
+        storageKey={storageKey}
+        material={{
+          articles: questions.articles,
+          spelling: spelling ?? [],
+          prepositions: material,
+        }}
+        onBack={() => {
+          returnTo.current = 'personal'
+          setPersonal(false)
+        }}
+      />
+    )
   if (writing && spelling)
     return (
       <SpellingPractice
@@ -193,6 +217,14 @@ export function VocabularyPractice({
             {spellingLabel}
           </Button>
         )}
+        <Button
+          type="button"
+          data-kind="personal"
+          variant="secondary"
+          onClick={() => setPersonal(true)}
+        >
+          My mistakes
+        </Button>
       </div>
     )
 

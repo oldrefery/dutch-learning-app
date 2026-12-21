@@ -16,7 +16,11 @@ import {
   type PrepositionMaterial,
   type PrepositionTheme,
 } from '@woordenaar/domain'
-import { exchangePractice, practiceStorage } from './prepositionExchange'
+import {
+  exchangePractice,
+  practiceStorage,
+  recordPreposition,
+} from './prepositionExchange'
 import { webPracticeDelivery } from './prepositionDelivery'
 import { Button } from '@/components/ui/Button'
 import {
@@ -44,7 +48,8 @@ export function PrepositionPractice({
         practiceStorage,
         'woordenaar:vocabulary-practice:' + userId,
         () => crypto.randomUUID(),
-        webPracticeDelivery(userId) === 'sync' ? exchangePractice : undefined
+        webPracticeDelivery(userId) === 'sync' ? exchangePractice : undefined,
+        recordPreposition(userId)
       ),
     [userId, material]
   )

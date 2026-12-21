@@ -1,3 +1,4 @@
+import { recordPreposition } from '@/services/prepositionExchange'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { randomUUID } from 'expo-crypto'
 import {
@@ -79,7 +80,8 @@ export function PrepositionLesson({
         storage,
         legacyKey,
         randomUUID,
-        exchange
+        exchange,
+        recordPreposition(userId)
       ),
     [userId, material, legacyKey, exchange]
   )
