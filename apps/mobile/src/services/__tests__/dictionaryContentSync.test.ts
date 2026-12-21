@@ -29,7 +29,7 @@ jest.mock('@/db/dictionaryContentRepository', () => ({
 }))
 jest.mock('@/db/wordRepository', () => ({
   wordRepository: {
-    getWordsByUserId: jest.fn(),
+    getReadableWordIds: jest.fn(),
     assertPrivateContentEditable: jest.fn().mockResolvedValue(undefined),
   },
 }))
@@ -242,7 +242,7 @@ describe('dictionaryContentSync', () => {
       data: { user: { id: USER_ID } },
       error: null,
     } as Awaited<ReturnType<typeof supabase.auth.getUser>>)
-    jest.mocked(wordRepository.getWordsByUserId).mockResolvedValue([])
+    jest.mocked(wordRepository.getReadableWordIds).mockResolvedValue([])
     jest
       .mocked(dictionaryContentRepository.cacheDependencies)
       .mockResolvedValue()
@@ -291,7 +291,7 @@ describe('dictionaryContentSync', () => {
     ).rejects.toThrow(
       'Authentication changed during dictionary synchronization'
     )
-    expect(wordRepository.getWordsByUserId).not.toHaveBeenCalled()
+    expect(wordRepository.getReadableWordIds).not.toHaveBeenCalled()
     expect(supabase.rpc).not.toHaveBeenCalled()
   })
 

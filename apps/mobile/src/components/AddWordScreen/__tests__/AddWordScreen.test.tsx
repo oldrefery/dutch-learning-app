@@ -197,3 +197,14 @@ it('shows only the chosen meaning while waiting and lets the user retry or chang
   await fireEvent.press(view.getByText('Change meaning'))
   expect(state.changeMeaning).toHaveBeenCalled()
 })
+
+it('keeps the analysis but blocks saving until a locked duplicate check can be retried', async () => {
+  lookup.mockRejectedValueOnce(new Error('Error code 5: database is locked'))
+  const view = await render(<LegacyAddWordScreen />)
+  const retry = await view.findByText(/Local storage is busy/)
+  expect(view.queryByTestId(SAVE_WORD_BUTTON)).toBeNull()
+  await fireEvent.press(retry)
+  expect(await view.findByTestId(SAVE_WORD_BUTTON)).toBeVisible()
+  expect(lookup).toHaveBeenCalledTimes(2)
+  expect(addWord).not.toHaveBeenCalled()
+})

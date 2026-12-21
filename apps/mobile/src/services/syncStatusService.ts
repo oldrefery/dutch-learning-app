@@ -12,7 +12,7 @@ import {
   isDictionaryContentEnabled,
   isDictionaryFollowingEnabled,
 } from '@/constants/dictionaryContent'
-import { retryWithBackoff } from '@/utils/retryUtils'
+import { retrySqliteRead } from '@/db/retrySqliteRead'
 import { getLearningSyncStatusWordIds } from '@/db/learningSyncStatus'
 
 export interface SyncStatusSnapshot {
@@ -46,7 +46,7 @@ async function readSnapshot(userId: string): Promise<SyncStatusSnapshot> {
     isOnline,
     learning,
   ] = await Promise.all([
-    wordRepository.getWordsByUserId(userId),
+    wordRepository.getReadableWordIds(userId),
     collectionRepository.getCollectionsByUserId(userId),
     progressRepository.getProgressByUserId(userId),
     wordRepository.getPendingSyncWords(userId),
@@ -126,16 +126,6 @@ export const syncStatusService = {
   getSnapshot(userId: string): Promise<SyncStatusSnapshot> {
     // Status reads can overlap an exclusive sync transaction on another connection.
     // Retry the read only; persistent locks and all other failures still reach the UI.
-    return retryWithBackoff(() => readSnapshot(userId), {
-      maxRetries: 3,
-      initialDelayMs: 100,
-      maxDelayMs: 400,
-      shouldRetry: error =>
-        typeof error === 'object' &&
-        error !== null &&
-        'message' in error &&
-        typeof error.message === 'string' &&
-        /\bdatabase (?:table )?is locked\b/i.test(error.message),
-    })
+    return retrySqliteRead(() => readSnapshot(userId))
   },
 }

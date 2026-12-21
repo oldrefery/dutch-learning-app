@@ -6,7 +6,7 @@ import {
   type WordVariant,
   type WordVariantChoice,
 } from '@woordenaar/domain'
-import { requireWordAnalysisAccess, requireLegacyWordAnalysis } from './actions'
+import { requireWordAnalysisAccess } from './actions'
 import { createClient } from '@/lib/supabase/client'
 import {
   parseAnalysisFunctionResponse,
@@ -124,11 +124,11 @@ export const analyzeWordVariant = async (
 
 export const findWordImages = async (
   analysis: WordAnalysis,
-  offset = 0,
-  forNewWord = false
+  offset = 0
 ): Promise<WordImageOption[]> => {
-  if (forNewWord) await requireWordAnalysisAccess()
-  else await requireLegacyWordAnalysis()
+  // Image search also serves existing personal cards in following mode.
+  // Saving an image is separately authorized by updateWordImage.
+  await requireWordAnalysisAccess()
   const supabase = createClient()
   const { data, error } = await supabase.functions.invoke<unknown>(
     'get-multiple-images',
