@@ -244,6 +244,8 @@ function AnalyzeWordWorkflow({
   const [inputWord, setInputWord] = useState(initialWord)
   const [choices, setChoices] = useState<WordVariantChoice[]>([])
   const [selectedVariant, setSelectedVariant] = useState<WordVariant>()
+  const meaningTitle =
+    choices.length === 1 ? 'Is this the meaning you want?' : 'Choose a meaning'
   const selectedChoice = choices.find(choice => choice === selectedVariant)
   const activeRequest = useRef<symbol | null>(null)
   const [analysis, setAnalysis] = useState<WordAnalysis | null>(null)
@@ -505,11 +507,7 @@ function AnalyzeWordWorkflow({
             disabled={isAnalyzing || !isOnline}
             type="submit"
           >
-            {isAnalyzing
-              ? 'Analyzing…'
-              : selectedChoice && analysisError
-                ? 'Retry'
-                : 'Analyze'}
+            {isAnalyzing ? 'Analyzing…' : analysisError ? 'Retry' : 'Analyze'}
           </Button>
         </div>
         <div className={styles.collectionRow}>
@@ -576,11 +574,8 @@ function AnalyzeWordWorkflow({
       </form>
 
       {!selectedChoice && choices.length > 0 && (
-        <section
-          aria-label="Choose a meaning"
-          className={styles.variantChoices}
-        >
-          <h2>Choose a meaning</h2>
+        <section aria-label={meaningTitle} className={styles.variantChoices}>
+          <h2>{meaningTitle}</h2>
           {choices.map(choice => (
             <Button
               key={JSON.stringify([

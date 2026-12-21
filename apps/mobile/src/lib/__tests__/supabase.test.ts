@@ -437,6 +437,40 @@ describe('wordService analyzeWord Edge Function error handling', () => {
     expect(Sentry.captureException).not.toHaveBeenCalled()
   })
 
+  it.each([
+    [
+      502,
+      'invalid_word_variants',
+      'Could not load word meanings. Try again in 10 seconds.',
+    ],
+    [
+      409,
+      'analysis_in_progress',
+      'Analysis is already in progress. Try again in 10 seconds.',
+    ],
+    [502, 'unrelated', 'Word analysis failed. Please try again.'],
+  ] as const)(
+    'handles %s %s without automatic retries',
+    async (status, code, userMessage) => {
+      const { invoke } = getSupabaseFunctionsMock().functions
+      invoke.mockResolvedValue({
+        data: null,
+        error: createFunctionsHttpError(status, {
+          code,
+          error: 'internal detail',
+        }),
+      })
+      await expect(
+        wordService.analyzeWord('schuchterheid')
+      ).rejects.toMatchObject({
+        userMessage,
+        isRetryable: false,
+        statusCode: status,
+      })
+      expect(invoke).toHaveBeenCalledTimes(1)
+    }
+  )
+
   it('should keep Edge Function 500 failures as captured server errors', async () => {
     getSupabaseFunctionsMock().functions.invoke.mockResolvedValue({
       data: null,

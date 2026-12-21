@@ -462,3 +462,45 @@ it('ignores a late choice response after entering another word', async () => {
   expect(screen.queryByText('Choose a meaning')).toBeNull()
   expect(screen.queryByText(/deceased/)).toBeNull()
 })
+
+it('keeps the input after discovery fails and asks for confirmation on a cached retry', async () => {
+  const choice = {
+    lemma: 'schuchterheid',
+    partOfSpeech: 'noun',
+    article: 'de' as const,
+    translations: { en: 'shyness', ru: 'застенчивость' },
+  }
+  const analyze = jest.mocked(analyzeWordVariant)
+  analyze
+    .mockRejectedValueOnce(new Error('Could not load word meanings.'))
+    .mockResolvedValueOnce({ kind: 'choices', choices: [choice] })
+    .mockRejectedValueOnce(new Error('Connection lost'))
+  render(
+    <AddWordWorkflow
+      userId={TRANSFER_OWNER}
+      initialCollectionId={TRANSFER_OTHER}
+      collections={collections}
+      canAnalyze
+    />
+  )
+  fireEvent.change(screen.getByLabelText(INPUT), {
+    target: { value: choice.lemma },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Analyze' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Could not load word meanings.'
+  )
+  expect(screen.getByLabelText(INPUT)).toHaveValue(choice.lemma)
+  fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+  await screen.findByRole('heading', { name: 'Is this the meaning you want?' })
+  expect(analyze).toHaveBeenCalledTimes(2)
+  expect(saveWordToCollection).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: /shyness/ }))
+  await screen.findByRole('alert')
+  expect(analyze).toHaveBeenLastCalledWith(
+    TRANSFER_OWNER,
+    choice.lemma,
+    false,
+    choice
+  )
+})

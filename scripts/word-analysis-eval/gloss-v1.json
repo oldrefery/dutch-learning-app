@@ -1,0 +1,119 @@
+[
+  {
+    "id": "R10",
+    "split": "regression",
+    "kind": "word",
+    "input": "schuchter",
+    "action": "analyze",
+    "targets": ["schuchter"],
+    "fields": {
+      "part_of_speech": "adjective"
+    },
+    "meaning": "Shy, timid; робкий."
+  },
+  {
+    "id": "R17",
+    "split": "regression",
+    "kind": "expression",
+    "input": "met zijn tweetjes",
+    "action": "analyze",
+    "targets": ["met zijn tweetjes"],
+    "fields": {},
+    "meaning": "The two together; вдвоём."
+  },
+  {
+    "id": "R18",
+    "split": "regression",
+    "kind": "proverb",
+    "input": "na regen komt zonneschijn",
+    "action": "analyze",
+    "targets": ["na regen komt zonneschijn"],
+    "fields": {},
+    "meaning": "After difficult times things get better; после дождя выглянет солнце."
+  },
+  {
+    "id": "G01",
+    "split": "control",
+    "kind": "word",
+    "input": "ongeduldig",
+    "action": "analyze",
+    "targets": ["ongeduldig"],
+    "fields": {
+      "part_of_speech": "adjective"
+    },
+    "meaning": "Impatient, нетерпеливый."
+  },
+  {
+    "id": "G02",
+    "split": "control",
+    "kind": "word",
+    "input": "nieuwsgierig",
+    "action": "analyze",
+    "targets": ["nieuwsgierig"],
+    "fields": {
+      "part_of_speech": "adjective"
+    },
+    "meaning": "Curious or inquisitive, любопытный."
+  },
+  {
+    "id": "G03",
+    "split": "control",
+    "kind": "word",
+    "input": "jaloers",
+    "action": "analyze",
+    "targets": ["jaloers"],
+    "fields": {
+      "part_of_speech": "adjective"
+    },
+    "meaning": "Jealous or envious, ревнивый или завистливый."
+  },
+  {
+    "id": "G04",
+    "split": "control",
+    "kind": "word",
+    "input": "dapper",
+    "action": "analyze",
+    "targets": ["dapper"],
+    "fields": {
+      "part_of_speech": "adjective"
+    },
+    "meaning": "Brave, смелый."
+  },
+  {
+    "id": "G05",
+    "split": "control",
+    "kind": "word",
+    "input": "angstig",
+    "action": "analyze",
+    "targets": ["angstig"],
+    "fields": {
+      "part_of_speech": "adjective"
+    },
+    "meaning": "Fearful or anxious, испуганный или тревожный."
+  },
+  {
+    "id": "G06",
+    "split": "control",
+    "kind": "word",
+    "input": "beleefd",
+    "action": "analyze",
+    "targets": ["beleefd"],
+    "fields": {
+      "part_of_speech": "adjective"
+    },
+    "meaning": "Polite, вежливый. Choose the adjective."
+  },
+  {
+    "id": "G07",
+    "split": "control",
+    "kind": "word",
+    "input": "schuchterheid",
+    "action": "analyze",
+    "targets": ["schuchterheid"],
+    "fields": {
+      "part_of_speech": "noun",
+      "article": "de"
+    },
+    "meaning": "Shyness, робость. Keep the noun."
+  }
+]

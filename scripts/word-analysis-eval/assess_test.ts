@@ -1,6 +1,7 @@
 import assert, { deepStrictEqual as assertEquals } from 'node:assert/strict'
 import corpus from './cases.json' with { type: 'json' }
 import prepositions from './prepositions-v1.json' with { type: 'json' }
+import gloss from './gloss-v1.json' with { type: 'json' }
 import mixed from './mixed-v1.json' with { type: 'json' }
 import { inspectCard, target } from './assess.ts'
 
@@ -90,5 +91,26 @@ Deno.test(
         }).includes('preposition')
       )
     }
+  }
+)
+
+Deno.test(
+  'gloss probe preserves three regressions and keeps the noun control separate',
+  () => {
+    assertEquals(gloss.length, 10)
+    assertEquals(new Set(gloss.map(c => c.input)).size, 10)
+    for (const c of gloss.filter(c => c.split === 'regression')) {
+      assertEquals(c, {
+        ...mixed.find(m => m.id === c.id),
+        split: 'regression',
+      })
+    }
+    const controls = gloss.filter(c => c.split === 'control')
+    assertEquals(controls.length, 7)
+    assert(controls.every(c => !mixed.some(m => m.input === c.input)))
+    assertEquals(
+      controls.find(c => c.input === 'schuchterheid')?.fields.part_of_speech,
+      'noun'
+    )
   }
 )

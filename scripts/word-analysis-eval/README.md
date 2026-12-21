@@ -61,3 +61,11 @@ The one-off operator script `scripts/shared-dictionary/repair-fixed-prepositions
 For every delivered card the harness repeats the request against the same in-memory tables. Provider calls are blocked on the repeat. Check `repeats_requiring_provider` separately from `same_warm_cache_cards`, which also requires a case-sensitive headword, the same translations, preposition and irregularity flag. Clarifications have no card to cache.
 
 In the 40-input recording from 74c8127, the old handler reproduced 30/38 cards exactly. Four typos (sjofeur, fakansie, waarschijnljik, kadoow) attempted another provider call and four phrases lost capitalization. Replaying the same provider responses with automatic lookups and phrase display casing reproduced 38/38 with zero provider calls on repeat. This checks cache behavior independently of provider variation.
+
+### Translation diagnostics
+
+The weekly summary includes `gloss_warnings.provider` and `gloss_warnings.card` alongside the original field score and the original R17 signal. The warnings check reviewed Russian alternatives for specific inputs, including alternatives separated by slashes, commas or semicolons. The proverb check also looks for one previously observed substitution in translated examples. Missing analyses and missing Russian glosses are separate outcomes. An empty warning list cannot establish fluency. Run `python3 -B scripts/word-analysis-eval/test_summarize.py` to check the diagnostic.
+
+The summary lists HTTP 200 responses missing a choices array or analysis lemma in `malformed_http_200`. Empty choices are valid for typos. An entry can also be counted as a handler error, so count unique affected inputs when reporting failures.
+
+For a separate focused comparison, run the live command with `EVAL_CORPUS=gloss-v1` once per revision. This corpus has three previously observed regressions, six additional adjectives and a related noun. It caps each run at 20 provider calls. Keep the two JSONL files separate from the weekly mixed-v1 series. Compare the raw and delivered glosses, inspect all examples, and report selection changes alongside scores. Only compare runs with matching corpus digests and model versions. No reviewed answers are included in the provider request.

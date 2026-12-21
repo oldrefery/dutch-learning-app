@@ -33,6 +33,8 @@ const candidateSchema = {
   },
 }
 
+export class InvalidWordVariants extends Error {}
+
 export async function discoverWordVariants(
   word: string,
   phonetic = false,
@@ -44,9 +46,11 @@ export async function discoverWordVariants(
 Input: ${JSON.stringify(word)}`
   const response = await callGeminiAPI(prompt, false, candidateSchema)
   onReceived?.(response)
-  const { choices } = parseGeminiResponse(response)
+  const choices = parseGeminiResponse(response)?.choices
   if (!Array.isArray(choices)) {
-    throw new Error('Could not find word variants. Please try again.')
+    throw new InvalidWordVariants(
+      'Could not find word variants. Please try again.'
+    )
   }
   const valid = readWordVariantChoices(choices).filter(
     choice =>
@@ -55,8 +59,12 @@ Input: ${JSON.stringify(word)}`
         (validateWordInput(choice.lemma) &&
           /\p{Script=Latin}/u.test(choice.lemma)))
   )
-  if (choices.length && !valid.length) {
-    throw new Error('Could not verify word variants. Please try again.')
+  // Dropping a malformed alternative can turn an ambiguous input into an
+  // automatic choice. Reject the whole discovery if any entry was lost.
+  if (valid.length !== choices.length) {
+    throw new InvalidWordVariants(
+      'Could not verify word variants. Please try again.'
+    )
   }
   return phonetic ? valid.slice(0, 3) : valid
 }

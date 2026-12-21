@@ -49,7 +49,7 @@ export async function getCachedWordChoices(word: string) {
     .maybeSingle()
   if (error || !Array.isArray(data?.choices)) return null
   const choices = readWordVariantChoices(data.choices)
-  if (data.choices.length && !choices.length) return null
+  if (data.choices.length !== choices.length) return null
   return {
     choices,
     resolved: choices.length ? null : readWordVariant(data.resolved_variant),

@@ -9,6 +9,7 @@ import {
 } from '../../../packages/domain/src/word-variant.ts'
 import {
   discoverWordVariants,
+  InvalidWordVariants,
   exactPhraseInstruction,
   inferredReflexiveLemma,
   isPluralOfAnalyzedNoun,
@@ -18,11 +19,13 @@ import {
 } from './wordVariants.ts'
 import {
   cachedHeadword,
+  cachedMeaningChoices,
   findAutomaticAnalysis,
   phraseDisplay,
 } from './analysisCache.ts'
 import { analysisDispatch } from './analysisDispatch.ts'
 import { hasReviewedRegularForms } from './verbRegularity.ts'
+import { reviewedGlosses } from './reviewedGlosses.ts'
 import { analysisPreposition } from './analysisPreposition.ts'
 import { assertRussianScript } from '../_shared/russianText.ts'
 // Edge Function for secure Gemini AI integration
@@ -347,11 +350,32 @@ Deno.serve(async (req: Request) => {
           useAnalysisQuota
         )
         if (denied) return denied
-        candidates = await discoverWordVariants(
-          word,
-          phonetic,
-          dispatch.received
-        )
+        try {
+          candidates = await discoverWordVariants(
+            word,
+            phonetic,
+            dispatch.received
+          )
+        } catch (error) {
+          if (
+            !(error instanceof InvalidWordVariants) ||
+            phonetic ||
+            forceRefresh
+          )
+            throw error
+          const choices = await cachedMeaningChoices(normalizedLemma, requested)
+          if (!choices.length) throw error
+          // Even a single exact hit needs confirmation. Never persist a
+          // partial list as a successful discovery.
+          return Response.json(
+            {
+              success: true,
+              choices,
+              meta: { source: 'cache', cache_strategy: 'meaning_confirmation' },
+            },
+            { headers: CORS_HEADERS }
+          )
+        }
         await saveWordChoices(normalizedLemma, candidates)
       }
       const choices = candidates.filter(choice =>
@@ -393,6 +417,14 @@ Deno.serve(async (req: Request) => {
         hasReviewedRegularForms(cachedAnalysis)
       ) {
         cachedAnalysis = { ...cachedAnalysis, is_irregular: false }
+      }
+      cachedAnalysis = {
+        ...cachedAnalysis,
+        translations: reviewedGlosses(
+          cachedAnalysis.dutch_lemma,
+          cachedAnalysis.part_of_speech,
+          cachedAnalysis.translations
+        ),
       }
       // Build result from the cache
       const result = {
@@ -545,7 +577,11 @@ Deno.serve(async (req: Request) => {
 
     // Clean and format data
     const cleanedExamples = cleanExamples(analysis.examples)
-    const formattedTranslations = formatTranslations(analysis.translations)
+    const formattedTranslations = reviewedGlosses(
+      analysis.dutch_lemma,
+      analysis.part_of_speech,
+      formatTranslations(analysis.translations)
+    )
     if (!formattedTranslations.ru.some(Boolean)) {
       throw new Error(
         'The analysis did not include a Russian translation. Please try again.'
@@ -676,6 +712,20 @@ Deno.serve(async (req: Request) => {
       }
     )
   } catch (error) {
+    if (error instanceof InvalidWordVariants) {
+      // A broken discovery response must never be treated as an empty list
+      // (which would silently select a sense), cached, or retried at extra cost.
+      return Response.json(
+        {
+          success: false,
+          code: 'invalid_word_variants',
+          error:
+            'Could not load word meanings. Please try again in a few seconds.',
+          meta: { source: 'gemini' },
+        },
+        { status: 502, headers: { ...CORS_HEADERS, 'Retry-After': '10' } }
+      )
+    }
     console.error(
       '❌ Gemini handler error:',
       error instanceof Error ? error.message : 'Unknown error',

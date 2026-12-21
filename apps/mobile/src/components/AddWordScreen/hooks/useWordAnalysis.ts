@@ -3,7 +3,7 @@ import {
   exactPhraseInput,
   parseWordVariantInput,
   readWordVariant,
-  readWordVariantChoices,
+  readInteractiveChoices,
   type WordVariant,
   type WordVariantChoice,
 } from '@woordenaar/domain'
@@ -176,9 +176,7 @@ export const useWordAnalysis = (ownerId?: string | null) => {
       })
       if (currentRequest !== requestId.current) return
       if (response?.choices !== undefined) {
-        const nextChoices = readWordVariantChoices(response.choices)
-        if (nextChoices.length < 2)
-          throw new Error('The word choices were incomplete. Please try again.')
+        const nextChoices = readInteractiveChoices(response)
         setSelectedVariant(undefined)
         setChoices(nextChoices)
         return
