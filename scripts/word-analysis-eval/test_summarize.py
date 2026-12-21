@@ -1,6 +1,6 @@
 import unittest
 
-from summarize import gloss_warnings, known_translation_regressions
+from summarize import gloss_warnings, known_translation_regressions, malformed_provider_responses
 
 
 def sample(word, ru):
@@ -9,7 +9,7 @@ def sample(word, ru):
 
 class GlossWarnings(unittest.TestCase):
     def test_scopes_nouns_and_typo_to_the_adjective(self):
-        for bad in ["робость", "робокий", "застенчивость"]:
+        for bad in ["робость", "робокий", "робостивый", "застенчивость"]:
             self.assertEqual(gloss_warnings([sample("schuchter", ["робкий / " + bad])]), {"test": [bad]})
         for word, good in [("schuchterheid", "робость"), ("schuchter", "застенчивый"),
                            ("schuchter", "робость проявляющий, робкий")]:
@@ -30,6 +30,20 @@ class GlossWarnings(unittest.TestCase):
         self.assertEqual(known_translation_regressions([row])["R17"]["status"], "flagged")
         self.assertTrue(gloss_warnings([sample("Ik ben opgelucht", ["Я с облегчением."])]))
         self.assertEqual(gloss_warnings([sample("Ik ben opgelucht", ["Я с облегчением вздохнул."])]), {})
+
+    def test_distinguishes_invalid_json_from_empty_choices_or_http_failure(self):
+        row = sample("schuchterheid", [])
+        row["calls"] = [
+            {"kind": "choices", "status": 200, "raw": {"content": "truncated"}},
+            {"kind": "choices", "status": 200, "raw": {"choices": []}},
+            {"kind": "choices", "status": 503},
+            {"kind": "analysis", "status": 200, "raw": {"dutch_lemma": "huis"}},
+            {"kind": "analysis", "status": 200, "raw": None},
+        ]
+        self.assertEqual(malformed_provider_responses([row]), [
+            {"id": "test", "stage": "choices", "call": 1},
+            {"id": "test", "stage": "analysis", "call": 5},
+        ])
 
     def test_proverb_and_unavailable_data(self):
         row = sample("na regen komt zonneschijn", ["после дождя выглянет солнце"])

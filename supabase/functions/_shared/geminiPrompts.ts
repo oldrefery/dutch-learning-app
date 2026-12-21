@@ -201,13 +201,6 @@ FIXED PREPOSITIONS: Distinguish a fixed complement of the exact sense from a fre
 - Check the final number of English and Russian translations. Keep one equivalent per language per sense, in matching order. Do not list extra synonyms on just one side.
 `
 
-// Keep this check out of the pinned shared-dictionary generation prompt.
-export const INTERACTIVE_GLOSS_CHECK = `
-Before returning JSON, verify each Russian gloss against its paired English sense and the selected Dutch part of speech.
-- For an adjective with a natural Russian adjective equivalent, give the correctly spelled masculine nominative singular dictionary form. Test it with a suitable noun. An abstract noun naming the quality or an adverb describing an action cannot stand in for that adjective. For a noun naming the quality, keep the noun.
-- In examples use natural inflected forms. When translating a proverb, preserve its intended message in the gloss and in every example. A familiar saying with similar imagery can express a different conclusion. In that case translate the meaning directly.
-`
-
 // Helper function to format prompt with word
 export function formatWordAnalysisPrompt(word: string): string {
   return `${GEMINI_PROMPTS.WORD_ANALYSIS}\n\nDutch input (JSON string): ${JSON.stringify(word)}`

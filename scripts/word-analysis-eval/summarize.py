@@ -28,7 +28,7 @@ def known_translation_regressions(rows):
 # Predeclared, narrow warnings. Do not treat arbitrary Russian words ending in
 # -ость as nouns, or expect a word-for-word translation of a full sentence.
 GLOSS_WARNINGS = {
-    "schuchter": {"робость", "робокий", "застенчивость", "робко", "застенчиво"},
+    "schuchter": {"робость", "робокий", "робостивый", "застенчивость", "робко", "застенчиво"},
     "ongeduldig": {"нетерпение", "нетерпеливость", "нетерпеливо"},
     "nieuwsgierig": {"любопытство", "любознательность", "любопытно"},
     "jaloers": {"ревность", "зависть", "ревниво", "завистливо"},
@@ -68,11 +68,34 @@ def gloss_warnings(rows, raw=False):
             examples = card.get("examples")
             if isinstance(examples, list):
                 for i, example in enumerate(examples, 1):
-                    if isinstance(example, dict) and "после бури наступает затишье" in str(example.get("ru")).casefold():
-                        findings.append(f"example {i}: после бури наступает затишье")
+                    if not isinstance(example, dict):
+                        continue
+                    match = re.search(r"после бури (?:всегда )?наступает затишье", str(example.get("ru")), re.I)
+                    if match:
+                        findings.append(f"example {i}: {match.group()}")
         if findings:
             warnings[row["id"]] = findings
     return warnings
+
+
+def malformed_provider_responses(rows):
+    # HTTP success can still leave discovery without a usable JSON document.
+    # Record only the case and stage, never the malformed text in the summary.
+    failures = []
+    for row in rows:
+        for index, call in enumerate(row["calls"], 1):
+            if call.get("status") != 200:
+                continue
+            raw = call.get("raw")
+            stage = call["kind"]
+            if stage == "choices":
+                valid = isinstance(raw, dict) and isinstance(raw.get("choices"), list)
+            else:
+                valid = (isinstance(raw, dict) and isinstance(raw.get("dutch_lemma"), str)
+                         and bool(raw["dutch_lemma"].strip()))
+            if not valid:
+                failures.append({"id": row["id"], "stage": stage, "call": index})
+    return failures
 
 
 def summarize(run_path):
@@ -141,6 +164,7 @@ def summarize(run_path):
         "expected_clarifications": sum(c["action"] == "clarify" for c in cases),
         "correct_clarifications": sum(c["action"] == "clarify" and r["outcome"] == "clarify" for c, r in zip(cases, rows)),
         "calls": len(calls),
+        "malformed_http_200": malformed_provider_responses(rows),
         "http": dict(Counter(str(c.get("status", "transport-error")) for c in calls)),
         "model_versions": dict(Counter(c.get("model", "unknown") for c in calls)),
         "median_cold_seconds_for_delivered_cards": round(statistics.median(r["elapsedMs"] for r in rows if r["data"])/1000, 2) if repeats else None,

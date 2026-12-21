@@ -161,6 +161,8 @@ function classify(
   choiceCount: number
 ) {
   if (mode === 'boundary' && reached) return 'provider-required'
+  if (result.body.code === 'invalid_word_variants')
+    return 'invalid-provider-response'
   if (result.body.data) return selected ? 'card-after-choice' : 'direct-card'
   if (
     result.status === 400 &&

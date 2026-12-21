@@ -1,8 +1,4 @@
 import { assertEquals, assert } from '@std/assert'
-import {
-  INTERACTIVE_GLOSS_CHECK,
-  formatWordAnalysisPrompt,
-} from '../_shared/geminiPrompts.ts'
 import { estimateAnalysisCost } from './analysisDispatch.ts'
 import { createGeminiCefrEstimate } from './cefr.ts'
 
@@ -33,7 +29,7 @@ let providerOverrides: Record<string, unknown> = {}
 let providerFailures: { status: number; retryAfter?: string }[] = []
 let claimResult: Record<string, unknown> = { ticket: 'synthetic-ticket' }
 let duplicate = false
-let providerChoices: unknown[] = []
+let providerChoices: unknown = []
 let cachedChoices: unknown[] | null = null
 let resolvedVariant: unknown = null
 for (const [key, value] of Object.entries({
@@ -244,26 +240,6 @@ for (const failure of [{ status: 429 }, { status: 503, retryAfter: '30' }]) {
     }
   )
 }
-
-Deno.test(
-  'checks Russian glosses in interactive analysis only, with or without CEFR',
-  async () => {
-    assert(!formatWordAnalysisPrompt('huis').includes(INTERACTIVE_GLOSS_CHECK))
-    assert(INTERACTIVE_GLOSS_CHECK.includes('adjective'))
-    assert(INTERACTIVE_GLOSS_CHECK.includes('proverb'))
-    for (const enabled of [false, true]) {
-      cached = []
-      await request(enabled)
-      const provider = calls.find(c => c.path.includes('/models/'))
-      assert(provider)
-      const contents = provider.body.contents as { parts: { text: string }[] }[]
-      assertEquals(
-        contents[0].parts[0].text.split(INTERACTIVE_GLOSS_CHECK).length,
-        2
-      )
-    }
-  }
-)
 
 Deno.test(
   'default-off handler preserves legacy prompt, response and cache write',
@@ -1480,5 +1456,90 @@ Deno.test(
       }),
       null
     )
+  }
+)
+
+Deno.test(
+  'corrects the reviewed adjective on creation, cache write and old cache read before checking CEFR',
+  async () => {
+    const selectedVariant = { lemma: 'schuchter', partOfSpeech: 'adjective' }
+    const options = { resolveVariants: true, selectedVariant }
+    const translations = {
+      en: ['timid', 'shy'],
+      ru: ['робость', 'застенчивый'],
+    }
+    providerOverrides = {
+      dutch_lemma: selectedVariant.lemma,
+      part_of_speech: selectedVariant.partOfSpeech,
+      article: null,
+      translations,
+    }
+    cached = []
+    try {
+      const fresh = await request(true, 200, 'schuchter', options)
+      assertEquals(fresh.data.translations.ru, ['робкий', 'застенчивый'])
+      const saved = calls.find(
+        c => c.method === 'POST' && c.path.endsWith('/word_analysis_cache')
+      )
+      assert(saved)
+      assertEquals(saved.body.translations, fresh.data.translations)
+      assert(fresh.data.cefr)
+      const legacy = { ...saved.body, translations }
+      cached = [legacy]
+      const hit = await request(true, 200, 'schuchter', options)
+      assertEquals(hit.meta.source, 'cache')
+      assertEquals(hit.data.translations, fresh.data.translations)
+      assertEquals(hit.data.cefr, fresh.data.cefr)
+      assert(
+        !calls.some(
+          c =>
+            c.path.includes('/models/') ||
+            c.path.endsWith('consume_edge_function_quota')
+        )
+      )
+      cached = [
+        {
+          ...legacy,
+          cefr_estimate: await createGeminiCefrEstimate(analysis.cefr, legacy),
+        },
+      ]
+      assertEquals(
+        (await request(true, 200, 'schuchter', options)).data.cefr,
+        null
+      )
+    } finally {
+      cached = []
+      providerOverrides = {}
+    }
+  }
+)
+
+Deno.test(
+  'invalid discovery cannot cache an empty selection or silently choose a meaning',
+  async () => {
+    cachedChoices = null
+    try {
+      for (const bad of [{ content: 'truncated' }, [{ lemma: 'test' }]]) {
+        providerChoices = bad
+        const result = await request(false, 502, 'schuchterheid', {
+          resolveVariants: true,
+        })
+        assertEquals(result.code, 'invalid_word_variants')
+        assertEquals(result.meta.source, 'gemini')
+        assertEquals(calls.filter(c => c.path.includes('/models/')).length, 1)
+        assert(
+          !calls.some(c => c.method === 'POST' && c.path.endsWith('_cache'))
+        )
+        assert(
+          calls.some(
+            c =>
+              c.path.endsWith('finish_word_analysis_v1') &&
+              c.body.p_state === 'received'
+          )
+        )
+      }
+    } finally {
+      providerChoices = []
+    }
   }
 )

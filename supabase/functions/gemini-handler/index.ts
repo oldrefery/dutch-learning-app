@@ -9,6 +9,7 @@ import {
 } from '../../../packages/domain/src/word-variant.ts'
 import {
   discoverWordVariants,
+  InvalidWordVariants,
   exactPhraseInstruction,
   inferredReflexiveLemma,
   isPluralOfAnalyzedNoun,
@@ -23,6 +24,7 @@ import {
 } from './analysisCache.ts'
 import { analysisDispatch } from './analysisDispatch.ts'
 import { hasReviewedRegularForms } from './verbRegularity.ts'
+import { reviewedGlosses } from './reviewedGlosses.ts'
 import { analysisPreposition } from './analysisPreposition.ts'
 import { assertRussianScript } from '../_shared/russianText.ts'
 // Edge Function for secure Gemini AI integration
@@ -41,7 +43,6 @@ import {
 import {
   formatWordAnalysisPrompt,
   INTERACTIVE_PREPOSITIONS,
-  INTERACTIVE_GLOSS_CHECK,
 } from '../_shared/geminiPrompts.ts'
 import {
   ANALYSIS_CEFR_PROMPT,
@@ -395,6 +396,14 @@ Deno.serve(async (req: Request) => {
       ) {
         cachedAnalysis = { ...cachedAnalysis, is_irregular: false }
       }
+      cachedAnalysis = {
+        ...cachedAnalysis,
+        translations: reviewedGlosses(
+          cachedAnalysis.dutch_lemma,
+          cachedAnalysis.part_of_speech,
+          cachedAnalysis.translations
+        ),
+      }
       // Build result from the cache
       const result = {
         dutch_original: originalWord,
@@ -486,7 +495,6 @@ Deno.serve(async (req: Request) => {
         ? '\nAnalyze the whole supplied phrase exactly as entered. Keep every word in dutch_lemma. Translate the complete utterance into natural English and Russian, preserving its person, tense, negation and mood. Do not replace it with an infinitive construction.\n'
         : '') +
       INTERACTIVE_PREPOSITIONS +
-      INTERACTIVE_GLOSS_CHECK +
       (cefrEnabled ? ANALYSIS_CEFR_PROMPT : '')
     meta.source = 'gemini'
     const geminiResponse = await callGeminiAPI(prompt, cefrEnabled)
@@ -547,7 +555,11 @@ Deno.serve(async (req: Request) => {
 
     // Clean and format data
     const cleanedExamples = cleanExamples(analysis.examples)
-    const formattedTranslations = formatTranslations(analysis.translations)
+    const formattedTranslations = reviewedGlosses(
+      analysis.dutch_lemma,
+      analysis.part_of_speech,
+      formatTranslations(analysis.translations)
+    )
     if (!formattedTranslations.ru.some(Boolean)) {
       throw new Error(
         'The analysis did not include a Russian translation. Please try again.'
@@ -678,6 +690,20 @@ Deno.serve(async (req: Request) => {
       }
     )
   } catch (error) {
+    if (error instanceof InvalidWordVariants) {
+      // A broken discovery response must never be treated as an empty list
+      // (which would silently select a sense), cached, or retried at extra cost.
+      return Response.json(
+        {
+          success: false,
+          code: 'invalid_word_variants',
+          error:
+            'Could not load word meanings. Please try again in a few seconds.',
+          meta: { source: 'gemini' },
+        },
+        { status: 502, headers: { ...CORS_HEADERS, 'Retry-After': '10' } }
+      )
+    }
     console.error(
       '❌ Gemini handler error:',
       error instanceof Error ? error.message : 'Unknown error',
