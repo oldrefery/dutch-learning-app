@@ -28,9 +28,13 @@ jest.mock('@/contexts/AudioContext', () => ({
   useAudio: () => ({ playWord: jest.fn(), stopAudio: jest.fn() }),
 }))
 
+const RESULTS_BUTTON = 'See results'
+const ARTICLES_BUTTON = 'Practise de and het'
+const DUTCH_INPUT = 'Your Dutch answer'
+const SKILL_KEY = 'woordenaar:skills:v1:'
+const BACK_BUTTON = 'Choose another practice'
 const PERFECT_SCORE = '1 of 1 correct'
 const PERSONAL_BUTTON = 'Practise my expressions · 1'
-const RESULTS_BUTTON = 'See results'
 const PREPOSITIONS_BUTTON = 'Practise prepositions'
 
 test('practises the owned article without changing the saved word', async () => {
@@ -56,9 +60,7 @@ test('practises the owned article without changing the saved word', async () => 
   })
   try {
     await render(<VocabularyPracticeScreen />)
-    await fireEvent.press(
-      screen.getByRole('button', { name: 'Practise de and het' })
-    )
+    await fireEvent.press(screen.getByRole('button', { name: ARTICLES_BUTTON }))
     expect(await screen.findByText('… huis')).toBeVisible()
     await fireEvent.press(screen.getByRole('button', { name: 'het' }))
     expect(await screen.findByText('Correct. het huis')).toBeVisible()
@@ -109,11 +111,20 @@ test('offers personal prepositions and resumes the same answered question on reo
     expect(
       await screen.findByText('Correct. Ik wacht op mijn vriend.')
     ).toBeVisible()
-    await press('Choose another practice')
+    await press(BACK_BUTTON)
     await press(PREPOSITIONS_BUTTON)
     await press(RESULTS_BUTTON)
     expect(await screen.findByText(PERFECT_SCORE)).toBeVisible()
-    expect([...data.keys()]).toEqual([prepositionSessionKey(word.user_id)])
+    expect([...data.keys()].sort()).toEqual([
+      prepositionSessionKey(word.user_id),
+      SKILL_KEY + word.user_id,
+    ])
+    expect(JSON.parse(data.get(SKILL_KEY + word.user_id)!).rows).toEqual([
+      expect.objectContaining({
+        word_id: 'prepositions:wachten-op',
+        correct: true,
+      }),
+    ])
   } finally {
     await act(async () => {
       useApplicationStore.setState(previous)
@@ -355,13 +366,20 @@ test('retries saving an article after a read and a write failure without double 
     fireEvent.press(await screen.findByRole('button', { name }))
   try {
     await render(<VocabularyPracticeScreen />)
-    await press('Practise de and het')
+    await press(ARTICLES_BUTTON)
     await press('Retry loading')
     await press('het')
     expect(await screen.findByText(/answer hasn’t been saved/)).toBeVisible()
     await press('Retry saving')
     expect(await screen.findByText('Correct. het huis')).toBeVisible()
-    expect(write.mock.calls.at(-1)).toEqual(write.mock.calls.at(-2))
+    const attempts = write.mock.calls.filter(
+      ([key]) => key === vocabularyPracticeStorageKey(word.user_id)
+    )
+    expect(attempts).toHaveLength(2)
+    expect(attempts[1]).toEqual(attempts[0])
+    expect(
+      write.mock.calls.filter(([key]) => key === SKILL_KEY + word.user_id)
+    ).toHaveLength(1)
     await press(RESULTS_BUTTON)
     expect(
       await screen.findByRole('header', { name: PERFECT_SCORE })
@@ -417,7 +435,7 @@ test('spells only the current learner’s words and keeps SRS unchanged after a 
     await press('Practise spelling')
     await press('All words · 1')
     expect(screen.queryByText('de taugé')).toBeNull()
-    const field = () => screen.getByLabelText('Your Dutch answer')
+    const field = () => screen.getByLabelText(DUTCH_INPUT)
     expect(field().props.autoCorrect).toBe(false)
     await fireEvent.changeText(field(), 'de tauge')
     await press('Check answer')
@@ -433,7 +451,7 @@ test('spells only the current learner’s words and keeps SRS unchanged after a 
     expect(screen.getByText(PERFECT_SCORE)).toBeVisible()
     expect(useApplicationStore.getState().words[0]).toEqual(word)
     await press('Choose a topic')
-    await press('Choose another practice')
+    await press(BACK_BUTTON)
     await press('Practise spelling')
     await screen.findByRole('button', { name: 'My mistakes · 1' })
     await press('My mistakes · 1')
@@ -449,5 +467,99 @@ test('spells only the current learner’s words and keeps SRS unchanged after a 
     await act(async () => {
       useApplicationStore.setState(previous)
     })
+  }
+})
+
+test('my mistakes mixes all three skills and keeps hints and exact spelling separate from card reviews', async () => {
+  const owner = 'mixed-mobile-owner'
+  const previous = useApplicationStore.getState()
+  const data = new Map<string, string>()
+  jest
+    .mocked(AsyncStorage.getItem)
+    .mockImplementation(async key => data.get(key) ?? null)
+  jest.mocked(AsyncStorage.setItem).mockImplementation(async (key, value) => {
+    data.set(key, value)
+  })
+  const word = createMockWord({
+    user_id: owner,
+    word_id: 'bean',
+    dutch_lemma: 'taugé',
+    article: 'de',
+    part_of_speech: 'noun',
+    preposition: null,
+    translations: { en: ['bean sprouts'] },
+    examples: null,
+    repetition_count: 7,
+  })
+  useApplicationStore.setState({
+    currentUserId: owner,
+    words: [word],
+    wordsLoading: false,
+    error: null,
+  })
+  try {
+    await render(<VocabularyPracticeScreen />)
+    const press = async (name: string | RegExp) =>
+      fireEvent.press(await screen.findByRole('button', { name }))
+    await press('My mistakes')
+    expect(await screen.findByText(/No mistakes yet/)).toBeVisible()
+    await press(BACK_BUTTON)
+    await press(ARTICLES_BUTTON)
+    await press('het')
+    await press(BACK_BUTTON)
+    const day = toLocalDateKey(new Date())
+    const session = JSON.stringify({
+      progress: {
+        version: 2,
+        goals: {},
+        completed: {
+          previous: {
+            goalId: 'wachten-op',
+            result: { day, method: 'typed', correct: false },
+          },
+        },
+      },
+    })
+    data.set(prepositionSessionKey(owner), session)
+    data.set(
+      'woordenaar:spelling:v1:' + owner,
+      JSON.stringify({
+        rows: [{ word_id: 'bean', day, correct: false }],
+        pending: [],
+      })
+    )
+    await press('My mistakes')
+    await press(/Practise my mistakes · 3/)
+    expect(screen.queryByText('de taugé')).toBeNull()
+    await press('de')
+    await press('Next question')
+    expect(screen.queryByRole('button', { name: 'op' })).toBeNull()
+    await press('Show choices')
+    await press('op')
+    expect(screen.getByText('Correct with a hint')).toBeVisible()
+    await press('Next question')
+    const field = screen.getByLabelText(DUTCH_INPUT)
+    expect(field.props.autoCorrect).toBe(false)
+    await fireEvent(field, 'submitEditing', {
+      nativeEvent: { text: 'de taugé' },
+    })
+    await press(RESULTS_BUTTON)
+    expect(screen.getByText('2 of 3 correct without help')).toBeVisible()
+    await press('Practise again · 1')
+    expect(screen.getByLabelText(DUTCH_INPUT).props.value).toBe('')
+    await press('Show answer')
+    await press(RESULTS_BUTTON)
+    expect(screen.getByText('0 of 1 correct without help')).toBeVisible()
+    await press('Back to my mistakes')
+    await press(/Show history/)
+    expect(await screen.findByText(/Hints on 1 day/)).toBeVisible()
+    expect(data.get(prepositionSessionKey(owner))).toBe(session)
+    expect(useApplicationStore.getState().words[0].repetition_count).toBe(7)
+  } finally {
+    await act(async () => {
+      useApplicationStore.setState(previous)
+    })
+    jest.mocked(AsyncStorage.getItem).mockReset()
+    jest.mocked(AsyncStorage.setItem).mockReset()
   }
 })

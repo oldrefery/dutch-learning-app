@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   buildSpellingQuestions,
+  skillDay,
   spellingLabel,
   type SpellingQuestion,
   buildVocabularyPracticeQuestions,
@@ -31,7 +32,11 @@ import { TextThemed, ViewThemed } from '@/components/Themed'
 import { ReviewFlowButton } from '@/components/ReviewFlow/ReviewFlowButton'
 import { reviewFlowStyles as styles } from '@/components/ReviewFlow/styles'
 import { useApplicationStore } from '@/stores/useApplicationStore'
-import { mobilePracticeDelivery } from '@/services/prepositionExchange'
+import { MyMistakes } from '@/components/ReviewFlow/MyMistakes'
+import {
+  mobilePracticeDelivery,
+  skillHistory,
+} from '@/services/prepositionExchange'
 import {
   syncVocabularyPracticeMetrics,
   vocabularyPracticeStorageKey,
@@ -69,6 +74,7 @@ function Practice({ userId }: { userId: string }) {
   )
   const wordsLoading = useApplicationStore(state => state.wordsLoading)
   const [spelling, setSpelling] = useState<SpellingQuestion[] | null>(null)
+  const [personal, setPersonal] = useState(false)
   const [kind, setKind] = useState<VocabularyPracticeKind | null>(null)
   const [history, setHistory] = useState<VocabularyPracticeHistory>({})
   const [deck, setDeck] = useState<VocabularyPracticeQuestion[]>([])
@@ -82,6 +88,7 @@ function Practice({ userId }: { userId: string }) {
   const [loading, setLoading] = useState(false)
   const writing = useRef(false)
   const storageKey = vocabularyPracticeStorageKey(userId)
+  const unavailable = loading || wordsLoading || wordError
   const question = deck[index]
   const questions = useMemo(() => {
     const owned = words.filter(word => word.user_id === userId)
@@ -99,6 +106,16 @@ function Practice({ userId }: { userId: string }) {
         : null,
     [kind, legacy, userId, words]
   )
+
+  const personalMaterial = useMemo(() => {
+    if (!personal) return null
+    const owned = words.filter(w => w.user_id === userId)
+    return {
+      articles: questions.articles,
+      spelling: buildSpellingQuestions(owned),
+      prepositions: preparePrepositionMaterial(owned),
+    }
+  }, [personal, questions.articles, userId, words])
 
   const start = async (selected: VocabularyPracticeKind) => {
     setLoading(true)
@@ -137,6 +154,7 @@ function Practice({ userId }: { userId: string }) {
         pending
       )
       if (changed) await AsyncStorage.setItem(storageKey, JSON.stringify(next))
+      void skillHistory(userId).recordDays([skillDay(pending)])
       setHistory(next)
       setFailedAnswer(null)
       if (paired) void syncVocabularyPracticeMetrics(userId)
@@ -161,32 +179,30 @@ function Practice({ userId }: { userId: string }) {
 
   if (failedRead || failedAnswer)
     return (
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.scroll}
-      >
-        <PracticeError
-          problem={failedAnswer ? 'answer' : 'read'}
-          busy={loading}
-          onRetry={() => {
-            if (failedAnswer) void save(failedAnswer)
-            else if (failedRead) void start(failedRead)
-          }}
-        />
-        <ReviewFlowButton
-          label={
-            failedAnswer ? 'Leave without saving' : 'Choose another practice'
-          }
-          disabled={loading}
-          onPress={() => {
-            setFailedRead(null)
-            setFailedAnswer(null)
-            setKind(null)
-          }}
-        />
-      </ScrollView>
+      <PracticeFailure
+        unsaved={!!failedAnswer}
+        loading={loading}
+        onRetry={() => {
+          if (failedAnswer) void save(failedAnswer)
+          else if (failedRead) void start(failedRead)
+        }}
+        onLeave={() => {
+          setFailedRead(null)
+          setFailedAnswer(null)
+          setKind(null)
+        }}
+      />
     )
 
+  if (personalMaterial)
+    return (
+      <MyMistakes
+        userId={userId}
+        storageKey={storageKey}
+        material={personalMaterial}
+        onBack={() => setPersonal(false)}
+      />
+    )
   if (spelling)
     return (
       <SpellingPractice
@@ -231,7 +247,7 @@ function Practice({ userId }: { userId: string }) {
         />
         <ReviewFlowButton
           label={spellingLabel}
-          disabled={loading || wordsLoading || wordError}
+          disabled={unavailable}
           onPress={() =>
             setSpelling(
               buildSpellingQuestions(
@@ -239,6 +255,11 @@ function Practice({ userId }: { userId: string }) {
               )
             )
           }
+        />
+        <ReviewFlowButton
+          label="My mistakes"
+          disabled={unavailable}
+          onPress={() => setPersonal(true)}
         />
       </ScrollView>
     )
@@ -373,5 +394,35 @@ function PracticeSummary({
         />
       )}
     </>
+  )
+}
+
+function PracticeFailure({
+  unsaved,
+  loading,
+  onRetry,
+  onLeave,
+}: {
+  unsaved: boolean
+  loading: boolean
+  onRetry: () => void
+  onLeave: () => void
+}) {
+  return (
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={styles.scroll}
+    >
+      <PracticeError
+        problem={unsaved ? 'answer' : 'read'}
+        busy={loading}
+        onRetry={onRetry}
+      />
+      <ReviewFlowButton
+        label={unsaved ? 'Leave without saving' : 'Choose another practice'}
+        disabled={loading}
+        onPress={onLeave}
+      />
+    </ScrollView>
   )
 }

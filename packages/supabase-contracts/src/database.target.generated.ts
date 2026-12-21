@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261221101500_spelling_history.sql.
+// Generated from local migrations through 20261221182000_skill_history.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -2131,6 +2131,10 @@ export type Database = {
       }
       sync_preposition_practice_v3: {
         Args: { p_events: Json; p_goals: Json; p_user_id: string }
+        Returns: Json
+      }
+      sync_skill_practice_v1: {
+        Args: { p_events: Json; p_user_id: string }
         Returns: Json
       }
       sync_spelling_practice_v1: {

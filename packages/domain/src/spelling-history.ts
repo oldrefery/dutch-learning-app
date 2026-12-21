@@ -1,9 +1,14 @@
 import { calendarDay } from './preposition-progress'
 import { serialize, type Storage } from './practice-storage'
 import { toLocalDateKey } from './review-insights'
-import type { SpellingQuestion } from './spelling-practice'
 
-type Day = { word_id: string; day: string; correct: boolean }
+export type PracticeDay = {
+  word_id: string
+  day: string
+  correct: boolean
+  hinted?: boolean
+}
+type Day = PracticeDay
 type Saved = { rows: Day[]; pending: Day[] }
 export type SpellingExchange = (
   owner: string,
@@ -27,45 +32,57 @@ function readDays(value: unknown): Day[] {
     if (
       typeof row?.word_id !== 'string' ||
       typeof row.day !== 'string' ||
-      typeof row.correct !== 'boolean'
+      typeof row.correct !== 'boolean' ||
+      (row.hinted !== undefined && typeof row.hinted !== 'boolean')
     )
       throw new Error('Invalid spelling day')
     calendarDay(row.day)
-    return { word_id: row.word_id, day: row.day, correct: row.correct }
+    return {
+      word_id: row.word_id,
+      day: row.day,
+      correct: row.correct && !row.hinted,
+      ...(row.hinted && { hinted: true }),
+    }
   })
 }
 
 function merge(rows: Day[], added: Day[]) {
   const byDay = new Map(rows.map(d => [key(d), d]))
-  for (const d of added)
-    if (byDay.get(key(d))?.correct !== false) byDay.set(key(d), d)
+  for (const d of added) {
+    const prev = byDay.get(key(d))
+    if (!prev || (prev.correct && !d.correct) || (!prev.hinted && d.hinted))
+      byDay.set(key(d), d)
+  }
   return [...byDay.values()]
 }
 
-type Mistake = {
-  question: SpellingQuestion
+type Mistake<Q> = {
+  question: Q
+  hints: number
+  recoveredOn?: string
   missed: number
   lastMiss: string
   next: number | null
   passed: number
 }
 const dateOf = (n: number) => new Date(n * 86400000).toISOString().slice(0, 10)
-export function spellingProgress(
-  questions: SpellingQuestion[],
+export function spellingProgress<Q extends { wordId: string }>(
+  questions: Q[],
   rows: Day[],
   today = toLocalDateKey(new Date())
 ) {
   const current = calendarDay(today)
   const words = new Map(questions.map(q => [q.wordId, q]))
-  const history = new Map<string, Mistake>()
+  const history = new Map<string, Mistake<Q>>()
   for (const row of rows.slice().sort((a, b) => a.day.localeCompare(b.day))) {
     const question = words.get(row.word_id)
     if (!question || row.day > today) continue
     const prev = history.get(row.word_id)
     const day = calendarDay(row.day)
-    if (!row.correct) {
+    if (!row.correct || row.hinted) {
       history.set(row.word_id, {
         question,
+        hints: (prev?.hints ?? 0) + Number(Boolean(row.hinted)),
         missed: (prev?.missed ?? 0) + 1,
         lastMiss: row.day,
         next: day + 1,
@@ -73,6 +90,7 @@ export function spellingProgress(
       })
     } else if (prev && prev.next !== null && day >= prev.next) {
       prev.passed++
+      if (prev.passed === 3) prev.recoveredOn = row.day
       // A late return still requires distinct successful calendar days.
       prev.next =
         prev.passed === 3
@@ -120,7 +138,7 @@ export const spellingSchedule =
   'Review on days 1, 3 and 7 after a mistake. A mistake or a revealed answer restarts the schedule. Extra practice on the same day won’t clear it.'
 
 type Snapshot = { rows: Day[]; error?: 'save' | 'sync' }
-export class SpellingHistory {
+export class PracticeDayHistory {
   private snapshot: Snapshot = { rows: [] }
   private listeners = new Set<() => void>()
   private unsaved: Day[] = []
@@ -128,9 +146,13 @@ export class SpellingHistory {
   constructor(
     private owner: string,
     private storage: Storage,
-    private exchange?: SpellingExchange
+    private exchange?: SpellingExchange,
+    namespace: 'spelling' | 'skills' = 'spelling'
   ) {
-    this.key = spellingHistoryKey(owner)
+    this.key =
+      namespace === 'skills'
+        ? 'woordenaar:skills:v1:' + owner
+        : spellingHistoryKey(owner)
   }
   subscribe = (notify: () => void) => {
     this.listeners.add(notify)
@@ -152,19 +174,31 @@ export class SpellingHistory {
       const raw = await this.storage.read(this.key)
       const saved: Saved = raw ? JSON.parse(raw) : { rows: [], pending: [] }
       const count = this.unsaved.length
-      const added = this.unsaved.slice(0, count)
-      const rows = merge(readDays(saved.rows), [...(remote ?? []), ...added])
-      const acknowledged = new Map(remote?.map(d => [key(d), d.correct]))
+      const existing = readDays(saved.rows)
+      const byDay = new Map(existing.map(d => [key(d), d]))
+      // Import older summaries idempotently, without re-uploading acknowledged days.
+      const added = merge([], this.unsaved.slice(0, count)).filter(d => {
+        const prev = byDay.get(key(d))
+        return (
+          !prev || (prev.correct && !d.correct) || (!prev.hinted && d.hinted)
+        )
+      })
+      const rows = merge(existing, [...(remote ?? []), ...added])
+      const acknowledged = new Map(remote?.map(d => [key(d), d]))
       pending = this.exchange
         ? merge(readDays(saved.pending), added).filter(d => {
             const accepted = acknowledged.get(key(d))
-            return accepted === undefined || (accepted && !d.correct)
+            return (
+              !accepted ||
+              (accepted.correct && !d.correct) ||
+              (d.hinted && !accepted.hinted)
+            )
           })
         : []
-      if (count || remote) {
+      if (added.length || remote) {
         await this.storage.write(this.key, JSON.stringify({ rows, pending }))
-        this.unsaved.splice(0, count)
       }
+      this.unsaved.splice(0, count)
       this.publish({ rows })
     }
     await serialize(this.key, () =>
@@ -180,6 +214,10 @@ export class SpellingHistory {
       correct,
     })
     return this.sync(false)
+  }
+  recordDays = (days: PracticeDay[], pull = false) => {
+    this.unsaved.push(...readDays(days))
+    return this.sync(pull)
   }
   private async transfer(exchange: SpellingExchange, batch: Day[]) {
     const controller = new AbortController()
@@ -199,7 +237,12 @@ export class SpellingHistory {
       left.length &&
       (batch.length === 0 ||
         left.some(d =>
-          batch.some(sent => key(sent) === key(d) && d.correct === sent.correct)
+          batch.some(
+            sent =>
+              key(sent) === key(d) &&
+              d.correct === sent.correct &&
+              d.hinted === sent.hinted
+          )
         ))
     )
       this.publish({ ...this.snapshot, error: 'sync' })
@@ -225,3 +268,5 @@ export class SpellingHistory {
     }
   }
 }
+
+export { PracticeDayHistory as SpellingHistory }

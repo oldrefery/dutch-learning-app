@@ -1,0 +1,269 @@
+import { useState, useEffect, useSyncExternalStore } from 'react'
+import {
+  historyIssue,
+  personalSchedule,
+  personalView,
+  mistakeDetails,
+  spellingInstructions,
+  type PersonalMaterial,
+} from '@woordenaar/domain'
+import { PracticeHeading } from './PracticeFeedback'
+import {
+  AppState,
+  Keyboard,
+  ScrollView,
+  TextInput,
+  Platform,
+  KeyboardAvoidingView,
+  View,
+} from 'react-native'
+import { subscribeToNetworkChanges } from '@/utils/network'
+import { personalPractice } from '@/services/prepositionExchange'
+import { TextThemed as Text, useThemeColor } from '@/components/Themed'
+import { ReviewFlowButton as Button } from './ReviewFlowButton'
+import { reviewFlowStyles as styles } from './styles'
+export function MyMistakes({
+  userId,
+  storageKey,
+  material,
+  onBack,
+}: {
+  userId: string
+  storageKey: string
+  material: PersonalMaterial
+  onBack: () => void
+}) {
+  const [practice] = useState(() =>
+    personalPractice(userId, storageKey, material)
+  )
+  const state = useSyncExternalStore(
+    practice.subscribe,
+    practice.getSnapshot,
+    practice.getSnapshot
+  )
+  const { round, error } = state
+  const [limit, setLimit] = useState(0)
+  const view = personalView(state, limit)
+  const { q, step } = view
+  const refresh = practice.refresh
+  const back = () => {
+    if (round) practice.back()
+    else onBack()
+  }
+  useEffect(() => {
+    void refresh()
+    const unsubscribe = subscribeToNetworkChanges(online => {
+      if (online) void refresh()
+    })
+    const subscription = AppState.addEventListener('change', s => {
+      if (s === 'active') void refresh()
+    })
+    return () => {
+      unsubscribe()
+      subscription.remove()
+    }
+  }, [refresh])
+  const content = (
+    <ScrollView
+      key={step}
+      automaticallyAdjustKeyboardInsets
+      contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.scroll}
+    >
+      {error && (
+        <>
+          <Text accessibilityRole="alert">{historyIssue[error]}</Text>
+          <Button label="Retry" onPress={() => void refresh()} />
+        </>
+      )}
+      {!round ? (
+        <Overview
+          view={view}
+          loading={state.loading}
+          start={() => practice.start()}
+          limit={limit}
+          setLimit={setLimit}
+        />
+      ) : !q ? (
+        <>
+          <PracticeHeading step={step}>{view.result}</PracticeHeading>
+          {!!view.retry && (
+            <Button label={view.retry} onPress={() => practice.start(true)} />
+          )}
+        </>
+      ) : (
+        <Question key={step} view={view} practice={practice} />
+      )}
+      <Button label={view.backLabel} onPress={back} />
+    </ScrollView>
+  )
+  return Platform.OS === 'android' ? (
+    <KeyboardAvoidingView style={styles.root} behavior="height">
+      {content}
+    </KeyboardAvoidingView>
+  ) : (
+    content
+  )
+}
+
+function Overview({
+  view,
+  loading,
+  start,
+  limit,
+  setLimit,
+}: {
+  view: ReturnType<typeof personalView>
+  start: () => void
+  loading: boolean
+  limit: number
+  setLimit: (value: number) => void
+}) {
+  const borderColor = useThemeColor({}, 'border')
+  return (
+    <>
+      <PracticeHeading step="history">My mistakes</PracticeHeading>
+      <Text accessibilityLiveRegion="polite">{view.summary}</Text>
+      {!loading && <Text style={styles.note}>{view.counts}</Text>}
+      {!!view.startLabel && <Button label={view.startLabel} onPress={start} />}
+      {!!view.historyLabel && (
+        <Button
+          label={view.historyLabel}
+          expanded={limit > 0}
+          onPress={() => setLimit(limit ? 0 : 10)}
+        />
+      )}
+      {!!view.entries.length && (
+        <>
+          <Text style={styles.note}>{personalSchedule}</Text>
+          {view.entries.map(m => (
+            <View
+              key={m.question.wordId}
+              style={{
+                gap: 4,
+                borderTopWidth: 1,
+                borderColor,
+                paddingTop: 12,
+              }}
+            >
+              <Text style={styles.label} accessibilityLanguage="nl-NL">
+                {m.question.title}
+              </Text>
+              <Text style={styles.note}>{mistakeDetails(m)}</Text>
+            </View>
+          ))}
+          {view.more && (
+            <Button label="Show more" onPress={() => setLimit(limit + 10)} />
+          )}
+        </>
+      )}
+    </>
+  )
+}
+
+function Question({
+  view,
+  practice,
+}: {
+  view: ReturnType<typeof personalView>
+  practice: ReturnType<typeof personalPractice>
+}) {
+  const [input, setInput] = useState('')
+  const { q, choices, step } = view
+  const { round } = view
+  const color = useThemeColor({}, 'text')
+  const borderColor = useThemeColor({}, 'border')
+  const submit = (value: string | null) => {
+    Keyboard.dismiss()
+    practice.submit(value)
+  }
+  if (!q || !round) return null
+  return (
+    <>
+      <Text style={styles.note}>{view.counter}</Text>
+      <PracticeHeading
+        step={step}
+        label={view.label}
+        language={view.spellingPrompt ? undefined : 'nl-NL'}
+      >
+        {view.prompt}
+      </PracticeHeading>
+      {!!q.cue && (
+        <Text accessibilityLanguage={view.spellingPrompt ? 'nl-NL' : 'en-US'}>
+          {q.cue}
+        </Text>
+      )}
+      {round.feedback ? (
+        <>
+          <View
+            style={[styles.feedback, { borderColor }]}
+            accessible
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+          >
+            <Text style={styles.label}>{round.feedback.label}</Text>
+            <Text accessibilityLanguage="nl-NL">{round.feedback.answer}</Text>
+            {!!round.feedback.detail && <Text>{round.feedback.detail}</Text>}
+          </View>
+          <Button label={view.nextLabel} onPress={practice.next} />
+        </>
+      ) : choices ? (
+        <>
+          {round.hinted && (
+            <Text accessibilityLiveRegion="polite">
+              Hint used. Try again without help next time.
+            </Text>
+          )}
+          <View style={styles.row}>
+            {choices.map(option => (
+              <Button
+                key={option}
+                label={option}
+                onPress={() => submit(option)}
+              />
+            ))}
+          </View>
+        </>
+      ) : (
+        <>
+          <Text style={styles.note}>
+            {view.spellingPrompt
+              ? spellingInstructions
+              : 'Type the missing preposition.'}
+          </Text>
+          <TextInput
+            accessibilityLabel="Your Dutch answer"
+            style={[styles.button, { color, borderColor, fontSize: 18 }]}
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect={false}
+            spellCheck={false}
+            multiline
+            scrollEnabled={false}
+            returnKeyType="done"
+            submitBehavior="submit"
+            value={input}
+            onChangeText={setInput}
+            onSubmitEditing={e => submit(e.nativeEvent.text)}
+          />
+          <Button
+            label="Check answer"
+            disabled={!input.trim()}
+            onPress={() => submit(input)}
+          />
+          {q.skill === 'prepositions' && (
+            <Button
+              label="Show choices"
+              onPress={() => {
+                Keyboard.dismiss()
+                practice.hint()
+              }}
+            />
+          )}
+          <Button label="Show answer" onPress={() => submit(null)} />
+        </>
+      )}
+    </>
+  )
+}

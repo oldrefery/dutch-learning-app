@@ -1,5 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
+  PersonalPractice,
+  savedSkillDays,
+  prepositionDay,
+  type PersonalMaterial,
+  PracticeDayHistory,
   SpellingHistory,
   spellingSyncEnabled,
   type SpellingExchange,
@@ -50,7 +55,44 @@ export function spellingHistory(owner: string) {
   )
 }
 
+const exchangeSkills: SpellingExchange = async (owner, days, signal) => {
+  const { data, error } = await supabase
+    .rpc('sync_skill_practice_v1', { p_user_id: owner, p_events: days })
+    .abortSignal(signal)
+  if (error) throw new Error('Could not sync skills')
+  return data
+}
+export function skillHistory(owner: string) {
+  return new PracticeDayHistory(
+    owner,
+    practiceStorage,
+    enableSpelling() ? exchangeSkills : undefined,
+    'skills'
+  )
+}
+
+export function recordPreposition(owner: string) {
+  const history = skillHistory(owner)
+  return (...args: Parameters<typeof prepositionDay>) => {
+    void history.recordDays([prepositionDay(...args)])
+  }
+}
+
+export function personalPractice(
+  owner: string,
+  legacyKey: string,
+  material: PersonalMaterial
+) {
+  return new PersonalPractice(
+    material,
+    spellingHistory(owner),
+    skillHistory(owner),
+    () => savedSkillDays(practiceStorage, owner, legacyKey, material)
+  )
+}
+
 export function flushPractice(owner: string) {
+  if (enableSpelling()) void skillHistory(owner).sync(false)
   if (enableSpelling()) void spellingHistory(owner).sync(false)
   if (mobilePracticeDelivery(owner) === 'sync')
     return flushSavedPrepositions(owner, practiceStorage, exchangePractice)

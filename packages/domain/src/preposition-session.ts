@@ -65,7 +65,11 @@ export class PrepositionSession {
     private storage: Storage,
     private legacyKey: string,
     private makeId: () => string,
-    private exchange?: PrepositionExchange
+    private exchange?: PrepositionExchange,
+    private onResult?: (
+      goalId: string,
+      result: PrepositionPracticeState['completed'][string]['result']
+    ) => void
   ) {
     this.key = prepositionSessionKey(userId)
   }
@@ -238,7 +242,12 @@ export class PrepositionSession {
           ? this.storage.exclusive(this.key, commit)
           : commit()
       )
-      if (send && !this.snapshot.error) void this.sync()
+      if (send && !this.snapshot.error) {
+        const active = lesson.progress.active
+        if (active?.result && previous?.id === active.id && !previous.result)
+          this.onResult?.(active.question.goalId, active.result)
+        void this.sync()
+      }
     } catch {
       const active = lesson.progress.active
       this.update({
