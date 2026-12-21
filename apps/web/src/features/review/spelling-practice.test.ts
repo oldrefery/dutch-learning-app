@@ -128,11 +128,13 @@ test('recommends nearby levels without dropping unevaluated words', () => {
 
 test('keeps the difficult flag across identical collection copies without altering SRS', () => {
   const words = [
-    { ...verb, easiness_factor: 2.5 },
+    { ...verb, word_id: '2', easiness_factor: 2.5 },
     { ...verb, easiness_factor: 2.1 },
   ]
   const questions = buildSpellingQuestions(words)
   expect(questions).toHaveLength(1)
+  expect(questions[0].wordId).toBe('1')
+  expect(buildSpellingQuestions([...words].reverse())[0].wordId).toBe('1')
   expect(questions[0].topics).toContain('difficult')
   expect(words[0].easiness_factor).toBe(2.5)
 })

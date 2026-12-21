@@ -23,6 +23,7 @@ export const spellingTopics = {
 export type SpellingTopic = keyof typeof spellingTopics
 
 export interface SpellingQuestion {
+  wordId: string
   prompt: string
   answer: string
   context: string | null
@@ -115,6 +116,7 @@ function questionFor(word: SpellingWord): SpellingQuestion | null {
     topics.push('reflexive')
   if (isVerb && word.is_separable) topics.push('separable')
   return {
+    wordId: word.word_id,
     prompt,
     answer,
     topics,
@@ -132,8 +134,11 @@ export function buildSpellingQuestions(words: readonly SpellingWord[]) {
     const previous = prompts.get(id)
     if (previous === undefined) prompts.set(id, question)
     else if (previous?.answer !== question.answer) prompts.set(id, null)
-    else
+    else {
+      // The collection order differs between SQLite and the web query.
+      if (question.wordId < previous.wordId) previous.wordId = question.wordId
       previous.topics = [...new Set([...previous.topics, ...question.topics])]
+    }
   }
   return [...prompts.values()].filter((q): q is SpellingQuestion => !!q)
 }

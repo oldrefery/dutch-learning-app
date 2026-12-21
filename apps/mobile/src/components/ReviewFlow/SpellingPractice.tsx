@@ -1,5 +1,14 @@
-import { useReducer, useState } from 'react'
 import {
+  useReducer,
+  useState,
+  useEffect,
+  useSyncExternalStore,
+  useRef,
+} from 'react'
+import { subscribeToNetworkChanges } from '@/utils/network'
+import { spellingHistory } from '@/services/prepositionExchange'
+import {
+  AppState,
   Keyboard,
   ScrollView,
   TextInput,
@@ -7,6 +16,9 @@ import {
   KeyboardAvoidingView,
 } from 'react-native'
 import {
+  spellingProgress,
+  spellingSchedule,
+  type SpellingHistory,
   nextSpellingLabel,
   spellingOptions,
   spellingRound,
@@ -21,11 +33,34 @@ import { reviewFlowStyles as styles } from './styles'
 
 export function SpellingPractice({
   questions,
+  userId,
   onBack,
 }: {
+  userId: string
   questions: SpellingQuestion[]
   onBack: () => void
 }) {
+  const [history] = useState(() => spellingHistory(userId))
+  const { rows, error } = useSyncExternalStore(
+    history.subscribe,
+    history.getSnapshot,
+    history.getSnapshot
+  )
+  const [limit, setLimit] = useState(0)
+  useEffect(() => {
+    void history.sync()
+    const unsubscribe = subscribeToNetworkChanges(online => {
+      if (online) void history.sync()
+    })
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') void history.sync()
+    })
+    return () => {
+      unsubscribe()
+      subscription.remove()
+    }
+  }, [history])
+  const progress = spellingProgress(questions, rows)
   const [pool, setPool] = useState<SpellingQuestion[] | null>(null)
   const content = (
     <ScrollView
@@ -34,8 +69,54 @@ export function SpellingPractice({
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={styles.scroll}
     >
+      {error && (
+        <>
+          <TextThemed>
+            {error === 'save'
+              ? 'Couldn’t save spelling history on this device.'
+              : 'Spelling history hasn’t synced yet.'}
+          </TextThemed>
+          <Button
+            label={'Retry saving history'}
+            onPress={() => void history.sync()}
+          />
+        </>
+      )}
       {pool ? (
-        <Lesson pool={pool} />
+        <Lesson pool={pool} history={history} />
+      ) : limit ? (
+        <>
+          <PracticeHeading step="history">My mistakes</PracticeHeading>
+          <TextThemed>{progress.summary}</TextThemed>
+          <TextThemed>{spellingSchedule}</TextThemed>
+          {!!progress.active.length && (
+            <Button
+              label={
+                progress.due.length
+                  ? 'Practise due · ' + progress.due.length
+                  : 'Practise early · ' + progress.active.length
+              }
+              onPress={() =>
+                setPool(progress.due.length ? progress.due : progress.active)
+              }
+            />
+          )}
+          {progress.items.slice(0, limit).map(m => (
+            <TextThemed key={m.question.wordId} style={styles.note}>
+              <TextThemed style={styles.label} accessibilityLanguage="nl-NL">
+                {m.question.answer}
+              </TextThemed>
+              {' · '}
+              {m.question.prompt}
+              {'\n'}
+              {m.status} · {m.passed}/3 · {m.missed}{' '}
+              {m.missed === 1 ? 'miss' : 'misses'} · Last miss {m.lastMiss}
+            </TextThemed>
+          ))}
+          {limit < progress.items.length && (
+            <Button label={'Show more'} onPress={() => setLimit(limit + 10)} />
+          )}
+        </>
       ) : (
         <>
           <PracticeHeading step="topics">Spelling</PracticeHeading>
@@ -44,6 +125,16 @@ export function SpellingPractice({
               ? 'Write up to five words or expressions. This won’t change your review schedule.'
               : 'Add a word with a translation to start practising.'}
           </TextThemed>
+          {!!progress.due.length && (
+            <Button
+              label={'Practise due · ' + progress.due.length}
+              onPress={() => setPool(progress.due)}
+            />
+          )}
+          <Button
+            label={'My mistakes · ' + progress.items.length}
+            onPress={() => setLimit(10)}
+          />
           {spellingOptions(questions).map(option => (
             <Button
               key={option.label}
@@ -54,8 +145,15 @@ export function SpellingPractice({
         </>
       )}
       <Button
-        label={pool ? 'Choose a topic' : 'Choose another practice'}
-        onPress={pool ? () => setPool(null) : onBack}
+        label={pool || limit ? 'Choose a topic' : 'Choose another practice'}
+        onPress={
+          pool || limit
+            ? () => {
+                setLimit(0)
+                setPool(null)
+              }
+            : onBack
+        }
       />
     </ScrollView>
   )
@@ -68,12 +166,25 @@ export function SpellingPractice({
   )
 }
 
-function Lesson({ pool }: { pool: SpellingQuestion[] }) {
+function Lesson({
+  pool,
+  history,
+}: {
+  pool: SpellingQuestion[]
+  history: SpellingHistory
+}) {
   const [round, send] = useReducer(updateSpelling, pool, spellingRound)
   const color = useThemeColor({}, 'text')
   const borderColor = useThemeColor({}, 'border')
   const { deck, index, input, feedback, missed, remaining } = round
   const q = deck[index]
+  const last = useRef<typeof feedback>(null)
+  useEffect(() => {
+    if (q && feedback && last.current !== feedback) {
+      last.current = feedback
+      void history.record(q.wordId, feedback.correct)
+    }
+  }, [history, feedback, q])
   function check(value: string) {
     if (!value.trim()) return
     Keyboard.dismiss()

@@ -189,7 +189,12 @@ function Practice({ userId }: { userId: string }) {
 
   if (spelling)
     return (
-      <SpellingPractice questions={spelling} onBack={() => setSpelling(null)} />
+      <SpellingPractice
+        key={userId}
+        userId={userId}
+        questions={spelling}
+        onBack={() => setSpelling(null)}
+      />
     )
   if (material) {
     if (wordsLoading || wordError)

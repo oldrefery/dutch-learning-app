@@ -1,5 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
+  SpellingHistory,
+  spellingSyncEnabled,
+  type SpellingExchange,
   flushSavedPrepositions,
   prepositionDelivery,
   readPracticeGoals,
@@ -30,7 +33,25 @@ export const mobilePracticeDelivery = (owner: string) =>
     owner,
     process.env.EXPO_PUBLIC_PREPOSITION_QA_ACCOUNTS
   )
+const exchangeSpelling: SpellingExchange = async (owner, days, signal) => {
+  const { data, error } = await supabase
+    .rpc('sync_spelling_practice_v1', { p_user_id: owner, p_events: days })
+    .abortSignal(signal)
+  if (error) throw new Error('Could not sync spelling')
+  return data
+}
+const enableSpelling = () =>
+  spellingSyncEnabled(process.env.EXPO_PUBLIC_SUPABASE_URL)
+export function spellingHistory(owner: string) {
+  return new SpellingHistory(
+    owner,
+    practiceStorage,
+    enableSpelling() ? exchangeSpelling : undefined
+  )
+}
+
 export function flushPractice(owner: string) {
+  if (enableSpelling()) void spellingHistory(owner).sync(false)
   if (mobilePracticeDelivery(owner) === 'sync')
     return flushSavedPrepositions(owner, practiceStorage, exchangePractice)
 }
