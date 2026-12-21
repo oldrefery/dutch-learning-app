@@ -8,6 +8,7 @@ const dataset = Deno.env.get('EVAL_CORPUS') ?? 'original'
 if (
   dataset !== 'original' &&
   dataset !== 'mixed-v1' &&
+  dataset !== 'gloss-v1' &&
   dataset !== 'prepositions-v1'
 )
   throw new Error('Unknown EVAL_CORPUS')
@@ -63,6 +64,7 @@ let recordedCalls: Call[] = []
 let calls: Call[] = []
 let reached = false
 let warm = false
+const requestCap = dataset === 'gloss-v1' ? 20 : 100
 let count = 0
 let fatal = ''
 globalThis.fetch = async (input, init) => {
@@ -73,7 +75,7 @@ globalThis.fetch = async (input, init) => {
     throw new Error('Unapproved destination')
   reached = true
   if (mode === 'boundary' || warm) throw new Error('EVAL_PROVIDER_BOUNDARY')
-  if (count >= 100) {
+  if (count >= requestCap) {
     fatal = 'provider request cap reached'
     throw new Error(fatal)
   }
@@ -287,6 +289,7 @@ try {
     sourceCommit,
     corpusSha256,
     started: new Date().toISOString(),
+    requestCap,
     requestedModel:
       API_CONFIG.GEMINI_API_URL.split('/models/')[1].split(':')[0],
     thinking: 'low',
