@@ -1,7 +1,6 @@
 'use server'
 
 import { exactPhraseInput } from '@woordenaar/domain'
-import { isDictionaryFollowingEnabled } from '@/features/dictionary/repository'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { isUuid } from '@/features/words/word-detail'
@@ -14,12 +13,6 @@ import {
 } from './duplicate-repository'
 import type { AddWordActionState, DuplicateWordResult } from './form-state'
 import { persistAnalyzedWord } from './persistence-repository'
-
-export async function requireLegacyWordAnalysis(): Promise<void> {
-  if (isDictionaryFollowingEnabled())
-    throw new Error('Use published shared meanings to add a word.')
-  await requireWordAnalysisAccess()
-}
 
 export async function requireWordAnalysisAccess(
   ownerId?: string

@@ -120,7 +120,7 @@ jest.mock('@/lib/supabase')
 jest.mock('@/utils/network')
 jest.mock('@/db/wordRepository', () => ({
   wordRepository: {
-    getWordsByUserId: jest.fn().mockResolvedValue([]),
+    getReadableWordIds: jest.fn().mockResolvedValue([]),
     hasSparsePersonalRows: jest.fn().mockResolvedValue(false),
     getSparsePersonalWordIds: jest.fn().mockResolvedValue([]),
     preserveLegacyPendingContent: jest.fn().mockResolvedValue(undefined),

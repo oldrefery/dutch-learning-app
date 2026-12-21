@@ -1,4 +1,5 @@
 import { assertEquals, assert } from '@std/assert'
+import { estimateAnalysisCost } from './analysisDispatch.ts'
 import { createGeminiCefrEstimate } from './cefr.ts'
 
 // No sockets/listener or provider access: every HTTP operation is answered in memory.
@@ -26,6 +27,7 @@ let providerCefr: unknown = analysis.cefr
 let providerArticle: string | null = 'het'
 let providerOverrides: Record<string, unknown> = {}
 let providerFailures: { status: number; retryAfter?: string }[] = []
+let claimResult: Record<string, unknown> = { ticket: 'synthetic-ticket' }
 let duplicate = false
 let providerChoices: unknown[] = []
 let cachedChoices: unknown[] | null = null
@@ -95,6 +97,10 @@ globalThis.fetch = async (input, init) => {
     return reply({ id: '11111111-1111-4111-8111-111111111111' })
   if (url.pathname === '/rest/v1/user_access_levels')
     return reply({ access_level: 'full_access' })
+  if (url.pathname === '/rest/v1/rpc/claim_word_analysis_v1')
+    return reply(claimResult)
+  if (url.pathname === '/rest/v1/rpc/finish_word_analysis_v1')
+    return reply(true)
   if (url.pathname === '/rest/v1/rpc/consume_edge_function_quota')
     return reply([{ allowed: true, remaining: 5, retry_after_seconds: 0 }])
   if (url.pathname === '/rest/v1/rpc/increment_cache_usage')
@@ -1376,5 +1382,79 @@ Deno.test(
       providerOverrides = {}
       cachedChoices = null
     }
+  }
+)
+
+Deno.test(
+  'a competing worker or unavailable guard cannot spend quota or call the provider',
+  async () => {
+    cached = []
+    cachedChoices = null
+    try {
+      for (const [status, result] of [
+        [409, { busy: true }],
+        [503, {}],
+      ] as const) {
+        claimResult = result
+        for (const options of [
+          { resolveVariants: true },
+          { forceRefresh: true },
+          {
+            resolveVariants: true,
+            selectedVariant: {
+              lemma: 'huis',
+              article: 'het',
+              partOfSpeech: 'noun',
+            },
+          },
+        ]) {
+          const result = await request(false, status, 'huis', options)
+          assertEquals(result.success, false)
+          assert(
+            !calls.some(
+              c => c.path.includes('/models/') || c.path.includes('quota')
+            )
+          )
+          const claim = calls.find(c =>
+            c.path.endsWith('claim_word_analysis_v1')
+          )
+          assert(/^[a-f0-9]{64}$/.test(String(claim?.body.p_fingerprint)))
+          assert(!JSON.stringify(claim?.body).includes('huis'))
+        }
+      }
+    } finally {
+      claimResult = { ticket: 'synthetic-ticket' }
+    }
+  }
+)
+
+Deno.test(
+  'usage estimates include thinking tokens, discount cached inputs and flag unknown rates',
+  () => {
+    const response = {
+      modelVersion: 'gemini-3.8-flash',
+      usageMetadata: {
+        serviceTier: 'standard',
+        promptTokenCount: 100,
+        cachedContentTokenCount: 80,
+        totalTokenCount: 150,
+      },
+    }
+    assertEquals(estimateAnalysisCost(response), 208500)
+    assertEquals(
+      estimateAnalysisCost({ ...response, modelVersion: 'other' }),
+      null
+    )
+    assertEquals(estimateAnalysisCost({}), null)
+    assertEquals(
+      estimateAnalysisCost({
+        ...response,
+        usageMetadata: {
+          ...response.usageMetadata,
+          cachedContentTokenCount: 101,
+        },
+      }),
+      null
+    )
   }
 )

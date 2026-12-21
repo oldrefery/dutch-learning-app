@@ -1,4 +1,6 @@
 import { ArrowRight } from 'lucide-react'
+import * as Sentry from '@sentry/nextjs'
+import { unstable_rethrow } from 'next/navigation'
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { searchOwnedWords } from '@/features/search/repository'
@@ -27,7 +29,31 @@ export default async function SearchPage({
 
 async function SearchResults({ query }: { query: string }) {
   const auth = await requireAuthContext()
-  const results = query ? await searchOwnedWords(auth.userId, query) : []
+  const results = query
+    ? await searchOwnedWords(auth.userId, query).catch(error => {
+        unstable_rethrow(error)
+        Sentry.captureException(new Error('Could not search owned words.'), {
+          tags: { operation: 'web-search' },
+        })
+        return null
+      })
+    : []
+  if (!results) {
+    return (
+      <div className={styles.empty} role="alert">
+        <h2 className="text-lg font-semibold">Could not search your words</h2>
+        <p className="dw-support mt-2">
+          Your search is still here. Please try again.
+        </p>
+        <form action="/app/search" method="get">
+          <input type="hidden" name="q" value={query} />
+          <button type="submit" className="dw-button dw-button--primary mt-3">
+            Retry search
+          </button>
+        </form>
+      </div>
+    )
+  }
 
   return !query ? (
     <div className={styles.empty}>

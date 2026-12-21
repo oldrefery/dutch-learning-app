@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261218194000_analysis_cache_reuse.sql.
+// Generated from local migrations through 20261221090000_analysis_dispatch_guard.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1286,6 +1286,10 @@ export type Database = {
         }
         Returns: Json
       }
+      claim_word_analysis_v1: {
+        Args: { p_fingerprint: string; p_stage: string }
+        Returns: Json
+      }
       close_dictionary_paid_unissued_v1: {
         Args: { p_attempt: string; p_evidence_sha256: string }
         Returns: undefined
@@ -1391,6 +1395,10 @@ export type Database = {
       finish_dictionary_cefr_run_v1: {
         Args: { p_run_id: string }
         Returns: Json
+      }
+      finish_word_analysis_v1: {
+        Args: { p_estimate: number; p_state: string; p_ticket: string }
+        Returns: boolean
       }
       get_dictionary_analysis_operation_v2: {
         Args: { p_operation: string }

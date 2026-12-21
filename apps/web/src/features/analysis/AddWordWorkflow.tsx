@@ -437,7 +437,7 @@ function AnalyzeWordWorkflow({
     setImageError(null)
 
     try {
-      const nextImages = await findWordImages(analysis, nextOffset, true)
+      const nextImages = await findWordImages(analysis, nextOffset)
       setImages(current =>
         loadMore ? mergeWordImageOptions(current, nextImages) : nextImages
       )

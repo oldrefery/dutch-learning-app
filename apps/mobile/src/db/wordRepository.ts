@@ -1,3 +1,4 @@
+import { retrySqliteRead } from './retrySqliteRead'
 import { getDatabase } from './initDB'
 import {
   isDictionaryContentEnabled,
@@ -1211,6 +1212,17 @@ export class WordRepository {
     })
   }
 
+  // Background sync needs only membership. Avoid decoding every example,
+  // translation and dictionary revision on the UI's JS thread.
+  async getReadableWordIds(userId: string): Promise<string[]> {
+    const db = await getDatabase()
+    const rows = await db.getAllAsync<{ word_id: string }>(
+      `SELECT word_id FROM words WHERE user_id = ? AND deleted_at IS NULL AND ${WORD_CONTENT_READY} ORDER BY created_at DESC`,
+      [userId]
+    )
+    return rows.map(row => row.word_id)
+  }
+
   async getWordsByUserId(userId: string): Promise<LocalWord[]> {
     const db = await getDatabase()
 
@@ -1250,8 +1262,9 @@ export class WordRepository {
     const normalizedArticle =
       article && article.trim() !== '' ? article.trim() : ''
 
-    const result = await db.getFirstAsync<Record<string, unknown>>(
-      `SELECT ${READABLE_WORD_COLUMNS} FROM words
+    return retrySqliteRead(async () => {
+      const result = await db.getFirstAsync<Record<string, unknown>>(
+        `SELECT ${READABLE_WORD_COLUMNS} FROM words
        WHERE user_id = ?
          AND ${WORD_CONTENT_READY}
          AND deleted_at IS NULL
@@ -1260,12 +1273,13 @@ export class WordRepository {
          AND COALESCE(article, '') = ?
        ORDER BY created_at DESC
        LIMIT 1`,
-      [userId, normalizedLemma, normalizedPartOfSpeech, normalizedArticle]
-    )
+        [userId, normalizedLemma, normalizedPartOfSpeech, normalizedArticle]
+      )
 
-    return result
-      ? ((await this.parseReadableWords([result]))[0] ?? null)
-      : null
+      return result
+        ? ((await this.parseReadableWords([result]))[0] ?? null)
+        : null
+    })
   }
 
   async getWordsByCollectionId(collectionId: string): Promise<LocalWord[]> {

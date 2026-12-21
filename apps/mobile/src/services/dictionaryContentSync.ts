@@ -570,9 +570,7 @@ export const dictionaryContentSync = {
       return this.pullLegacy(userId, requestedWordIds, acknowledgedCommands)
     const ids =
       requestedWordIds === undefined
-        ? (await wordRepository.getWordsByUserId(userId)).map(
-            word => word.word_id
-          )
+        ? await wordRepository.getReadableWordIds(userId)
         : [...new Set(requestedWordIds)]
     await dictionaryFollowingSync.pull(userId, ids, acknowledgedCommands)
     // Callers check coverage for their own requested IDs. The v2 adapter may
@@ -589,9 +587,7 @@ export const dictionaryContentSync = {
 
     const requested =
       requestedWordIds === undefined
-        ? (await wordRepository.getWordsByUserId(userId)).map(
-            word => word.word_id
-          )
+        ? await wordRepository.getReadableWordIds(userId)
         : [...new Set(requestedWordIds)]
     if (requested.length === 0) return 0
     const requestedSet = new Set(requested)

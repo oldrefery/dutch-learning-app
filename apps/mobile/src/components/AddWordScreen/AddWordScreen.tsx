@@ -38,6 +38,7 @@ import { addWordScreenStyles } from './styles/AddWordScreen.styles'
 import { Sentry } from '@/lib/sentry'
 import { useHistoryStore } from '@/stores/useHistoryStore'
 import { Colors } from '@/constants/Colors'
+import { isSqliteLock } from '@/db/retrySqliteRead'
 import { wordRepository } from '@/db/wordRepository'
 import { isNetworkAvailable } from '@/utils/network'
 import type { AnalysisResult } from './types/AddWordTypes'
@@ -286,6 +287,8 @@ export function LegacyAddWordScreen({
   }
 
   const [isAlreadyInCollection, setIsAlreadyInCollection] = useState(false)
+  const [duplicateLocked, setDuplicateLocked] = useState(false)
+  const [duplicateRetry, setDuplicateRetry] = useState(0)
   const [isCheckingDuplicate, setIsCheckingDuplicate] = useState(false)
   const [duplicateWordInfo, setDuplicateWordInfo] =
     useState<DuplicateWordData | null>(null)
@@ -372,6 +375,7 @@ export function LegacyAddWordScreen({
     let active = true
 
     const checkForDuplicates = async () => {
+      setDuplicateLocked(false)
       const duplicateState = {
         setIsAlreadyInCollection,
         setDuplicateWordInfo,
@@ -451,11 +455,11 @@ export function LegacyAddWordScreen({
       } catch (error) {
         if (!active) return
         clearDuplicateState(duplicateState)
+        setDuplicateLocked(isSqliteLock(error))
         Sentry.captureException(error, {
           tags: { operation: 'checkForDuplicates' },
           extra: {
             message: 'Error checking for duplicate word',
-            dutchLemma: analysisResult?.dutch_lemma,
           },
         })
       } finally {
@@ -467,7 +471,14 @@ export function LegacyAddWordScreen({
     return () => {
       active = false
     }
-  }, [analysisResult, currentUserId, collections, isAdding, savedWord])
+  }, [
+    analysisResult,
+    currentUserId,
+    collections,
+    isAdding,
+    savedWord,
+    duplicateRetry,
+  ])
 
   const handleAnalyze = async () => {
     if (selectedChoice) {
@@ -495,7 +506,14 @@ export function LegacyAddWordScreen({
   }
 
   const handleAddWord = async () => {
-    if (!analysisResult || savedWord || isAdding) return
+    if (
+      !analysisResult ||
+      savedWord ||
+      isAdding ||
+      duplicateLocked ||
+      isCheckingDuplicate
+    )
+      return
 
     // Prevent adding duplicates (race condition protection)
     if (isAlreadyInCollection) {
@@ -806,6 +824,17 @@ export function LegacyAddWordScreen({
             config={WordCardPresets.analysis.config}
           />
 
+          {duplicateLocked && (
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => setDuplicateRetry(n => n + 1)}
+              style={{ padding: 16 }}
+            >
+              <TextThemed>
+                Local storage is busy. Tap to check again.
+              </TextThemed>
+            </TouchableOpacity>
+          )}
           {/* Loading indicator while checking duplicates */}
           {isCheckingDuplicate && (
             <ViewThemed
@@ -832,6 +861,7 @@ export function LegacyAddWordScreen({
       {analysisResult &&
         !savedWord &&
         !isAlreadyInCollection &&
+        !duplicateLocked &&
         !isCheckingDuplicate && (
           <FloatingActionButton
             testID="save-word-button"

@@ -21,6 +21,7 @@ import {
   findAutomaticAnalysis,
   phraseDisplay,
 } from './analysisCache.ts'
+import { analysisDispatch } from './analysisDispatch.ts'
 import { hasReviewedRegularForms } from './verbRegularity.ts'
 import { analysisPreposition } from './analysisPreposition.ts'
 import { assertRussianScript } from '../_shared/russianText.ts'
@@ -94,6 +95,7 @@ Deno.serve(async (req: Request) => {
     )
   }
 
+  const dispatch = analysisDispatch(authorization.userId)
   const meta: { source?: 'gemini' | 'cache'; model?: string } = {}
 
   try {
@@ -339,9 +341,17 @@ Deno.serve(async (req: Request) => {
       const discovery = await getCachedWordChoices(normalizedLemma)
       let candidates = discovery?.choices ?? null
       if (candidates === null) {
-        const denied = await useAnalysisQuota()
+        const denied = await dispatch.start(
+          'discovery',
+          normalizedLemma,
+          useAnalysisQuota
+        )
         if (denied) return denied
-        candidates = await discoverWordVariants(word, phonetic)
+        candidates = await discoverWordVariants(
+          word,
+          phonetic,
+          dispatch.received
+        )
         await saveWordChoices(normalizedLemma, candidates)
       }
       const choices = candidates.filter(choice =>
@@ -443,7 +453,18 @@ Deno.serve(async (req: Request) => {
       )
     }
 
-    const denied = await useAnalysisQuota()
+    // A force refresh cannot race the same cold analysis. Distinct senses
+    // of an ambiguous word, however, must remain independently selectable.
+    const denied = await dispatch.start(
+      'analysis',
+      [
+        normalizedLemma,
+        requested.lemma ?? normalizedLemma,
+        requested.partOfSpeech ?? parsedInput.part_of_speech ?? null,
+        requested.article ?? parsedInput.article ?? null,
+      ],
+      useAnalysisQuota
+    )
     if (denied) return denied
 
     const prompt =
@@ -467,6 +488,7 @@ Deno.serve(async (req: Request) => {
       (cefrEnabled ? ANALYSIS_CEFR_PROMPT : '')
     meta.source = 'gemini'
     const geminiResponse = await callGeminiAPI(prompt, cefrEnabled)
+    dispatch.received(geminiResponse)
     if (typeof geminiResponse?.modelVersion === 'string')
       meta.model = geminiResponse.modelVersion
     const analysis = parseGeminiResponse(geminiResponse)
@@ -673,5 +695,7 @@ Deno.serve(async (req: Request) => {
         headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
       }
     )
+  } finally {
+    await dispatch.finish()
   }
 })

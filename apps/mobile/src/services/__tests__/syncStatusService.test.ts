@@ -63,7 +63,7 @@ jest.mock('@/utils/network', () => ({
 }))
 jest.mock('@/db/wordRepository', () => ({
   wordRepository: {
-    getWordsByUserId: jest.fn().mockResolvedValue([]),
+    getReadableWordIds: jest.fn().mockResolvedValue([]),
     getPendingSyncWords: jest.fn().mockResolvedValue([]),
     getDeletedWords: jest.fn().mockResolvedValue([]),
   },
@@ -307,41 +307,43 @@ describe('temporary SQLite contention', () => {
   beforeEach(() => jest.useFakeTimers())
   afterEach(() => {
     jest.useRealTimers()
-    jest.mocked(wordRepository.getWordsByUserId).mockResolvedValue([])
+    jest.mocked(wordRepository.getReadableWordIds).mockResolvedValue([])
   })
 
   it('retries a native finalize lock and returns the current owner snapshot', async () => {
     const lock = new Error(
       "Calling 'finalizeAsync' failed: SQLiteErrorException: Error code 5: database is locked"
     )
-    jest.mocked(wordRepository.getWordsByUserId).mockRejectedValueOnce(lock)
+    jest.mocked(wordRepository.getReadableWordIds).mockRejectedValueOnce(lock)
     const result = syncStatusService.getSnapshot(PENDING_OWNER)
     await jest.runAllTimersAsync()
     expect(await result).toMatchObject({ totalLocalWords: 0 })
-    expect(wordRepository.getWordsByUserId).toHaveBeenCalledTimes(2)
-    expect(wordRepository.getWordsByUserId).toHaveBeenLastCalledWith(
+    expect(wordRepository.getReadableWordIds).toHaveBeenCalledTimes(2)
+    expect(wordRepository.getReadableWordIds).toHaveBeenLastCalledWith(
       PENDING_OWNER
     )
   })
 
   it('surfaces a persistent lock after bounded retries instead of fabricating an empty status', async () => {
     const lock = new Error('database is locked')
-    jest.mocked(wordRepository.getWordsByUserId).mockRejectedValue(lock)
+    jest.mocked(wordRepository.getReadableWordIds).mockRejectedValue(lock)
     const result = expect(
       syncStatusService.getSnapshot(PENDING_OWNER)
     ).rejects.toBe(lock)
     await jest.runAllTimersAsync()
     await result
-    expect(wordRepository.getWordsByUserId).toHaveBeenCalledTimes(4)
+    expect(wordRepository.getReadableWordIds).toHaveBeenCalledTimes(4)
   })
 
   it('does not retry schema or content failures', async () => {
     const failure = new Error('no such table: words')
-    jest.mocked(wordRepository.getWordsByUserId).mockRejectedValueOnce(failure)
+    jest
+      .mocked(wordRepository.getReadableWordIds)
+      .mockRejectedValueOnce(failure)
     await expect(syncStatusService.getSnapshot(PENDING_OWNER)).rejects.toBe(
       failure
     )
-    expect(wordRepository.getWordsByUserId).toHaveBeenCalledTimes(1)
+    expect(wordRepository.getReadableWordIds).toHaveBeenCalledTimes(1)
     expect(jest.getTimerCount()).toBe(0)
   })
 })

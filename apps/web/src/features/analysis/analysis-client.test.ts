@@ -1,4 +1,4 @@
-import { requireLegacyWordAnalysis, requireWordAnalysisAccess } from './actions'
+import { requireWordAnalysisAccess } from './actions'
 import { createClient } from '@/lib/supabase/client'
 import { recordAnalysisHistory } from '@/features/history/analysis-history'
 import {
@@ -9,7 +9,6 @@ import {
 import type { WordAnalysis } from './analysis-contract'
 
 jest.mock('./actions', () => ({
-  requireLegacyWordAnalysis: jest.fn(),
   requireWordAnalysisAccess: jest.fn(),
 }))
 
@@ -40,7 +39,7 @@ const analysisResponse = {
 describe('analysis client', () => {
   beforeEach(() => {
     mockInvoke.mockReset()
-    jest.mocked(requireLegacyWordAnalysis).mockReset()
+    jest.mocked(requireWordAnalysisAccess).mockReset()
   })
 
   test('analyzes a word and records successful history', async () => {
@@ -75,6 +74,7 @@ describe('analysis client', () => {
     await expect(findWordImages(analysis, 6)).resolves.toEqual([
       { url: 'https://picsum.photos/house', alt: 'House' },
     ])
+    expect(requireWordAnalysisAccess).toHaveBeenCalledTimes(1)
     expect(mockInvoke).toHaveBeenCalledWith('get-multiple-images', {
       body: {
         englishTranslation: 'house',
@@ -105,16 +105,13 @@ describe('analysis client', () => {
 
 test('refuses provider and image calls when the respective access checks reject', async () => {
   jest
-    .mocked(requireLegacyWordAnalysis)
-    .mockRejectedValue(new Error('Use shared meanings'))
-  jest
     .mocked(requireWordAnalysisAccess)
     .mockRejectedValue(new Error('Full access required'))
   await expect(analyzeWordWithAi('user-1', 'huis')).rejects.toThrow(
     'Full access required'
   )
   await expect(findWordImages({} as WordAnalysis)).rejects.toThrow(
-    'Use shared meanings'
+    'Full access required'
   )
   expect(mockInvoke).not.toHaveBeenCalled()
 })
