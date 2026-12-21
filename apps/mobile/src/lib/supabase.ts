@@ -1,5 +1,5 @@
-import type { WordVariant } from '@woordenaar/domain'
 import 'react-native-url-polyfill/auto'
+import { analysisRetryMessage, type WordVariant } from '@woordenaar/domain'
 import { supabase } from './supabaseClient'
 import { isDictionaryContentEnabled } from '@/constants/dictionaryContent'
 import type { SharedImportSource } from '@/types/ImportTypes'
@@ -223,7 +223,7 @@ const getFunctionsHttpErrorStatus = (
 
 const getFunctionsHttpErrorBody = async (
   error: FunctionsHttpError
-): Promise<string> => {
+): Promise<{ message: string; code?: unknown }> => {
   const context = error.context as {
     json?: () => Promise<unknown>
   }
@@ -232,26 +232,24 @@ const getFunctionsHttpErrorBody = async (
     const bodyData = await context.json?.()
     if (bodyData && typeof bodyData === 'object') {
       const responseBody = bodyData as Record<string, unknown>
-      if (typeof responseBody.error === 'string') {
-        return responseBody.error
-      }
-      if (typeof responseBody.message === 'string') {
-        return responseBody.message
-      }
-      return JSON.stringify(responseBody)
+      const { error: detail, message, code } = responseBody
+      if (typeof detail === 'string') return { message: detail, code }
+      if (typeof message === 'string') return { message, code }
+      return { message: DEFAULT_FUNCTION_ERROR_MESSAGE, code }
     }
   } catch {
     // Fall through to the default message when the response body is unavailable.
   }
 
-  return DEFAULT_FUNCTION_ERROR_MESSAGE
+  return { message: DEFAULT_FUNCTION_ERROR_MESSAGE }
 }
 
 const createWordAnalysisHttpError = async (
   error: FunctionsHttpError
 ): Promise<ValidationError | ClientError | ServerError> => {
   const statusCode = getFunctionsHttpErrorStatus(error)
-  const errorMessage = await getFunctionsHttpErrorBody(error)
+  const { message: errorMessage, code } = await getFunctionsHttpErrorBody(error)
+  const retryMessage = analysisRetryMessage(statusCode, code)
   const context = {
     functionName: GEMINI_HANDLER_FUNCTION,
     operation: 'analyzeWord',
@@ -272,7 +270,8 @@ const createWordAnalysisHttpError = async (
     return new ClientError(
       errorMessage,
       statusCode,
-      'Word analysis request was invalid. Please check the word and try again.',
+      retryMessage ??
+        'Word analysis request was invalid. Please check the word and try again.',
       error,
       context
     )
@@ -281,7 +280,7 @@ const createWordAnalysisHttpError = async (
   return new ServerError(
     errorMessage,
     statusCode,
-    'Word analysis failed. Please try again.',
+    retryMessage ?? 'Word analysis failed. Please try again.',
     statusCode === 503 || statusCode === 504 || statusCode === 546,
     error,
     context

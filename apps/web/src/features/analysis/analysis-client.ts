@@ -1,8 +1,10 @@
 'use client'
 
-import { exactPhraseInput, isCyrillicSoundInput } from '@woordenaar/domain'
 import {
-  readWordVariantChoices,
+  analysisRetryMessage,
+  exactPhraseInput,
+  isCyrillicSoundInput,
+  readInteractiveChoices,
   type WordVariant,
   type WordVariantChoice,
 } from '@woordenaar/domain'
@@ -50,7 +52,9 @@ const invokeWordAnalysis = async (
       error,
       'Could not analyze this word. Please try again.'
     )
-    const failure = new Error(detail.message)
+    const failure = new Error(
+      analysisRetryMessage(detail.status, detail.code) ?? detail.message
+    )
     reportAnalysisFailure(mode, 'invoke', failure, detail.meta, detail.status)
     throw failure
   }
@@ -114,9 +118,7 @@ export const analyzeWordVariant = async (
     selectedVariant,
   })
   if (typeof data === 'object' && data !== null && 'choices' in data) {
-    const choices = readWordVariantChoices(data.choices)
-    if (choices.length < 2)
-      throw new Error('The word choices were incomplete. Please try again.')
+    const choices = readInteractiveChoices(data)
     return { kind: 'choices', choices }
   }
   return { kind: 'analysis', ...readAnalysis(userId, word, 'single', data) }

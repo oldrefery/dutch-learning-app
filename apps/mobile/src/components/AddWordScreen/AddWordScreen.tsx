@@ -777,7 +777,11 @@ export function LegacyAddWordScreen({
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={variantStyles.list}
           >
-            <TextThemed accessibilityRole="header">Choose a meaning</TextThemed>
+            <TextThemed accessibilityRole="header">
+              {choices.length === 1
+                ? 'Is this the meaning you want?'
+                : 'Choose a meaning'}
+            </TextThemed>
             {choices.map(choice => (
               <TouchableOpacity
                 key={JSON.stringify([

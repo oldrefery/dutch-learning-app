@@ -1543,3 +1543,153 @@ Deno.test(
     }
   }
 )
+
+Deno.test(
+  'broken discovery offers one exact cached meaning only after explicit confirmation',
+  async () => {
+    const options = { resolveVariants: true }
+    const noun = {
+      ...analysis,
+      cache_version: 3,
+      last_used_at: new Date().toISOString(),
+      dutch_lemma: 'schuchterheid',
+      article: 'de',
+      translations: { en: ['shyness'], ru: ['застенчивость'] },
+    }
+    const choice = {
+      lemma: noun.dutch_lemma,
+      partOfSpeech: 'noun',
+      article: 'de',
+      translations: { en: 'shyness', ru: 'застенчивость' },
+    }
+    providerChoices = [choice, { lemma: 'incomplete' }]
+    cachedChoices = null
+    cached = [noun]
+    try {
+      const preview = await request(false, 200, noun.dutch_lemma, options)
+      assertEquals(preview.choices, [choice])
+      assertEquals(preview.meta.cache_strategy, 'meaning_confirmation')
+      assertEquals(preview.data, undefined)
+      assertEquals(calls.filter(c => c.path.includes('/models/')).length, 1)
+      assert(!calls.some(c => c.method === 'POST' && c.path.endsWith('_cache')))
+      const result = await request(false, 200, noun.dutch_lemma, {
+        ...options,
+        selectedVariant: preview.choices[0],
+      })
+      assertEquals(result.data.translations, noun.translations)
+      assertEquals(result.meta.source, 'cache')
+      assert(
+        !calls.some(
+          c =>
+            c.path.includes('/models/') ||
+            c.path.endsWith('consume_edge_function_quota')
+        )
+      )
+      await request(false, 502, noun.dutch_lemma, {
+        ...options,
+        forceRefresh: true,
+      })
+      await request(false, 502, 'фитс', options)
+      assert(!calls.some(c => c.path.endsWith('word_analysis_cache')))
+      for (const invalid of [
+        { cache_version: 2 },
+        { last_used_at: '2000-01-01T00:00:00Z' },
+        { article: null },
+        { translations: { en: ['shyness'], ru: ['shyness'] } },
+        { dutch_lemma: 'schuchter', dutch_original: noun.dutch_lemma },
+      ]) {
+        cached = [{ ...noun, ...invalid }]
+        await request(false, 502, noun.dutch_lemma, options)
+        assert(
+          !calls.some(c => c.method === 'POST' && c.path.endsWith('_cache'))
+        )
+      }
+    } finally {
+      providerChoices = []
+      cached = []
+    }
+  }
+)
+
+Deno.test(
+  'cached alternatives respect noun hints and reviewed glosses on discovery failure',
+  async () => {
+    providerChoices = { content: 'truncated' }
+    cachedChoices = null
+    const options = { resolveVariants: true }
+    const base = {
+      ...analysis,
+      cache_version: 3,
+      dutch_lemma: 'haar',
+      translations: { en: ['hair'], ru: ['волосы'] },
+    }
+    cached = [
+      base,
+      {
+        ...base,
+        article: null,
+        part_of_speech: 'pronoun',
+        translations: { en: ['her'], ru: ['её'] },
+      },
+    ]
+    try {
+      const both = await request(false, 200, 'haar', options)
+      assertEquals(both.choices.length, 2)
+      const noun = await request(false, 200, 'haar noun', options)
+      assertEquals(noun.choices, [both.choices[0]])
+      cached = [
+        {
+          ...base,
+          dutch_lemma: 'schuchter',
+          article: null,
+          part_of_speech: 'adjective',
+          translations: { en: ['timid'], ru: ['робокий'] },
+        },
+      ]
+      const adj = await request(false, 200, 'schuchter', options)
+      assertEquals(adj.choices[0].translations.ru, 'робкий')
+      await request(false, 502, 'schuchter noun', options)
+    } finally {
+      providerChoices = []
+      cached = []
+    }
+  }
+)
+
+Deno.test(
+  'a damaged shortlist cannot cause silent selection or overwrite the exact cached card',
+  async () => {
+    cachedChoices = [
+      {
+        lemma: 'zeestraat',
+        partOfSpeech: 'noun',
+        article: 'de',
+        translations: { en: 'strait', ru: 'пролив' },
+      },
+      { lemma: 'truncated' },
+    ]
+    providerChoices = { content: 'truncated' }
+    cached = [
+      {
+        ...analysis,
+        cache_version: 3,
+        dutch_lemma: 'zeestraat',
+        article: 'de',
+        translations: { en: ['strait'], ru: ['пролив'] },
+      },
+    ]
+    try {
+      const preview = await request(false, 200, 'zeestraat', {
+        resolveVariants: true,
+      })
+      assertEquals(preview.data, undefined)
+      assertEquals(preview.choices, cachedChoices.slice(0, 1))
+      assertEquals(preview.meta.cache_strategy, 'meaning_confirmation')
+      assert(!calls.some(c => c.method === 'POST' && c.path.endsWith('_cache')))
+    } finally {
+      providerChoices = []
+      cachedChoices = null
+      cached = []
+    }
+  }
+)

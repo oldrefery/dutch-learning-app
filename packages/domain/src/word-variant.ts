@@ -159,3 +159,37 @@ export function readWordVariantChoices(value: unknown): WordVariantChoice[] {
   }
   return [...choices.values()].slice(0, 6)
 }
+
+/** Only a marked cache fallback may ask the learner to confirm one meaning. */
+export function readInteractiveChoices(response: {
+  choices: unknown
+  meta?: unknown
+}) {
+  const { choices, meta } = response
+  const parsed = readWordVariantChoices(choices)
+  const confirmation =
+    typeof meta === 'object' &&
+    meta !== null &&
+    'source' in meta &&
+    meta.source === 'cache' &&
+    'cache_strategy' in meta &&
+    meta.cache_strategy === 'meaning_confirmation'
+  if (
+    !Array.isArray(choices) ||
+    parsed.length !== choices.length ||
+    parsed.length < (confirmation ? 1 : 2)
+  )
+    throw new Error('The word choices were incomplete. Please try again.')
+  return parsed
+}
+
+export function analysisRetryMessage(
+  status: number | undefined,
+  code: unknown
+) {
+  if (status === 502 && code === 'invalid_word_variants')
+    return 'Could not load word meanings. Try again in 10 seconds.'
+  if (status === 409 && code === 'analysis_in_progress')
+    return 'Analysis is already in progress. Try again in 10 seconds.'
+  return undefined
+}

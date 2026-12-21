@@ -1,5 +1,6 @@
 import {
   matchesWordVariant,
+  readWordVariantChoices,
   type WordVariant,
 } from '../../../packages/domain/src/word-variant.ts'
 import {
@@ -7,7 +8,40 @@ import {
   normalizeWord,
   type CacheEntry,
 } from './cacheUtils.ts'
+import { reviewedGlosses } from './reviewedGlosses.ts'
 import { documentsCorrection } from './wordVariants.ts'
+
+// A cache lookup cannot tell us whether the list is exhaustive. Offer only
+// explicitly selectable entries, using the same key as the subsequent lookup.
+export async function cachedMeaningChoices(
+  lemma: string,
+  requested: Partial<WordVariant>
+) {
+  const entries = await getCachedVariants(lemma, true)
+  const seen = new Set<string>()
+  const choices = []
+  for (const entry of entries) {
+    const pos = entry.part_of_speech
+    const article = entry.article
+    if (pos === 'noun' && article !== 'de' && article !== 'het') continue
+    const key = JSON.stringify([pos, article || null])
+    if (seen.has(key)) continue
+    seen.add(key)
+    const { en, ru } = reviewedGlosses(lemma, pos, entry.translations)
+    if (!Array.isArray(en) || !Array.isArray(ru)) continue
+    const [choice] = readWordVariantChoices([
+      {
+        lemma,
+        partOfSpeech: pos,
+        article,
+        translations: { en: en[0], ru: ru[0] },
+      },
+    ])
+    if (choice && matchesWordVariant(choice, requested)) choices.push(choice)
+    if (choices.length === 6) break
+  }
+  return choices
+}
 
 // Never use a hint from a different sense, an expired analysis or an
 // arbitrary selected variant that happened to have the same input.

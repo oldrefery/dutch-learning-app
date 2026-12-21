@@ -59,7 +59,9 @@ Input: ${JSON.stringify(word)}`
         (validateWordInput(choice.lemma) &&
           /\p{Script=Latin}/u.test(choice.lemma)))
   )
-  if (choices.length && !valid.length) {
+  // Dropping a malformed alternative can turn an ambiguous input into an
+  // automatic choice. Reject the whole discovery if any entry was lost.
+  if (valid.length !== choices.length) {
     throw new InvalidWordVariants(
       'Could not verify word variants. Please try again.'
     )

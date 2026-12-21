@@ -14,6 +14,7 @@ export const readEdgeFunctionError = async (
         return {
           message: payload.error,
           meta: payload.meta,
+          code: payload.code,
           status: error.context.status as number | undefined,
         }
       }

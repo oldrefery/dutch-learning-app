@@ -19,6 +19,7 @@ import {
 } from './wordVariants.ts'
 import {
   cachedHeadword,
+  cachedMeaningChoices,
   findAutomaticAnalysis,
   phraseDisplay,
 } from './analysisCache.ts'
@@ -349,11 +350,32 @@ Deno.serve(async (req: Request) => {
           useAnalysisQuota
         )
         if (denied) return denied
-        candidates = await discoverWordVariants(
-          word,
-          phonetic,
-          dispatch.received
-        )
+        try {
+          candidates = await discoverWordVariants(
+            word,
+            phonetic,
+            dispatch.received
+          )
+        } catch (error) {
+          if (
+            !(error instanceof InvalidWordVariants) ||
+            phonetic ||
+            forceRefresh
+          )
+            throw error
+          const choices = await cachedMeaningChoices(normalizedLemma, requested)
+          if (!choices.length) throw error
+          // Even a single exact hit needs confirmation. Never persist a
+          // partial list as a successful discovery.
+          return Response.json(
+            {
+              success: true,
+              choices,
+              meta: { source: 'cache', cache_strategy: 'meaning_confirmation' },
+            },
+            { headers: CORS_HEADERS }
+          )
+        }
         await saveWordChoices(normalizedLemma, candidates)
       }
       const choices = candidates.filter(choice =>

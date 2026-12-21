@@ -103,6 +103,46 @@ describe('useWordAnalysis', () => {
       delete process.env.EXPO_PUBLIC_DICTIONARY_FOLLOWING_ENABLED
     }
   })
+  it('requires confirmation of one cached choice and rejects an unmarked singleton', async () => {
+    const choice = {
+      lemma: 'schuchterheid',
+      partOfSpeech: 'noun',
+      article: 'de',
+      translations: { en: 'shyness', ru: 'застенчивость' },
+    }
+    const service = jest.mocked(wordService.analyzeWord)
+    const preview = { success: true, choices: [choice] }
+    service
+      .mockResolvedValueOnce(preview)
+      .mockResolvedValueOnce({
+        ...preview,
+        meta: { source: 'cache', cache_strategy: 'meaning_confirmation' },
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        data: {
+          dutch_lemma: choice.lemma,
+          part_of_speech: 'noun',
+          article: 'de',
+          translations: { en: ['shyness'], ru: ['застенчивость'] },
+        },
+      })
+    const { result } = await renderHook(() => useWordAnalysis())
+    await act(async () => result.current.analyzeWord(choice.lemma))
+    expect(result.current.analysisError).toContain('incomplete')
+    await act(async () => result.current.analyzeWord(choice.lemma))
+    expect(result.current.analysisError).toBeNull()
+    expect(result.current.choices).toEqual([choice])
+    expect(result.current.analysisResult).toBeNull()
+    expect(addAnalyzedWord).not.toHaveBeenCalled()
+    expect(service).toHaveBeenCalledTimes(2)
+    await act(async () =>
+      result.current.analyzeWord(choice.lemma, false, result.current.choices[0])
+    )
+    expect(result.current.analysisResult?.dutch_lemma).toBe(choice.lemma)
+    expect(addAnalyzedWord).toHaveBeenCalledTimes(1)
+  })
+
   it('previews variants without saving analysis history and refreshes the selected adjective', async () => {
     const adjective = {
       lemma: 'overleden',

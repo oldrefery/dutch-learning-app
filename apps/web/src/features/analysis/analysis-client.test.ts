@@ -1,7 +1,9 @@
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { requireWordAnalysisAccess } from './actions'
 import { createClient } from '@/lib/supabase/client'
 import { recordAnalysisHistory } from '@/features/history/analysis-history'
 import {
+  analyzeWordVariant,
   analyzeWordWithAi,
   findWordImages,
   getNextImageOffset,
@@ -40,6 +42,47 @@ describe('analysis client', () => {
   beforeEach(() => {
     mockInvoke.mockReset()
     jest.mocked(requireWordAnalysisAccess).mockReset()
+  })
+
+  test('requires an explicit cache confirmation marker for a single meaning', async () => {
+    const choices = [
+      {
+        lemma: 'huis',
+        partOfSpeech: 'noun',
+        article: 'het',
+        translations: { en: 'house', ru: 'дом' },
+      },
+    ]
+    const meta = { source: 'cache', cache_strategy: 'meaning_confirmation' }
+    jest.mocked(recordAnalysisHistory).mockClear()
+    mockInvoke
+      .mockResolvedValueOnce({ data: { success: true, choices } })
+      .mockResolvedValueOnce({ data: { success: true, choices, meta } })
+    await expect(analyzeWordVariant('owner', 'huis', false)).rejects.toThrow(
+      'incomplete'
+    )
+    await expect(analyzeWordVariant('owner', 'huis', false)).resolves.toEqual({
+      kind: 'choices',
+      choices,
+    })
+    expect(recordAnalysisHistory).not.toHaveBeenCalled()
+    expect(mockInvoke).toHaveBeenCalledTimes(2)
+  })
+
+  test('shows a safe retry message after malformed discovery without an automatic retry', async () => {
+    mockInvoke.mockResolvedValueOnce({
+      error: new FunctionsHttpError({
+        status: 502,
+        json: async () => ({
+          code: 'invalid_word_variants',
+          error: 'internal detail',
+        }),
+      }),
+    })
+    await expect(analyzeWordVariant('owner', 'huis', false)).rejects.toThrow(
+      'Could not load word meanings. Try again in 10 seconds.'
+    )
+    expect(mockInvoke).toHaveBeenCalledTimes(1)
   })
 
   test('analyzes a word and records successful history', async () => {
