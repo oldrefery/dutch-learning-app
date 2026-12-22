@@ -60,3 +60,9 @@ Generate the hint insert with `node scripts/cefr-coverage/recheck-hints.mjs repo
 The operator arms a single row in private.cefr_recheck_run with the approved source and method, the original start and expiry, and both item caps. The December catch-up permits at most 580 rechecks and 6,750 requests across both passes together. Read [recheck-status.sql](../scripts/cefr-coverage/recheck-status.sql) and [card-status.sql](../scripts/cefr-coverage/card-status.sql) in read-only transactions. Set paused=true on the singleton to stop additional rechecks while allowing receipt settlement and ordinary first-pass work.
 
 On 15 December, a synthetic Gemini Batch probe with 12 inputs abstained on all four contradictory cases and one compatible chair translation. A second probe described separate example matches neutrally. It returned estimates for all 12 compatible examples and abstained on all five contradictions, including an incompatible pair with an elementary frequency signal. This small check tests selection and abstention, without measuring population-level accuracy.
+
+## Older pinned cards
+
+The v2 reader can display a provisional level when a published pin has no assessment for its own input. It checks the current published revision of the same Dutch entry. Lemma, grammatical markers, primary English and Russian glosses must agree and all previous translations must still be present. Any personal override other than media prevents reuse. Explicit unknown assessments remain unknown.
+
+The provisional value is always estimated, with no inherited confidence. It is calculated at read time. A matching owner assessment or an exact revision assessment takes precedence. The background queue remains responsible for exact assessments. The existing change feed refreshes cards for changes to the entry or its assessment. Neither the pin nor learning data is updated.

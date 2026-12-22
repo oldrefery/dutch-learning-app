@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261222173000_learning_insights.sql.
+// Generated from local migrations through 20261222235000_pinned_cefr.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
