@@ -1069,7 +1069,7 @@ export class SyncManager {
     }
   }
 
-  private async refreshSessionForSyncRetry(): Promise<boolean> {
+  private async refreshSessionForSyncRetry(userId: string): Promise<boolean> {
     try {
       const { data, error } = await supabase.auth.refreshSession()
       const refreshedSession = data?.session as
@@ -1078,6 +1078,7 @@ export class SyncManager {
       if (
         error ||
         !refreshedSession ||
+        refreshedSession.user?.id !== userId ||
         this.isSessionExpired(refreshedSession)
       ) {
         console.warn('[Sync] Session refresh failed during retry:', {
@@ -1095,6 +1096,29 @@ export class SyncManager {
     }
   }
 
+  // A read-only user may update existing rows, but cannot create new ones.
+  // Only diagnose access after an actual denial. Never downgrade a network
+  // error or a failed lookup into a permanent permission decision.
+  private async wordUploadAccess(
+    userId: string,
+    stage: SyncStage,
+    kind: SyncErrorType
+  ) {
+    if (stage !== 'push_words' || kind !== 'rls') return undefined
+    if (await this.ensureSessionForSync(userId))
+      throw new ControlledSyncError(SYNC_AUTH_PRECHECK_ERROR)
+    try {
+      const { data, error } = await supabase.rpc('get_user_access_level', {
+        user_uuid: userId,
+      })
+      if (!error && (data === 'read_only' || data === 'full_access'))
+        return data
+    } catch {
+      /* Let the normal authenticated retry handle an unavailable RPC. */
+    }
+    return 'unknown'
+  }
+
   private async runSyncStageWithSessionRetry<T>(
     stage: SyncStage,
     userId: string,
@@ -1103,11 +1127,18 @@ export class SyncManager {
     try {
       return await operation()
     } catch (error) {
+      if (error instanceof ControlledSyncError) throw error
       const syncErrorType = this.categorizeSyncError(error)
       if (syncErrorType !== 'auth_expired' && syncErrorType !== 'rls') {
         throw error
       }
 
+      const access = await this.wordUploadAccess(userId, stage, syncErrorType)
+      if (access === 'read_only') {
+        throw new ControlledSyncError(
+          'This account has read-only access. Your words are saved on this device. Retry sync when full access is restored.'
+        )
+      }
       const initialErrorMessage = this.getErrorMessage(error)
       Sentry.addBreadcrumb({
         category: 'sync.retry',
@@ -1122,7 +1153,7 @@ export class SyncManager {
         },
       })
 
-      const sessionRefreshed = await this.refreshSessionForSyncRetry()
+      const sessionRefreshed = await this.refreshSessionForSyncRetry(userId)
       if (!sessionRefreshed) {
         Sentry.captureMessage(
           'Sync retry aborted because session refresh failed',
@@ -1157,6 +1188,7 @@ export class SyncManager {
               operation: stage,
               sync_error_type: retryErrorType,
               sync_retry: 'after_refresh',
+              word_access: access,
             },
             extra: {
               userId,
@@ -2148,6 +2180,11 @@ export class SyncManager {
     userId: string
   ): Promise<Word[]> {
     const pendingWords = await wordRepository.getPendingSyncWords(userId)
+    if (pendingWords.some(word => word.user_id !== userId)) {
+      throw new ControlledSyncError(
+        'Word owner mismatch. Local changes are preserved. Sign in with the original account to sync.'
+      )
+    }
 
     if (pendingWords.length === 0) {
       console.log('[Sync] No pending words to sync')
@@ -2354,6 +2391,14 @@ export class SyncManager {
     await this.markDuplicateWordsSynced(duplicateWords)
   }
 
+  private wordUploadError(error: SupabaseLikeError) {
+    const message =
+      this.categorizeSyncError(error) === 'rls'
+        ? 'Word upload denied by row-level security. Local changes are preserved.'
+        : `Failed to push words: ${error.message}`
+    return Object.assign(new Error(message), { code: error.code })
+  }
+
   private async syncUniqueWordsWithFallback(
     userId: string,
     uniqueWords: Word[]
@@ -2361,7 +2406,7 @@ export class SyncManager {
     if (uniqueWords.length === 0) return 0
 
     const wordsToSync = uniqueWords.map(word =>
-      this.mapWordToSupabasePayload(word, userId)
+      this.mapWordToSupabasePayload(word)
     )
     const result = await this.upsertWordsWithRegisterFallback(wordsToSync)
 
@@ -2382,7 +2427,7 @@ export class SyncManager {
     }
 
     if (!this.isSemanticUniqueConflict(result.error)) {
-      throw new Error(`Failed to push words: ${result.error.message}`)
+      throw this.wordUploadError(result.error)
     }
 
     console.warn(
@@ -2422,13 +2467,10 @@ export class SyncManager {
     )
   }
 
-  private mapWordToSupabasePayload(
-    word: Word,
-    userId: string
-  ): SupabaseWordPayload {
+  private mapWordToSupabasePayload(word: Word): SupabaseWordPayload {
     return {
       word_id: word.word_id,
-      user_id: userId,
+      user_id: word.user_id,
       collection_id: word.collection_id,
       dutch_lemma: word.dutch_lemma,
       dutch_original: word.dutch_original,
@@ -2524,7 +2566,7 @@ export class SyncManager {
       }
 
       const result = await this.upsertWordsWithRegisterFallback([
-        this.mapWordToSupabasePayload(word, userId),
+        this.mapWordToSupabasePayload(word),
       ])
 
       if (result.error) {
@@ -2533,7 +2575,7 @@ export class SyncManager {
           continue
         }
 
-        throw new Error(`Failed to push words: ${result.error.message}`)
+        throw this.wordUploadError(result.error)
       }
 
       acknowledgements.push(
@@ -2778,6 +2820,13 @@ export class SyncManager {
   private async executeWordsUpsert(
     payloads: SupabaseWordsUpsertPayload[]
   ): Promise<WordsUpsertResult> {
+    const owner = payloads[0]?.user_id
+    if (
+      !owner ||
+      payloads.some(p => p.user_id !== owner) ||
+      (await this.ensureSessionForSync(owner))
+    )
+      throw new ControlledSyncError(SYNC_AUTH_PRECHECK_ERROR)
     try {
       if (this.dictionaryContentProtected) {
         return await this.executeDictionaryWordMetadataUpsert(payloads)
@@ -2923,6 +2972,9 @@ export class SyncManager {
       ...prepared.acknowledgements,
     ]
     if (newPayloads.length > 0) {
+      assertOwner()
+      if (await this.ensureSessionForSync(newPayloads[0].user_id))
+        throw new ControlledSyncError(SYNC_AUTH_PRECHECK_ERROR)
       const inserted = await supabase
         .from('words')
         .upsert(newPayloads, {

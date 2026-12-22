@@ -30,6 +30,8 @@ describe('Sentry initialization', () => {
     const options = getInitOptions()
 
     expect(options.sendDefaultPii).toBe(false)
+    expect(options.enableAutoSessionTracking).toBe(true)
+    expect(options.initialScope.tags['expo.update_id']).toBe('embedded')
     expect(options).toEqual(
       expect.objectContaining({
         environment: 'development',

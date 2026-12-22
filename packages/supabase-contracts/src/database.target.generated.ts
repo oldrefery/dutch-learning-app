@@ -2125,6 +2125,10 @@ export type Database = {
         Args: { p_day: string; p_platform: string; p_user_id: string }
         Returns: Json
       }
+      sync_personal_practice_v1: {
+        Args: { p_events: Json; p_user_id: string }
+        Returns: boolean
+      }
       sync_preposition_practice_v2: {
         Args: { p_events: Json; p_goals: Json; p_user_id: string }
         Returns: Json

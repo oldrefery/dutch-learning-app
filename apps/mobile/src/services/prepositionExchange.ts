@@ -1,6 +1,9 @@
+import { Platform } from 'react-native'
+import { randomUUID } from 'expo-crypto'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   PersonalPractice,
+  PersonalSessions,
   savedSkillDays,
   prepositionDay,
   type PersonalMaterial,
@@ -78,6 +81,23 @@ export function recordPreposition(owner: string) {
   }
 }
 
+function personalSessions(owner: string) {
+  if (!enableSpelling()) return
+  if (Platform.OS !== 'ios' && Platform.OS !== 'android') return
+  return new PersonalSessions(
+    owner,
+    Platform.OS,
+    practiceStorage,
+    randomUUID,
+    async (user, events, signal) => {
+      const { data, error } = await supabase
+        .rpc('sync_personal_practice_v1', { p_user_id: user, p_events: events })
+        .abortSignal(signal)
+      return !error && data === true
+    }
+  )
+}
+
 export function personalPractice(
   owner: string,
   legacyKey: string,
@@ -87,11 +107,13 @@ export function personalPractice(
     material,
     spellingHistory(owner),
     skillHistory(owner),
-    () => savedSkillDays(practiceStorage, owner, legacyKey, material)
+    () => savedSkillDays(practiceStorage, owner, legacyKey, material),
+    personalSessions(owner)
   )
 }
 
 export function flushPractice(owner: string) {
+  void personalSessions(owner)?.flush()
   if (enableSpelling()) void skillHistory(owner).sync(false)
   if (enableSpelling()) void spellingHistory(owner).sync(false)
   if (mobilePracticeDelivery(owner) === 'sync')

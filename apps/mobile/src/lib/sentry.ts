@@ -1,5 +1,6 @@
 import * as SentryLib from '@sentry/react-native'
 import Constants from 'expo-constants'
+import * as Updates from 'expo-updates'
 import { supabaseIntegration } from '@supabase/sentry-js-integration'
 import { sanitizeLogContext } from '@/utils/logSanitizer'
 import { getSentryRuntimeConfig } from './sentryConfig'
@@ -28,6 +29,11 @@ export function initializeSentry() {
     debug: false, // Disable debug logging to reduce noise
     enabled: true, // Enable Sentry in development for debugging
     sendDefaultPii: false,
+    enableAutoSessionTracking: true,
+    // Keep native Release Health grouping. Distinguish OTAs on error events.
+    initialScope: {
+      tags: { 'expo.update_id': Updates.updateId ?? 'embedded' },
+    },
     environment: runtimeConfig.environment,
     release: runtimeConfig.release,
     dist: runtimeConfig.dist,

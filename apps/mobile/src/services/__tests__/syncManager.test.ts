@@ -1392,87 +1392,130 @@ describe('SyncManager', () => {
       )
     })
 
-    it('should retry push words once after RLS failure', async () => {
-      const pendingWord = createPendingWord({
-        word_id: 'word-rls',
-      })
-      const rlsError = {
-        code: '42501',
-        message: 'new row violates row-level security policy for table "words"',
-        details: 'RLS check failed',
-      }
+    it.each(['recover', 'changed', 'read_only', 'persistent'])(
+      'keeps denied words pending until acknowledged (%s)',
+      async scenario => {
+        const pendingWord = createPendingWord({
+          word_id: 'word-rls',
+        })
+        const rlsError = {
+          code: '42501',
+          message:
+            'new row violates row-level security policy for table "words"',
+          details: 'RLS check failed',
+        }
 
-      ;(wordRepository.getPendingSyncWords as jest.Mock).mockResolvedValue([
-        pendingWord,
-      ])
-      ;(
-        collectionRepository.getCollectionsByIds as jest.Mock
-      ).mockResolvedValue([
-        {
-          collection_id: MAIN_COLLECTION_ID,
-          user_id: userId,
-          name: 'Main',
-          is_shared: false,
-          created_at: DEFAULT_TIMESTAMP,
-        },
-      ])
-      ;(wordService.checkWordExists as jest.Mock).mockResolvedValue(null)
+        ;(wordRepository.getPendingSyncWords as jest.Mock).mockResolvedValue([
+          pendingWord,
+        ])
+        ;(
+          collectionRepository.getCollectionsByIds as jest.Mock
+        ).mockResolvedValue([
+          {
+            collection_id: MAIN_COLLECTION_ID,
+            user_id: userId,
+            name: 'Main',
+            is_shared: false,
+            created_at: DEFAULT_TIMESTAMP,
+          },
+        ])
+        ;(wordService.checkWordExists as jest.Mock).mockResolvedValue(null)
 
-      const wordsUpsert = createUpsertMock({ error: rlsError }, {})
+        if (scenario === 'changed')
+          (supabase.auth.refreshSession as jest.Mock).mockResolvedValueOnce({
+            data: {
+              session: { ...createSession(3600), user: { id: 'another' } },
+            },
+            error: null,
+          })
+        if (scenario === 'read_only')
+          (supabase.rpc as jest.Mock)
+            .mockResolvedValueOnce({ data: 2, error: null })
+            .mockResolvedValueOnce({ data: 'read_only', error: null })
+        const wordsUpsert = createUpsertMock(
+          { error: { ...rlsError, message: 'Permission denied' } },
+          scenario === 'persistent' ? { error: rlsError } : {}
+        )
 
-      mockSupabaseFrom((tableName: string) => {
-        if (tableName === 'collections') {
+        mockSupabaseFrom((tableName: string) => {
+          if (tableName === 'collections') {
+            return {
+              select: jest.fn().mockReturnValue({
+                eq: jest.fn().mockResolvedValue({ data: [], error: null }),
+              }),
+              upsert: createUpsertMock(),
+              delete: jest.fn().mockReturnValue({
+                eq: jest.fn().mockResolvedValue({ data: [], error: null }),
+              }),
+            }
+          }
+
+          if (tableName === 'words') {
+            return {
+              select: jest.fn().mockReturnValue(createWordsPullQuery()),
+              upsert: wordsUpsert,
+            }
+          }
+
+          if (tableName === 'user_progress') {
+            return createProgressTable()
+          }
+
           return {
             select: jest.fn().mockReturnValue({
               eq: jest.fn().mockResolvedValue({ data: [], error: null }),
             }),
             upsert: createUpsertMock(),
-            delete: jest.fn().mockReturnValue({
-              eq: jest.fn().mockResolvedValue({ data: [], error: null }),
-            }),
           }
-        }
-
-        if (tableName === 'words') {
-          return {
-            select: jest.fn().mockReturnValue(createWordsPullQuery()),
-            upsert: wordsUpsert,
-          }
-        }
-
-        if (tableName === 'user_progress') {
-          return createProgressTable()
-        }
-
-        return {
-          select: jest.fn().mockReturnValue({
-            eq: jest.fn().mockResolvedValue({ data: [], error: null }),
-          }),
-          upsert: createUpsertMock(),
-        }
-      })
-
-      const result = await syncManager.performSync(userId)
-
-      expect(result.success).toBe(true)
-      expect(wordsUpsert).toHaveBeenCalledTimes(2)
-      expect(supabase.auth.refreshSession).toHaveBeenCalledTimes(1)
-      expect(Sentry.addBreadcrumb).toHaveBeenCalledWith(
-        expect.objectContaining({
-          category: 'sync.retry',
-          level: 'warning',
-          data: expect.objectContaining({
-            stage: 'push_words',
-            syncErrorType: 'rls',
-          }),
         })
-      )
+
+        const result = await syncManager.performSync(userId)
+
+        if (scenario !== 'recover') {
+          expect(result.success).toBe(false)
+          expect(wordsUpsert).toHaveBeenCalledTimes(
+            scenario === 'persistent' ? 2 : 1
+          )
+          expect(wordRepository.reconcilePushedWords).not.toHaveBeenCalled()
+          expect(wordRepository.markWordsSynced).not.toHaveBeenCalled()
+          if (scenario === 'read_only') {
+            expect(result.error).toContain('read-only access')
+            expect(supabase.auth.refreshSession).not.toHaveBeenCalled()
+          }
+          return
+        }
+        expect(result.success).toBe(true)
+        expect(wordRepository.reconcilePushedWords).toHaveBeenCalledTimes(1)
+        expect(wordsUpsert).toHaveBeenCalledTimes(2)
+        expect(supabase.auth.refreshSession).toHaveBeenCalledTimes(1)
+        expect(Sentry.addBreadcrumb).toHaveBeenCalledWith(
+          expect.objectContaining({
+            category: 'sync.retry',
+            level: 'warning',
+            data: expect.objectContaining({
+              stage: 'push_words',
+              syncErrorType: 'rls',
+            }),
+          })
+        )
+      }
+    )
+
+    it('refuses to reassign another owner’s pending word to the signed-in user', async () => {
+      ;(wordRepository.getPendingSyncWords as jest.Mock).mockResolvedValue([
+        createPendingWord({ user_id: 'stale-user-id' }),
+      ])
+      const result = await syncManager.performSync(userId)
+      expect(result.success).toBe(false)
+      expect(result.error).toContain('owner mismatch')
+      expect(wordRepository.reconcilePushedWords).not.toHaveBeenCalled()
+      expect(wordRepository.markWordsSynced).not.toHaveBeenCalled()
     })
 
     it('should always push words with authenticated user_id', async () => {
       const pendingWord = createPendingWord({
         word_id: 'word-user-normalized',
-        user_id: 'stale-user-id',
+        user_id: userId,
         usage_notes: {
           summary: 'Use huis in everyday conversation.',
           contrasts: [],
