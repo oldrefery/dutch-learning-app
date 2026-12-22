@@ -47,6 +47,7 @@ export default async function ReviewPage({
       }
       quick={getQueryValue(query.quick) === '1'}
       bounded={bounded}
+      showGoal={!auth.isGuest}
       canUseAi={auth.accessLevel === 'full_access'}
       data={serializeReviewWorkspace(data)}
       initialCollectionId={initialCollectionId}

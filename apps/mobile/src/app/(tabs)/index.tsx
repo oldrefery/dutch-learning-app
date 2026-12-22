@@ -1,3 +1,5 @@
+import { DailyGoal } from '@/components/DailyGoal'
+import { goalsAvailable } from '@/services/dailyReminder'
 import { QuickReviewButton } from '@/components/QuickReviewButton'
 import { useShallow } from 'zustand/react/shallow'
 import React, { useState, useRef, useCallback } from 'react'
@@ -322,6 +324,11 @@ export default function CollectionsScreen() {
       {!firstLesson && (
         <StatsCard
           stats={stats}
+          dailyGoal={
+            currentUserId && goalsAvailable() ? (
+              <DailyGoal owner={currentUserId} />
+            ) : undefined
+          }
           loading={collectionsLoading || wordsLoading}
           reviewAction={
             <QuickReviewButton

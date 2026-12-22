@@ -1,5 +1,6 @@
 'use client'
 
+import { DailyGoal } from '@/features/goals/DailyGoal'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Check, Headphones, Volume2, X } from 'lucide-react'
@@ -149,6 +150,7 @@ function Completion({
 
 function AccountReviewWorkspace({
   canUseAi,
+  showGoal,
   bounded = false,
   quick = false,
   firstLesson = false,
@@ -404,6 +406,9 @@ function AccountReviewWorkspace({
           }
           total={session.summary?.assessed ?? 0}
         />
+        {showGoal && (
+          <DailyGoal completion owner={userId} due={session.dueCount} />
+        )}
         {session.batchFailed && (
           <Button onClick={session.retryBatch} type="button">
             Retry loading review
@@ -535,6 +540,7 @@ function AccountReviewWorkspace({
 
 interface ReviewWorkspaceProps {
   quick?: boolean
+  showGoal?: boolean
   firstLesson?: boolean
   bounded?: boolean
   canUseAi: boolean

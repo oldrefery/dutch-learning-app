@@ -45,7 +45,8 @@ read access. Publishing and map uploads are exercised by actual releases.
   target and latest main before promoting the build and checking woordenaar.app.
 - Use the repository EXPO_TOKEN and store SENTRY_AUTH_TOKEN (org:ci for oldrefery)
   and OTA_ARCHIVE_KEY (32 random bytes in hex) in woordenaar-ota-production.
-  The runner reproduces 2.6.3 build 98 in its checkout only. Both native fingerprints
+  The runner requires 2.6.4 build 99 with native notifications. Build 98
+  keeps its previous compatible update. Both native fingerprints
   must match before export. A native change needs a separate store release and
   review of the pins in mobile.mjs. No EAS Build, store submission or pilot
   deployment runs here.

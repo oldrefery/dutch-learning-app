@@ -18,6 +18,7 @@ import { SearchForm } from '@/features/search/SearchNavigation'
 import { usePathname } from 'next/navigation'
 import { useSyncExternalStore } from 'react'
 import type { AccessLevel } from '@woordenaar/domain'
+import { stopBrowserReminder } from '@/features/goals/web-reminder'
 import { logout } from '@/app/(auth)/actions'
 import styles from './AuthenticatedShell.module.css'
 
@@ -243,7 +244,12 @@ export function AppNavigation({
                 {accessLevel === 'full_access' ? 'Full access' : 'Read only'}
               </span>
             </span>
-            <form action={logout}>
+            <form
+              action={async () => {
+                await stopBrowserReminder()
+                await logout()
+              }}
+            >
               <button
                 aria-label="Sign out"
                 className={styles.signOut}

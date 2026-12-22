@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261222073000_personal_practice_sessions.sql.
+// Generated from local migrations through 20261222103000_daily_review_goals.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1351,9 +1351,17 @@ export type Database = {
           word_id: string
         }[]
       }
+      daily_review_goal_v1: {
+        Args: { p_day: string; p_target?: number; p_user_id: string }
+        Returns: Json
+      }
       dictionary_analysis_actor_v1: { Args: never; Returns: Json }
       dictionary_content_capability_v1: { Args: never; Returns: Json }
       dictionary_content_capability_v2: { Args: never; Returns: Json }
+      dispatch_review_reminders_v1: {
+        Args: { p_receipts: Json }
+        Returns: Json
+      }
       enqueue_dictionary_cefr_jobs_v1: {
         Args: { p_method_id: string }
         Returns: number
@@ -2173,6 +2181,10 @@ export type Database = {
       uuid_ns_x500: { Args: never; Returns: string }
       validate_dictionary_creation_v1: {
         Args: { p_fence: string; p_run: string }
+        Returns: Json
+      }
+      web_reminder_v1: {
+        Args: { p_action: string; p_settings: Json; p_user_id: string }
         Returns: Json
       }
       withdraw_official_content_pack: {

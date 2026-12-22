@@ -136,15 +136,16 @@ test('failed and unfinished deployments do not advance the baseline', () => {
     baseline
   )
 })
-test('store overlay is limited to the approved application and source version', () => {
+test('release is pinned to the reviewed application and native version', () => {
   const source = () =>
     JSON.parse(
       readFileSync(new URL('../../apps/mobile/app.base.json', import.meta.url))
     )
   const config = releaseConfig(source())
-  assert.equal(config.expo.version, '2.6.3')
-  assert.equal(config.expo.ios.buildNumber, '98')
-  assert.equal(config.expo.android.versionCode, 98)
+  assert.equal(config.expo.version, '2.6.4')
+  assert.equal(config.expo.ios.buildNumber, '99')
+  assert.equal(config.expo.android.versionCode, 99)
+  config.expo.ios.buildNumber = '98'
   assert.throws(() => releaseConfig(config))
   const other = source()
   other.expo.extra.eas.projectId = 'pilot'

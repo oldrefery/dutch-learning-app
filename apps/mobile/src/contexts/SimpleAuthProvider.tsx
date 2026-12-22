@@ -1,3 +1,4 @@
+import { reconcileReminder } from '@/services/dailyReminder'
 import React, {
   createContext,
   useContext,
@@ -201,6 +202,13 @@ export function SimpleAuthProvider({
       })
 
       // Fire initializeApp without blocking - this prevents setSession() from hanging
+      if (
+        event === 'SIGNED_OUT' ||
+        event === 'SIGNED_IN' ||
+        event === 'INITIAL_SESSION'
+      ) {
+        void reconcileReminder(session?.user.id ?? null).catch(() => undefined)
+      }
       if (event === 'SIGNED_OUT') {
         authRevision += 1
         initializeApp() // Clear user data (fire and forget)

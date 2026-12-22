@@ -18,6 +18,7 @@ import { useEffect, useRef } from 'react'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import 'react-native-reanimated'
 import { Sentry } from '@/lib/sentry'
+import { listenForReminder } from '@/services/dailyReminder'
 import { useRuntimeDiagnostics } from '@/hooks/useRuntimeDiagnostics'
 import { AppToast } from '@/components/AppToast'
 import { Colors } from '@/constants/Colors'
@@ -100,6 +101,11 @@ function RootLayoutNav() {
   const colorScheme = useColorScheme()
   const router = useRouter()
   const { preparePasswordRecovery } = useSimpleAuth()
+
+  useEffect(
+    () => listenForReminder(() => router.navigate(ROUTES.TABS.REVIEW)),
+    [router]
+  )
 
   // Handle deep links
   useEffect(() => {
