@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261221182000_skill_history.sql.
+// Generated from local migrations through 20261222073000_personal_practice_sessions.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
