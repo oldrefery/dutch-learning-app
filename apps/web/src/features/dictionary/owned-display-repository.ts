@@ -143,7 +143,10 @@ export async function listOwnedDisplayWords(
       }
       return candidates
     }
-    const { data, error } = await list(listFields)
+    const { data, error } =
+      scope.view === 'insights'
+        ? await list(detailFields)
+        : await list(listFields)
     if (error) throw new Error(errorMessage)
     return hydrateFollowingWords(client, data ?? [])
   }
@@ -157,7 +160,7 @@ export async function listOwnedDisplayWords(
   }
   if (scope.view === 'insights') {
     const { data, error } = await list(
-      'article, collection_id, dutch_lemma, dutch_original, easiness_factor, interval_days, next_review_date, part_of_speech, repetition_count, translations, word_id'
+      'article, collection_id, dutch_lemma, dutch_original, easiness_factor, interval_days, last_reviewed_at, next_review_date, part_of_speech, repetition_count, translations, word_id'
     )
     if (error) throw new Error(errorMessage)
     return data ?? []

@@ -1,5 +1,6 @@
 import 'server-only'
 
+import type { DictionaryCardMetadata } from '@/features/dictionary/content'
 import type { Database } from '@woordenaar/supabase-contracts'
 import { createClient } from '@/lib/supabase/server'
 import { listOwnedDisplayWords } from '@/features/dictionary/owned-display-repository'
@@ -30,7 +31,15 @@ const mapCollection = (row: CollectionRow): InsightCollection => ({
   name: row.name,
 })
 
-const mapWord = (row: WordRow): InsightWord => ({
+const mapWord = (
+  row: WordRow & {
+    dictionary?: DictionaryCardMetadata
+    last_reviewed_at?: string | null
+  }
+): InsightWord => ({
+  last_reviewed_at: row.last_reviewed_at,
+  cefr_level: row.dictionary?.cefr.level,
+  cefr_status: row.dictionary?.cefr.status,
   article: row.article,
   collection_id: row.collection_id,
   dutch_lemma: row.dutch_lemma,

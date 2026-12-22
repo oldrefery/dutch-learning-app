@@ -1,0 +1,243 @@
+.report {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.row,
+.suggestion,
+.wins {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.report h2 {
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.report h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.note,
+.skills small {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.report summary,
+.retry {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+.report summary {
+  min-height: 32px;
+}
+.report details p {
+  max-width: 80ch;
+  margin-top: 6px;
+}
+.switch {
+  display: flex;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  padding: 3px;
+}
+.switch button {
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 42px;
+  cursor: pointer;
+}
+.switch button[aria-pressed='true'] {
+  color: var(--accent-on);
+  background: var(--accent);
+}
+.overview,
+.panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.overview,
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  padding: clamp(14px, 2vw, 24px);
+}
+.overview figure {
+  min-width: 0;
+}
+.overview figcaption {
+  font-size: 16px;
+  font-weight: 500;
+}
+.overview figcaption strong {
+  font-size: 32px;
+  line-height: 1;
+}
+.chart {
+  margin: 18px 0 5px;
+  display: flex;
+  gap: 5px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.chart > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.chart b {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.track {
+  margin: 5px auto;
+  max-width: 32px;
+  height: 90px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--border);
+}
+.track i,
+.levels i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+}
+.stats > div {
+  background: var(--bg-surface);
+  display: flex;
+  justify-content: center;
+  flex-direction: column-reverse;
+  padding: 12px 8px 12px clamp(8px, 2vw, 24px);
+}
+.stats dt {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.stats dd {
+  font-size: clamp(21px, 2vw, 28px);
+  font-weight: 600;
+}
+.wins {
+  justify-content: flex-start;
+  font-size: 14px;
+  color: var(--success-soft-text);
+}
+.wins span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.wins svg {
+  flex-shrink: 0;
+}
+.suggestion {
+  padding: 18px 22px;
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+  border-left: 3px solid var(--accent);
+}
+.suggestion > div {
+  flex: 1 1 270px;
+}
+.suggestion p {
+  font-size: 15px;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+.skills {
+  width: 100%;
+  text-align: right;
+  font-size: 15px;
+  table-layout: fixed;
+  margin: 14px 0;
+}
+.skills th,
+.skills td {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.skills th:first-child {
+  text-align: left;
+  width: 38%;
+}
+.skills th {
+  font-weight: 500;
+}
+.skills thead {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.skills small {
+  display: block;
+}
+.skills td:last-child strong {
+  color: var(--accent);
+}
+.levels {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  margin: 18px 0;
+}
+.levels div {
+  display: grid;
+  grid-template-columns: 75px 1fr;
+  align-items: center;
+}
+.levels dd {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.levels span {
+  flex: 1;
+  height: 8px;
+  background: var(--bg-page);
+}
+@media (max-width: 1050px) {
+  .overview,
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 500px) {
+  .chart,
+  .skills small {
+    font-size: 11px;
+  }
+  .skills {
+    font-size: 13px;
+  }
+  .wins {
+    gap: 7px;
+  }
+  .stats dt {
+    font-size: 13px;
+  }
+  .suggestion a {
+    width: 100%;
+  }
+  .report {
+    gap: 14px;
+  }
+}

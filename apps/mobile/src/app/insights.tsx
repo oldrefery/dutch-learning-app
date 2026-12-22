@@ -7,6 +7,8 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
+import { spellingSyncEnabled } from '@woordenaar/domain'
+import { LearningReport } from '@/components/ReviewInsights/LearningReport'
 import { ToastService } from '@/components/AppToast'
 import WordDetailModal from '@/components/WordDetailModal'
 import {
@@ -129,12 +131,24 @@ export default function InsightsScreen() {
           />
         }
         ListHeaderComponent={
-          <ReviewInsightsSummary
-            insights={insights}
-            isStartingReview={reviewLoading}
-            onStartDifficultReview={handleStartDifficultReview}
-            staleMessage={refreshError}
-          />
+          <>
+            {currentUserId &&
+              spellingSyncEnabled(process.env.EXPO_PUBLIC_SUPABASE_URL) && (
+                <LearningReport
+                  key={currentUserId}
+                  owner={currentUserId}
+                  cards={userWords}
+                  refreshing={refreshing}
+                  due={insights.forecast.today + insights.forecast.overdue}
+                />
+              )}
+            <ReviewInsightsSummary
+              insights={insights}
+              isStartingReview={reviewLoading}
+              onStartDifficultReview={handleStartDifficultReview}
+              staleMessage={refreshError}
+            />
+          </>
         }
         renderItem={({ item }) => (
           <DifficultWordRow word={item} onPress={() => setSelectedWord(item)} />

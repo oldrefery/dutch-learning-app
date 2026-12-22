@@ -190,6 +190,14 @@ it('routes five screens through owned metadata and resolves public and private c
     [privateWord.word_id, 'privé'],
   ])
   expect(insights.words[0]).not.toHaveProperty('dictionary')
+  expect(insights.words[0]).toMatchObject({
+    cefr_level: 'A1',
+    cefr_status: 'reviewed',
+  })
+  expect(insights.words[1]).toMatchObject({
+    cefr_level: null,
+    cefr_status: 'unknown',
+  })
   const reads = requests.filter(url => url.pathname === wordPath)
   expect(reads).toHaveLength(4)
   for (const { searchParams } of reads) {

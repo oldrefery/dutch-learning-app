@@ -1,7 +1,8 @@
 'use client'
 
 import { useReviewCalendarDate } from '@/lib/review-calendar/ReviewCalendarProvider'
-import { buildReviewInsights } from '@woordenaar/domain'
+import { LearningReport } from './LearningReport'
+import { buildReviewInsights, toLocalDateKey } from '@woordenaar/domain'
 import type { DistributionBucket, ForecastDay } from '@woordenaar/domain'
 import type { Json } from '@woordenaar/supabase-contracts'
 import Link from 'next/link'
@@ -166,7 +167,13 @@ function DifficultWord({
   )
 }
 
-export function InsightsDashboard({ data }: { data: InsightsData }) {
+export function InsightsDashboard({
+  data,
+  owner,
+}: {
+  data: InsightsData
+  owner?: string
+}) {
   const today = useReviewCalendarDate()
   const insights = useMemo(
     () => buildReviewInsights(data.words, today),
@@ -215,6 +222,15 @@ export function InsightsDashboard({ data }: { data: InsightsData }) {
 
   return (
     <div className={styles.dashboard}>
+      {owner && (
+        <LearningReport
+          key={owner + toLocalDateKey(today)}
+          owner={owner}
+          day={toLocalDateKey(today)}
+          cards={data.words}
+          due={insights.forecast.today + insights.forecast.overdue}
+        />
+      )}
       <dl className={styles.metrics}>
         {[
           ['Due today', insights.forecast.today],
