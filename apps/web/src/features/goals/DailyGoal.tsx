@@ -1,5 +1,8 @@
 'use client'
 
+import { dailyAction } from './dailyAction'
+import { TodayPractice } from './TodayPractice'
+import { type PlanPosition } from '@woordenaar/domain'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Bell, Check, ChevronDown, Target } from 'lucide-react'
 import {
@@ -25,22 +28,34 @@ export function DailyGoal({
   owner,
   due,
   completion = false,
+  plan,
 }: {
   owner: string
   due: number
   completion?: boolean
+  plan?: PlanPosition
 }) {
   if (!firstLessonEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)) return null
-  return <Panel key={owner} owner={owner} due={due} completion={completion} />
+  return (
+    <Panel
+      key={owner}
+      plan={plan}
+      owner={owner}
+      due={due}
+      completion={completion}
+    />
+  )
 }
 function Panel({
   owner,
   due,
   completion,
+  plan,
 }: {
   owner: string
   due: number
   completion: boolean
+  plan?: PlanPosition
 }) {
   const [week, setWeek] = useState<ReturnType<typeof dailyProgress>>()
   const [expanded, setExpanded] = useState(false)
@@ -64,6 +79,7 @@ function Panel({
         )
         if (error) throw error
         const goal = readDailyGoal(data)
+        if (target) void dailyAction(owner, 'goal_changed')
         if (serial.current === id) {
           setWeek(dailyProgress(day, goal.target, goal.days))
           setError(false)
@@ -144,7 +160,7 @@ function Panel({
           </button>
         </p>
       )}
-      {week && completion && (
+      {week && completion && !plan && (
         <p className={styles.note}>{dailyNextStep(week.remaining, due)}</p>
       )}
       {expanded && (
@@ -187,6 +203,17 @@ function Panel({
           )}
           <Reminder owner={owner} />
         </div>
+      )}
+      {week && plan && (
+        <TodayPractice
+          key={week.week[6].day}
+          day={week.week[6].day}
+          position={plan}
+          count={week.count}
+          target={week.target}
+          owner={owner}
+          due={due}
+        />
       )}
     </section>
   )
@@ -241,6 +268,7 @@ function Reminder({ owner }: { owner: string }) {
         await disableReminder(owner)
         show(null)
       }
+      void dailyAction(owner, on ? 'reminder_enabled' : 'reminder_disabled')
     } catch (e) {
       setProblem(true)
       setStatus(

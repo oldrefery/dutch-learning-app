@@ -174,7 +174,8 @@ export function useReviewSession(
     },
     [controller]
   )
-  const start = (quick = false) => {
+  const [dailyRound, setDailyRound] = useState(false)
+  const start = (limit?: number, daily = false) => {
     if (
       refreshingDictionary ||
       (bounded &&
@@ -192,14 +193,7 @@ export function useReviewSession(
     if (!bounded && data.dictionaryContentEnabled)
       controller.refreshWorkspace(data)
     void controller
-      .start(
-        scope,
-        collectionId,
-        mode,
-        manualRecognition,
-        today,
-        quick ? QUICK_REVIEW_LIMIT : undefined
-      )
+      .start(scope, collectionId, mode, manualRecognition, today, limit)
       .then(result => {
         if (result === 'empty') {
           if (!controller.exit()) return
@@ -207,6 +201,7 @@ export function useReviewSession(
           return
         }
         if (result === 'started') {
+          setDailyRound(daily)
           controller.transition(state =>
             setReviewForeground(state, !document.hidden)
           )
@@ -333,7 +328,9 @@ export function useReviewSession(
     setMode,
     setScope,
     start: () => start(),
-    startQuick: () => start(true),
+    startQuick: () => start(QUICK_REVIEW_LIMIT),
+    dailyRound,
+    startToday: (limit: number) => start(limit, true),
     cancelPreparation: controller.cancelPreparation,
     submit: controller.submit,
     scope,

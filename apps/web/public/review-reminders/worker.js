@@ -9,5 +9,5 @@ self.addEventListener('push', event => {
 })
 self.addEventListener('notificationclick', event => {
   event.notification.close()
-  event.waitUntil(self.clients.openWindow('/app/review'))
+  event.waitUntil(self.clients.openWindow('/app/review?reminder=1'))
 })

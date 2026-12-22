@@ -1,3 +1,5 @@
+import { dailyAction } from '@/services/dailyAction'
+import { TodayPractice } from './TodayPractice'
 import { useState, useCallback, useRef } from 'react'
 import {
   AppState,
@@ -15,6 +17,7 @@ import {
   dailyNextStep,
   toLocalDateKey,
   type DailyTarget,
+  type PlanPosition,
   type ReviewDays,
 } from '@woordenaar/domain'
 import { Colors } from '@/constants/Colors'
@@ -28,12 +31,17 @@ import {
 import { TextThemed, ViewThemed } from './Themed'
 import { ReviewFlowButton } from './ReviewFlow/ReviewFlowButton'
 
-type Props = { owner: string; due?: number; completion?: boolean }
+type Props = {
+  owner: string
+  due?: number
+  completion?: boolean
+  plan?: PlanPosition
+}
 export function DailyGoal(props: Props) {
   return goalsAvailable() ? <Panel key={props.owner} {...props} /> : null
 }
 const pad = (n: number) => String(n).padStart(2, '0')
-function Panel({ owner, due, completion }: Props) {
+function Panel({ owner, due, completion, plan }: Props) {
   const theme = Colors[useNormalizedColorScheme()]
   const [week, setWeek] = useState<ReturnType<typeof dailyProgress>>()
   const [open, setOpen] = useState(false)
@@ -104,6 +112,7 @@ function Panel({ owner, due, completion }: Props) {
         ++version.current
         const today = toLocalDateKey(new Date())
         const result = await serverGoal(owner, today, target)
+        void dailyAction(owner, 'goal_changed')
         setWeek(
           dailyProgress(
             today,
@@ -116,6 +125,10 @@ function Panel({ owner, due, completion }: Props) {
       } else if (alarm !== undefined) {
         await changeReminder(owner, alarm)
         setScheduled(alarm)
+        void dailyAction(
+          owner,
+          alarm ? 'reminder_enabled' : 'reminder_disabled'
+        )
       }
     } catch (e) {
       setProblem(
@@ -203,6 +216,17 @@ function Panel({ owner, due, completion }: Props) {
           <TextThemed>{dailyNextStep(week.remaining, due ?? 0)}</TextThemed>
         )}
       </Pressable>
+      {week && plan && (
+        <TodayPractice
+          key={week.week[6].day}
+          day={week.week[6].day}
+          position={plan}
+          count={week.count}
+          target={week.target}
+          owner={owner}
+          due={due ?? 0}
+        />
+      )}
       <Modal
         visible={open}
         transparent

@@ -16,6 +16,7 @@ import {
   type VocabularyPracticeQuestion,
 } from '@woordenaar/domain'
 import { useEffect, useRef, useState } from 'react'
+import { DailyGoal } from '@/features/goals/DailyGoal'
 import { MyMistakes } from './MyMistakes'
 import { skillHistory } from './prepositionExchange'
 import { SpellingPractice } from './SpellingPractice'
@@ -34,15 +35,17 @@ export function VocabularyPractice({
   questions,
   material,
   canAdd = false,
+  todayDue,
 }: {
   userId: string
   spelling?: SpellingQuestion[]
   material?: PrepositionMaterial
   canAdd?: boolean
+  todayDue?: number
   questions: Record<VocabularyPracticeKind, VocabularyPracticeQuestion[]>
 }) {
   const [writing, setWriting] = useState(false)
-  const [personal, setPersonal] = useState(false)
+  const [personal, setPersonal] = useState(todayDue !== undefined)
   const [kind, setKind] = useState<VocabularyPracticeKind | null>(null)
   const [history, setHistory] = useState<VocabularyPracticeHistory>({})
   const [deck, setDeck] = useState<VocabularyPracticeQuestion[]>([])
@@ -161,6 +164,11 @@ export function VocabularyPractice({
   if (personal)
     return (
       <MyMistakes
+        todayNext={
+          todayDue === undefined ? undefined : (
+            <DailyGoal plan="after-skills" owner={userId} due={todayDue} />
+          )
+        }
         key={userId}
         userId={userId}
         storageKey={storageKey}

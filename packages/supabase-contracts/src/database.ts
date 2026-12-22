@@ -133,6 +133,7 @@ export type Database = Omit<GeneratedDatabase, 'public'> & {
       sync_skill_practice_v1: TargetDatabase['public']['Functions']['sync_skill_practice_v1']
       sync_spelling_practice_v1: TargetDatabase['public']['Functions']['sync_spelling_practice_v1']
       sync_preposition_practice_v3: TargetDatabase['public']['Functions']['sync_preposition_practice_v3']
+      record_daily_practice_v1: TargetDatabase['public']['Functions']['record_daily_practice_v1']
       daily_review_goal_v1: TargetDatabase['public']['Functions']['daily_review_goal_v1']
       web_reminder_v1: TargetDatabase['public']['Functions']['web_reminder_v1']
       sync_personal_practice_v1: TargetDatabase['public']['Functions']['sync_personal_practice_v1']

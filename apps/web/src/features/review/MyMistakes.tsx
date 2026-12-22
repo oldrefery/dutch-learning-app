@@ -1,4 +1,6 @@
 'use client'
+import Link from 'next/link'
+import { dailyAction } from '@/features/goals/dailyAction'
 import { useState, useEffect, useSyncExternalStore } from 'react'
 import {
   historyIssue,
@@ -16,10 +18,12 @@ export function MyMistakes({
   storageKey,
   material,
   onBack,
+  todayNext,
 }: {
   userId: string
   storageKey: string
   material: PersonalMaterial
+  todayNext?: React.ReactNode
   onBack: () => void
 }) {
   const [practice] = useState(() =>
@@ -36,6 +40,25 @@ export function MyMistakes({
   const view = personalView(state, limit)
   const { q, choices, step } = view
   const refresh = practice.refresh
+  const today = !!todayNext
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    if (!today) return
+    let active = true
+    void practice.refresh().then(() => {
+      if (!active) return
+      if (practice.startToday()) void dailyAction(userId, 'plan_started')
+      setReady(true)
+    })
+    return () => {
+      active = false
+    }
+  }, [today, practice, userId])
+  const finished = !!round?.feedback && round.index + 1 === round.deck.length
+  useEffect(() => {
+    if (today && finished && error !== 'save')
+      void dailyAction(userId, 'skills_finished')
+  }, [today, finished, error, userId])
   const back = () => {
     setInput('')
     if (round) practice.back()
@@ -61,7 +84,16 @@ export function MyMistakes({
           </Button>
         </div>
       )}
-      {!round ? (
+      {today && !round ? (
+        <>
+          <p>
+            {ready
+              ? 'No more mistakes to practise today.'
+              : 'Preparing today’s practice…'}
+          </p>
+          {ready && error !== 'save' && todayNext}
+        </>
+      ) : !round ? (
         <Overview
           view={view}
           loading={state.loading}
@@ -72,6 +104,7 @@ export function MyMistakes({
       ) : !q ? (
         <>
           <PracticeHeading step={step}>{view.result}</PracticeHeading>
+          {error !== 'save' && todayNext}
           {view.retry && (
             <Button onClick={() => practice.start(true)}>{view.retry}</Button>
           )}
@@ -193,9 +226,15 @@ export function MyMistakes({
           )}
         </>
       )}
-      <Button variant="ghost" onClick={back}>
-        {view.backLabel}
-      </Button>
+      {today ? (
+        <Link href="/app/collections" className="dw-button dw-button--ghost">
+          Back to collections
+        </Link>
+      ) : (
+        <Button variant="ghost" onClick={back}>
+          {view.backLabel}
+        </Button>
+      )}
     </section>
   )
 }

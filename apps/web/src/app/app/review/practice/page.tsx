@@ -1,9 +1,11 @@
 import { isDictionaryFollowingEnabled } from '@/features/dictionary/repository'
 import {
+  firstLessonEnabled,
   preparePrepositionMaterial,
   buildVocabularyPracticeQuestions,
   buildSpellingQuestions,
 } from '@woordenaar/domain'
+import { listCollectionOverviews } from '@/features/collections/repository'
 import Link from 'next/link'
 import { listOwnedDisplayWords } from '@/features/dictionary/owned-display-repository'
 import { VocabularyPractice } from '@/features/review/VocabularyPractice'
@@ -11,8 +13,22 @@ import { webPracticeDelivery } from '@/features/review/prepositionDelivery'
 import { requireAuthContext } from '@/lib/auth/session'
 import { createClient } from '@/lib/supabase/server'
 
-export default async function VocabularyPracticePage() {
-  const { userId, accessLevel } = await requireAuthContext()
+export default async function VocabularyPracticePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ today?: string }>
+}) {
+  const { userId, accessLevel, isGuest } = await requireAuthContext()
+  const today =
+    !isGuest &&
+    (await searchParams)?.today === '1' &&
+    firstLessonEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)
+  const todayDue = today
+    ? ((await listCollectionOverviews(userId))?.reduce(
+        (n, c) => n + c.dueWords,
+        0
+      ) ?? 0)
+    : undefined
   const words = await listOwnedDisplayWords(await createClient(), userId, {
     view: 'practice',
   })
@@ -20,12 +36,18 @@ export default async function VocabularyPracticePage() {
   const legacy = webPracticeDelivery(userId) === 'legacy'
   return (
     <section className="mx-auto max-w-[640px]">
-      <Link href="/app/review" className="dw-button dw-button--ghost">
-        Back to review
+      <Link
+        href={today ? '/app/collections' : '/app/review'}
+        className="dw-button dw-button--ghost"
+      >
+        {today ? 'Back to collections' : 'Back to review'}
       </Link>
-      <h1 className="dw-page-title mt-3">Dutch practice</h1>
+      <h1 className="dw-page-title mt-3">
+        {today ? "Today's practice" : 'Dutch practice'}
+      </h1>
       <VocabularyPractice
-        key={userId}
+        todayDue={todayDue}
+        key={userId + String(today)}
         userId={userId}
         canAdd={accessLevel === 'full_access' || isDictionaryFollowingEnabled()}
         spelling={buildSpellingQuestions(words)}

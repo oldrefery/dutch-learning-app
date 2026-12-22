@@ -1,3 +1,4 @@
+import { dailyAction } from '@/services/dailyAction'
 import { useState, useEffect, useSyncExternalStore } from 'react'
 import {
   historyIssue,
@@ -27,10 +28,12 @@ export function MyMistakes({
   storageKey,
   material,
   onBack,
+  todayNext,
 }: {
   userId: string
   storageKey: string
   material: PersonalMaterial
+  todayNext?: React.ReactNode
   onBack: () => void
 }) {
   const [practice] = useState(() =>
@@ -46,7 +49,30 @@ export function MyMistakes({
   const view = personalView(state, limit)
   const { q, step } = view
   const refresh = practice.refresh
+  const today = !!todayNext
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    if (!today) return
+    let active = true
+    void practice.refresh().then(() => {
+      if (!active) return
+      if (practice.startToday()) void dailyAction(userId, 'plan_started')
+      setReady(true)
+    })
+    return () => {
+      active = false
+    }
+  }, [today, practice, userId])
+  const finished = !!round?.feedback && round.index + 1 === round.deck.length
+  useEffect(() => {
+    if (today && finished && error !== 'save')
+      void dailyAction(userId, 'skills_finished')
+  }, [today, finished, error, userId])
   const back = () => {
+    if (today) {
+      onBack()
+      return
+    }
     if (round) practice.back()
     else onBack()
   }
@@ -77,7 +103,16 @@ export function MyMistakes({
           <Button label="Retry" onPress={() => void refresh()} />
         </>
       )}
-      {!round ? (
+      {today && !round ? (
+        <>
+          <Text>
+            {ready
+              ? 'No more mistakes to practise today.'
+              : 'Preparing today’s practice…'}
+          </Text>
+          {ready && error !== 'save' && todayNext}
+        </>
+      ) : !round ? (
         <Overview
           view={view}
           loading={state.loading}
@@ -88,6 +123,7 @@ export function MyMistakes({
       ) : !q ? (
         <>
           <PracticeHeading step={step}>{view.result}</PracticeHeading>
+          {error !== 'save' && todayNext}
           {!!view.retry && (
             <Button label={view.retry} onPress={() => practice.start(true)} />
           )}
@@ -95,7 +131,10 @@ export function MyMistakes({
       ) : (
         <Question key={step} view={view} practice={practice} />
       )}
-      <Button label={view.backLabel} onPress={back} />
+      <Button
+        label={today ? 'Back to collections' : view.backLabel}
+        onPress={back}
+      />
     </ScrollView>
   )
   return Platform.OS === 'android' ? (

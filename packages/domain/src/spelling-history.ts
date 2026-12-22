@@ -143,6 +143,14 @@ export class PracticeDayHistory {
   private listeners = new Set<() => void>()
   private unsaved: Day[] = []
   private readonly key: string
+  // A full remote read omits deleted cards. Hide those from today's plan
+  // without deleting their local history or pending offline answers.
+  private available?: Set<string>
+  planDays() {
+    const { rows, error } = this.snapshot
+    if (!this.available || error) return rows
+    return rows.filter(row => this.available?.has(row.word_id))
+  }
   constructor(
     private owner: string,
     private storage: Storage,
@@ -232,6 +240,7 @@ export class PracticeDayHistory {
     } finally {
       clearTimeout(timer)
     }
+    if (!batch.length) this.available = new Set(remote.map(row => row.word_id))
     const left = await this.commit(remote)
     if (
       left.length &&

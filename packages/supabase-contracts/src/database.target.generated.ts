@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261222103000_daily_review_goals.sql.
+// Generated from local migrations through 20261222152000_daily_practice_events.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1906,6 +1906,15 @@ export type Database = {
           p_result_sha256: string
         }
         Returns: Json
+      }
+      record_daily_practice_v1: {
+        Args: {
+          p_action: string
+          p_day: string
+          p_platform: string
+          p_user_id: string
+        }
+        Returns: boolean
       }
       record_dictionary_analysis_failure_v1: {
         Args: {

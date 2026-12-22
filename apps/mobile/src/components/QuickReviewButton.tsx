@@ -9,7 +9,13 @@ import { useApplicationStore } from '@/stores/useApplicationStore'
 import { useSettingsStore } from '@/stores/useSettingsStore'
 import { selectReviewWords } from '@/utils/reviewSession'
 
-export function QuickReviewButton({ onReview }: { onReview?: () => void }) {
+export function QuickReviewButton({
+  onReview,
+  today,
+}: {
+  onReview?: () => void
+  today?: { cards: number; label: string }
+}) {
   const router = useRouter()
   const hydrated = useSyncExternalStore(
     useSettingsStore.persist.onFinishHydration,
@@ -39,7 +45,7 @@ export function QuickReviewButton({ onReview }: { onReview?: () => void }) {
     ? 'Continue review'
     : busy || !hydrated
       ? 'Loading review…'
-      : quickReviewLabel(count)
+      : (today?.label ?? quickReviewLabel(count))
   const start = async () => {
     const state = useApplicationStore.getState()
     if (!userId || state.currentUserId !== userId || state.reviewLoading) return
@@ -51,7 +57,11 @@ export function QuickReviewButton({ onReview }: { onReview?: () => void }) {
       router.push(ROUTES.VOCABULARY_PRACTICE as Href)
       return
     }
-    await state.startReviewSession({ scope: 'all-due', mode, quick: true })
+    await state.startReviewSession({
+      scope: 'all-due',
+      mode,
+      ...(today ? { todayLimit: today.cards } : { quick: true }),
+    })
     const result = useApplicationStore.getState()
     if (result.currentUserId !== userId) return
     if (result.reviewSession) onReview?.()

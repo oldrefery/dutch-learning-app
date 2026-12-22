@@ -6,7 +6,9 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { ScrollView } from 'react-native'
-import { useFocusEffect } from 'expo-router'
+import { dailyAction } from '@/services/dailyAction'
+import { ROUTES } from '@/constants/Routes'
+import { useRouter, useFocusEffect } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   browseReviewHistory,
@@ -91,6 +93,16 @@ export function NativeReviewSession({
     [displayed, playAudio]
   )
   const summary = summarizeReviewFlow(flow)
+  const router = useRouter()
+  const today =
+    session.config.scope === 'all-due' && !!session.config.todayLimit
+  useEffect(() => {
+    if (today) void dailyAction(userId, 'plan_started')
+  }, [today, userId])
+  useEffect(() => {
+    if (today && summary.finished && summary.assessed > 0)
+      void dailyAction(userId, 'review_finished')
+  }, [today, userId, summary.finished, summary.assessed])
   const busy =
     controller.areWritesBlocked() ||
     flow.active?.submission?.status === 'saving' ||
@@ -104,6 +116,7 @@ export function NativeReviewSession({
         void flushFirstLesson(userId, starterWordIds)
       }
       useApplicationStore.getState().endReviewSession()
+      if (today) router.navigate(ROUTES.TABS.HOME)
     }
   }
   const starterWordIds =
@@ -261,11 +274,16 @@ export function NativeReviewSession({
           )}
         <ManualRecognitionPreference userId={userId} duringSession />
         <ReviewFlowButton
-          label={summary.finished ? 'Choose another mode' : 'Finish session'}
+          label={exitLabel(today, summary.finished)}
           disabled={busy}
           onPress={exit}
         />
       </ScrollView>
     </ViewThemed>
   )
+}
+
+function exitLabel(today: boolean, finished: boolean) {
+  if (today) return finished ? 'Back to today’s plan' : 'Pause practice'
+  return finished ? 'Choose another mode' : 'Finish session'
 }

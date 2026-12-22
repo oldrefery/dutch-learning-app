@@ -131,3 +131,40 @@
     gap: 6px;
   }
 }
+.plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.steps {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 6px 0 0;
+  padding: 0;
+  color: var(--text-secondary);
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.steps li::before {
+  content: '';
+  border-radius: 50%;
+  background: var(--accent);
+  height: 6px;
+  width: 6px;
+}
+@media (max-width: 560px) {
+  .plan > a {
+    width: 100%;
+    min-height: 44px;
+  }
+}

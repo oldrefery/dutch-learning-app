@@ -1,3 +1,4 @@
+import { dailyAction } from './dailyAction'
 import * as Notifications from 'expo-notifications'
 import { AndroidImportance } from 'expo-notifications'
 import { Platform } from 'react-native'
@@ -92,6 +93,11 @@ export function listenForReminder(open: () => void) {
   const handle = (response: Notifications.NotificationResponse | null) => {
     if (response?.notification.request.identifier !== identifier) return
     Notifications.clearLastNotificationResponse()
+    void AsyncStorage.getItem(ownerKey)
+      .then(owner => {
+        if (owner) void dailyAction(owner, 'reminder_opened')
+      })
+      .catch(() => undefined)
     open()
   }
   const subscription =
