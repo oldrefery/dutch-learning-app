@@ -102,34 +102,35 @@ test('permission denied and invalid time never schedule', async () => {
   expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled()
 })
 test('offline progress uses the saved target and the signed-in learner’s own SQLite events', async () => {
+  const today = '2026-12-22'
   const db = createTestDatabase()
   try {
     jest.mocked(supabase.rpc).mockResolvedValue({
       data: { target: 20, days: {} },
       error: null,
     } as never)
-    await serverGoal('me', '2026-12-22', 20)
+    await serverGoal('me', today, 20)
     for (const [id, user] of [
       ['a', 'me'],
       ['b', 'other'],
       ['c', 'me'],
     ]) {
       db.prepare(
-        "INSERT INTO words(word_id,user_id,dutch_lemma,translations,next_review_date,created_at,updated_at) VALUES (?,?,?,'{}','2026-12-22','2026-12-22','2026-12-22')"
-      ).run(id, user, id)
+        "INSERT INTO words(word_id,user_id,dutch_lemma,translations,next_review_date,created_at,updated_at) VALUES (?,?,?,'{}',?,?,?)"
+      ).run(id, user, id, today, today, today)
     }
     const insert =
       db.prepare(`INSERT INTO review_events (event_id,user_id,word_id,assessment,review_mode,previous_interval_days,next_interval_days,previous_easiness_factor,next_easiness_factor,reviewed_at,review_date,sync_status)
   VALUES(?,?,?,'good','meaning-recall',1,2,2.5,2.5,'2026-12-21T23:59:00Z',?,'pending')`)
-    insert.run('1', 'me', 'a', '2026-12-22')
-    insert.run('2', 'me', 'a', '2026-12-22')
-    insert.run('3', 'other', 'b', '2026-12-22')
+    insert.run('1', 'me', 'a', today)
+    insert.run('2', 'me', 'a', today)
+    insert.run('3', 'other', 'b', today)
     insert.run('4', 'me', 'c', '2026-12-15')
-    expect(await localGoal('me', '2026-12-22')).toEqual({
+    expect(await localGoal('me', today)).toEqual({
       target: 20,
-      days: { '2026-12-22': ['a'] },
+      days: { [today]: ['a'] },
     })
-    expect((await localGoal('other', '2026-12-22')).target).toBe(5)
+    expect((await localGoal('other', today)).target).toBe(5)
   } finally {
     db.close()
   }

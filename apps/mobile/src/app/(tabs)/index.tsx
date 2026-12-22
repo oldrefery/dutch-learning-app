@@ -42,6 +42,10 @@ import { DictionaryImportRecoveryLink } from '@/components/DictionaryImportRecov
 import { canUseFirstLesson } from '@/services/firstLesson'
 import { StarterPracticePrompt } from '@/components/StarterPracticePrompt'
 
+function dailyGoalFor(owner: string | null | undefined) {
+  return owner && goalsAvailable() ? <DailyGoal owner={owner} /> : undefined
+}
+
 export default function CollectionsScreen() {
   const insets = useSafeAreaInsets()
   const colorScheme = useNormalizedColorScheme()
@@ -324,11 +328,7 @@ export default function CollectionsScreen() {
       {!firstLesson && (
         <StatsCard
           stats={stats}
-          dailyGoal={
-            currentUserId && goalsAvailable() ? (
-              <DailyGoal owner={currentUserId} />
-            ) : undefined
-          }
+          dailyGoal={dailyGoalFor(currentUserId)}
           loading={collectionsLoading || wordsLoading}
           reviewAction={
             <QuickReviewButton
