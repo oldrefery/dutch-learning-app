@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261222152000_daily_practice_events.sql.
+// Generated from local migrations through 20261222173000_learning_insights.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1769,6 +1769,10 @@ export type Database = {
           p_provider_request_id: string
           p_result: Json
         }
+        Returns: Json
+      }
+      learning_insights_v1: {
+        Args: { p_day: string; p_user_id: string }
         Returns: Json
       }
       learning_sync_protocol: { Args: never; Returns: number }
