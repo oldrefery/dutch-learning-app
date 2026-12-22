@@ -35,16 +35,21 @@ export function VocabularyPractice({
   questions,
   material,
   canAdd = false,
+  adaptiveAvailable = false,
+  initialAdaptive = false,
   todayDue,
 }: {
   userId: string
   spelling?: SpellingQuestion[]
   material?: PrepositionMaterial
   canAdd?: boolean
+  adaptiveAvailable?: boolean
+  initialAdaptive?: boolean
   todayDue?: number
   questions: Record<VocabularyPracticeKind, VocabularyPracticeQuestion[]>
 }) {
   const [writing, setWriting] = useState(false)
+  const [adaptive, setAdaptive] = useState(initialAdaptive && adaptiveAvailable)
   const [personal, setPersonal] = useState(todayDue !== undefined)
   const [kind, setKind] = useState<VocabularyPracticeKind | null>(null)
   const [history, setHistory] = useState<VocabularyPracticeHistory>({})
@@ -57,7 +62,7 @@ export function VocabularyPractice({
   )
   const [failedAnswer, setFailedAnswer] = useState<PracticeAnswer | null>(null)
   const returnTo = useRef<
-    VocabularyPracticeKind | 'spelling' | 'personal' | null
+    VocabularyPracticeKind | 'spelling' | 'personal' | 'adaptive' | null
   >(null)
   const chooser = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -161,9 +166,10 @@ export function VocabularyPractice({
       />
     )
 
-  if (personal)
+  if (personal || adaptive)
     return (
       <MyMistakes
+        adaptive={adaptive}
         todayNext={
           todayDue === undefined ? undefined : (
             <DailyGoal plan="after-skills" owner={userId} due={todayDue} />
@@ -178,7 +184,8 @@ export function VocabularyPractice({
           prepositions: material,
         }}
         onBack={() => {
-          returnTo.current = 'personal'
+          returnTo.current = adaptive ? 'adaptive' : 'personal'
+          setAdaptive(false)
           setPersonal(false)
         }}
       />
@@ -223,6 +230,16 @@ export function VocabularyPractice({
             onClick={() => setWriting(true)}
           >
             {spellingLabel}
+          </Button>
+        )}
+        {adaptiveAvailable && (
+          <Button
+            type="button"
+            data-kind="adaptive"
+            variant="secondary"
+            onClick={() => setAdaptive(true)}
+          >
+            I have 5 minutes
           </Button>
         )}
         <Button

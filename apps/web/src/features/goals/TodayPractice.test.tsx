@@ -112,7 +112,10 @@ test('home prioritises mistakes and resumes only outstanding cards', async () =>
   )
   const page = render(<TodayPractice {...props} />)
   expect(await screen.findByText('Prepositions · 1')).toBeVisible()
-  expect(screen.getByRole('link')).toHaveAttribute(
+  expect(
+    screen.getByRole('link', { name: 'I have 5 minutes' })
+  ).toHaveAttribute('href', '/app/review/practice?adaptive=1')
+  expect(screen.getByRole('link', { name: /Start today/ })).toHaveAttribute(
     'href',
     '/app/review/practice?today=1'
   )

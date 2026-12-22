@@ -1,4 +1,5 @@
 import {
+  dailyReviews,
   compareDictionarySequences,
   beginReviewSubmission,
   continueReviewFlow,
@@ -261,16 +262,21 @@ export function createReviewSessionController(
       mode: ReviewSessionMode,
       manualRecognition: boolean,
       referenceDate = new Date(),
-      limit?: number
+      limit?: number,
+      daily = false
     ) => {
       if (unsettled() || snapshot.preparation.status === 'preparing')
         return 'blocked' as const
-      const selected = selectReviewWords(
+      const due = selectReviewWords(
         snapshot.words,
         scope,
         collectionId,
         referenceDate
-      ).slice(0, limit)
+      )
+      const selected =
+        daily && limit !== undefined
+          ? dailyReviews(due, limit, w => w)
+          : due.slice(0, limit)
       if (!selected.length) return 'empty' as const
       retry = null
       const generation = ++preparationGeneration

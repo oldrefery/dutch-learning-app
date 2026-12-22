@@ -193,7 +193,7 @@ export function useReviewSession(
     if (!bounded && data.dictionaryContentEnabled)
       controller.refreshWorkspace(data)
     void controller
-      .start(scope, collectionId, mode, manualRecognition, today, limit)
+      .start(scope, collectionId, mode, manualRecognition, today, limit, daily)
       .then(result => {
         if (result === 'empty') {
           if (!controller.exit()) return

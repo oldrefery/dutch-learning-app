@@ -4,6 +4,8 @@ import { DIFFICULT_EASINESS_FACTOR_THRESHOLD } from './review-insights'
 import type { VocabularyPracticeWord } from './vocabulary-practice'
 
 export interface SpellingWord extends VocabularyPracticeWord {
+  repetition_count?: number | null
+  last_reviewed_at?: string | null
   translations?: unknown
   easiness_factor?: number | null
   is_expression?: boolean | null
@@ -27,6 +29,9 @@ export interface SpellingQuestion {
   prompt: string
   answer: string
   context: string | null
+  contexts?: string[]
+  reviewed?: string
+  familiar?: boolean
   level: CefrLevel | null
   topics: SpellingTopic[]
 }
@@ -64,7 +69,8 @@ function translation(value: unknown, lemma: string) {
 // Only blank an entire saved form. Never ask for an infinitive in a gap
 // occupied by a conjugated form or by part of a compound.
 function contextFor(examples: unknown, answer: string) {
-  if (!Array.isArray(examples)) return null
+  const contexts = new Set<string>()
+  if (!Array.isArray(examples)) return []
   const needle = key(answer)
   const letter = /[\p{L}\p{M}\p{N}'-]/u
   for (const example of examples) {
@@ -83,9 +89,15 @@ function contextFor(examples: unknown, answer: string) {
       continue
     const before = text.slice(0, start)
     const after = text.slice(end)
-    if (/\p{L}/u.test(before + after)) return before + '…' + after
+    if (
+      /\p{L}/u.test(before + after) &&
+      !text.includes('…') &&
+      !text.includes('___')
+    )
+      contexts.add(before + '…' + after)
+    if (contexts.size === 6) break
   }
-  return null
+  return [...contexts]
 }
 
 function questionFor(word: SpellingWord): SpellingQuestion | null {
@@ -115,13 +127,17 @@ function questionFor(word: SpellingWord): SpellingQuestion | null {
   if (isVerb && (word.is_reflexive || /^zich /iu.test(lemma)))
     topics.push('reflexive')
   if (isVerb && word.is_separable) topics.push('separable')
+  const contexts = contextFor(word.examples, answer)
   return {
+    ...(contexts.length > 1 && { contexts }),
+    ...(word.last_reviewed_at && { reviewed: word.last_reviewed_at }),
+    ...((word.repetition_count ?? 0) > 0 && { familiar: true }),
     wordId: word.word_id,
     prompt,
     answer,
     topics,
     level: word.dictionary?.cefr?.level ?? word.cefr_level ?? null,
-    context: contextFor(word.examples, answer),
+    context: contexts[0] ?? null,
   }
 }
 

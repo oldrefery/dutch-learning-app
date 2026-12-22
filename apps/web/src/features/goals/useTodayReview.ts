@@ -17,8 +17,8 @@ async function remainingCards(owner: string) {
   })
   if (error) throw error
   const goal = readDailyGoal(data)
-  const { count } = dailyProgress(day, goal.target, goal.days)
-  return reviewBlock(count, goal.target, 10)
+  const { count, active } = dailyProgress(day, goal.target, goal.days)
+  return reviewBlock(count, goal.target, 10, active === 0)
 }
 
 export function useTodayReview(

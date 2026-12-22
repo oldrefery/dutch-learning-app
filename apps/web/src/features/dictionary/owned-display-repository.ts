@@ -144,7 +144,7 @@ export async function listOwnedDisplayWords(
       return candidates
     }
     const { data, error } =
-      scope.view === 'insights'
+      scope.view === 'insights' || scope.view === 'practice'
         ? await list(detailFields)
         : await list(listFields)
     if (error) throw new Error(errorMessage)
@@ -167,7 +167,7 @@ export async function listOwnedDisplayWords(
   }
   if (scope.view === 'practice') {
     const { data, error } = await list(
-      'word_id, dutch_lemma, part_of_speech, article, preposition, examples, translations, is_reflexive, is_separable, is_expression, easiness_factor'
+      'word_id, dutch_lemma, part_of_speech, article, preposition, examples, translations, is_reflexive, is_separable, is_expression, easiness_factor, repetition_count, last_reviewed_at'
     )
     if (error) throw new Error(errorMessage)
     return hydrateOwnedWords(client, data ?? [])
