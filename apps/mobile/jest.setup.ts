@@ -87,7 +87,22 @@ jest.mock('expo-crypto', () => ({
   },
 }))
 
-// Note: expo-notifications is not installed, skip mocking for now
+jest.mock('expo-notifications', () => ({
+  AndroidImportance: { DEFAULT: 3, NONE: 0 },
+  SchedulableTriggerInputTypes: { DAILY: 'daily' },
+  setNotificationChannelAsync: jest.fn(),
+  getPermissionsAsync: jest.fn(),
+  requestPermissionsAsync: jest.fn(),
+  scheduleNotificationAsync: jest.fn(),
+  cancelScheduledNotificationAsync: jest.fn(),
+  getAllScheduledNotificationsAsync: jest.fn(),
+  setNotificationHandler: jest.fn(),
+  addNotificationResponseReceivedListener: jest.fn(() => ({
+    remove: jest.fn(),
+  })),
+  getLastNotificationResponse: jest.fn(),
+  clearLastNotificationResponse: jest.fn(),
+}))
 
 // Mock expo-router
 jest.mock('expo-router', () => ({

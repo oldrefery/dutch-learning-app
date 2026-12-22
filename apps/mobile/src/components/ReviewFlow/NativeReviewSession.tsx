@@ -24,6 +24,8 @@ import { useApplicationStore } from '@/stores/useApplicationStore'
 import { useAudioPlayer } from '@/hooks/useAudioPlayer'
 import { getNativeReviewSession } from '@/features/review/session'
 import { attachNativeReviewLifecycle } from '@/features/review/lifecycle'
+import { DailyGoal } from '@/components/DailyGoal'
+import { isDueOnLocalDate } from '@/utils/dateUtils'
 import { TextThemed, ViewThemed } from '@/components/Themed'
 import { StarterPracticeAction } from '@/components/StarterPracticePrompt'
 import { recordLessonStep } from '@/services/firstLesson'
@@ -143,6 +145,13 @@ export function NativeReviewSession({
       starterWordIds !== null &&
       hasCompletedStarterTrial(userId, starterWordIds, state.words)
   )
+  const due = useApplicationStore(state =>
+    summary.finished
+      ? state.words.filter(
+          w => w.user_id === userId && isDueOnLocalDate(w.next_review_date)
+        ).length
+      : 0
+  )
   const nextReview = useApplicationStore(state =>
     starterWordIds && starterPracticeFinished && summary.finished
       ? nextLessonReview(
@@ -234,6 +243,9 @@ export function NativeReviewSession({
             Again {summary.counts.again} · Hard {summary.counts.hard} · Good{' '}
             {summary.counts.good} · Easy {summary.counts.easy}
           </TextThemed>
+        )}
+        {summary.finished && historyIndex === null && (
+          <DailyGoal owner={userId} completion due={due} />
         )}
         {nextReview && historyIndex === null && (
           <TextThemed accessibilityLiveRegion="polite">{nextReview}</TextThemed>

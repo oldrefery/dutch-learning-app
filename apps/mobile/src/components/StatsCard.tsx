@@ -14,6 +14,7 @@ interface StatsCardProps {
     wordsForReview: number
     streakDays: number
   }
+  dailyGoal?: React.ReactNode
   loading?: boolean
   reviewAction?: React.ReactNode
   onOpenInsights?: () => void
@@ -21,6 +22,7 @@ interface StatsCardProps {
 
 export const StatsCard = ({
   stats,
+  dailyGoal,
   loading = false,
   reviewAction,
   onOpenInsights,
@@ -53,16 +55,20 @@ export const StatsCard = ({
             },
           ]}
         >
-          <TextThemed style={styles.statsTitle}>
-            Today&apos;s Progress
-          </TextThemed>
-          <TextThemed
-            style={styles.statsSubtitle}
-            lightColor={Colors.neutral[500]}
-            darkColor={Colors.dark.textSecondary}
-          >
-            Across all collections
-          </TextThemed>
+          {dailyGoal ?? (
+            <>
+              <TextThemed style={styles.statsTitle}>
+                Today&apos;s Progress
+              </TextThemed>
+              <TextThemed
+                style={styles.statsSubtitle}
+                lightColor={Colors.neutral[500]}
+                darkColor={Colors.dark.textSecondary}
+              >
+                Across all collections
+              </TextThemed>
+            </>
+          )}
           <ViewThemed
             style={styles.statsRow}
             lightColor={Colors.transparent.clear}

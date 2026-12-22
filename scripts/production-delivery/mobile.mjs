@@ -10,8 +10,8 @@ const project = 'd968536e-1e9b-4224-9ed7-a1e9c6d821c8'
 const endpoint = 'https://u.expo.dev/' + project
 const database = 'https://josxavjbcjbcjgulwcyy.supabase.co'
 export const runtimes = {
-  ios: '658858a11a3c24cbd3cbd82c87ea82cd8398a181',
-  android: 'f4c2f59032c0273958e4506d9683b9b858c1ebab',
+  ios: 'dca77c80f40f4b0bb099860315620a6bd93f182d',
+  android: 'a1dff05d9b68f2b5929226385ce3905ba932a88c',
 }
 const platforms = Object.keys(runtimes)
 const bin = '../../node_modules/.bin/'
@@ -27,13 +27,9 @@ export function releaseConfig(config) {
   assert.equal(app.extra.eas.projectId, project)
   assert.equal(app.updates.url, endpoint)
   assert.equal(app.runtimeVersion.policy, 'fingerprint')
-  assert.equal(app.version, '2.6.2')
-  assert.equal(app.ios.buildNumber, '95')
-  assert.equal(app.android.versionCode, 95)
-  // Reproduce the released store binary on the ephemeral runner only.
-  app.version = '2.6.3'
-  app.ios.buildNumber = '98'
-  app.android.versionCode = 98
+  assert.equal(app.version, '2.6.4')
+  assert.equal(app.ios.buildNumber, '99')
+  assert.equal(app.android.versionCode, 99)
   return config
 }
 
@@ -105,7 +101,7 @@ function inspect(p) {
   }
 }
 
-export async function live(p) {
+export async function live(p, allowEmpty = false) {
   const response = await fetch(endpoint, {
     signal: AbortSignal.timeout(20000),
     headers: {
@@ -116,6 +112,8 @@ export async function live(p) {
       accept: 'multipart/mixed,application/expo+json,application/json',
     },
   })
+  // A new native fingerprint has no OTA before its first publication.
+  if (allowEmpty && response.status === 204) return null
   assert.equal(response.status, 200)
   const line = (await response.text())
     .split(/\r?\n/)
@@ -138,8 +136,8 @@ export async function checkExpoAccess() {
 async function publish(p) {
   const { dir, hash } = inspect(p)
   checkChannel(eas('channel:view', 'production').currentPage)
-  const current = await live(p)
-  if (current.launchAsset.hash === hash) {
+  const current = await live(p, true)
+  if (current?.launchAsset.hash === hash) {
     console.log(p, 'Already live', current.id)
     return
   }
@@ -153,7 +151,7 @@ async function publish(p) {
     '--environment',
     'production',
     '--message',
-    'main ' + sha + ' (2.6.3 build 98)',
+    'main ' + sha + ' (2.6.4 build 99)',
     '--skip-bundler',
     '--input-dir',
     dir

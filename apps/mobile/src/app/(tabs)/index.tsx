@@ -1,3 +1,5 @@
+import { DailyGoal } from '@/components/DailyGoal'
+import { goalsAvailable } from '@/services/dailyReminder'
 import { QuickReviewButton } from '@/components/QuickReviewButton'
 import { useShallow } from 'zustand/react/shallow'
 import React, { useState, useRef, useCallback } from 'react'
@@ -39,6 +41,10 @@ import { ImportCollectionSheet } from '@/components/glass/modals/ImportCollectio
 import { DictionaryImportRecoveryLink } from '@/components/DictionaryImportRecoveryLink'
 import { canUseFirstLesson } from '@/services/firstLesson'
 import { StarterPracticePrompt } from '@/components/StarterPracticePrompt'
+
+function dailyGoalFor(owner: string | null | undefined) {
+  return owner && goalsAvailable() ? <DailyGoal owner={owner} /> : undefined
+}
 
 export default function CollectionsScreen() {
   const insets = useSafeAreaInsets()
@@ -322,6 +328,7 @@ export default function CollectionsScreen() {
       {!firstLesson && (
         <StatsCard
           stats={stats}
+          dailyGoal={dailyGoalFor(currentUserId)}
           loading={collectionsLoading || wordsLoading}
           reviewAction={
             <QuickReviewButton

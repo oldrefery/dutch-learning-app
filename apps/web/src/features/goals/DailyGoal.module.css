@@ -1,0 +1,133 @@
+.card {
+  width: 100%;
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  padding: 12px 18px;
+  font-size: 14px;
+}
+.top,
+.title,
+.edit,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.top {
+  gap: 12px 22px;
+  justify-content: space-between;
+}
+.title svg,
+.edit {
+  color: var(--accent);
+}
+.edit {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+}
+.edit[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.progress {
+  flex: 1;
+  min-width: 110px;
+  max-width: 480px;
+  accent-color: var(--accent);
+  height: 9px;
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--border);
+}
+.progress::-webkit-progress-bar {
+  background: var(--border);
+}
+.progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  align-items: start;
+  gap: 20px;
+  padding: 18px 0 8px;
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+}
+.actions {
+  margin-top: 12px;
+  gap: 6px;
+}
+.actions button,
+.actions input {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.actions button[aria-pressed='true'] {
+  color: var(--accent-on);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.actions button:hover:not(:disabled, :active) {
+  border-color: var(--accent);
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 12px 0 0;
+  padding: 0;
+  gap: 3px;
+  list-style: none;
+  text-align: center;
+}
+.week li {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+}
+.week b {
+  padding: 6px 0;
+  font-size: 14px;
+}
+.week b[data-active='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+}
+.note,
+.active {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.note {
+  margin: 8px 0 0;
+  line-height: 1.55;
+}
+@media (max-width: 620px) {
+  .top {
+    gap: 4px 12px;
+  }
+  .progress {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .edit {
+    min-height: 44px;
+  }
+  .card {
+    padding: 12px;
+  }
+  .title {
+    gap: 6px;
+  }
+}

@@ -1,3 +1,4 @@
+import { DailyGoal } from '@/features/goals/DailyGoal'
 import { FirstLesson } from '@/features/collections/FirstLesson'
 import { firstLessonEnabled, quickReviewLabel } from '@woordenaar/domain'
 import { getReviewCalendar } from '@/lib/review-calendar/server'
@@ -263,6 +264,9 @@ export default async function CollectionsPage() {
         </div>
       )}
 
+      {overview && !auth.isGuest && !firstLesson && (
+        <DailyGoal owner={auth.userId} due={totals.due} />
+      )}
       {overview && (!firstLesson || collections.length > 0) && (
         <div>
           <div className={styles.sectionHeading}>

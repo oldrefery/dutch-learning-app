@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useCallback, useSyncExternalStore } from 'react'
+import { stopBrowserReminder } from '@/features/goals/web-reminder'
 import { logout } from '@/app/(auth)/actions'
 import type { AccessLevel } from '@woordenaar/domain'
 import type { ReviewSessionMode } from '@/features/review/types'
@@ -123,7 +124,13 @@ export function SettingsWorkspace({
           <DefinitionRow label="Email" value={email ?? 'Unavailable'} />
           <DefinitionRow label="User ID" value={userId} />
         </dl>
-        <form action={logout} className="mt-4">
+        <form
+          action={async () => {
+            await stopBrowserReminder()
+            await logout()
+          }}
+          className="mt-4"
+        >
           <button
             className="rounded-xl border border-neutral-300 px-4 py-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 dark:border-neutral-700"
             type="submit"
