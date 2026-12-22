@@ -1,5 +1,6 @@
 import {
   PersonalPractice,
+  PersonalSessions,
   savedSkillDays,
   prepositionDay,
   type PersonalMaterial,
@@ -70,6 +71,23 @@ export function recordPreposition(owner: string) {
   }
 }
 
+function personalSessions(owner: string) {
+  if (!enableSpelling()) return
+
+  return new PersonalSessions(
+    owner,
+    'web',
+    practiceStorage,
+    () => crypto.randomUUID(),
+    async (user, events, signal) => {
+      const { data, error } = await createClient()
+        .rpc('sync_personal_practice_v1', { p_user_id: user, p_events: events })
+        .abortSignal(signal)
+      return !error && data === true
+    }
+  )
+}
+
 export function personalPractice(
   owner: string,
   legacyKey: string,
@@ -79,11 +97,13 @@ export function personalPractice(
     material,
     spellingHistory(owner),
     skillHistory(owner),
-    () => savedSkillDays(practiceStorage, owner, legacyKey, material)
+    () => savedSkillDays(practiceStorage, owner, legacyKey, material),
+    personalSessions(owner)
   )
 }
 
 export function flushPractice(owner: string) {
+  void personalSessions(owner)?.flush()
   if (enableSpelling()) void skillHistory(owner).sync(false)
   if (enableSpelling()) void spellingHistory(owner).sync(false)
   if (webPracticeDelivery(owner) === 'sync')

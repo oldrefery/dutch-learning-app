@@ -35,11 +35,16 @@ export class PersonalPractice {
   private listeners = new Set<() => void>()
   private refreshing?: Promise<void>
   private readError = false
+  private finishRound?: () => void
   constructor(
     private material: PersonalMaterial,
     private spelling: PracticeDayHistory,
     private skills: PracticeDayHistory,
-    private legacy: () => Promise<PracticeDay[]>
+    private legacy: () => Promise<PracticeDay[]>,
+    private sessions?: Pick<
+      import('./personal-sessions').PersonalSessions,
+      'start' | 'flush'
+    >
   ) {
     this.snapshot = {
       progress: personalProgress(material, [], []),
@@ -75,6 +80,7 @@ export class PersonalPractice {
     })
   }
   private async load() {
+    void this.sessions?.flush()
     const spelling = this.spelling.sync()
     this.readError = false
     let skills: Promise<void>
@@ -96,8 +102,16 @@ export class PersonalPractice {
     const deck = retry
       ? this.snapshot.round?.misses
       : this.snapshot.progress.deck
-    if (deck?.length)
-      this.publish({ round: { deck, index: 0, hinted: false, misses: [] } })
+    const current = this.snapshot.round
+    if (!deck?.length || (current && current.index < current.deck.length))
+      return
+    this.finishRound = undefined
+    try {
+      this.finishRound = this.sessions?.start(retry)
+    } catch {
+      /* A missing secure random source must not prevent a lesson. */
+    }
+    this.publish({ round: { deck, index: 0, hinted: false, misses: [] } })
   }
   back = () => this.publish({ round: undefined })
   hint = () => {
@@ -149,6 +163,11 @@ export class PersonalPractice {
         misses: independent ? r.misses : [...r.misses, q],
       },
     })
+    // The final answer completes the round, even if the learner closes feedback.
+    if (r.index === r.deck.length - 1) {
+      this.finishRound?.()
+      this.finishRound = undefined
+    }
     if (q.skill === 'spelling')
       void this.spelling.record(q.wordId.slice('spelling:'.length), independent)
     else if (!r.hinted) void this.skills.record(q.wordId, independent)

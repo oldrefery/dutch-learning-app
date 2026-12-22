@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261221182000_skill_history.sql.
+// Generated from local migrations through 20261222073000_personal_practice_sessions.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -2124,6 +2124,10 @@ export type Database = {
       start_first_lesson_v1: {
         Args: { p_day: string; p_platform: string; p_user_id: string }
         Returns: Json
+      }
+      sync_personal_practice_v1: {
+        Args: { p_events: Json; p_user_id: string }
+        Returns: boolean
       }
       sync_preposition_practice_v2: {
         Args: { p_events: Json; p_goals: Json; p_user_id: string }

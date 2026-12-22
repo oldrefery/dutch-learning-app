@@ -7,6 +7,7 @@ import {
   spellingHistoryKey,
   PracticeDayHistory,
   PersonalPractice,
+  PersonalSessions,
   type PersonalMaterial,
   type PracticeDay,
 } from '@woordenaar/domain'
@@ -157,12 +158,20 @@ test('a sync during a round cannot replace the question or credit a second tap',
   const store = memory()
   const spelling = new PracticeDayHistory('me', store)
   const skills = new PracticeDayHistory('me', store, undefined, 'skills')
+  const finish = jest.fn()
+  const sessions = {
+    start: jest.fn(() => finish),
+    flush: jest.fn(async () => {}),
+  }
   const practice = new PersonalPractice(
     material,
     spelling,
     skills,
-    async () => [row(id, 1)]
+    async () => [row(id, 1)],
+    sessions
   )
+  practice.start()
+  expect(sessions.start).not.toHaveBeenCalled()
   await practice.refresh()
   practice.start()
   await spelling.record('card', false)
@@ -175,6 +184,15 @@ test('a sync during a round cannot replace the question or credit a second tap',
     misses: [{ wordId: id }],
   })
   expect(practice.getSnapshot().progress.active).toBe(2)
+  expect(sessions.start).toHaveBeenCalledTimes(1)
+  expect(sessions.start).toHaveBeenCalledWith(false)
+  expect(finish).toHaveBeenCalledTimes(1)
+  practice.start(true)
+  practice.start(true)
+  practice.back()
+  expect(sessions.start).toHaveBeenCalledTimes(2)
+  expect(sessions.start).toHaveBeenLastCalledWith(true)
+  expect(finish).toHaveBeenCalledTimes(1)
 })
 
 const click = (name: string) =>
@@ -247,4 +265,66 @@ test('imports older answers and runs the same three skills with hints, retries a
   )
   click('Choose another practice')
   expect(screen.getByRole('button', { name: 'My mistakes' })).toHaveFocus()
+})
+
+test('offline round summaries survive restart and never include the answer or another account', async () => {
+  const storage = memory()
+  const id = () => 'fc36cb83-bbd0-4bdb-830d-efa11a936516'
+  const offline = jest.fn(async () => false)
+  const session = new PersonalSessions('me', 'ios', storage, id, offline)
+  const finish = session.start(false)
+  await waitFor(() => expect(offline).toHaveBeenCalled())
+  finish()
+  await waitFor(() => expect(offline).toHaveBeenCalledTimes(2))
+  const send = jest.fn(async () => true)
+  await new PersonalSessions('other', 'web', storage, id, send).flush()
+  expect(send).not.toHaveBeenCalled()
+  const resume = new PersonalSessions('me', 'ios', storage, id, send)
+  await resume.flush()
+  await resume.flush()
+  expect(send).toHaveBeenCalledTimes(1)
+  expect(send).toHaveBeenCalledWith(
+    'me',
+    [
+      {
+        round_id: id(),
+        platform: 'ios',
+        retry: false,
+        started_at: expect.any(String),
+        finished_at: expect.any(String),
+      },
+    ],
+    expect.anything()
+  )
+})
+
+test('an in-flight start acknowledgement cannot erase the finish', async () => {
+  let ack!: (ok: boolean) => void
+  const pending = new Promise<boolean>(resolve => {
+    ack = resolve
+  })
+  const send = jest.fn(async () => true).mockImplementationOnce(() => pending)
+  const session = new PersonalSessions(
+    'me',
+    'android',
+    memory(),
+    () => '77d20f73-7864-485b-9f31-cf3f4bb97205',
+    send
+  )
+  const finish = session.start(true)
+  await waitFor(() => expect(send).toHaveBeenCalledTimes(1))
+  finish()
+  ack(true)
+  await waitFor(() => expect(send).toHaveBeenCalledTimes(2))
+  expect(send).toHaveBeenLastCalledWith(
+    'me',
+    [
+      expect.objectContaining({
+        platform: 'android',
+        retry: true,
+        finished_at: expect.any(String),
+      }),
+    ],
+    expect.anything()
+  )
 })
