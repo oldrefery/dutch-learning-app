@@ -265,7 +265,11 @@ export default async function CollectionsPage() {
       )}
 
       {overview && !auth.isGuest && !firstLesson && (
-        <DailyGoal owner={auth.userId} due={totals.due} />
+        <DailyGoal
+          owner={auth.userId}
+          due={totals.due}
+          plan={quick ? undefined : 'home'}
+        />
       )}
       {overview && (!firstLesson || collections.length > 0) && (
         <div>

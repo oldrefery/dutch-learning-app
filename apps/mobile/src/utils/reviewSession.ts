@@ -73,7 +73,11 @@ export function selectReviewWords({
     case 'all-due':
       return {
         success: true,
-        words: config.quick ? dueWords.slice(0, QUICK_REVIEW_LIMIT) : dueWords,
+        words: config.todayLimit
+          ? dueWords.slice(0, Math.min(10, config.todayLimit))
+          : config.quick
+            ? dueWords.slice(0, QUICK_REVIEW_LIMIT)
+            : dueWords,
       }
   }
 }

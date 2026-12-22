@@ -19,6 +19,7 @@ jest.mock('@/utils/network', () => ({
 }))
 
 jest.mock('expo-router', () => ({
+  useLocalSearchParams: () => ({}),
   useRouter: () => ({ push: jest.fn(), navigate: jest.fn() }),
   Color: { android: { dynamic: {} }, ios: {} },
   Stack: { Screen: () => null },

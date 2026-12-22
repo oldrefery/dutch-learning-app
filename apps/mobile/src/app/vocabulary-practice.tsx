@@ -4,6 +4,7 @@ import {
   skillDay,
   spellingLabel,
   type SpellingQuestion,
+  type PersonalMaterial,
   buildVocabularyPracticeQuestions,
   preparePrepositionMaterial,
   preparePracticeSave,
@@ -27,7 +28,11 @@ import { PrepositionPractice } from '@/components/ReviewFlow/PrepositionPractice
 import { APPLICATION_STORE_CONSTANTS } from '@/constants/ApplicationStoreConstants'
 import { isDictionaryFollowingEnabled } from '@/constants/dictionaryContent'
 import { ScrollView } from 'react-native'
-import { Stack } from 'expo-router'
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
+import { ROUTES } from '@/constants/Routes'
+import { DailyGoal } from '@/components/DailyGoal'
+import { goalsAvailable } from '@/services/dailyReminder'
+import { isDueOnLocalDate } from '@/utils/dateUtils'
 import { TextThemed, ViewThemed } from '@/components/Themed'
 import { ReviewFlowButton } from '@/components/ReviewFlow/ReviewFlowButton'
 import { reviewFlowStyles as styles } from '@/components/ReviewFlow/styles'
@@ -43,14 +48,18 @@ import {
 } from '@/services/vocabularyPracticeMetrics'
 
 export default function VocabularyPracticeScreen() {
+  const today = useLocalSearchParams()?.today === '1' && goalsAvailable()
   const userId = useApplicationStore(state => state.currentUserId)
   return (
     <ViewThemed style={styles.root}>
       <Stack.Screen
-        options={{ title: 'Dutch practice', headerBackTitle: 'Review' }}
+        options={{
+          title: today ? "Today's practice" : 'Dutch practice',
+          headerBackTitle: 'Review',
+        }}
       />
       {userId ? (
-        <Practice key={userId} userId={userId} />
+        <Practice today={today} key={userId + String(today)} userId={userId} />
       ) : (
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"
@@ -63,7 +72,7 @@ export default function VocabularyPracticeScreen() {
   )
 }
 
-function Practice({ userId }: { userId: string }) {
+function Practice({ userId, today }: { userId: string; today: boolean }) {
   const words = useApplicationStore(state => state.words)
   const legacy = mobilePracticeDelivery(userId) === 'legacy'
   const access = useApplicationStore(state => state.userAccessLevel)
@@ -74,7 +83,7 @@ function Practice({ userId }: { userId: string }) {
   )
   const wordsLoading = useApplicationStore(state => state.wordsLoading)
   const [spelling, setSpelling] = useState<SpellingQuestion[] | null>(null)
-  const [personal, setPersonal] = useState(false)
+  const [personal, setPersonal] = useState(today)
   const [kind, setKind] = useState<VocabularyPracticeKind | null>(null)
   const [history, setHistory] = useState<VocabularyPracticeHistory>({})
   const [deck, setDeck] = useState<VocabularyPracticeQuestion[]>([])
@@ -196,10 +205,12 @@ function Practice({ userId }: { userId: string }) {
 
   if (personalMaterial)
     return (
-      <MyMistakes
+      <PersonalRound
+        today={today}
         userId={userId}
-        storageKey={storageKey}
         material={personalMaterial}
+        loading={wordsLoading}
+        unavailable={unavailable}
         onBack={() => setPersonal(false)}
       />
     )
@@ -424,5 +435,47 @@ function PracticeFailure({
         onPress={onLeave}
       />
     </ScrollView>
+  )
+}
+
+function AfterSkills({ owner }: { owner: string }) {
+  const due = useApplicationStore(
+    state =>
+      state.words.filter(
+        w => w.user_id === owner && isDueOnLocalDate(w.next_review_date)
+      ).length
+  )
+  return <DailyGoal owner={owner} plan="after-skills" due={due} />
+}
+
+function PersonalRound({
+  today,
+  userId,
+  material,
+  loading,
+  unavailable,
+  onBack,
+}: {
+  today: boolean
+  userId: string
+  material: PersonalMaterial
+  loading: boolean
+  unavailable: boolean
+  onBack: () => void
+}) {
+  const router = useRouter()
+  const empty = useApplicationStore(
+    state => !state.words.some(w => w.user_id === userId)
+  )
+  if (today && empty && unavailable)
+    return <ExpressionLoadStatus wordsLoading={loading} />
+  return (
+    <MyMistakes
+      userId={userId}
+      material={material}
+      storageKey={vocabularyPracticeStorageKey(userId)}
+      todayNext={today ? <AfterSkills owner={userId} /> : undefined}
+      onBack={today ? () => router.replace(ROUTES.TABS.HOME) : onBack}
+    />
   )
 }

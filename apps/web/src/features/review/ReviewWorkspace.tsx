@@ -1,5 +1,6 @@
 'use client'
 
+import { useTodayReview } from '@/features/goals/useTodayReview'
 import { DailyGoal } from '@/features/goals/DailyGoal'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -153,6 +154,8 @@ function AccountReviewWorkspace({
   showGoal,
   bounded = false,
   quick = false,
+  today = false,
+  reminder = false,
   firstLesson = false,
   data,
   initialCollectionId,
@@ -215,6 +218,7 @@ function AccountReviewWorkspace({
     setManualRecognition(settings.manualRecognition)
 
     if (
+      !today &&
       !initialCollectionId &&
       settings.lastSelectedCollectionId &&
       collections.some(
@@ -226,6 +230,7 @@ function AccountReviewWorkspace({
     setPreferencesApplied(true)
   }, [
     bounded,
+    today,
     firstLesson,
     collections,
     session.batchCollections,
@@ -270,7 +275,14 @@ function AccountReviewWorkspace({
       void recordLessonStep(userId, 'question')
     }
   }, [firstLesson, session.stage, session.currentWord, userId])
-  const quickRequested = useRef(quick)
+  const plan = useTodayReview(
+    userId,
+    today,
+    reminder,
+    preferencesApplied && !refreshingDictionary,
+    session
+  )
+  const quickRequested = useRef(quick && !today)
   useEffect(() => {
     if (
       !quickRequested.current ||
@@ -287,8 +299,16 @@ function AccountReviewWorkspace({
   useReviewKeyboard(session, playPronunciation)
 
   if (session.stage === 'setup') {
+    if (plan.pending) return <p role="status">Preparing today’s practice…</p>
     return (
       <>
+        {(plan.failed || plan.done) && (
+          <p role="status">
+            {plan.failed
+              ? 'Could not load your goal. You can still start a regular review.'
+              : 'Daily goal reached. You can still review more cards.'}
+          </p>
+        )}
         {refreshingDictionary && (
           <p role="status" className="dw-support">
             Updating review content…
@@ -407,7 +427,12 @@ function AccountReviewWorkspace({
           total={session.summary?.assessed ?? 0}
         />
         {showGoal && (
-          <DailyGoal completion owner={userId} due={session.dueCount} />
+          <DailyGoal
+            completion
+            plan={plan.running ? 'after-review' : undefined}
+            owner={userId}
+            due={session.dueCount}
+          />
         )}
         {session.batchFailed && (
           <Button onClick={session.retryBatch} type="button">
@@ -441,7 +466,8 @@ function AccountReviewWorkspace({
           disabled={session.unsettled}
           type="button"
         >
-          <X aria-hidden="true" size={18} /> <span>Exit</span>
+          <X aria-hidden="true" size={18} />{' '}
+          <span>{plan.running ? 'Pause' : 'Exit'}</span>
           <span className={styles.key}>Esc</span>
         </button>
         <div className={styles.sessionProgress}>
@@ -530,7 +556,10 @@ function AccountReviewWorkspace({
         )}
 
         <footer className={styles.sessionFooter}>
-          <span>{completedCount} completed</span>
+          <span>
+            {plan.running && 'Today’s practice · '}
+            {completedCount} completed
+          </span>
           <span>Space continue · P audio · D details · Esc exit</span>
         </footer>
       </ReviewContent>
@@ -540,6 +569,8 @@ function AccountReviewWorkspace({
 
 interface ReviewWorkspaceProps {
   quick?: boolean
+  today?: boolean
+  reminder?: boolean
   showGoal?: boolean
   firstLesson?: boolean
   bounded?: boolean
@@ -560,6 +591,8 @@ export function ReviewWorkspace(props: ReviewWorkspaceProps) {
       key={JSON.stringify([
         props.userId,
         Boolean(props.quick),
+        Boolean(props.today),
+        Boolean(props.reminder),
         Boolean(props.firstLesson),
       ])}
       {...props}

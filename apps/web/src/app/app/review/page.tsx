@@ -39,12 +39,21 @@ export default async function ReviewPage({
 
   return (
     <ReviewWorkspace
+      key={getQueryValue(query.block)}
       firstLesson={
         getQueryValue(query.firstLesson) === '1' &&
         !!initialCollectionId &&
         !auth.isGuest &&
         firstLessonEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)
       }
+      today={
+        !auth.isGuest &&
+        !initialCollectionId &&
+        getInitialScope(getQueryValue(query.scope)) === 'all-due' &&
+        getQueryValue(query.today) === '1' &&
+        firstLessonEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)
+      }
+      reminder={!auth.isGuest && getQueryValue(query.reminder) === '1'}
       quick={getQueryValue(query.quick) === '1'}
       bounded={bounded}
       showGoal={!auth.isGuest}

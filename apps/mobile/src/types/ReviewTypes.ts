@@ -15,6 +15,7 @@ export type ReviewSessionConfig =
   | (BaseReviewSessionConfig & {
       scope: 'all-due'
       quick?: boolean
+      todayLimit?: number
       collectionId?: never
     })
   | (BaseReviewSessionConfig & {

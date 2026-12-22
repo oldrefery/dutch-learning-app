@@ -1,3 +1,4 @@
+import { todaySkills } from './today-practice'
 import { normalize } from './preposition-progress'
 import { toLocalDateKey } from './review-insights'
 import { type PracticeDay, type PracticeDayHistory } from './spelling-history'
@@ -98,10 +99,29 @@ export class PersonalPractice {
     (this.refreshing ??= this.load().finally(() => {
       this.refreshing = undefined
     }))
+  startToday = () => {
+    const byId = new Map(
+      this.snapshot.progress.items.map(m => [m.question.wordId, m.question])
+    )
+    const { remaining } = todaySkills(
+      this.spelling
+        .getSnapshot()
+        .rows.filter(row => byId.has('spelling:' + row.word_id)),
+      this.skills.getSnapshot().rows.filter(row => byId.has(row.word_id)),
+      toLocalDateKey(new Date())
+    )
+    const tasks = remaining.flatMap(q => byId.get(q.wordId) ?? [])
+    if (!tasks.length) return false
+    this.begin(tasks, false)
+    return true
+  }
   start = (retry = false) => {
     const deck = retry
       ? this.snapshot.round?.misses
       : this.snapshot.progress.deck
+    this.begin(deck, retry)
+  }
+  private begin(deck: Exercise[] | undefined, retry: boolean) {
     const current = this.snapshot.round
     if (!deck?.length || (current && current.index < current.deck.length))
       return

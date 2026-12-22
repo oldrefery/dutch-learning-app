@@ -160,37 +160,7 @@ export function personalProgress(
   const recovered = items.filter(
     m => m.recoveredOn && current - calendarDay(m.recoveredOn) < 7
   ).length
-  // Give every available skill a turn within each priority tier. Overdue
-  // items always precede optional early practice, even for a single skill.
-  const deck: Exercise[] = []
-  for (const ready of [true, false]) {
-    const pool = active.filter(
-      m => (m.next !== null && m.next <= current) === ready
-    )
-    const priority = (m: (typeof pool)[number]) =>
-      Math.min(m.missed, 5) * 2 +
-      Math.min(m.hints, 3) +
-      Math.max(0, 7 - (current - calendarDay(m.lastMiss))) +
-      Math.max(0, current - (m.next ?? current)) / 2
-    pool.sort(
-      (a, b) =>
-        priority(b) - priority(a) ||
-        a.question.wordId.localeCompare(b.question.wordId)
-    )
-    while (pool.length && deck.length < 10) {
-      const seen = new Set<Skill>()
-      for (let i = 0; i < pool.length && deck.length < 10;) {
-        const q = pool[i].question
-        if (seen.has(q.skill)) {
-          i++
-          continue
-        }
-        seen.add(q.skill)
-        deck.push(q)
-        pool.splice(i, 1)
-      }
-    }
-  }
+  const deck = prioritisePractice(active, current)
   return {
     items,
     counts,
@@ -224,4 +194,41 @@ export function mistakeDetails(
   ]
     .filter(Boolean)
     .join(' · ')
+}
+
+export function prioritisePractice<
+  Q extends Pick<Exercise, 'wordId' | 'skill'>,
+>(active: ReturnType<typeof spellingProgress<Q>>['items'], current: number) {
+  // Give every available skill a turn within each priority tier. Overdue
+  // items always precede optional early practice, even for a single skill.
+  const deck: Q[] = []
+  for (const ready of [true, false]) {
+    const pool = active.filter(
+      m => (m.next !== null && m.next <= current) === ready
+    )
+    const priority = (m: (typeof pool)[number]) =>
+      Math.min(m.missed, 5) * 2 +
+      Math.min(m.hints, 3) +
+      Math.max(0, 7 - (current - calendarDay(m.lastMiss))) +
+      Math.max(0, current - (m.next ?? current)) / 2
+    pool.sort(
+      (a, b) =>
+        priority(b) - priority(a) ||
+        a.question.wordId.localeCompare(b.question.wordId)
+    )
+    while (pool.length && deck.length < 10) {
+      const seen = new Set<Skill>()
+      for (let i = 0; i < pool.length && deck.length < 10;) {
+        const q = pool[i].question
+        if (seen.has(q.skill)) {
+          i++
+          continue
+        }
+        seen.add(q.skill)
+        deck.push(q)
+        pool.splice(i, 1)
+      }
+    }
+  }
+  return deck
 }

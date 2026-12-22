@@ -42,8 +42,14 @@ import { DictionaryImportRecoveryLink } from '@/components/DictionaryImportRecov
 import { canUseFirstLesson } from '@/services/firstLesson'
 import { StarterPracticePrompt } from '@/components/StarterPracticePrompt'
 
-function dailyGoalFor(owner: string | null | undefined) {
-  return owner && goalsAvailable() ? <DailyGoal owner={owner} /> : undefined
+function dailyGoalFor(
+  owner: string | null | undefined,
+  due: number,
+  personal: boolean
+) {
+  return owner && goalsAvailable() ? (
+    <DailyGoal owner={owner} due={due} plan={personal ? 'home' : undefined} />
+  ) : undefined
 }
 
 export default function CollectionsScreen() {
@@ -303,6 +309,7 @@ export default function CollectionsScreen() {
     streakDays: calculateStreak(validWords),
   }
 
+  const personal = eligibleForPlan(currentUserId, validWords)
   const hasPrivateTarget =
     collections.length === 0 || collections.some(c => !c.is_shared)
   const firstLesson = Boolean(
@@ -328,12 +335,18 @@ export default function CollectionsScreen() {
       {!firstLesson && (
         <StatsCard
           stats={stats}
-          dailyGoal={dailyGoalFor(currentUserId)}
+          dailyGoal={dailyGoalFor(
+            currentUserId,
+            stats.wordsForReview,
+            personal
+          )}
           loading={collectionsLoading || wordsLoading}
           reviewAction={
-            <QuickReviewButton
-              onReview={() => router.push(ROUTES.TABS.REVIEW)}
-            />
+            !personal && (
+              <QuickReviewButton
+                onReview={() => router.push(ROUTES.TABS.REVIEW)}
+              />
+            )
           }
           onOpenInsights={handleOpenInsights}
         />
@@ -525,5 +538,16 @@ export default function CollectionsScreen() {
         onClose={() => setShowImportModal(false)}
       />
     </ViewThemed>
+  )
+}
+
+function eligibleForPlan(
+  owner: string | null | undefined,
+  words: readonly { user_id: string; last_reviewed_at?: string | null }[]
+) {
+  return (
+    !!owner &&
+    goalsAvailable() &&
+    words.some(w => w.user_id === owner && w.last_reviewed_at)
   )
 }
