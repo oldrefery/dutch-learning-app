@@ -229,3 +229,8 @@ test('a full sync suppresses deleted cards without removing offline history', as
   expect(plan.remaining).toHaveLength(0)
   expect(history.getSnapshot().rows).toEqual([row(article)])
 })
+
+// The unfiltered plan fixture has no dictionary or profile service.
+jest.mock('@/features/settings/useAvailableExercises', () => ({
+  useAvailableExercises: () => undefined,
+}))

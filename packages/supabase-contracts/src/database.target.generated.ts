@@ -1775,6 +1775,10 @@ export type Database = {
         Args: { p_day: string; p_user_id: string }
         Returns: Json
       }
+      learning_scope_v1: {
+        Args: { p_expected?: number; p_profile?: Json; p_user_id: string }
+        Returns: Json
+      }
       learning_sync_protocol: { Args: never; Returns: number }
       list_dictionary_analysis_operations_v2: {
         Args: {

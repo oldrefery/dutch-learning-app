@@ -274,3 +274,14 @@ describe('Settings sync status integration', () => {
     expect(screen.queryByText(NO_COMPLETE_SYNC_LABEL)).toBeNull()
   })
 })
+
+// These fixtures exercise pre-profile sessions and have no profile endpoint.
+jest.mock('@/hooks/useLearningProfile', () => ({
+  ...jest.requireActual('@/hooks/useLearningProfile'),
+  profileEditable: false,
+  useLearningProfile: () => ({
+    loading: false,
+    store: null,
+    profile: jest.requireActual('@woordenaar/domain').openScope,
+  }),
+}))

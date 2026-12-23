@@ -1,3 +1,4 @@
+import { useBeforePractice } from '@/hooks/useLearningProfile'
 import {
   useReducer,
   useState,
@@ -40,6 +41,7 @@ export function SpellingPractice({
   questions: SpellingQuestion[]
   onBack: () => void
 }) {
+  const before = useBeforePractice()
   const [history] = useState(() => spellingHistory(userId))
   const { rows, error } = useSyncExternalStore(
     history.subscribe,
@@ -97,7 +99,9 @@ export function SpellingPractice({
                   : 'Practise early · ' + progress.active.length
               }
               onPress={() =>
-                setPool(progress.due.length ? progress.due : progress.active)
+                before(() =>
+                  setPool(progress.due.length ? progress.due : progress.active)
+                )
               }
             />
           )}
@@ -128,7 +132,7 @@ export function SpellingPractice({
           {!!progress.due.length && (
             <Button
               label={'Practise due · ' + progress.due.length}
-              onPress={() => setPool(progress.due)}
+              onPress={() => before(() => setPool(progress.due))}
             />
           )}
           <Button
@@ -138,7 +142,7 @@ export function SpellingPractice({
           {spellingOptions(questions).map(option => (
             <Button
               key={option.label}
-              onPress={() => setPool(option.pool)}
+              onPress={() => before(() => setPool(option.pool))}
               label={option.label + ' · ' + option.pool.length}
             />
           ))}
@@ -173,6 +177,7 @@ function Lesson({
   pool: SpellingQuestion[]
   history: SpellingHistory
 }) {
+  const before = useBeforePractice()
   const [round, send] = useReducer(updateSpelling, pool, spellingRound)
   const color = useThemeColor({}, 'text')
   const borderColor = useThemeColor({}, 'border')
@@ -198,13 +203,13 @@ function Lesson({
         </PracticeHeading>
         {!!missed.length && (
           <Button
-            onPress={() => send({ type: 'repeat' })}
+            onPress={() => before(() => send({ type: 'repeat' }))}
             label={'Practise mistakes · ' + missed.length}
           />
         )}
         {!!remaining.length && (
           <Button
-            onPress={() => send({ type: 'more' })}
+            onPress={() => before(() => send({ type: 'more' }))}
             label={nextSpellingLabel(remaining.length)}
           />
         )}
@@ -229,7 +234,7 @@ function Lesson({
             {feedback.message}
           </TextThemed>
           <Button
-            onPress={() => send({ type: 'advance' })}
+            onPress={() => before(() => send({ type: 'advance' }))}
             label={index + 1 === deck.length ? 'See results' : 'Next word'}
           />
         </>

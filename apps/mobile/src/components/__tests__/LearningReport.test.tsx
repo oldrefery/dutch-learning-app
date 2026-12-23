@@ -92,3 +92,8 @@ describe.each(['ios', 'android'] as const)('progress on %s', platform => {
     expect(view.queryByText(/saved on this device/)).toBeNull()
   })
 })
+
+// The unfiltered plan fixture has no dictionary or profile service.
+jest.mock('@/hooks/useAvailableExercises', () => ({
+  useAvailableExercises: () => undefined,
+}))

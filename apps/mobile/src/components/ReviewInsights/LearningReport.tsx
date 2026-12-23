@@ -1,3 +1,4 @@
+import { useAvailableExercises } from '@/hooks/useAvailableExercises'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { AppState, Pressable, StyleSheet, View } from 'react-native'
 import { useFocusEffect, useRouter } from 'expo-router'
@@ -74,13 +75,16 @@ function useLearningReport(owner: string, refreshing: boolean) {
 
 export function LearningReport({ owner, cards, due, refreshing }: Props) {
   const { data, retry } = useLearningReport(owner, refreshing)
+  const allowed = useAvailableExercises(owner)
   const [size, select] = useState<LearningWindow>(7)
   const [show, toggle] = useState(false)
   const router = useRouter()
   const theme = Colors[useNormalizedColorScheme()]
   const report = useMemo(
-    () => data && learningInsights(data.history, cards, data.day, size, due),
-    [data, cards, size, due]
+    () =>
+      data &&
+      learningInsights(data.history, cards, data.day, size, due, allowed),
+    [data, cards, size, due, allowed]
   )
   if (data === undefined)
     return <TextThemed>Preparing your progress report…</TextThemed>

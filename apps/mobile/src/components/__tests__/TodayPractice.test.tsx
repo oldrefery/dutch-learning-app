@@ -181,3 +181,8 @@ describe.each(['ios', 'android'] as const)('daily plan on %s', platform => {
     expect(push).toHaveBeenCalledWith(ROUTES.VOCABULARY_PRACTICE)
   })
 })
+
+// The unfiltered plan fixture has no dictionary or profile service.
+jest.mock('@/hooks/useAvailableExercises', () => ({
+  useAvailableExercises: () => undefined,
+}))

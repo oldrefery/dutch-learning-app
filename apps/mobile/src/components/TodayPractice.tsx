@@ -1,3 +1,4 @@
+import { useAvailableExercises } from '@/hooks/useAvailableExercises'
 import { useCallback, useState } from 'react'
 import { AppState, View } from 'react-native'
 import { useFocusEffect, useRouter } from 'expo-router'
@@ -37,7 +38,12 @@ export function TodayPractice({
 }: Props) {
   const router = useRouter()
   const existing = useApplicationStore(state => !!state.reviewSession)
-  const [skills, setSkills] = useState<TodaySkills>()
+  const allowed = useAvailableExercises(owner)
+  const [snapshot, saveSkills] = useState<{
+    allowed?: ReadonlySet<string>
+    value: TodaySkills
+  }>()
+  const skills = snapshot?.allowed === allowed ? snapshot?.value : undefined
   const [revision, retry] = useState(0)
   useFocusEffect(
     useCallback(() => {
@@ -46,7 +52,13 @@ export function TodayPractice({
       let sequence = revision
       function refresh() {
         const id = ++sequence
-        void readTodaySkills(spellingHistory(owner), skillHistory(owner), day)
+        const setSkills = (value: TodaySkills) => saveSkills({ allowed, value })
+        void readTodaySkills(
+          spellingHistory(owner),
+          skillHistory(owner),
+          day,
+          allowed
+        )
           .then(value => {
             if (active && id === sequence) setSkills(value)
           })
@@ -63,7 +75,7 @@ export function TodayPractice({
         active = false
         subscription.remove()
       }
-    }, [day, owner, position, revision])
+    }, [day, owner, position, revision, allowed])
   )
   const review = () =>
     position === 'home'

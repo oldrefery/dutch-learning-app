@@ -1,3 +1,4 @@
+import { useBeforePractice } from '@/hooks/useLearningProfile'
 import { dailyAction } from '@/services/dailyAction'
 import { useState, useEffect, useSyncExternalStore } from 'react'
 import {
@@ -39,6 +40,7 @@ export function MyMistakes({
   todayNext?: React.ReactNode
   onBack: () => void
 }) {
+  const before = useBeforePractice()
   const [practice] = useState(() =>
     personalPractice(userId, storageKey, material)
   )
@@ -59,14 +61,17 @@ export function MyMistakes({
     let active = true
     void practice.refresh().then(() => {
       if (!active) return
-      if (adaptive) practice.startAdaptive()
-      else if (practice.startToday()) void dailyAction(userId, 'plan_started')
-      setReady(true)
+      before(() => {
+        if (!active) return
+        if (adaptive) practice.startAdaptive()
+        else if (practice.startToday()) void dailyAction(userId, 'plan_started')
+        setReady(true)
+      })
     })
     return () => {
       active = false
     }
-  }, [today, adaptive, practice, userId])
+  }, [today, adaptive, practice, userId, before])
   const finished = !!round?.feedback && round.index + 1 === round.deck.length
   useEffect(() => {
     if (today && finished && error !== 'save')
@@ -119,7 +124,7 @@ export function MyMistakes({
         <Overview
           view={view}
           loading={state.loading}
-          start={() => practice.start()}
+          start={() => before(() => practice.start())}
           limit={limit}
           setLimit={setLimit}
         />
@@ -128,7 +133,10 @@ export function MyMistakes({
           <PracticeHeading step={step}>{view.result}</PracticeHeading>
           {error !== 'save' && todayNext}
           {!!view.retry && (
-            <Button label={view.retry} onPress={() => practice.start(true)} />
+            <Button
+              label={view.retry}
+              onPress={() => before(() => practice.start(true))}
+            />
           )}
         </>
       ) : (
@@ -211,6 +219,7 @@ function Question({
   view: ReturnType<typeof personalView>
   practice: ReturnType<typeof personalPractice>
 }) {
+  const before = useBeforePractice()
   const [input, setInput] = useState('')
   const { q, choices, step } = view
   const { round } = view
@@ -249,7 +258,10 @@ function Question({
             <Text accessibilityLanguage="nl-NL">{round.feedback.answer}</Text>
             {!!round.feedback.detail && <Text>{round.feedback.detail}</Text>}
           </View>
-          <Button label={view.nextLabel} onPress={practice.next} />
+          <Button
+            label={view.nextLabel}
+            onPress={() => before(practice.next)}
+          />
         </>
       ) : choices ? (
         <>

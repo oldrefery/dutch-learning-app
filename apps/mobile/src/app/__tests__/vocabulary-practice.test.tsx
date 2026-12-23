@@ -564,3 +564,14 @@ test('my mistakes mixes all three skills and keeps hints and exact spelling sepa
     jest.mocked(AsyncStorage.setItem).mockReset()
   }
 })
+
+// These fixtures exercise pre-profile sessions and have no profile endpoint.
+jest.mock('@/hooks/useLearningProfile', () => ({
+  ...jest.requireActual('@/hooks/useLearningProfile'),
+  profileEditable: false,
+  useLearningProfile: () => ({
+    loading: false,
+    store: null,
+    profile: jest.requireActual('@woordenaar/domain').openScope,
+  }),
+}))
