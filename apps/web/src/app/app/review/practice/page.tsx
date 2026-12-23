@@ -1,5 +1,6 @@
 import { isDictionaryFollowingEnabled } from '@/features/dictionary/repository'
 import {
+  presentMaterial,
   firstLessonEnabled,
   preparePrepositionMaterial,
   buildVocabularyPracticeQuestions,
@@ -55,6 +56,11 @@ export default async function VocabularyPracticePage({
         initialAdaptive={adaptive}
         userId={userId}
         canAdd={accessLevel === 'full_access' || isDictionaryFollowingEnabled()}
+        present={
+          isGuest || process.env.NEXT_PUBLIC_PRESENT_PRACTICE === 'off'
+            ? undefined
+            : presentMaterial(words)
+        }
         spelling={prepareSpellingMaterial(words)}
         material={legacy ? undefined : preparePrepositionMaterial(words)}
         questions={{

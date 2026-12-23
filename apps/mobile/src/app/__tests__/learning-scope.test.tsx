@@ -87,6 +87,17 @@ test.each(['ios', 'android'] as const)(
     })
     try {
       await render(<VocabularyPracticeScreen />)
+      await fireEvent.press(await screen.findByText('Настоящее время'))
+      await fireEvent.press(await screen.findByText('op'))
+      expect(await screen.findByText('Ik wacht op de bus.')).toBeVisible()
+      await fireEvent.press(screen.getByText('Дальше'))
+      await fireEvent.changeText(
+        await screen.findByLabelText('Впишите форму глагола · hebben'),
+        'heb'
+      )
+      await fireEvent.press(screen.getByText('Проверить'))
+      expect(await screen.findByText('Ik heb een kat.')).toBeVisible()
+      await fireEvent.press(screen.getByText('К выбору заданий'))
       const practice = 'Practise prepositions'
       await fireEvent.press(await screen.findByText(practice))
       await fireEvent.press(await screen.findByText(/Practise my expressions/))

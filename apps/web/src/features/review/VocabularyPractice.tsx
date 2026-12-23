@@ -2,6 +2,8 @@
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
 import {
+  presentTitle,
+  type PresentMaterial,
   permits,
   skillDay,
   spellingLabel,
@@ -21,6 +23,7 @@ import { useEffect, useRef, useState } from 'react'
 import { DailyGoal } from '@/features/goals/DailyGoal'
 import { MyMistakes } from './MyMistakes'
 import { skillHistory } from './prepositionExchange'
+import { PresentPractice } from './PresentPractice'
 import { SpellingPractice } from './SpellingPractice'
 import { PrepositionPractice } from './PrepositionPractice'
 import { Button } from '@/components/ui/Button'
@@ -33,6 +36,7 @@ import { syncVocabularyPracticeMetrics } from './vocabularyPracticeMetrics'
 
 export function VocabularyPractice({
   userId,
+  present,
   spelling,
   questions,
   material,
@@ -42,6 +46,7 @@ export function VocabularyPractice({
   todayDue,
 }: {
   userId: string
+  present?: PresentMaterial
   spelling?: SpellingQuestion[]
   material?: PrepositionMaterial
   canAdd?: boolean
@@ -51,6 +56,7 @@ export function VocabularyPractice({
   questions: Record<VocabularyPracticeKind, VocabularyPracticeQuestion[]>
 }) {
   const before = useBeforePractice()
+  const [simple, setSimple] = useState(false)
   const [writing, setWriting] = useState(false)
   const [adaptive, setAdaptive] = useState(initialAdaptive && adaptiveAvailable)
   const [personal, setPersonal] = useState(todayDue !== undefined)
@@ -65,7 +71,12 @@ export function VocabularyPractice({
   )
   const [failedAnswer, setFailedAnswer] = useState<PracticeAnswer | null>(null)
   const returnTo = useRef<
-    VocabularyPracticeKind | 'spelling' | 'personal' | 'adaptive' | null
+    | VocabularyPracticeKind
+    | 'present'
+    | 'spelling'
+    | 'personal'
+    | 'adaptive'
+    | null
   >(null)
   const chooser = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -75,7 +86,7 @@ export function VocabularyPractice({
         ?.focus()
       returnTo.current = null
     }
-  }, [kind, failedRead, writing, personal])
+  }, [kind, failedRead, writing, personal, simple])
   const storageKey = `woordenaar:vocabulary-practice:${userId}`
   const question = deck[index]
 
@@ -193,6 +204,19 @@ export function VocabularyPractice({
         }}
       />
     )
+  const scope = material?.scope
+  if (simple && scope && present)
+    return (
+      <PresentPractice
+        owner={userId}
+        scope={scope}
+        material={present}
+        back={() => {
+          returnTo.current = 'present'
+          setSimple(false)
+        }}
+      />
+    )
   if (writing && spelling)
     return (
       <SpellingPractice
@@ -209,6 +233,16 @@ export function VocabularyPractice({
   if (!kind)
     return (
       <div ref={chooser} className="dw-surface mt-4 grid gap-3 p-5">
+        {present && scope && (
+          <Button
+            type="button"
+            data-kind="present"
+            disabled={!permits(scope, 'present')}
+            onClick={() => before(() => setSimple(true))}
+          >
+            {presentTitle(scope)}
+          </Button>
+        )}
         <p>Use words from your collections to practise a specific skill.</p>
         <Button
           type="button"

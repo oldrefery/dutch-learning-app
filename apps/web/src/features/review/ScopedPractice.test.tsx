@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import {
+  presentMaterial,
   openScope,
   starterScope,
   changeTopic,
@@ -27,6 +28,7 @@ const words = [
 ]
 const props = {
   userId: 'profile-web',
+  present: presentMaterial(words),
   material: preparePrepositionMaterial(words),
   spelling: prepareSpellingMaterial(words),
   questions: {
@@ -54,6 +56,21 @@ test('strict default, explicit edits and a remote restriction before the next ex
     }
   })
   render(<ScopedPractice {...props} />)
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Настоящее время' })
+  )
+  fireEvent.click(await screen.findByRole('button', { name: 'van' }))
+  expect(await screen.findByText(/Попробуйте ещё раз/)).toBeVisible()
+  expect(screen.queryByText('Ik wacht op de bus.')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'op' }))
+  expect(await screen.findByText('Вы исправили ответ')).toBeVisible()
+  fireEvent.click(screen.getByText('Дальше'))
+  fireEvent.change(await screen.findByRole('textbox'), {
+    target: { value: 'heb' },
+  })
+  fireEvent.click(screen.getByText('Проверить'))
+  expect(await screen.findByText('Ik heb een kat.')).toBeVisible()
+  fireEvent.click(screen.getByText('К выбору заданий'))
   const preps = /Practise prepositions/i
   fireEvent.click(await screen.findByRole('button', { name: preps }))
   fireEvent.click(await screen.findByText(/Practise my expressions/))
