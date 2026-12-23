@@ -4,6 +4,7 @@ import { dailyAction } from '@/features/goals/dailyAction'
 import { useState, useEffect, useSyncExternalStore } from 'react'
 import {
   historyIssue,
+  practiceMessage,
   personalSchedule,
   personalView,
   mistakeDetails,
@@ -18,11 +19,13 @@ export function MyMistakes({
   storageKey,
   material,
   onBack,
+  adaptive = false,
   todayNext,
 }: {
   userId: string
   storageKey: string
   material: PersonalMaterial
+  adaptive?: boolean
   todayNext?: React.ReactNode
   onBack: () => void
 }) {
@@ -43,17 +46,18 @@ export function MyMistakes({
   const today = !!todayNext
   const [ready, setReady] = useState(false)
   useEffect(() => {
-    if (!today) return
+    if (!today && !adaptive) return
     let active = true
     void practice.refresh().then(() => {
       if (!active) return
-      if (practice.startToday()) void dailyAction(userId, 'plan_started')
+      if (adaptive) practice.startAdaptive()
+      else if (practice.startToday()) void dailyAction(userId, 'plan_started')
       setReady(true)
     })
     return () => {
       active = false
     }
-  }, [today, practice, userId])
+  }, [today, adaptive, practice, userId])
   const finished = !!round?.feedback && round.index + 1 === round.deck.length
   useEffect(() => {
     if (today && finished && error !== 'save')
@@ -61,7 +65,7 @@ export function MyMistakes({
   }, [today, finished, error, userId])
   const back = () => {
     setInput('')
-    if (round) practice.back()
+    if (round && !adaptive) practice.back()
     else onBack()
   }
   useEffect(() => {
@@ -76,6 +80,9 @@ export function MyMistakes({
   }, [refresh])
   return (
     <section className="dw-surface mt-4 grid min-w-0 gap-4 break-words p-5">
+      {adaptive && (
+        <p className="dw-label">5-minute practice · No time limit</p>
+      )}
       {error && (
         <div role="alert" className="grid gap-2">
           <p>{historyIssue[error]}</p>
@@ -84,13 +91,9 @@ export function MyMistakes({
           </Button>
         </div>
       )}
-      {today && !round ? (
+      {(today || adaptive) && !round ? (
         <>
-          <p>
-            {ready
-              ? 'No more mistakes to practise today.'
-              : 'Preparing today’s practice…'}
-          </p>
+          <p>{practiceMessage(ready, adaptive, material)}</p>
           {ready && error !== 'save' && todayNext}
         </>
       ) : !round ? (
@@ -112,6 +115,7 @@ export function MyMistakes({
       ) : (
         <>
           <p className="dw-label">{view.counter}</p>
+          {view.reason && <p className="dw-support">{view.reason}</p>}
           <PracticeHeading
             step={step}
             label={view.label}
@@ -119,7 +123,9 @@ export function MyMistakes({
           >
             {view.prompt}
           </PracticeHeading>
-          {q.cue && <p lang={view.spellingPrompt ? 'nl' : 'en'}>{q.cue}</p>}
+          {view.cue && (
+            <p lang={view.spellingPrompt ? 'nl' : 'en'}>{view.cue}</p>
+          )}
           {round.feedback ? (
             <>
               <div
@@ -174,9 +180,7 @@ export function MyMistakes({
               }}
             >
               <p id="mistake-help" className="dw-support">
-                {view.spellingPrompt
-                  ? spellingInstructions
-                  : 'Type the missing preposition.'}
+                {view.spellingPrompt ? spellingInstructions : view.help}
               </p>
               <label>
                 Your Dutch answer
@@ -206,13 +210,13 @@ export function MyMistakes({
               <Button type="submit" disabled={!input.trim()}>
                 Check answer
               </Button>
-              {q.skill === 'prepositions' && (
+              {view.hintLabel && (
                 <Button
                   type="button"
                   variant="secondary"
                   onClick={practice.hint}
                 >
-                  Show choices
+                  {view.hintLabel}
                 </Button>
               )}
               <Button

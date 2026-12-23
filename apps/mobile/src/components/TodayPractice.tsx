@@ -22,6 +22,7 @@ interface Props {
   target: DailyTarget
   count: number
   due: number
+  quietWeek?: boolean
   position: PlanPosition
 }
 
@@ -32,6 +33,7 @@ export function TodayPractice({
   count,
   due,
   position,
+  quietWeek,
 }: Props) {
   const router = useRouter()
   const existing = useApplicationStore(state => !!state.reviewSession)
@@ -70,7 +72,14 @@ export function TodayPractice({
   if (existing) return <QuickReviewButton onReview={review} />
   if (position === 'home' && !skills)
     return <TextThemed>Preparing today’s practice…</TextThemed>
-  const plan = todayPlan(count, target, due, skills ?? noSkills, position)
+  const plan = todayPlan(
+    count,
+    target,
+    due,
+    skills ?? noSkills,
+    position,
+    quietWeek
+  )
   const done = plan.next === 'done'
   const start = () => {
     if (useApplicationStore.getState().currentUserId !== owner) return
@@ -90,6 +99,11 @@ export function TodayPractice({
       <TextThemed>
         {done ? plan.message : plan.steps.join('   ·   ')}
       </TextThemed>
+      {quietWeek && due > 5 && (
+        <TextThemed>
+          Ease back in with 5 review cards. Your goal stays the same.
+        </TextThemed>
+      )}
       {plan.incomplete && (
         <ReviewFlowButton
           label="Retry loading mistakes"
@@ -102,6 +116,18 @@ export function TodayPractice({
         <ReviewFlowButton
           label={done ? 'Choose an exercise' : plan.label}
           onPress={start}
+        />
+      )}
+      {position === 'home' && (
+        <ReviewFlowButton
+          label="I have 5 minutes"
+          onPress={() => {
+            if (useApplicationStore.getState().currentUserId === owner)
+              router.push({
+                pathname: ROUTES.VOCABULARY_PRACTICE,
+                params: { adaptive: '1' },
+              })
+          }}
         />
       )}
     </View>

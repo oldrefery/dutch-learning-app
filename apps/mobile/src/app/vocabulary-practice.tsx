@@ -48,7 +48,9 @@ import {
 } from '@/services/vocabularyPracticeMetrics'
 
 export default function VocabularyPracticeScreen() {
-  const today = useLocalSearchParams()?.today === '1' && goalsAvailable()
+  const params = useLocalSearchParams()
+  const today = params?.today === '1' && goalsAvailable()
+  const adaptive = !today && params?.adaptive === '1' && goalsAvailable()
   const userId = useApplicationStore(state => state.currentUserId)
   return (
     <ViewThemed style={styles.root}>
@@ -59,7 +61,12 @@ export default function VocabularyPracticeScreen() {
         }}
       />
       {userId ? (
-        <Practice today={today} key={userId + String(today)} userId={userId} />
+        <Practice
+          initialAdaptive={adaptive}
+          today={today}
+          key={userId + String(today) + String(adaptive)}
+          userId={userId}
+        />
       ) : (
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"
@@ -72,7 +79,16 @@ export default function VocabularyPracticeScreen() {
   )
 }
 
-function Practice({ userId, today }: { userId: string; today: boolean }) {
+function Practice({
+  userId,
+  today,
+  initialAdaptive,
+}: {
+  userId: string
+  today: boolean
+  initialAdaptive: boolean
+}) {
+  const [adaptive, setAdaptive] = useState(initialAdaptive)
   const words = useApplicationStore(state => state.words)
   const legacy = mobilePracticeDelivery(userId) === 'legacy'
   const access = useApplicationStore(state => state.userAccessLevel)
@@ -117,14 +133,14 @@ function Practice({ userId, today }: { userId: string; today: boolean }) {
   )
 
   const personalMaterial = useMemo(() => {
-    if (!personal) return null
+    if (!personal && !adaptive) return null
     const owned = words.filter(w => w.user_id === userId)
     return {
       articles: questions.articles,
       spelling: buildSpellingQuestions(owned),
       prepositions: preparePrepositionMaterial(owned),
     }
-  }, [personal, questions.articles, userId, words])
+  }, [personal, adaptive, questions.articles, userId, words])
 
   const start = async (selected: VocabularyPracticeKind) => {
     setLoading(true)
@@ -206,12 +222,16 @@ function Practice({ userId, today }: { userId: string; today: boolean }) {
   if (personalMaterial)
     return (
       <PersonalRound
+        adaptive={adaptive}
         today={today}
         userId={userId}
         material={personalMaterial}
         loading={wordsLoading}
         unavailable={unavailable}
-        onBack={() => setPersonal(false)}
+        onBack={() => {
+          setAdaptive(false)
+          setPersonal(false)
+        }}
       />
     )
   if (spelling)
@@ -267,6 +287,13 @@ function Practice({ userId, today }: { userId: string; today: boolean }) {
             )
           }
         />
+        {goalsAvailable() && (
+          <ReviewFlowButton
+            label="I have 5 minutes"
+            disabled={unavailable}
+            onPress={() => setAdaptive(true)}
+          />
+        )}
         <ReviewFlowButton
           label="My mistakes"
           disabled={unavailable}
@@ -449,6 +476,7 @@ function AfterSkills({ owner }: { owner: string }) {
 }
 
 function PersonalRound({
+  adaptive,
   today,
   userId,
   material,
@@ -456,6 +484,7 @@ function PersonalRound({
   unavailable,
   onBack,
 }: {
+  adaptive: boolean
   today: boolean
   userId: string
   material: PersonalMaterial
@@ -467,10 +496,11 @@ function PersonalRound({
   const empty = useApplicationStore(
     state => !state.words.some(w => w.user_id === userId)
   )
-  if (today && empty && unavailable)
+  if ((today || adaptive) && empty && unavailable)
     return <ExpressionLoadStatus wordsLoading={loading} />
   return (
     <MyMistakes
+      adaptive={adaptive}
       userId={userId}
       material={material}
       storageKey={vocabularyPracticeStorageKey(userId)}

@@ -37,6 +37,8 @@ export type Exercise = {
   answer: string
   title: string
   cue?: string
+  reason?: string
+  recall?: boolean
   explanation?: string
   options?: readonly string[]
 }
@@ -106,7 +108,7 @@ export async function savedSkillDays(
   return days
 }
 
-function exercises(material: PersonalMaterial): Exercise[] {
+export function exercises(material: PersonalMaterial): Exercise[] {
   const items: Exercise[] = material.articles.map(q => ({
     wordId: q.id,
     skill: 'articles',

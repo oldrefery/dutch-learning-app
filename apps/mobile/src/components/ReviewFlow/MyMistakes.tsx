@@ -2,6 +2,7 @@ import { dailyAction } from '@/services/dailyAction'
 import { useState, useEffect, useSyncExternalStore } from 'react'
 import {
   historyIssue,
+  practiceMessage,
   personalSchedule,
   personalView,
   mistakeDetails,
@@ -28,11 +29,13 @@ export function MyMistakes({
   storageKey,
   material,
   onBack,
+  adaptive = false,
   todayNext,
 }: {
   userId: string
   storageKey: string
   material: PersonalMaterial
+  adaptive?: boolean
   todayNext?: React.ReactNode
   onBack: () => void
 }) {
@@ -52,17 +55,18 @@ export function MyMistakes({
   const today = !!todayNext
   const [ready, setReady] = useState(false)
   useEffect(() => {
-    if (!today) return
+    if (!today && !adaptive) return
     let active = true
     void practice.refresh().then(() => {
       if (!active) return
-      if (practice.startToday()) void dailyAction(userId, 'plan_started')
+      if (adaptive) practice.startAdaptive()
+      else if (practice.startToday()) void dailyAction(userId, 'plan_started')
       setReady(true)
     })
     return () => {
       active = false
     }
-  }, [today, practice, userId])
+  }, [today, adaptive, practice, userId])
   const finished = !!round?.feedback && round.index + 1 === round.deck.length
   useEffect(() => {
     if (today && finished && error !== 'save')
@@ -73,7 +77,7 @@ export function MyMistakes({
       onBack()
       return
     }
-    if (round) practice.back()
+    if (round && !adaptive) practice.back()
     else onBack()
   }
   useEffect(() => {
@@ -97,19 +101,18 @@ export function MyMistakes({
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={styles.scroll}
     >
-      {error && (
+      {adaptive && (
+        <Text style={styles.label}>5-minute practice · No time limit</Text>
+      )}
+      {!!error && (
         <>
           <Text accessibilityRole="alert">{historyIssue[error]}</Text>
           <Button label="Retry" onPress={() => void refresh()} />
         </>
       )}
-      {today && !round ? (
+      {(today || adaptive) && !round ? (
         <>
-          <Text>
-            {ready
-              ? 'No more mistakes to practise today.'
-              : 'Preparing today’s practice…'}
-          </Text>
+          <Text>{practiceMessage(ready, adaptive, material)}</Text>
           {ready && error !== 'save' && todayNext}
         </>
       ) : !round ? (
@@ -221,6 +224,7 @@ function Question({
   return (
     <>
       <Text style={styles.note}>{view.counter}</Text>
+      {!!view.reason && <Text style={styles.note}>{view.reason}</Text>}
       <PracticeHeading
         step={step}
         label={view.label}
@@ -228,9 +232,9 @@ function Question({
       >
         {view.prompt}
       </PracticeHeading>
-      {!!q.cue && (
+      {!!view.cue && (
         <Text accessibilityLanguage={view.spellingPrompt ? 'nl-NL' : 'en-US'}>
-          {q.cue}
+          {view.cue}
         </Text>
       )}
       {round.feedback ? (
@@ -267,9 +271,7 @@ function Question({
       ) : (
         <>
           <Text style={styles.note}>
-            {view.spellingPrompt
-              ? spellingInstructions
-              : 'Type the missing preposition.'}
+            {view.spellingPrompt ? spellingInstructions : view.help}
           </Text>
           <TextInput
             accessibilityLabel="Your Dutch answer"
@@ -291,9 +293,9 @@ function Question({
             disabled={!input.trim()}
             onPress={() => submit(input)}
           />
-          {q.skill === 'prepositions' && (
+          {view.hintLabel && (
             <Button
-              label="Show choices"
+              label={view.hintLabel}
               onPress={() => {
                 Keyboard.dismiss()
                 practice.hint()

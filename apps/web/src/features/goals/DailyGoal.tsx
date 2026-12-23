@@ -209,6 +209,7 @@ function Panel({
           key={week.week[6].day}
           day={week.week[6].day}
           position={plan}
+          quietWeek={week.active === 0}
           count={week.count}
           target={week.target}
           owner={owner}

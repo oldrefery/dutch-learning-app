@@ -16,13 +16,16 @@ import { createClient } from '@/lib/supabase/server'
 export default async function VocabularyPracticePage({
   searchParams,
 }: {
-  searchParams?: Promise<{ today?: string }>
+  searchParams?: Promise<{ today?: string; adaptive?: string }>
 }) {
   const { userId, accessLevel, isGuest } = await requireAuthContext()
   const today =
     !isGuest &&
     (await searchParams)?.today === '1' &&
     firstLessonEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)
+  const available =
+    !isGuest && firstLessonEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)
+  const adaptive = available && !today && (await searchParams)?.adaptive === '1'
   const todayDue = today
     ? ((await listCollectionOverviews(userId))?.reduce(
         (n, c) => n + c.dueWords,
@@ -47,7 +50,9 @@ export default async function VocabularyPracticePage({
       </h1>
       <VocabularyPractice
         todayDue={todayDue}
-        key={userId + String(today)}
+        key={userId + String(today) + String(adaptive)}
+        adaptiveAvailable={available}
+        initialAdaptive={adaptive}
         userId={userId}
         canAdd={accessLevel === 'full_access' || isDictionaryFollowingEnabled()}
         spelling={buildSpellingQuestions(words)}

@@ -1,4 +1,4 @@
-import { QUICK_REVIEW_LIMIT } from '@woordenaar/domain'
+import { dailyReviews, QUICK_REVIEW_LIMIT } from '@woordenaar/domain'
 import { DIFFICULT_EASINESS_FACTOR_THRESHOLD } from '@/constants/ReviewConstants'
 import type { Collection, Word } from '@/types/database'
 import type { ReviewSessionConfig } from '@/types/ReviewTypes'
@@ -74,7 +74,12 @@ export function selectReviewWords({
       return {
         success: true,
         words: config.todayLimit
-          ? dueWords.slice(0, Math.min(10, config.todayLimit))
+          ? dailyReviews(dueWords, Math.min(10, config.todayLimit), w => ({
+              nextReviewDate: w.next_review_date,
+              repetitionCount: w.repetition_count,
+              lastReviewedAt: w.last_reviewed_at,
+              easinessFactor: w.easiness_factor,
+            }))
           : config.quick
             ? dueWords.slice(0, QUICK_REVIEW_LIMIT)
             : dueWords,

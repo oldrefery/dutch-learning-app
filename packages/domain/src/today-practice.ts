@@ -68,7 +68,13 @@ export async function readTodaySkills(
   }
 }
 
-export function reviewBlock(count: number, target: DailyTarget, due: number) {
+export function reviewBlock(
+  count: number,
+  target: DailyTarget,
+  due: number,
+  quietWeek = false
+) {
+  if (quietWeek && count === 0) return Math.min(5, due)
   return Math.max(0, Math.min(due, target - count, 10 - (count % 10)))
 }
 
@@ -80,9 +86,10 @@ export function todayPlan(
   target: DailyTarget,
   due: number,
   skills: TodaySkills,
-  position: PlanPosition = 'home'
+  position: PlanPosition = 'home',
+  quietWeek = false
 ) {
-  const cards = reviewBlock(count, target, due)
+  const cards = reviewBlock(count, target, due, quietWeek)
   const counts: Record<Skill, number> = {
     articles: 0,
     prepositions: 0,

@@ -125,6 +125,56 @@ describe.each(['ios', 'android'] as const)('daily plan on %s', platform => {
     expect(await task.findByText('Next exercise')).toBeTruthy()
     expect(dailyAction).toHaveBeenCalledWith(owner, 'skills_finished')
   })
+  test('opens a gentle block, then an independent short lesson with a recorded hint', async () => {
+    const page = await render(
+      <TodayPractice {...props} count={0} quietWeek target={20} />
+    )
+    expect(await page.findByText(/Ease back in/)).toBeTruthy()
+    await fireEvent.press(await page.findByText('I have 5 minutes'))
+    expect(push).toHaveBeenCalledWith({
+      pathname: ROUTES.VOCABULARY_PRACTICE,
+      params: { adaptive: '1' },
+    })
+    await page.unmount()
+    const id = 'articles:book:het'
+    const onBack = jest.fn()
+    await AsyncStorage.setItem(
+      'woordenaar:skills:v1:' + owner,
+      JSON.stringify({
+        rows: [{ word_id: id, day: '2020-02-01', correct: true }],
+        pending: [],
+      })
+    )
+    const task = await render(
+      <MyMistakes
+        adaptive
+        userId={owner}
+        storageKey="old"
+        material={{
+          articles: [
+            {
+              id,
+              prompt: '___ boek',
+              options: ['de', 'het'],
+              answer: 'het',
+              explanation: 'het boek',
+            },
+          ],
+          spelling: [],
+        }}
+        onBack={onBack}
+      />
+    )
+    expect(await task.findByText('Type de or het.')).toBeTruthy()
+    expect(task.queryByText('het')).toBeNull()
+    await fireEvent.press(await task.findByText('Show choices'))
+    await fireEvent.press(await task.findByText('het'))
+    expect(await task.findByText('Correct with a hint')).toBeTruthy()
+    await fireEvent.press(await task.findByText('See results'))
+    expect(await task.findByText('0 of 1 correct without help')).toBeTruthy()
+    await fireEvent.press(await task.findByText('Choose another practice'))
+    expect(onBack).toHaveBeenCalled()
+  })
   test('offers optional practice when the goal is complete', async () => {
     const page = await render(<TodayPractice {...props} count={5} />)
     await fireEvent.press(await page.findByText('Choose an exercise'))

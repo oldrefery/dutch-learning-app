@@ -1,3 +1,4 @@
+import { adaptiveDeck } from './adaptive-practice'
 import { todaySkills } from './today-practice'
 import { normalize } from './preposition-progress'
 import { toLocalDateKey } from './review-insights'
@@ -11,6 +12,8 @@ import {
   skillLabels,
 } from './personal-history'
 type Round = {
+  adaptive?: boolean
+  gentle?: boolean
   deck: Exercise[]
   index: number
   hinted: boolean
@@ -99,6 +102,15 @@ export class PersonalPractice {
     (this.refreshing ??= this.load().finally(() => {
       this.refreshing = undefined
     }))
+  startAdaptive = () => {
+    const { deck, gentle } = adaptiveDeck(
+      this.material,
+      this.spelling.planDays(),
+      this.skills.planDays(),
+      toLocalDateKey(new Date())
+    )
+    this.begin(deck, false, true, gentle)
+  }
   startToday = () => {
     const byId = new Map(
       this.snapshot.progress.items.map(m => [m.question.wordId, m.question])
@@ -119,28 +131,45 @@ export class PersonalPractice {
     const deck = retry
       ? this.snapshot.round?.misses
       : this.snapshot.progress.deck
-    this.begin(deck, retry)
+    this.begin(deck, retry, retry && this.snapshot.round?.adaptive)
   }
-  private begin(deck: Exercise[] | undefined, retry: boolean) {
+  private begin(
+    deck: Exercise[] | undefined,
+    retry: boolean,
+    adaptive = false,
+    gentle = false
+  ) {
     const current = this.snapshot.round
     if (!deck?.length || (current && current.index < current.deck.length))
       return
     this.finishRound = undefined
     try {
-      this.finishRound = this.sessions?.start(retry)
+      if (!adaptive) this.finishRound = this.sessions?.start(retry)
     } catch {
       /* A missing secure random source must not prevent a lesson. */
     }
-    this.publish({ round: { deck, index: 0, hinted: false, misses: [] } })
+    this.publish({
+      round: {
+        ...(adaptive && { adaptive, gentle }),
+        deck,
+        index: 0,
+        hinted: false,
+        misses: [],
+      },
+    })
   }
   back = () => this.publish({ round: undefined })
   hint = () => {
     const r = this.snapshot.round
     if (!r || r.feedback || r.hinted) return
     const q = r.deck[r.index]
-    if (q?.skill !== 'prepositions') return
+    if (!q || (q.skill !== 'prepositions' && !q.recall)) return
     this.publish({ round: { ...r, hinted: true } })
     // Leaving after seeing the choices must not count as unaided recall.
+    if (q.skill === 'spelling') {
+      void this.spelling.record(q.wordId.slice('spelling:'.length), false)
+      return
+    }
     void this.skills.recordDays([
       {
         word_id: q.wordId,
@@ -188,9 +217,10 @@ export class PersonalPractice {
       this.finishRound?.()
       this.finishRound = undefined
     }
+    if (r.hinted) return
     if (q.skill === 'spelling')
       void this.spelling.record(q.wordId.slice('spelling:'.length), independent)
-    else if (!r.hinted) void this.skills.record(q.wordId, independent)
+    else void this.skills.record(q.wordId, independent)
   }
   next = () => {
     const r = this.snapshot.round
@@ -201,6 +231,20 @@ export class PersonalPractice {
   }
 }
 
+export function practiceMessage(
+  ready: boolean,
+  adaptive: boolean,
+  material: PersonalMaterial
+) {
+  if (!ready) return 'Preparing today’s practice…'
+  if (!adaptive) return 'No more mistakes to practise today.'
+  return material.articles.length ||
+    material.spelling.length ||
+    Object.keys(material.prepositions?.personal ?? {}).length
+    ? 'All caught up. Come back tomorrow or choose another exercise.'
+    : 'Add words with translations to start a short lesson.'
+}
+
 export function personalView(
   { progress, round, loading }: Snapshot,
   limit: number
@@ -208,7 +252,9 @@ export function personalView(
   const q = round?.deck[round.index]
   const spellingPrompt = q?.skill === 'spelling'
   const choices =
-    q?.skill === 'articles' || round?.hinted ? q?.options : undefined
+    (q?.skill === 'articles' && !q.recall) || round?.hinted
+      ? q?.options
+      : undefined
   const prompt = spellingPrompt ? q?.prompt : q?.prompt.replace('___', '…')
   const label = spellingPrompt
     ? undefined
@@ -223,6 +269,24 @@ export function personalView(
     q,
     round,
     spellingPrompt,
+    cue:
+      spellingPrompt && q?.recall && !round?.hinted && !round?.feedback
+        ? undefined
+        : q?.cue,
+    hintLabel:
+      q?.skill === 'prepositions' || (q?.skill === 'articles' && q.recall)
+        ? 'Show choices'
+        : spellingPrompt && q?.recall && !round?.hinted
+          ? 'Show sentence'
+          : undefined,
+    reason:
+      round?.gentle && !round.index
+        ? 'Ease back in with up to 5 questions.'
+        : q?.reason,
+    help:
+      q?.skill === 'articles'
+        ? 'Type de or het.'
+        : 'Type the missing preposition.',
     choices,
     prompt,
     label,
@@ -268,6 +332,9 @@ export function personalView(
       : '',
     entries: progress.items.slice(0, limit),
     more: progress.items.length > limit,
-    backLabel: round ? 'Back to my mistakes' : 'Choose another practice',
+    backLabel:
+      round && !round.adaptive
+        ? 'Back to my mistakes'
+        : 'Choose another practice',
   }
 }

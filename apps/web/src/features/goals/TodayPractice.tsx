@@ -22,6 +22,7 @@ interface Props {
   target: DailyTarget
   count: number
   due: number
+  quietWeek?: boolean
   position: PlanPosition
 }
 
@@ -32,6 +33,7 @@ export function TodayPractice({
   count,
   due,
   position,
+  quietWeek,
 }: Props) {
   const [skills, setSkills] = useState<TodaySkills>()
   const [revision, retry] = useState(0)
@@ -65,7 +67,14 @@ export function TodayPractice({
         Preparing today’s practice…
       </p>
     )
-  const plan = todayPlan(count, target, due, skills ?? noSkills, position)
+  const plan = todayPlan(
+    count,
+    target,
+    due,
+    skills ?? noSkills,
+    position,
+    quietWeek
+  )
   const done = plan.next === 'done'
   const href =
     plan.next === 'skills'
@@ -88,6 +97,11 @@ export function TodayPractice({
               <li key={s}>{s}</li>
             ))}
           </ul>
+        )}
+        {quietWeek && due > 5 && (
+          <p className={styles.note}>
+            Ease back in with 5 review cards. Your goal stays the same.
+          </p>
         )}
         {plan.incomplete && (
           <button
@@ -113,6 +127,15 @@ export function TodayPractice({
           className="dw-button dw-button--primary"
         >
           {plan.label}
+        </Link>
+      )}
+      {position === 'home' && (
+        <Link
+          prefetch={false}
+          href="/app/review/practice?adaptive=1"
+          className="dw-button dw-button--secondary"
+        >
+          I have 5 minutes
         </Link>
       )}
     </div>
