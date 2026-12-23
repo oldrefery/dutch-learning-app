@@ -2,6 +2,7 @@ import { Platform } from 'react-native'
 import { randomUUID } from 'expo-crypto'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
+  PresentHistory,
   PersonalPractice,
   PersonalSessions,
   savedSkillDays,
@@ -112,7 +113,21 @@ export function personalPractice(
   )
 }
 
+export function presentHistory(owner: string) {
+  return new PresentHistory(
+    owner,
+    practiceStorage,
+    async (user, events, signal) => {
+      const { data, error } = await supabase
+        .rpc('sync_present_practice_v1', { p_user_id: user, p_events: events })
+        .abortSignal(signal)
+      if (error) throw error
+      return data
+    }
+  )
+}
 export function flushPractice(owner: string) {
+  if (enableSpelling()) presentHistory(owner).flush()
   void personalSessions(owner)?.flush()
   if (enableSpelling()) void skillHistory(owner).sync(false)
   if (enableSpelling()) void spellingHistory(owner).sync(false)

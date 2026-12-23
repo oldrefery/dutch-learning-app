@@ -89,3 +89,7 @@ export * from './learning-scope'
 export * from './learning-profile'
 export * from './scope-material'
 export * from './scope-availability'
+
+export * from './present-practice'
+export * from './present-history'
+export * from './present-round'

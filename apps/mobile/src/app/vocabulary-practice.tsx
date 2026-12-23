@@ -1,3 +1,4 @@
+import { PresentPractice } from '@/components/ReviewFlow/PresentPractice'
 import { LearningSettings } from '@/components/LearningSettings'
 import {
   PracticeGate,
@@ -6,6 +7,8 @@ import {
 } from '@/hooks/useLearningProfile'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
+  presentMaterial,
+  presentTitle,
   prepareSpellingMaterial,
   selectSpellingMaterial,
   scopePrepositions,
@@ -120,6 +123,7 @@ function Practice({
   initialAdaptive: boolean
 }) {
   const before = useBeforePractice()
+  const [simple, setSimple] = useState(false)
   const [adaptive, setAdaptive] = useState(initialAdaptive)
   const words = useApplicationStore(state => state.words)
   const legacy = mobilePracticeDelivery(userId) === 'legacy'
@@ -278,6 +282,15 @@ function Practice({
         }}
       />
     )
+  if (simple && scope)
+    return (
+      <PresentPractice
+        owner={userId}
+        scope={scope}
+        material={presentMaterial(words.filter(w => w.user_id === userId))}
+        back={() => setSimple(false)}
+      />
+    )
   if (spelling)
     return (
       <SpellingPractice
@@ -313,6 +326,13 @@ function Practice({
           expanded={editing}
           onToggle={onToggle}
         />
+        {scope && process.env.EXPO_PUBLIC_PRESENT_PRACTICE !== 'off' && (
+          <ReviewFlowButton
+            label={presentTitle(scope)}
+            disabled={unavailable || !permits(scope, 'present')}
+            onPress={() => before(() => setSimple(true))}
+          />
+        )}
         <ReviewFlowButton
           label="Practise de and het"
           disabled={loading || wordsLoading || !permits(scope, 'articles')}
