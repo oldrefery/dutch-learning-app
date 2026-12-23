@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261222235000_pinned_cefr.sql.
+// Generated from local migrations through 20261223193000_learning_scope.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1773,6 +1773,10 @@ export type Database = {
       }
       learning_insights_v1: {
         Args: { p_day: string; p_user_id: string }
+        Returns: Json
+      }
+      learning_scope_v1: {
+        Args: { p_expected?: number; p_profile?: Json; p_user_id: string }
         Returns: Json
       }
       learning_sync_protocol: { Args: never; Returns: number }

@@ -1,3 +1,4 @@
+import { useBeforePractice } from '@/hooks/useLearningProfile'
 import { recordPreposition } from '@/services/prepositionExchange'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { randomUUID } from 'expo-crypto'
@@ -29,7 +30,6 @@ import {
   prepositionResults,
   prepositionThemeLabels,
   type PrepositionMaterial,
-  type PrepositionTheme,
   type PrepositionPracticeState,
 } from '@woordenaar/domain'
 import { TextThemed, ViewThemed, useThemeColor } from '@/components/Themed'
@@ -89,10 +89,12 @@ export function PrepositionLesson({
     session.subscribe,
     session.getSnapshot
   )
-  const [lang, setLang] = useState<'ru' | 'en'>(() =>
-    Intl.DateTimeFormat().resolvedOptions().locale.startsWith('ru')
-      ? 'ru'
-      : 'en'
+  const [lang, setLang] = useState<'ru' | 'en'>(
+    () =>
+      material.scope?.language ??
+      (Intl.DateTimeFormat().resolvedOptions().locale.startsWith('ru')
+        ? 'ru'
+        : 'en')
   )
   useEffect(() => {
     void session.load()
@@ -232,9 +234,13 @@ function LessonSetup({
   session: PrepositionSession
   busy: boolean
 }) {
+  const before = useBeforePractice()
   return (
     <>
       <PracticeHeading step="setup">My expressions</PracticeHeading>
+      {!count && !session.themes.length && (
+        <TextThemed>Для текущих тем пока нет подходящих заданий.</TextThemed>
+      )}
       <TextThemed>
         {count
           ? `${count} personal ${count === 1 ? 'expression' : 'expressions'} available.`
@@ -244,24 +250,22 @@ function LessonSetup({
         <Button
           label={'Practise my expressions · ' + Math.min(5, count)}
           disabled={busy}
-          onPress={() => void session.start()}
+          onPress={() => before(() => void session.start())}
         />
       )}
-      {count < 5 && (
+      {count < 5 && session.themes.length > 0 && (
         <>
           <TextThemed>
             {count ? 'Add examples by topic' : 'Choose a topic'}
           </TextThemed>
-          {(Object.keys(prepositionThemeLabels) as PrepositionTheme[]).map(
-            t => (
-              <Button
-                key={t}
-                label={prepositionThemeLabels[t]}
-                disabled={busy}
-                onPress={() => void session.start(t)}
-              />
-            )
-          )}
+          {session.themes.map(t => (
+            <Button
+              key={t}
+              label={prepositionThemeLabels[t]}
+              disabled={busy}
+              onPress={() => before(() => void session.start(t))}
+            />
+          ))}
         </>
       )}
     </>
@@ -289,6 +293,7 @@ function LessonQuestion({
   onListen: (text: string) => void
   stopAudio: () => void
 }) {
+  const before = useBeforePractice()
   const q = active.question
   const field = useRef<React.ComponentRef<typeof TextInput>>(null)
   const [input, setInput] = useState('')
@@ -334,7 +339,7 @@ function LessonQuestion({
             disabled={busy}
             onPress={() => {
               stopAudio()
-              void session.next()
+              before(() => void session.next())
             }}
           />
           {q.contextSource !== 'saved-example' && (

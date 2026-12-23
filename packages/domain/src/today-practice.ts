@@ -24,7 +24,8 @@ const limit = 8
 export function todaySkills(
   spelling: PracticeDay[],
   skills: PracticeDay[],
-  day: string
+  day: string,
+  allowed?: ReadonlySet<string>
 ) {
   const rows = skills.concat(
     spelling.map(row => ({ ...row, word_id: 'spelling:' + row.word_id }))
@@ -33,6 +34,7 @@ export function todaySkills(
   const answered = new Set<string>()
   for (const row of rows) {
     const id = row.word_id
+    if (allowed && !allowed.has(id)) continue
     if (row.day === day) answered.add(id)
     if (row.day >= day || (row.correct && !row.hinted)) continue
     if (id.startsWith('spelling:'))
@@ -57,13 +59,14 @@ export function todaySkills(
 export async function readTodaySkills(
   spelling: PracticeDayHistory,
   skills: PracticeDayHistory,
-  day: string
+  day: string,
+  allowed?: ReadonlySet<string>
 ) {
   await Promise.all([spelling.sync(), skills.sync()])
   const a = spelling.getSnapshot()
   const b = skills.getSnapshot()
   return {
-    ...todaySkills(spelling.planDays(), skills.planDays(), day),
+    ...todaySkills(spelling.planDays(), skills.planDays(), day, allowed),
     incomplete: !!(a.error || b.error),
   }
 }

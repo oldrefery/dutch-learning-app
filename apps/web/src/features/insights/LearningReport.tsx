@@ -1,4 +1,5 @@
 'use client'
+import { useAvailableExercises } from '@/features/settings/useAvailableExercises'
 
 import Link from 'next/link'
 import { CheckCircle2 } from 'lucide-react'
@@ -147,10 +148,14 @@ function LevelPanel({ report }: { report: LearningReportData }) {
 }
 export function LearningReport({ owner, day, cards, due }: Props) {
   const { history, retry } = useReport(owner, day)
+  const allowed = useAvailableExercises(
+    owner,
+    !!(history?.spelling.length || history?.skills.length)
+  )
   const [size, select] = useState<LearningWindow>(7)
   const report = useMemo(
-    () => history && learningInsights(history, cards, day, size, due),
-    [history, cards, day, size, due]
+    () => history && learningInsights(history, cards, day, size, due, allowed),
+    [history, cards, day, size, due, allowed]
   )
   if (report === undefined)
     return <p role="status">Preparing your progress report…</p>

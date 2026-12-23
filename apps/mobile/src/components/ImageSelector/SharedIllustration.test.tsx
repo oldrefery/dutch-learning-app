@@ -160,3 +160,14 @@ it('uses the server meaning, preserves the preview on a lost response and refres
   await act(async () => releaseRead())
   expect(screen.getByLabelText(/black sheep stands apart/i)).toBeTruthy()
 })
+
+// These fixtures exercise pre-profile sessions and have no profile endpoint.
+jest.mock('@/hooks/useLearningProfile', () => ({
+  ...jest.requireActual('@/hooks/useLearningProfile'),
+  profileEditable: false,
+  useLearningProfile: () => ({
+    loading: false,
+    store: null,
+    profile: jest.requireActual('@woordenaar/domain').openScope,
+  }),
+}))

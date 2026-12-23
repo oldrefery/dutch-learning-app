@@ -26,6 +26,7 @@ import { ToastType } from '@/constants/ToastConstants'
 import { ROUTES } from '@/constants/Routes'
 import { useSimpleAuth } from '@/contexts/SimpleAuthProvider'
 import { Sentry } from '@/lib/sentry'
+import { LearningSettings } from '@/components/LearningSettings'
 import { useApplicationStore } from '@/stores/useApplicationStore'
 import { useSettingsStore } from '@/stores/useSettingsStore'
 import { UpdateStatusBadge } from '@/components/UpdateStatusBadge'
@@ -488,6 +489,9 @@ export default function SettingsScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
+        {currentUserId && (
+          <LearningSettings key={currentUserId} owner={currentUserId} />
+        )}
         <ViewThemed style={styles.aboutSectionContainer}>
           <PlatformBlurView
             style={styles.aboutBlur}

@@ -1,4 +1,6 @@
 'use client'
+import { useBeforePractice } from '@/features/settings/useLearningProfile'
+
 import Link from 'next/link'
 import { dailyAction } from '@/features/goals/dailyAction'
 import { useState, useEffect, useSyncExternalStore } from 'react'
@@ -29,6 +31,7 @@ export function MyMistakes({
   todayNext?: React.ReactNode
   onBack: () => void
 }) {
+  const before = useBeforePractice()
   const [practice] = useState(() =>
     personalPractice(userId, storageKey, material)
   )
@@ -50,14 +53,17 @@ export function MyMistakes({
     let active = true
     void practice.refresh().then(() => {
       if (!active) return
-      if (adaptive) practice.startAdaptive()
-      else if (practice.startToday()) void dailyAction(userId, 'plan_started')
-      setReady(true)
+      before(() => {
+        if (!active) return
+        if (adaptive) practice.startAdaptive()
+        else if (practice.startToday()) void dailyAction(userId, 'plan_started')
+        setReady(true)
+      })
     })
     return () => {
       active = false
     }
-  }, [today, adaptive, practice, userId])
+  }, [today, adaptive, practice, userId, before])
   const finished = !!round?.feedback && round.index + 1 === round.deck.length
   useEffect(() => {
     if (today && finished && error !== 'save')
@@ -100,7 +106,7 @@ export function MyMistakes({
         <Overview
           view={view}
           loading={state.loading}
-          start={() => practice.start()}
+          start={() => before(() => practice.start())}
           limit={limit}
           setLimit={setLimit}
         />
@@ -109,7 +115,9 @@ export function MyMistakes({
           <PracticeHeading step={step}>{view.result}</PracticeHeading>
           {error !== 'save' && todayNext}
           {view.retry && (
-            <Button onClick={() => practice.start(true)}>{view.retry}</Button>
+            <Button onClick={() => before(() => practice.start(true))}>
+              {view.retry}
+            </Button>
           )}
         </>
       ) : (
@@ -145,7 +153,7 @@ export function MyMistakes({
               <Button
                 onClick={() => {
                   setInput('')
-                  practice.next()
+                  before(practice.next)
                 }}
               >
                 {view.nextLabel}

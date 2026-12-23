@@ -3,12 +3,12 @@ import {
   firstLessonEnabled,
   preparePrepositionMaterial,
   buildVocabularyPracticeQuestions,
-  buildSpellingQuestions,
+  prepareSpellingMaterial,
 } from '@woordenaar/domain'
 import { listCollectionOverviews } from '@/features/collections/repository'
 import Link from 'next/link'
 import { listOwnedDisplayWords } from '@/features/dictionary/owned-display-repository'
-import { VocabularyPractice } from '@/features/review/VocabularyPractice'
+import { ScopedPractice } from '@/features/review/ScopedPractice'
 import { webPracticeDelivery } from '@/features/review/prepositionDelivery'
 import { requireAuthContext } from '@/lib/auth/session'
 import { createClient } from '@/lib/supabase/server'
@@ -48,14 +48,14 @@ export default async function VocabularyPracticePage({
       <h1 className="dw-page-title mt-3">
         {today ? "Today's practice" : 'Dutch practice'}
       </h1>
-      <VocabularyPractice
+      <ScopedPractice
         todayDue={todayDue}
         key={userId + String(today) + String(adaptive)}
         adaptiveAvailable={available}
         initialAdaptive={adaptive}
         userId={userId}
         canAdd={accessLevel === 'full_access' || isDictionaryFollowingEnabled()}
-        spelling={buildSpellingQuestions(words)}
+        spelling={prepareSpellingMaterial(words)}
         material={legacy ? undefined : preparePrepositionMaterial(words)}
         questions={{
           articles: buildVocabularyPracticeQuestions(words, 'articles'),

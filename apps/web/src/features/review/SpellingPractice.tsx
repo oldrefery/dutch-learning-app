@@ -1,4 +1,5 @@
 'use client'
+import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
 import {
   useReducer,
@@ -31,6 +32,7 @@ export function SpellingPractice({
   questions: SpellingQuestion[]
   onBack: () => void
 }) {
+  const before = useBeforePractice()
   const [history] = useState(() => spellingHistory(userId))
   const { rows, error } = useSyncExternalStore(
     history.subscribe,
@@ -80,7 +82,9 @@ export function SpellingPractice({
               type="button"
               variant="secondary"
               onClick={() =>
-                setPool(progress.due.length ? progress.due : progress.active)
+                before(() =>
+                  setPool(progress.due.length ? progress.due : progress.active)
+                )
               }
             >
               {progress.due.length
@@ -124,7 +128,7 @@ export function SpellingPractice({
             <Button
               type="button"
               variant="secondary"
-              onClick={() => setPool(progress.due)}
+              onClick={() => before(() => setPool(progress.due))}
             >
               {'Practise due · ' + progress.due.length}
             </Button>
@@ -140,7 +144,7 @@ export function SpellingPractice({
             <Button
               type="button"
               key={option.label}
-              onClick={() => setPool(option.pool)}
+              onClick={() => before(() => setPool(option.pool))}
             >
               {option.label} · {option.pool.length}
             </Button>
@@ -172,6 +176,7 @@ function Lesson({
   pool: SpellingQuestion[]
   history: SpellingHistory
 }) {
+  const before = useBeforePractice()
   const [round, send] = useReducer(updateSpelling, pool, spellingRound)
   const { deck, index, input, feedback, missed, remaining } = round
   const q = deck[index]
@@ -189,12 +194,15 @@ function Lesson({
           {deck.length - missed.length} of {deck.length} correct
         </PracticeHeading>
         {!!missed.length && (
-          <Button onClick={() => send({ type: 'repeat' })}>
+          <Button onClick={() => before(() => send({ type: 'repeat' }))}>
             Practise mistakes · {missed.length}
           </Button>
         )}
         {!!remaining.length && (
-          <Button variant="secondary" onClick={() => send({ type: 'more' })}>
+          <Button
+            variant="secondary"
+            onClick={() => before(() => send({ type: 'more' }))}
+          >
             {nextSpellingLabel(remaining.length)}
           </Button>
         )}
@@ -228,7 +236,10 @@ function Lesson({
             </PracticeHeading>
             <p>{feedback.message}</p>
           </div>
-          <Button type="button" onClick={() => send({ type: 'advance' })}>
+          <Button
+            type="button"
+            onClick={() => before(() => send({ type: 'advance' }))}
+          >
             {index + 1 === deck.length ? 'See results' : 'Next word'}
           </Button>
         </>

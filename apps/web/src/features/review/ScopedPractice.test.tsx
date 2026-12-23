@@ -1,0 +1,97 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  openScope,
+  starterScope,
+  changeTopic,
+  preparePrepositionMaterial,
+  prepareSpellingMaterial,
+  buildVocabularyPracticeQuestions,
+  type LearningScope,
+} from '@woordenaar/domain'
+import { ScopedPractice } from './ScopedPractice'
+
+const mockRpc = jest.fn()
+jest.mock('@/lib/supabase/client', () => ({
+  createClient: () => ({ rpc: mockRpc }),
+}))
+const words = [
+  {
+    word_id: 'wait',
+    article: null,
+    dutch_lemma: 'wachten',
+    part_of_speech: 'verb',
+    preposition: 'op',
+    translations: { ru: ['ждать'], en: ['wait'] },
+    examples: [{ nl: 'We moesten even wachten op de kelner.' }],
+  },
+]
+const props = {
+  userId: 'profile-web',
+  material: preparePrepositionMaterial(words),
+  spelling: prepareSpellingMaterial(words),
+  questions: {
+    articles: buildVocabularyPracticeQuestions(words, 'articles'),
+    prepositions: [],
+  },
+}
+test('strict default, explicit edits and a remote restriction before the next exercise', async () => {
+  localStorage.clear()
+  let profile: LearningScope | null = null
+  let revision = 0
+  mockRpc.mockImplementation((name, args) => {
+    if (name !== 'learning_scope_v1') throw Error('offline')
+    return {
+      abortSignal: async () => {
+        if (args.p_profile) {
+          profile = args.p_profile
+          revision++
+        }
+        return {
+          data: { owner: props.userId, revision, profile, conflict: false },
+          error: null,
+        }
+      },
+    }
+  })
+  render(<ScopedPractice {...props} />)
+  const preps = /Practise prepositions/i
+  fireEvent.click(await screen.findByRole('button', { name: preps }))
+  fireEvent.click(await screen.findByText(/Practise my expressions/))
+  expect(await screen.findByText(/Ik wacht … de bus/)).toBeVisible()
+  expect(screen.queryByText(/moesten/)).toBeNull()
+  expect(screen.getByText('ждать кого-то или чего-то')).toBeVisible()
+  fireEvent.click(screen.getByText('Choose another practice'))
+  fireEvent.click(screen.getByText('Что я уже проходил'))
+  fireEvent.change(screen.getByLabelText('Предлоги'), {
+    target: { value: '0' },
+  })
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: preps })).toBeDisabled()
+  )
+  await waitFor(() =>
+    expect(profile).toEqual(changeTopic(starterScope, 'prepositions', 0))
+  )
+  fireEvent.click(screen.getByText('Разрешить все материалы'))
+  await waitFor(() => expect(profile).toEqual(openScope))
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: preps })).toBeEnabled()
+  )
+  profile = changeTopic(starterScope, 'prepositions', 0)
+  revision++
+  fireEvent.click(screen.getByRole('button', { name: preps }))
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: preps })).toBeDisabled()
+  )
+  expect(screen.queryByText(/moesten/)).toBeNull()
+})
+test('unavailable database never enables unrestricted access', async () => {
+  mockRpc.mockImplementation(() => {
+    throw Error('offline')
+  })
+  render(<ScopedPractice {...props} userId="offline-web" />)
+  expect(await screen.findByText(/Нет подтверждения сервера/)).toBeVisible()
+  fireEvent.click(screen.getByText('Что я уже проходил'))
+  fireEvent.click(screen.getByText('Разрешить все материалы'))
+  expect(await screen.findByText(/Нет подтверждения сервера/)).toBeVisible()
+  expect(screen.getAllByText('Пока только настоящее').length).toBeGreaterThan(0)
+})

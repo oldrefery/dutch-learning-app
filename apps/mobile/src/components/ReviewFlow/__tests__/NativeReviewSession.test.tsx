@@ -411,3 +411,14 @@ it('shows the next saved review day only after all three starter answers', async
   expect(persist).toHaveBeenCalledTimes(3)
   expect(screen.getByText(/Come back tomorrow/)).toBeTruthy()
 })
+
+// These fixtures exercise pre-profile sessions and have no profile endpoint.
+jest.mock('@/hooks/useLearningProfile', () => ({
+  ...jest.requireActual('@/hooks/useLearningProfile'),
+  profileEditable: false,
+  useLearningProfile: () => ({
+    loading: false,
+    store: null,
+    profile: jest.requireActual('@woordenaar/domain').openScope,
+  }),
+}))

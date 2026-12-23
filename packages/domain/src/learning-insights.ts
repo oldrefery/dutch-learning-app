@@ -153,7 +153,8 @@ function practiceStats(
   cards: readonly StudyCard[],
   day: string,
   start: string,
-  previous: string
+  previous: string,
+  allowed?: ReadonlySet<string>
 ) {
   const owned = new Set(cards.map(c => c.word_id))
   const spelling = history.spelling.filter(row => owned.has(row.word_id))
@@ -184,7 +185,8 @@ function practiceStats(
   return {
     trends,
     recovered,
-    due: todaySkills(spelling, skills, day).remaining.length,
+    due: todaySkills(spelling, skills, day, allowed).remaining.length,
+    usable: allowed ? new Set([...allowed].map(id => id.split(':')[0])) : null,
     practiceDays: rows
       .filter(r => r.day >= start && r.day <= day)
       .map(r => r.day),
@@ -216,7 +218,12 @@ function recommendation(
         ' before starting something new.',
     } as const
   const weakest = practice.trends
-    .filter(t => t.current.total >= 3 && t.current.right < t.current.total)
+    .filter(
+      t =>
+        (!practice.usable || practice.usable.has(t.skill)) &&
+        t.current.total >= 3 &&
+        t.current.right < t.current.total
+    )
     .sort(
       (a, b) =>
         a.current.right / a.current.total - b.current.right / b.current.total
@@ -243,7 +250,10 @@ function recommendation(
     route: 'practice',
     action: 'Open practice',
     title: 'Try a different challenge',
-    text: 'For a quick spelling check, type a Dutch word using just its translation.',
+    text:
+      practice.usable && !practice.usable.has('spelling')
+        ? 'Choose a topic that matches what you have studied.'
+        : 'For a quick spelling check, type a Dutch word using just its translation.',
   } as const
 }
 export function learningInsights(
@@ -251,13 +261,14 @@ export function learningInsights(
   cards: readonly StudyCard[],
   day: string,
   size: LearningWindow,
-  due: number
+  due: number,
+  allowed?: ReadonlySet<string>
 ) {
   const start = calendarDay(day) - size + 1
   const first = dateKey(start)
   const previous = dateKey(start - size)
   const { bars, maximum, days } = reviewTimeline(history.activity, start, size)
-  const practice = practiceStats(history, cards, day, first, previous)
+  const practice = practiceStats(history, cards, day, first, previous, allowed)
   const active = new Set([
     ...practice.practiceDays,
     ...days.filter(d => d.reviews).map(d => d.day),

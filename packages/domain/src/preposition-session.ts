@@ -1,3 +1,5 @@
+import { eligibleQuestion, practiceThemes } from './scope-material'
+import { materialVersion, scopeKey } from './learning-scope'
 import { serialize, type Storage } from './practice-storage'
 import {
   selectPrepositionDeck,
@@ -25,6 +27,7 @@ import {
 } from './preposition-sync'
 
 interface Run {
+  scope?: string
   id: string
   questions: PrepositionQuestion[]
   index: number
@@ -73,6 +76,15 @@ export class PrepositionSession {
   ) {
     this.key = prepositionSessionKey(userId)
   }
+  get themes() {
+    return practiceThemes(this.material)
+  }
+  private get stamp() {
+    const scope = this.material.scope
+    return scope
+      ? [materialVersion, this.material.revision, scopeKey(scope)].join('/')
+      : undefined
+  }
   subscribe = (notify: () => void) => {
     this.listeners.add(notify)
     return () => {
@@ -107,6 +119,22 @@ export class PrepositionSession {
                   progress.active?.id !== questionAttemptId(run))))
           )
             throw new Error('Invalid lesson')
+          if (
+            run &&
+            this.stamp &&
+            (run.scope !== this.stamp ||
+              !run.questions.every(q => eligibleQuestion(this.material, q)) ||
+              (progress.active &&
+                JSON.stringify(progress.active.question) !==
+                  JSON.stringify(run.questions[run.index])))
+          ) {
+            // Preserve attempts, hints already submitted, seen contexts and pending telemetry.
+            lesson = {
+              ...lesson,
+              run: undefined,
+              progress: { ...progress, active: undefined },
+            }
+          }
         } else {
           const legacy = await this.storage.read(this.legacyKey)
           lesson = {
@@ -281,7 +309,12 @@ export class PrepositionSession {
       theme
     )
     if (!questions.length) return
-    const run: Run = { id: this.makeId(), questions, index: 0 }
+    const run: Run = {
+      id: this.makeId(),
+      questions,
+      index: 0,
+      scope: this.stamp,
+    }
     if (this.exchange) run.observation = sessionObservation(run.id, questions)
     return this.openQuestion(this.observe(lesson, run.observation), run)
   }

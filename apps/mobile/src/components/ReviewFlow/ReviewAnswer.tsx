@@ -1,7 +1,12 @@
 import { useIllustratedWord } from '@/hooks/useSharedIllustration'
+import { useLearningProfile } from '@/hooks/useLearningProfile'
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { formatDutchHeadword, phraseAudioUrl } from '@woordenaar/domain'
+import {
+  reviewExample,
+  formatDutchHeadword,
+  phraseAudioUrl,
+} from '@woordenaar/domain'
 import { CefrBadge } from '@/components/CefrBadge'
 import { PronunciationButton } from '@/components/ReviewCard/PronunciationButton'
 import { TextThemed, ViewThemed } from '@/components/Themed'
@@ -44,7 +49,15 @@ export function ReviewAnswer({
       ? 'ru'
       : 'en'
   const other = primary === 'en' ? 'ru' : 'en'
-  const example = word.examples?.find(item => item.nl.trim())
+  const { scope, loading } = useLearningProfile(userId, true)
+  const example = loading
+    ? undefined
+    : reviewExample(
+        scope,
+        word.dutch_lemma,
+        word.examples,
+        translations[primary]
+      )
   const exampleLanguage = example?.[primary]?.trim() ? primary : other
   const otherLanguage = languageNames[other]
 

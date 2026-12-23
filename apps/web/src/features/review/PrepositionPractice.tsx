@@ -1,4 +1,5 @@
 'use client'
+import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
 import Link from 'next/link'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
@@ -14,7 +15,6 @@ import {
   prepositionResults,
   prepositionThemeLabels,
   type PrepositionMaterial,
-  type PrepositionTheme,
 } from '@woordenaar/domain'
 import {
   exchangePractice,
@@ -40,6 +40,7 @@ export function PrepositionPractice({
   canAdd: boolean
   onBack: () => void
 }) {
+  const before = useBeforePractice()
   const session = useMemo(
     () =>
       new PrepositionSession(
@@ -62,6 +63,7 @@ export function PrepositionPractice({
   const [chosenLanguage, setLang] = useState<'ru' | 'en'>()
   const lang =
     chosenLanguage ??
+    material.scope?.language ??
     (typeof navigator !== 'undefined' && navigator.language?.startsWith('ru')
       ? 'ru'
       : 'en')
@@ -131,32 +133,36 @@ export function PrepositionPractice({
     return (
       <div className="dw-surface grid gap-4 p-5">
         <PracticeHeading step="setup">My expressions</PracticeHeading>
+        {!count && !session.themes.length && (
+          <p>Для текущих тем пока нет подходящих заданий.</p>
+        )}
         <p>
           {count
             ? `${count} personal ${count === 1 ? 'expression' : 'expressions'} available.`
             : 'No matching expressions in your collections yet. Try a topic.'}
         </p>
         {count > 0 && (
-          <Button disabled={busy} onClick={() => void session.start()}>
+          <Button
+            disabled={busy}
+            onClick={() => before(() => void session.start())}
+          >
             Practise my expressions · {Math.min(5, count)}
           </Button>
         )}
-        {count < 5 && (
+        {count < 5 && session.themes.length > 0 && (
           <>
             <h3>{count ? 'Add examples by topic' : 'Choose a topic'}</h3>
             <div className="flex flex-wrap gap-2">
-              {(Object.keys(prepositionThemeLabels) as PrepositionTheme[]).map(
-                t => (
-                  <Button
-                    variant="secondary"
-                    disabled={busy}
-                    key={t}
-                    onClick={() => void session.start(t)}
-                  >
-                    {prepositionThemeLabels[t]}
-                  </Button>
-                )
-              )}
+              {session.themes.map(t => (
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  key={t}
+                  onClick={() => before(() => void session.start(t))}
+                >
+                  {prepositionThemeLabels[t]}
+                </Button>
+              ))}
             </div>
           </>
         )}
@@ -226,7 +232,7 @@ export function PrepositionPractice({
             onClick={() => {
               window.speechSynthesis?.cancel()
               setInput('')
-              void session.next()
+              before(() => void session.next())
             }}
           >
             {run.index + 1 === run.questions.length

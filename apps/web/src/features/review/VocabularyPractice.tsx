@@ -1,6 +1,8 @@
 'use client'
+import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
 import {
+  permits,
   skillDay,
   spellingLabel,
   type SpellingQuestion,
@@ -48,6 +50,7 @@ export function VocabularyPractice({
   todayDue?: number
   questions: Record<VocabularyPracticeKind, VocabularyPracticeQuestion[]>
 }) {
+  const before = useBeforePractice()
   const [writing, setWriting] = useState(false)
   const [adaptive, setAdaptive] = useState(initialAdaptive && adaptiveAvailable)
   const [personal, setPersonal] = useState(todayDue !== undefined)
@@ -210,15 +213,19 @@ export function VocabularyPractice({
         <Button
           type="button"
           data-kind="articles"
-          onClick={() => start('articles')}
+          disabled={!permits(material?.scope, 'articles')}
+          onClick={() => before(() => start('articles'))}
         >
           Practise de and het
         </Button>
         <Button
           type="button"
           data-kind="prepositions"
+          disabled={!permits(material?.scope, 'prepositions', ['present'])}
           onClick={() =>
-            material ? setKind('prepositions') : start('prepositions')
+            before(() =>
+              material ? setKind('prepositions') : start('prepositions')
+            )
           }
         >
           Practise prepositions
@@ -227,7 +234,8 @@ export function VocabularyPractice({
           <Button
             type="button"
             data-kind="spelling"
-            onClick={() => setWriting(true)}
+            disabled={!permits(material?.scope, 'spelling')}
+            onClick={() => before(() => setWriting(true))}
           >
             {spellingLabel}
           </Button>
@@ -237,7 +245,7 @@ export function VocabularyPractice({
             type="button"
             data-kind="adaptive"
             variant="secondary"
-            onClick={() => setAdaptive(true)}
+            onClick={() => before(() => setAdaptive(true))}
           >
             I have 5 minutes
           </Button>
@@ -246,7 +254,7 @@ export function VocabularyPractice({
           type="button"
           data-kind="personal"
           variant="secondary"
-          onClick={() => setPersonal(true)}
+          onClick={() => before(() => setPersonal(true))}
         >
           My mistakes
         </Button>
@@ -298,8 +306,10 @@ export function VocabularyPractice({
                 className="mt-3"
                 type="button"
                 onClick={() => {
-                  setAnswer(null)
-                  setIndex(value => value + 1)
+                  before(() => {
+                    setAnswer(null)
+                    setIndex(value => value + 1)
+                  })
                 }}
               >
                 {index + 1 === deck.length ? 'See results' : 'Next question'}
@@ -323,7 +333,7 @@ export function VocabularyPractice({
             </p>
           )}
           {deck.length > 0 && (
-            <Button type="button" onClick={() => start(kind)}>
+            <Button type="button" onClick={() => before(() => start(kind))}>
               Start another practice
             </Button>
           )}

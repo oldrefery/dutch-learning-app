@@ -1,6 +1,17 @@
+import { LearningSettings } from '@/components/LearningSettings'
+import {
+  PracticeGate,
+  useLearningProfile,
+  useBeforePractice,
+} from '@/hooks/useLearningProfile'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
-  buildSpellingQuestions,
+  prepareSpellingMaterial,
+  selectSpellingMaterial,
+  scopePrepositions,
+  scopeArticles,
+  type LearningScope,
+  permits,
   skillDay,
   spellingLabel,
   type SpellingQuestion,
@@ -52,6 +63,8 @@ export default function VocabularyPracticeScreen() {
   const today = params?.today === '1' && goalsAvailable()
   const adaptive = !today && params?.adaptive === '1' && goalsAvailable()
   const userId = useApplicationStore(state => state.currentUserId)
+  const profile = useLearningProfile(userId ?? '', true)
+  const [editing, setEditing] = useState<string | null>(null)
   return (
     <ViewThemed style={styles.root}>
       <Stack.Screen
@@ -61,12 +74,22 @@ export default function VocabularyPracticeScreen() {
         }}
       />
       {userId ? (
-        <Practice
-          initialAdaptive={adaptive}
-          today={today}
-          key={userId + String(today) + String(adaptive)}
-          userId={userId}
-        />
+        profile.loading ? (
+          <ExpressionLoadStatus wordsLoading />
+        ) : (
+          <PracticeGate.Provider value={profile.store}>
+            <Practice
+              editing={editing === userId}
+              onToggle={value => setEditing(value ? userId : null)}
+              scope={profile.scope}
+              revision={profile.revision}
+              initialAdaptive={adaptive}
+              today={today}
+              key={profile.key + String(today) + String(adaptive)}
+              userId={userId}
+            />
+          </PracticeGate.Provider>
+        )
       ) : (
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"
@@ -80,14 +103,23 @@ export default function VocabularyPracticeScreen() {
 }
 
 function Practice({
+  editing,
+  onToggle,
+  scope,
+  revision,
   userId,
   today,
   initialAdaptive,
 }: {
   userId: string
+  editing: boolean
+  onToggle: (value: boolean) => void
+  scope?: LearningScope
+  revision: number
   today: boolean
   initialAdaptive: boolean
 }) {
+  const before = useBeforePractice()
   const [adaptive, setAdaptive] = useState(initialAdaptive)
   const words = useApplicationStore(state => state.words)
   const legacy = mobilePracticeDelivery(userId) === 'legacy'
@@ -118,18 +150,26 @@ function Practice({
   const questions = useMemo(() => {
     const owned = words.filter(word => word.user_id === userId)
     return {
-      articles: buildVocabularyPracticeQuestions(owned, 'articles'),
-      prepositions: legacy
-        ? buildVocabularyPracticeQuestions(owned, 'prepositions')
-        : [],
+      articles: scopeArticles(
+        buildVocabularyPracticeQuestions(owned, 'articles'),
+        scope
+      ),
+      prepositions:
+        legacy && permits(scope, 'prepositions', ['present', 'plural'])
+          ? buildVocabularyPracticeQuestions(owned, 'prepositions')
+          : [],
     }
-  }, [words, userId, legacy])
+  }, [words, userId, legacy, scope])
   const material = useMemo(
     () =>
       kind === 'prepositions' && !legacy
-        ? preparePrepositionMaterial(words.filter(w => w.user_id === userId))
+        ? scopePrepositions(
+            preparePrepositionMaterial(words.filter(w => w.user_id === userId)),
+            scope,
+            revision
+          )
         : null,
-    [kind, legacy, userId, words]
+    [kind, legacy, userId, words, scope, revision]
   )
 
   const personalMaterial = useMemo(() => {
@@ -137,10 +177,14 @@ function Practice({
     const owned = words.filter(w => w.user_id === userId)
     return {
       articles: questions.articles,
-      spelling: buildSpellingQuestions(owned),
-      prepositions: preparePrepositionMaterial(owned),
+      spelling: selectSpellingMaterial(prepareSpellingMaterial(owned), scope),
+      prepositions: scopePrepositions(
+        preparePrepositionMaterial(owned),
+        scope,
+        revision
+      ),
     }
-  }, [personal, adaptive, questions.articles, userId, words])
+  }, [personal, adaptive, questions.articles, userId, words, scope, revision])
 
   const start = async (selected: VocabularyPracticeKind) => {
     setLoading(true)
@@ -264,25 +308,41 @@ function Practice({
       >
         <PracticeHeading step="chooser">Dutch practice</PracticeHeading>
         <TextThemed>Practise with words from your collections.</TextThemed>
+        <LearningSettings
+          owner={userId}
+          expanded={editing}
+          onToggle={onToggle}
+        />
         <ReviewFlowButton
           label="Practise de and het"
-          disabled={loading || wordsLoading}
-          onPress={() => void start('articles')}
+          disabled={loading || wordsLoading || !permits(scope, 'articles')}
+          onPress={() => before(() => void start('articles'))}
         />
         <ReviewFlowButton
           label="Practise prepositions"
-          disabled={loading || wordsLoading}
+          disabled={
+            loading ||
+            wordsLoading ||
+            !permits(scope, 'prepositions', ['present'])
+          }
           onPress={() =>
-            legacy ? void start('prepositions') : setKind('prepositions')
+            before(() =>
+              legacy ? void start('prepositions') : setKind('prepositions')
+            )
           }
         />
         <ReviewFlowButton
           label={spellingLabel}
-          disabled={unavailable}
+          disabled={unavailable || !permits(scope, 'spelling')}
           onPress={() =>
-            setSpelling(
-              buildSpellingQuestions(
-                words.filter(word => word.user_id === userId)
+            before(() =>
+              setSpelling(
+                selectSpellingMaterial(
+                  prepareSpellingMaterial(
+                    words.filter(word => word.user_id === userId)
+                  ),
+                  scope
+                )
               )
             )
           }
@@ -291,13 +351,13 @@ function Practice({
           <ReviewFlowButton
             label="I have 5 minutes"
             disabled={unavailable}
-            onPress={() => setAdaptive(true)}
+            onPress={() => before(() => setAdaptive(true))}
           />
         )}
         <ReviewFlowButton
           label="My mistakes"
           disabled={unavailable}
-          onPress={() => setPersonal(true)}
+          onPress={() => before(() => setPersonal(true))}
         />
       </ScrollView>
     )
@@ -348,8 +408,10 @@ function Practice({
                   index + 1 === deck.length ? 'See results' : 'Next question'
                 }
                 onPress={() => {
-                  setAnswer(null)
-                  setIndex(value => value + 1)
+                  before(() => {
+                    setAnswer(null)
+                    setIndex(value => value + 1)
+                  })
                 }}
               />
             </>
@@ -361,7 +423,7 @@ function Practice({
           total={deck.length}
           progress={progress}
           loading={loading}
-          onStart={() => void start(kind)}
+          onStart={() => before(() => void start(kind))}
         />
       )}
       <ReviewFlowButton

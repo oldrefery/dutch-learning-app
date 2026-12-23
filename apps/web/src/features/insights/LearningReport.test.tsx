@@ -168,3 +168,8 @@ test('failed reads can be retried without displaying empty totals', async () => 
   fireEvent.click(await screen.findByRole('button', { name: 'Retry' }))
   expect(await screen.findByText('Your week in Dutch')).toBeInTheDocument()
 })
+
+// The unfiltered plan fixture has no dictionary or profile service.
+jest.mock('@/features/settings/useAvailableExercises', () => ({
+  useAvailableExercises: () => undefined,
+}))

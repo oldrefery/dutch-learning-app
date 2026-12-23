@@ -1,3 +1,5 @@
+import { scopeSpelling } from './scope-material'
+import type { LearningScope } from './learning-scope'
 import { additionalPreposition, formatDutchHeadword } from './dutch-headword'
 import { CEFR_LEVELS, type CefrLevel } from './shared-dictionary'
 import { DIFFICULT_EASINESS_FACTOR_THRESHOLD } from './review-insights'
@@ -27,6 +29,7 @@ export type SpellingTopic = keyof typeof spellingTopics
 export interface SpellingQuestion {
   wordId: string
   prompt: string
+  localized?: { ru: string; en: string }
   answer: string
   context: string | null
   contexts?: string[]
@@ -141,11 +144,40 @@ function questionFor(word: SpellingWord): SpellingQuestion | null {
   }
 }
 
+// Share only practice cues with the browser, never the full example list.
+export function prepareSpellingMaterial(words: readonly SpellingWord[]) {
+  return words.flatMap(word => {
+    const q = questionFor(word)
+    if (!q) return []
+    const translations = word.translations as
+      { ru?: unknown; en?: unknown } | undefined
+    const head = clean(word.dutch_lemma)
+    return [
+      {
+        ...q,
+        localized: {
+          ru: translation({ ru: translations?.ru }, head),
+          en: translation({ en: translations?.en }, head),
+        },
+      },
+    ]
+  })
+}
 export function buildSpellingQuestions(words: readonly SpellingWord[]) {
+  return selectSpellingMaterial(words.flatMap(w => questionFor(w) ?? []))
+}
+export function selectSpellingMaterial(
+  rows: SpellingQuestion[],
+  scope?: LearningScope
+) {
   const prompts = new Map<string, SpellingQuestion | null>()
-  for (const word of words) {
-    const question = questionFor(word)
-    if (!question) continue
+  for (const row of scopeSpelling(rows, scope)) {
+    const prompt =
+      scope?.mode === 'guided' && row.localized
+        ? row.localized[scope.language]
+        : row.prompt
+    if (!prompt) continue
+    const question = { ...row, prompt }
     const id = key(question.prompt + '|' + (question.context ?? ''))
     const previous = prompts.get(id)
     if (previous === undefined) prompts.set(id, question)

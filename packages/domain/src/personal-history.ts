@@ -1,3 +1,4 @@
+import { eligiblePrompts, permits } from './scope-material'
 import {
   prepositionCatalog,
   prepositionExpression,
@@ -109,7 +110,10 @@ export async function savedSkillDays(
 }
 
 export function exercises(material: PersonalMaterial): Exercise[] {
-  const items: Exercise[] = material.articles.map(q => ({
+  const scope = material.prepositions?.scope
+  const items: Exercise[] = (
+    permits(scope, 'articles', [], 'independent') ? material.articles : []
+  ).map(q => ({
     wordId: q.id,
     skill: 'articles',
     prompt: q.prompt,
@@ -117,7 +121,9 @@ export function exercises(material: PersonalMaterial): Exercise[] {
     title: q.explanation,
     options: q.options,
   }))
-  for (const q of material.spelling)
+  for (const q of permits(scope, 'spelling', [], 'independent')
+    ? material.spelling
+    : [])
     items.push({
       wordId: 'spelling:' + q.wordId,
       skill: 'spelling',
@@ -128,18 +134,21 @@ export function exercises(material: PersonalMaterial): Exercise[] {
     })
   for (const goal of prepositionCatalog) {
     // Leave all reserved transfer contexts for the separate weekly check.
-    const prompt =
-      material.prepositions?.personal[goal.id]?.[0]?.prompt ??
-      goal.examples[0][1]
+    const [prompt] = eligiblePrompts(
+      scope,
+      goal,
+      material.prepositions?.personal[goal.id] ?? []
+    )
+    if (!prompt) continue
     items.push({
       wordId: 'prepositions:' + goal.id,
       skill: 'prepositions',
       prompt,
       answer: goal.answer,
       title: prepositionExpression(goal.id),
-      cue: goal.meaning.en,
+      cue: goal.meaning[scope?.language ?? 'en'],
       options: goal.options,
-      explanation: goal.explanation.en,
+      explanation: goal.explanation[scope?.language ?? 'en'],
     })
   }
   return items

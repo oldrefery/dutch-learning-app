@@ -1,3 +1,5 @@
+import type { LearningScope } from './learning-scope'
+import { acceptsLine } from './scope-material'
 import {
   calendarDay,
   contextKey,
@@ -201,7 +203,31 @@ export function preparePrepositionMaterial(words: readonly PracticeWord[]) {
     .map(({ word_id, dutch_lemma }) => ({ word_id, dutch_lemma }))
   return { personal: Object.fromEntries(byGoal), reserves, legacyWords }
 }
-export type PrepositionMaterial = ReturnType<typeof preparePrepositionMaterial>
+export type PrepositionMaterial = ReturnType<
+  typeof preparePrepositionMaterial
+> & { scope?: LearningScope; revision?: number }
+export function scopePrepositions(
+  input: PrepositionMaterial,
+  scope?: LearningScope,
+  revision = 0
+): PrepositionMaterial {
+  if (!scope) return input
+  const personal: PrepositionMaterial['personal'] = {}
+  const reserves: PrepositionMaterial['reserves'] = {}
+  for (const g of prepositionCatalog) {
+    const keep = (input.personal[g.id] ?? []).filter(
+      p =>
+        acceptsLine(scope, g.id, p.prompt) &&
+        (scope.mode === 'open' ||
+          p.sentence === p.prompt.replace('___', g.answer))
+    )
+    if (keep.length) personal[g.id] = keep
+    reserves[g.id] = (input.reserves[g.id] ?? []).filter(p =>
+      acceptsLine(scope, g.id, p, 'transfer')
+    )
+  }
+  return { ...input, personal, reserves, scope, revision }
+}
 export function selectPrepositionDeck(
   material: PrepositionMaterial,
   state: PrepositionPracticeState,
@@ -230,13 +256,17 @@ export function selectPrepositionDeck(
     const available: Context[] =
       personal ??
       goal.examples
-        .filter(([source]) => source === topicSource)
+        .filter(
+          ([source, p]) =>
+            source === topicSource && acceptsLine(material.scope, goal.id, p)
+        )
         .map(([contextSource, prompt]) => ({
           prompt,
           source: 'theme',
           contextSource,
           sentence: prompt.replace('___', goal.answer),
         }))
+    if (!available.length) continue
     const examples = available.filter(x => x.source === 'personal-example')
     const candidates = examples.length ? examples : available
     const familiar =

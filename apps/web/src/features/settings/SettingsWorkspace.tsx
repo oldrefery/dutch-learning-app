@@ -1,5 +1,6 @@
 'use client'
 
+import { LearningSettings } from './LearningSettings'
 import Link from 'next/link'
 import { useCallback, useSyncExternalStore } from 'react'
 import { stopBrowserReminder } from '@/features/goals/web-reminder'
@@ -107,6 +108,7 @@ export function SettingsWorkspace({
 
   return (
     <div className="grid gap-6">
+      <LearningSettings owner={userId} key={userId} />
       <section className="rounded-2xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>

@@ -1,4 +1,5 @@
 'use client'
+import { useAvailableExercises } from '@/features/settings/useAvailableExercises'
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
@@ -35,7 +36,16 @@ export function TodayPractice({
   position,
   quietWeek,
 }: Props) {
-  const [skills, setSkills] = useState<TodaySkills>()
+  const [checkOwner, checkMaterial] = useState<string>()
+  const allowed = useAvailableExercises(
+    owner,
+    position === 'home' && checkOwner === owner
+  )
+  const [snapshot, saveSkills] = useState<{
+    allowed?: ReadonlySet<string>
+    value: TodaySkills
+  }>()
+  const skills = snapshot?.allowed === allowed ? snapshot?.value : undefined
   const [revision, retry] = useState(0)
   useEffect(() => {
     if (position !== 'home') return
@@ -43,9 +53,20 @@ export function TodayPractice({
     let sequence = 0
     function refresh() {
       const id = ++sequence
-      void readTodaySkills(spellingHistory(owner), skillHistory(owner), day)
+      const setSkills = (value: TodaySkills) => saveSkills({ allowed, value })
+      const spelling = spellingHistory(owner)
+      const skills = skillHistory(owner)
+      void readTodaySkills(spelling, skills, day, allowed)
         .then(value => {
-          if (active && id === sequence) setSkills(value)
+          if (active && id === sequence) {
+            if (
+              [...spelling.planDays(), ...skills.planDays()].some(
+                row => !row.correct || row.hinted
+              )
+            )
+              checkMaterial(owner)
+            setSkills(value)
+          }
         })
         .catch(() => {
           if (active && id === sequence)
@@ -60,7 +81,7 @@ export function TodayPractice({
       window.removeEventListener('focus', refresh)
       window.removeEventListener('online', refresh)
     }
-  }, [day, owner, position, revision])
+  }, [day, owner, position, revision, allowed])
   if (position === 'home' && !skills)
     return (
       <p role="status" className={styles.note}>

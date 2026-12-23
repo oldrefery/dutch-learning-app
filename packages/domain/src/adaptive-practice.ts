@@ -4,6 +4,7 @@ import {
   type PersonalMaterial,
   type Skill,
 } from './personal-history'
+import { eligiblePrompts } from './scope-material'
 import { prepositionCatalog } from './preposition-catalog'
 import { calendarDay } from './preposition-progress'
 import {
@@ -145,12 +146,12 @@ export function adaptiveDeck(
     const confident = previous?.correct && !previous.hinted
     let source = personal[0]?.wordId
     if (goal) {
-      const contexts = [
-        ...new Set([
-          ...personal.map(p => p.prompt),
-          ...goal.examples.map(e => e[1]),
-        ]),
-      ]
+      const contexts = eligiblePrompts(
+        material.prepositions?.scope,
+        goal,
+        personal
+      )
+      if (!contexts.length) return []
       question.prompt = contexts[attempts.length % contexts.length]
       source =
         personal.find(item => item.prompt === question.prompt)?.wordId ?? source
