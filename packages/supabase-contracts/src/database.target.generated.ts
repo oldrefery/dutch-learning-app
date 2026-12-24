@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261224181500_active_translation.sql.
+// Generated from local migrations through 20261224235000_grammar_progression.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1544,6 +1544,15 @@ export type Database = {
       get_web_review_snapshot_v3: { Args: never; Returns: Json }
       get_web_search_candidates_v1: { Args: { p_query: string }; Returns: Json }
       grammar_catalog_v1: { Args: never; Returns: string[] }
+      grammar_progress_v1: {
+        Args: {
+          p_claim?: string
+          p_day: string
+          p_revision: number
+          p_user_id: string
+        }
+        Returns: Json
+      }
       import_dictionary_copies_v1: {
         Args: { p_collection_id: string; p_contents: Json }
         Returns: {

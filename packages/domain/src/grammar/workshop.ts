@@ -4,7 +4,9 @@ import {
   type LearningScope,
 } from '../learning-scope'
 import type { MiniTask } from '../mini-lesson'
-import { grammarCandidates, grammarPractice } from './bank'
+import { learningPath } from './path'
+import type { GrammarProgress } from './progression'
+import { grammarCandidates, grammarPractice, seenTransfers } from './bank'
 import { published } from './release'
 import type { GrammarWord } from './word'
 import { adapt, formats as gaps, fullLine } from './formats'
@@ -60,7 +62,12 @@ const names: Record<string, string[]> = {
   passive: ['Пассивный залог', 'Passive voice'],
   count: ['Количество', 'Quantities'],
 }
-export type GrammarLibrary = { id: string; name: string; editions: string[] }[]
+export type GrammarLibrary = {
+  id: string
+  name: string
+  editions: string[]
+  seen?: string[]
+}[]
 // Minimise what crosses the server / browser boundary. Keep only the public
 // editions that match each collection, never the learner's examples.
 export function grammarLibrary(
@@ -77,9 +84,11 @@ export function grammarLibrary(
     candidates.split(',').forEach(e => items.add(e))
     map.set(id, items)
   }
+  const seen = seenTransfers(words)
   return collections.map(({ id, name }) => ({
     id,
     name,
+    ...(seen.length ? { seen } : {}),
     editions: [...(map.get(id) ?? [])],
   }))
 }
@@ -105,7 +114,8 @@ export function workshop(
   p: LearningScope,
   active: string[],
   library: GrammarLibrary,
-  choice: WorkshopChoice
+  choice: WorkshopChoice,
+  history?: GrammarProgress
 ) {
   const index = p.language === 'ru' ? 0 : 1
   const t = (ru: string, en: string) => (index ? en : ru)
@@ -236,15 +246,27 @@ export function workshop(
       deck.push(task)
     }
   }
+  const path = learningPath(
+    p,
+    active,
+    rotate(filtered, choice.offset).sort(
+      (a, b) => Number(b.owned) - Number(a.owned)
+    ),
+    library[0]?.seen ?? [],
+    history
+  )
+  if (choice.format === 'mix' && path.automatic)
+    deck.splice(0, deck.length, ...path.adaptive)
   return {
+    path,
     categories,
     choices,
     deck,
     selected: options.filter(o => o.selected),
     text: {
       intro: t(
-        'До четырёх заданий по пройденным темам. Сначала слова из ваших коллекций.',
-        'Up to four tasks on topics you know. Your words come first.'
+        'До четырёх заданий по пройденным темам с учётом ваших слов и ответов.',
+        'Up to four tasks based on your topics, words and answers.'
       ),
       format: t('Формат', 'Format'),
       source: t('Коллекция', 'Collection'),
@@ -253,10 +275,15 @@ export function workshop(
       auto: t('Все доступные темы', 'All available topics'),
       clear: t('Сбросить выбор', 'Clear selection'),
       start: t('Начать', 'Start') + ' · ' + deck.length,
-      empty: t(
-        'Нет заданий для такого выбора. Измените формат, темы или коллекцию.',
-        'No tasks match. Change the format, topics or collection.'
-      ),
+      empty: !menu.length
+        ? t(
+            'Для выбранного профиля пока нет заданий. Проверьте раздел «Что я уже проходил» и отметьте только знакомые темы.',
+            'No exercises match your learning settings. Check which topics you have studied.'
+          )
+        : t(
+            'Нет заданий для такого выбора. Измените формат, темы или коллекцию.',
+            'No tasks match. Change the format, topics or collection.'
+          ),
       back: t('К выбору заданий', 'Back to practice'),
       settings: t('Что я уже проходил', 'Learning settings'),
       retry: t('Повторить загрузку', 'Try again'),
@@ -267,4 +294,32 @@ export function workshop(
       loading: t('Проверяем задания…', 'Checking tasks…'),
     },
   }
+}
+
+// Planning only. The session still checks the live catalogue and scope at start.
+export function teacherLesson(
+  scope: LearningScope,
+  active: string[],
+  library: GrammarLibrary,
+  history: GrammarProgress | undefined,
+  request: {
+    minutes: 5 | 10
+    goal?: string
+    collection?: string
+    support?: 'less' | 'more'
+  }
+) {
+  const choice = {
+    ...automatic,
+    goals: request.goal ? [request.goal] : [],
+    collection: request.collection ?? '',
+  }
+  const { path } = workshop(scope, active, library, choice, history)
+  return (
+    request.support === 'more'
+      ? path.easier
+      : request.support === 'less'
+        ? path.less
+        : path.adaptive
+  ).slice(0, request.minutes === 5 ? 3 : 4)
 }

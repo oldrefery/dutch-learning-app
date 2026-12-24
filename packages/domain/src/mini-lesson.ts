@@ -10,6 +10,8 @@ import type { GrammarWord } from './grammar/word'
 import type { GrammarStamp } from './grammar/types'
 export type MiniTask = {
   grammar?: GrammarStamp
+  diagnostic?: boolean
+  scaffold?: boolean
   blocks?: string[]
   incorrect?: string
   kind: 'article' | 'prep' | 'word' | 'verb' | 'pair' | 'phrase'

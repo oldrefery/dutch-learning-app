@@ -1,3 +1,4 @@
+import { usePracticeClock } from './usePracticeClock'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
   Modal,
@@ -13,6 +14,9 @@ import { randomUUID } from 'expo-crypto'
 import {
   isLegacyPracticePilot,
   MiniRound,
+  type PracticeRoute,
+  type Topic,
+  lessonHeader,
   miniView,
   type LearningScope,
   type GrammarWord,
@@ -127,6 +131,8 @@ export function Lesson({
   scope,
   catalog,
   before,
+  route,
+  exclude,
   back,
 }: {
   owner: string
@@ -134,6 +140,8 @@ export function Lesson({
   catalog: string[]
   scope: LearningScope
   before: (run: () => void) => Promise<void>
+  route?: PracticeRoute
+  exclude?: (topic: Topic) => void
   back: () => void
 }) {
   const [round] = useState(
@@ -152,16 +160,19 @@ export function Lesson({
     round.snapshot,
     round.snapshot
   )
+  usePracticeClock(round.clock)
   const v = miniView(scope, s)
-  if (Array.isArray(word)) {
-    v.title = 'Grammar'
-    v.back = scope.language === 'ru' ? 'К темам' : 'Back to topics'
-  }
   const { q } = v
+  const { topic, excludeLabel, header } = lessonHeader(scope, q, route)
+  if (Array.isArray(word)) Object.assign(v, header)
   const [waiting, setWaiting] = useState(false)
   const next = () => {
     setWaiting(true)
-    void before(round.next).finally(() => setWaiting(false))
+    round.clock.wait(true)
+    void before(round.next).finally(() => {
+      round.clock.wait(false)
+      setWaiting(false)
+    })
   }
   const submit = (...args: Parameters<MiniRound['submit']>) => {
     Keyboard.dismiss()
@@ -341,6 +352,13 @@ export function Lesson({
                     label={v.skip}
                     onPress={() => submit('skipped')}
                   />
+                  {exclude && topic && (
+                    <Button
+                      disabled={blocked}
+                      label={excludeLabel}
+                      onPress={() => exclude(topic)}
+                    />
+                  )}
                 </View>
               </>
             )}

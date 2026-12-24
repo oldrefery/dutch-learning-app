@@ -3,12 +3,14 @@ import { ScrollView, View } from 'react-native'
 import { PracticeGate } from '@/hooks/useLearningProfile'
 import { LearningSettings } from '@/components/LearningSettings'
 import { TextThemed as Text } from '@/components/Themed'
-import { readGrammar } from '@/services/prepositionExchange'
+import { readGrammar, readProgression } from '@/services/prepositionExchange'
 import { ReviewFlowButton as Button } from './ReviewFlowButton'
 import { reviewFlowStyles as styles } from './styles'
 import { useContext, useEffect, useState, useSyncExternalStore } from 'react'
 import {
   WorkshopSession,
+  changeTopic,
+  type PracticeRoute,
   writingFormat,
   workshop,
   type WorkshopProps,
@@ -24,7 +26,28 @@ export function GrammarWorkshop({
 }: WorkshopProps) {
   const insets = useSafeAreaInsets()
   const gate = useContext(PracticeGate)
-  const [session] = useState(() => new WorkshopSession(readGrammar))
+  const [session] = useState(
+    () =>
+      new WorkshopSession(
+        readGrammar,
+        gate
+          ? {
+              owner,
+              revision: gate.snapshot().revision,
+              read: (day, signal, claim) =>
+                gate.snapshot().status === 'ready'
+                  ? readProgression(
+                      owner,
+                      gate.snapshot().revision,
+                      day,
+                      signal,
+                      claim
+                    )
+                  : Promise.resolve(null),
+            }
+          : undefined
+      )
+  )
   const s = useSyncExternalStore(
     session.subscribe,
     session.snapshot,
@@ -32,11 +55,12 @@ export function GrammarWorkshop({
   )
   useEffect(() => session.load(), [session])
   const { choice, active, expanded, busy } = s
-  const { categories, choices, deck, text, selected } = workshop(
+  const { categories, choices, deck, text, selected, path } = workshop(
     scope,
     active ?? [],
     library,
-    choice
+    choice,
+    s.history
   )
   if (!gate) return null
   if (s.deck && writingFormat(choice.format))
@@ -57,11 +81,17 @@ export function GrammarWorkshop({
         scope={scope}
         owner={owner}
         back={session.menu}
-        before={gate.before}
+        route={s.route}
+        exclude={topic => {
+          void gate.save(changeTopic(scope, topic, 0), gate.snapshot().revision)
+        }}
+        before={run => session.advance(run, gate.before)}
         catalog={[]}
       />
     )
-  const start = () => void session.start(scope, library, gate.before)
+  const launch = (route: PracticeRoute) =>
+    void session.start(scope, library, gate.before, route)
+  const start = () => launch('normal')
   const options = [{ id: '', name: text.all }, ...library]
   const selection = selected.map(o => o.title).join(' · ') || text.auto
   const reset = () =>
@@ -116,6 +146,44 @@ export function GrammarWorkshop({
         ) : (
           <>
             <Text>{text.intro}</Text>
+            {choice.format === 'mix' && !!deck.length && (
+              <>
+                <Text accessibilityLiveRegion="polite">{path.note}</Text>
+                {path.transfer && (
+                  <Button
+                    disabled={busy}
+                    label={path.labels.weekly}
+                    onPress={() => launch('weekly')}
+                  />
+                )}
+                <View style={styles.row}>
+                  {!!path.mistakes.length && (
+                    <Button
+                      disabled={busy}
+                      label={path.labels.mistakes}
+                      onPress={() => launch('mistakes')}
+                    />
+                  )}
+                  {!!path.easier.length && (
+                    <Button
+                      disabled={busy}
+                      label={path.labels.easier}
+                      onPress={() => launch('easier')}
+                    />
+                  )}
+                  {!!path.diagnostic.length && (
+                    <Button
+                      disabled={busy}
+                      label={path.labels.diagnostic}
+                      onPress={() => launch('diagnostic')}
+                    />
+                  )}
+                </View>
+              </>
+            )}
+            {s.error && (
+              <Button label={path.labels.retry} onPress={session.load} />
+            )}
             {filter(
               'source',
               text.source,

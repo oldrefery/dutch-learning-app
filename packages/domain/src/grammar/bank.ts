@@ -151,18 +151,52 @@ export function grammarLesson(
   })
 }
 
-function near(a: string, b: string) {
-  const words = (s: string) => normalize(s).match(/[\p{L}\p{N}]+/gu) ?? []
-  const left = words(a),
-    right = words(b)
+const tokens = (s: string) => normalize(s).match(/[\p{L}\p{N}]+/gu) ?? []
+function near(left: readonly string[], right: readonly string[]) {
   if (!left.length || !right.length) return false
   const [small, large] =
     left.length <= right.length ? [left, right] : [right, left]
-  if (small.length < 2) return left.join(' ') === right.join(' ')
+  if (small.length < 2)
+    return left.length === right.length && left[0] === right[0]
   for (let i = 0; i <= large.length - small.length; i++) {
-    if (small.filter((w, k) => large[i + k] !== w).length <= 1) return true
+    let differences = 0
+    for (let k = 0; k < small.length; k++) {
+      if (large[i + k] !== small[k] && ++differences > 1) break
+    }
+    if (differences <= 1) return true
   }
   return false
+}
+// Tokenize learner examples once, even in a large collection. No personal
+// example text is included in the public library or the progress request.
+function contexts(seen: readonly string[]) {
+  const parts = seen.flatMap(s => s.split(/[.!?]/u)).filter(Boolean)
+  return {
+    lines: parts.filter(s => !s.includes('___')).map(tokens),
+    masked: parts.filter(s => s.includes('___')),
+  }
+}
+export function seenTransfers(words: readonly GrammarWord[]) {
+  const seen = contexts(words.flatMap(examples))
+  return published.filter(e => overlap(e.tasks[2], seen)).map(e => e.edition)
+}
+function overlap(
+  task: { prompt: string; answers: readonly string[][] },
+  seen: ReturnType<typeof contexts>
+) {
+  const clause = task.prompt.split(/[.!?]/u).find(s => s.includes('___'))
+  return (
+    !clause ||
+    task.answers.some(a => {
+      const fill = (text: string) =>
+        tokens(a.reduce((s, w) => s.replace('___', w), text))
+      const line = fill(clause)
+      return (
+        seen.lines.some(other => near(line, other)) ||
+        seen.masked.some(part => near(line, fill(part)))
+      )
+    })
+  )
 }
 export function grammarTransfer(
   p: LearningScope,
@@ -191,21 +225,7 @@ export function grammarTransfer(
     return
   }
   const task = materialize(p, e, 'transfer')
-  const clause = task.prompt.split(/[.!?]/u).find(s => s.includes('___'))
-  if (
-    !clause ||
-    history.seen.some(s =>
-      s.split(/[.!?]/u).some(part =>
-        task.answers.some(a =>
-          near(
-            a.reduce((v, w) => v.replace('___', w), clause),
-            a.reduce((v, w) => v.replace('___', w), part)
-          )
-        )
-      )
-    )
-  )
-    return
+  if (overlap(task, contexts(history.seen))) return
   return task
 }
 

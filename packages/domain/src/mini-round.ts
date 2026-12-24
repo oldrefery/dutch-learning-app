@@ -1,3 +1,5 @@
+import { PracticeClock } from './grammar/activity'
+import { gapEvidence } from './grammar/evidence'
 import type { LearningScope } from './learning-scope'
 import type { MiniHistory, MiniEvent } from './mini-history'
 import { gradeMini, miniDeck, type MiniTask } from './mini-lesson'
@@ -11,7 +13,7 @@ function fresh(q?: MiniTask) {
     inputs: q?.answers[0].map(() => '') ?? [],
     marks: [] as boolean[],
     attempt: 0,
-    help: 0,
+    help: q?.scaffold ? 2 : 0,
     why: false,
     busy: false,
     error: false,
@@ -24,6 +26,7 @@ type State = ReturnType<typeof fresh> & {
   results: Result[]
 }
 export class MiniRound {
+  readonly clock = new PracticeClock()
   private readonly session: string
   private state: State
   private listeners = new Set<() => void>()
@@ -35,8 +38,18 @@ export class MiniRound {
     private uuid: () => string,
     active: readonly string[] = []
   ) {
+    this.clock.touch()
     this.session = uuid()
-    const deck = Array.isArray(w) ? w.slice(0, 4) : miniDeck(scope, w, active)
+    const deck = Array.isArray(w)
+      ? w.slice(
+          0,
+          w.every(
+            q => q.diagnostic && q.grammar && q.grammar.phase !== 'transfer'
+          )
+            ? 15
+            : 4
+        )
+      : miniDeck(scope, w, active)
     this.state = { deck, index: 0, results: [], ...fresh(deck[0]) }
   }
   snapshot = () => this.state
@@ -47,6 +60,7 @@ export class MiniRound {
     }
   }
   private update(change: Partial<State>) {
+    this.clock.touch()
     this.state = { ...this.state, ...change }
     this.listeners.forEach(f => f())
   }
@@ -111,6 +125,7 @@ export class MiniRound {
           : attempt > 1
             ? 'corrected'
             : 'right'
+    this.clock.wait(true)
     this.update({ busy: true, inputs, error: false })
     try {
       const event: MiniEvent = {
@@ -129,7 +144,12 @@ export class MiniRound {
           0
         ),
       }
-      await this.history.record(q.grammar ? { ...event, ...q.grammar } : event)
+      const activity = this.clock.take()
+      await this.history.record(
+        q.grammar
+          ? { ...event, ...q.grammar, ...gapEvidence(q), ...activity }
+          : event
+      )
       this.update({
         busy: false,
         attempt,
@@ -139,6 +159,8 @@ export class MiniRound {
       })
     } catch {
       this.update({ busy: false, error: true })
+    } finally {
+      this.clock.wait(false)
     }
   }
   next = () => {
