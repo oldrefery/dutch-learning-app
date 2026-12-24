@@ -1,3 +1,4 @@
+import { MiniLesson } from '@/components/ReviewFlow/MiniLesson'
 import React, { useState, useEffect, useRef } from 'react'
 import {
   Keyboard,
@@ -681,6 +682,14 @@ export function LegacyAddWordScreen({
               collections={collections}
               targetId={selectedCollection?.collection_id}
               ownerId={currentUserId}
+            />
+          )}
+          {savedWord && currentUserId && !batchItemId && (
+            <MiniLesson
+              key={currentUserId + savedWord.word_id}
+              owner={currentUserId}
+              word={savedWord}
+              add={handleCancel}
             />
           )}
           {visibleWordInfo && (

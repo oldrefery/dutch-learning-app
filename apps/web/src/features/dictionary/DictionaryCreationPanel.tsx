@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 
 import {
   useEffect,
@@ -274,6 +275,14 @@ export function DictionaryCreationPanel({
                         Confirm saved import
                       </Button>
                     )}
+                  {selected.adoption.response?.outcome === 'inserted' && (
+                    <Link
+                      className="dw-button dw-button--secondary"
+                      href={`/app/collections/${selected.adoption.request.collection_id}/words/${selected.adoption.response.word_id}`}
+                    >
+                      Открыть карточку и потренироваться
+                    </Link>
+                  )}
                   {selected.adoption.response?.outcome === 'inserted' && (
                     <Button
                       type="button"

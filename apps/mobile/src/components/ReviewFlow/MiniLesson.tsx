@@ -1,0 +1,305 @@
+import { useState, useSyncExternalStore } from 'react'
+import {
+  Modal,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  TextInput,
+  View,
+} from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { randomUUID } from 'expo-crypto'
+import {
+  isLegacyPracticePilot,
+  MiniRound,
+  miniView,
+  type LearningScope,
+  type SpellingWord,
+} from '@woordenaar/domain'
+import { TextThemed as Text, useThemeColor } from '@/components/Themed'
+import { useLearningProfile } from '@/hooks/useLearningProfile'
+import { miniHistory } from '@/services/prepositionExchange'
+import { PracticeHeading } from './PracticeFeedback'
+import { ReviewFlowButton as Button } from './ReviewFlowButton'
+import { reviewFlowStyles as styles } from './styles'
+
+export function MiniLesson({ owner, word, add }: Data & { add?: () => void }) {
+  const [open, setOpen] = useState(false)
+  const back = () => setOpen(false)
+  if (!owner || isLegacyPracticePilot(process.env.EXPO_PUBLIC_SUPABASE_URL))
+    return null
+  return (
+    <View style={{ gap: 10, padding: 12 }}>
+      <Button
+        label="Потренировать это слово"
+        onPress={() => {
+          Keyboard.dismiss()
+          setOpen(true)
+        }}
+      />
+      {add && <Button label="Добавить ещё" onPress={add} />}
+      {open && (
+        <Modal
+          visible
+          animationType="slide"
+          onRequestClose={back}
+          presentationStyle="fullScreen"
+        >
+          <Frame owner={owner} word={word} back={back} />
+        </Modal>
+      )}
+    </View>
+  )
+}
+function Frame(props: Data & { back: () => void }) {
+  const insets = useSafeAreaInsets()
+  const backgroundColor = useThemeColor({}, 'background')
+  return (
+    <View
+      style={{
+        flex: 1,
+        paddingTop: insets.top + 10,
+        paddingBottom: insets.bottom,
+        backgroundColor,
+      }}
+      accessibilityViewIsModal
+    >
+      <Start {...props} />
+    </View>
+  )
+}
+type Data = { owner: string; word: SpellingWord }
+function Start({ owner, word, back }: Data & { back: () => void }) {
+  const { scope, key, store, loading } = useLearningProfile(owner, true)
+  if (loading || !scope || !store)
+    return (
+      <>
+        <Text>Готовим урок…</Text>
+        <Button label="К карточке" onPress={back} />
+      </>
+    )
+  return (
+    <Lesson
+      key={key + word.word_id}
+      owner={owner}
+      word={word}
+      scope={scope}
+      before={store.before}
+      back={back}
+    />
+  )
+}
+function Lesson({
+  owner,
+  word,
+  scope,
+  before,
+  back,
+}: Data & {
+  scope: LearningScope
+  before: (run: () => void) => Promise<void>
+  back: () => void
+}) {
+  const [round] = useState(
+    () =>
+      new MiniRound(
+        miniHistory(owner),
+        scope,
+        word,
+        Platform.OS === 'ios' ? 'ios' : 'android',
+        randomUUID
+      )
+  )
+  const s = useSyncExternalStore(
+    round.subscribe,
+    round.snapshot,
+    round.snapshot
+  )
+  const v = miniView(scope, s)
+  const { q } = v
+  const [waiting, setWaiting] = useState(false)
+  const next = () => {
+    setWaiting(true)
+    void before(round.next).finally(() => setWaiting(false))
+  }
+  const submit = (...args: Parameters<MiniRound['submit']>) => {
+    Keyboard.dismiss()
+    void round.submit(...args)
+  }
+  const blocked = s.busy || waiting
+  const disabled = blocked || v.maxed || s.inputs.some(x => !x.trim())
+  const step = String(s.index) + (s.done ?? '')
+
+  const color = useThemeColor({}, 'text')
+  const borderColor = useThemeColor({}, 'border')
+  return (
+    <KeyboardAvoidingView
+      style={styles.root}
+      behavior={Platform.OS === 'android' ? 'height' : undefined}
+    >
+      <View
+        style={[
+          styles.row,
+          { paddingHorizontal: 16, justifyContent: 'space-between' },
+        ]}
+      >
+        <Text>
+          {v.title} {q && v.progress}
+        </Text>
+        <Button label={v.back} onPress={back} />
+      </View>
+      <ScrollView
+        key={s.index}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 80 }}
+      >
+        {!q ? (
+          <>
+            <PracticeHeading step={step}>{v.status}</PracticeHeading>
+            {v.summary.map(line => (
+              <Text key={line}>{line}</Text>
+            ))}
+          </>
+        ) : (
+          <>
+            {!!q.cue && (
+              <Text
+                accessibilityLanguage={scope.language}
+                style={{ fontSize: 19 }}
+              >
+                {q.cue}
+              </Text>
+            )}
+            <PracticeHeading step={step} language="nl-NL">
+              {v.sentence}
+            </PracticeHeading>
+            {!!v.error && <Text accessibilityRole="alert">{v.error}</Text>}
+            {!!v.feedback && (
+              <Text
+                style={{ fontWeight: '600' }}
+                accessibilityLiveRegion="polite"
+              >
+                {v.feedback}
+              </Text>
+            )}
+            {s.done ? (
+              <>
+                {!!v.tried && (
+                  <Text style={{ textDecorationLine: 'line-through' }}>
+                    {v.tried}
+                  </Text>
+                )}
+                {v.show && (
+                  <>
+                    <Button
+                      label={v.why}
+                      expanded={s.why}
+                      onPress={round.explain}
+                    />
+                    {v.explanation.map(line => (
+                      <Text key={line}>{line}</Text>
+                    ))}
+                  </>
+                )}
+                <Button disabled={blocked} label={v.next} onPress={next} />
+                {v.show && s.done !== 'disputed' && (
+                  <Button
+                    disabled={blocked}
+                    label={v.dispute}
+                    onPress={() => submit('disputed')}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                <Text>{q.instruction}</Text>
+                {q.choices ? (
+                  <View style={styles.row}>
+                    {q.choices.map(option => (
+                      <Button
+                        key={option}
+                        disabled={blocked || v.maxed}
+                        label={option}
+                        onPress={() => submit('check', option)}
+                      />
+                    ))}
+                  </View>
+                ) : (
+                  <>
+                    {v.fields.map(({ label, mark }, i) => (
+                      <View key={label} style={{ gap: 6 }}>
+                        <Text accessibilityLiveRegion="polite">
+                          {label} {mark}
+                        </Text>
+                        <TextInput
+                          accessibilityLabel={label}
+                          accessibilityHint={mark || undefined}
+                          style={{
+                            fontSize: 20,
+                            borderWidth: 1,
+                            borderRadius: 10,
+                            minHeight: 50,
+                            padding: 12,
+                            color,
+                            borderColor,
+                          }}
+                          value={s.inputs[i]}
+                          editable={!blocked && !v.maxed}
+                          spellCheck={false}
+                          autoCorrect={false}
+                          autoCapitalize="none"
+                          autoComplete="off"
+                          onChangeText={value => round.edit(i, value)}
+                          onSubmitEditing={() => {
+                            if (!disabled) submit()
+                          }}
+                        />
+                      </View>
+                    ))}
+                    {!v.maxed && (
+                      <Button
+                        label={v.check}
+                        disabled={disabled}
+                        onPress={() => submit()}
+                      />
+                    )}
+                  </>
+                )}
+                {!!v.tried && !!q.choices && (
+                  <Text style={{ textDecorationLine: 'line-through' }}>
+                    {v.tried}
+                  </Text>
+                )}
+                {!!v.clue && (
+                  <Text accessibilityLiveRegion="polite">{v.clue}</Text>
+                )}
+                <View style={styles.row}>
+                  {!!v.hint && !v.maxed && (
+                    <Button
+                      disabled={blocked}
+                      label={v.hint}
+                      onPress={round.hint}
+                    />
+                  )}
+                  <Button
+                    disabled={blocked}
+                    label={v.reveal}
+                    onPress={() => submit('revealed')}
+                  />
+                  <Button
+                    disabled={blocked}
+                    label={v.skip}
+                    onPress={() => submit('skipped')}
+                  />
+                </View>
+              </>
+            )}
+          </>
+        )}
+        <Text style={styles.note}>{v.offline}</Text>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  )
+}

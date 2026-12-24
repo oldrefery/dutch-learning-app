@@ -1,0 +1,259 @@
+'use client'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import Link from 'next/link'
+import {
+  isLegacyPracticePilot,
+  MiniRound,
+  miniView,
+  type LearningScope,
+  type SpellingWord,
+} from '@woordenaar/domain'
+import { Button } from '@/components/ui/Button'
+import { useLearningProfile } from '@/features/settings/useLearningProfile'
+import { miniHistory } from './prepositionExchange'
+import { PracticeHeading } from './PracticeFeedback'
+
+export function MiniLesson({
+  owner,
+  word,
+  collection,
+}: Data & { collection: string }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    if (open) ref.current?.showModal()
+  }, [open])
+  if (!owner || isLegacyPracticePilot(process.env.NEXT_PUBLIC_SUPABASE_URL))
+    return null
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button type="button" onClick={() => setOpen(true)}>
+        Потренировать это слово
+      </Button>
+      <Link
+        className="dw-button dw-button--secondary"
+        href={`/app/collections/${collection}/words/new`}
+      >
+        Добавить ещё
+      </Link>
+      {open && (
+        <dialog
+          ref={ref}
+          aria-label="Мини-урок"
+          className="dw-surface m-auto max-h-[90dvh] w-[min(34rem,94vw)] overflow-y-auto p-5 text-inherit backdrop:bg-black/85"
+          onClose={() => setOpen(false)}
+        >
+          <Start owner={owner} word={word} back={() => ref.current?.close()} />
+        </dialog>
+      )}
+    </div>
+  )
+}
+type Data = { owner: string; word: SpellingWord }
+function Start({ owner, word, back }: Data & { back: () => void }) {
+  const { scope, key, store, loading } = useLearningProfile(owner, true)
+  if (loading || !scope || !store)
+    return (
+      <>
+        <p role="status">Готовим урок…</p>
+        <Button onClick={back}>К карточке</Button>
+      </>
+    )
+  return (
+    <Lesson
+      key={key + word.word_id}
+      owner={owner}
+      word={word}
+      scope={scope}
+      before={store.before}
+      back={back}
+    />
+  )
+}
+function Lesson({
+  owner,
+  word,
+  scope,
+  before,
+  back,
+}: Data & {
+  scope: LearningScope
+  before: (run: () => void) => Promise<void>
+  back: () => void
+}) {
+  const [round] = useState(
+    () =>
+      new MiniRound(miniHistory(owner), scope, word, 'web', () =>
+        crypto.randomUUID()
+      )
+  )
+  const s = useSyncExternalStore(
+    round.subscribe,
+    round.snapshot,
+    round.snapshot
+  )
+  const v = miniView(scope, s)
+  const { q } = v
+  const [waiting, setWaiting] = useState(false)
+  const next = () => {
+    setWaiting(true)
+    void before(round.next).finally(() => setWaiting(false))
+  }
+  const submit = (...args: Parameters<MiniRound['submit']>) => {
+    void round.submit(...args)
+  }
+  const blocked = s.busy || waiting
+  const disabled = blocked || v.maxed || s.inputs.some(x => !x.trim())
+  const step = String(s.index) + (s.done ?? '')
+
+  return (
+    <div lang={scope.language} className="grid min-w-0 gap-4 break-words">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="dw-support">
+          {v.title} {q && v.progress}
+        </p>
+        <Button variant="ghost" onClick={back}>
+          {v.back}
+        </Button>
+      </div>
+      {!q ? (
+        <>
+          <PracticeHeading step={step}>{v.status}</PracticeHeading>
+          {v.summary.map(line => (
+            <p key={line}>{line}</p>
+          ))}
+        </>
+      ) : (
+        <>
+          {q.cue && <p className="text-lg">{q.cue}</p>}
+          <PracticeHeading step={step} lang="nl">
+            {v.sentence}
+          </PracticeHeading>
+          {v.error && <p role="alert">{v.error}</p>}
+          <p role="status" className="font-semibold">
+            {v.feedback}
+          </p>
+          {s.done ? (
+            <>
+              {v.tried && (
+                <p lang="nl">
+                  <s>{v.tried}</s>
+                </p>
+              )}
+              {v.show && (
+                <>
+                  <Button
+                    variant="secondary"
+                    aria-expanded={s.why}
+                    onClick={round.explain}
+                  >
+                    {v.why}
+                  </Button>
+                  {v.explanation.map(line => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </>
+              )}
+              <Button disabled={blocked} onClick={next}>
+                {v.next}
+              </Button>
+              {v.show && s.done !== 'disputed' && (
+                <Button
+                  variant="ghost"
+                  disabled={blocked}
+                  onClick={() => submit('disputed')}
+                >
+                  {v.dispute}
+                </Button>
+              )}
+            </>
+          ) : (
+            <>
+              <p>{q.instruction}</p>
+              {q.choices ? (
+                <div className="flex flex-wrap gap-3">
+                  {q.choices.map(option => (
+                    <Button
+                      variant="secondary"
+                      lang="nl"
+                      key={option}
+                      disabled={blocked || v.maxed}
+                      onClick={() => submit('check', option)}
+                    >
+                      {option}
+                    </Button>
+                  ))}
+                </div>
+              ) : (
+                <form
+                  className="grid min-w-0 gap-3"
+                  onSubmit={e => {
+                    e.preventDefault()
+                    if (!disabled) submit()
+                  }}
+                >
+                  {v.fields.map(({ label, mark }, i) => (
+                    <label className="grid min-w-0 gap-1" key={label}>
+                      <span>
+                        {label} {mark}
+                      </span>
+                      <input
+                        lang="nl"
+                        className="dw-field min-w-0"
+                        value={s.inputs[i]}
+                        disabled={blocked || v.maxed}
+                        aria-invalid={s.marks[i] === false}
+                        spellCheck={false}
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        autoComplete="off"
+                        onChange={e => round.edit(i, e.target.value)}
+                      />
+                    </label>
+                  ))}
+                  {!v.maxed && (
+                    <Button type="submit" disabled={disabled}>
+                      {v.check}
+                    </Button>
+                  )}
+                </form>
+              )}
+              {v.tried && q.choices && (
+                <p lang="nl">
+                  <s>{v.tried}</s>
+                </p>
+              )}
+              <div aria-live="polite">{v.clue}</div>
+              <div className="flex flex-wrap gap-2">
+                {v.hint && !v.maxed && (
+                  <Button
+                    variant="secondary"
+                    disabled={blocked}
+                    onClick={round.hint}
+                  >
+                    {v.hint}
+                  </Button>
+                )}
+                <Button
+                  variant={v.maxed ? 'primary' : 'ghost'}
+                  disabled={blocked}
+                  onClick={() => submit('revealed')}
+                >
+                  {v.reveal}
+                </Button>
+                <Button
+                  variant="ghost"
+                  disabled={blocked}
+                  onClick={() => submit('skipped')}
+                >
+                  {v.skip}
+                </Button>
+              </div>
+            </>
+          )}
+        </>
+      )}
+      <p className="dw-support">{v.offline}</p>
+    </div>
+  )
+}

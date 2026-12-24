@@ -131,6 +131,8 @@ it('keeps the saved confirmation when collections refresh after saving', async (
   const view = await render(<LegacyAddWordScreen />)
   await fireEvent.press(await view.findByTestId(SAVE_WORD_BUTTON))
   expect(await view.findByText('Saved to')).toBeVisible()
+  expect(view.getByText('Потренировать это слово')).toBeVisible()
+  expect(view.getByText('Добавить ещё')).toBeVisible()
   const lookupCount = lookup.mock.calls.length
 
   lookup.mockResolvedValue(localWord)
