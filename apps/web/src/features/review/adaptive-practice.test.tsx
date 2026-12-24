@@ -236,7 +236,6 @@ test('short lesson offers three prepositions on first try and retry without reco
       word_id: 'wait',
       dutch_lemma: 'wachten',
       part_of_speech: 'verb',
-      article: null,
       preposition: 'op',
       examples: [{ nl: 'Ik wacht op de bus.' }],
     },
