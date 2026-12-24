@@ -102,3 +102,6 @@ export * from './grammar/workshop'
 export * from './grammar/session'
 export type { GrammarWord } from './grammar/word'
 export type { GrammarStamp } from './grammar/types'
+
+export * from './grammar/writing'
+export * from './grammar/writing-view'

@@ -4,7 +4,7 @@ import { gradeMini, miniDeck, type MiniTask } from './mini-lesson'
 import type { GrammarWord } from './grammar/word'
 import { toLocalDateKey } from './review-insights'
 
-type Result = Exclude<MiniEvent['result'], 'wrong'>
+type Result = Exclude<MiniEvent['result'], 'wrong' | 'target' | 'unchecked'>
 function fresh(q?: MiniTask) {
   return {
     order: [] as number[],

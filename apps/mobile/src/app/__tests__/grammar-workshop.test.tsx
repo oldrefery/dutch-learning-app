@@ -75,6 +75,24 @@ test('Grammar from Dutch practice with no cards, closed topics and first try in 
       )
     ).toEqual(['wrong', 'corrected'])
     await tap('К темам')
+    await tap(/Формат ·/)
+    await tap(/Своё предложение ·/)
+    await tap(/Начать · 4/)
+    const box = await screen.findByLabelText('Ваш ответ на нидерландском')
+    const privateDraft = 'Mijn eigen zin.'
+    await fireEvent.changeText(box, privateDraft)
+    await tap('Проверить позже')
+    for (let i = 0; i < 3; i++) {
+      await tap('Пропустить')
+      await tap('Дальше')
+    }
+    await tap('Вернуться к ответу · 1')
+    expect(await screen.findByDisplayValue(privateDraft)).toBeVisible()
+    await tap('Показать образец')
+    await tap('Дальше')
+    expect(await screen.findByText(/Разобрали ответ/)).toBeVisible()
+    expect(JSON.stringify([...memory.values()])).not.toContain(privateDraft)
+    await tap('К темам')
     await tap('К выбору заданий')
     expect(await screen.findByRole('button', { name: 'Grammar' })).toBeVisible()
   } finally {
