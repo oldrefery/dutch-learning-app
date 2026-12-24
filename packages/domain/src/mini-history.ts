@@ -1,3 +1,4 @@
+import type { SentenceMode } from './sentence-check'
 import type { MiniTask } from './mini-lesson'
 import { serialize, type Storage } from './practice-storage'
 import type { GrammarStamp } from './grammar/types'
@@ -6,11 +7,13 @@ export type MiniEvent = (GrammarStamp | { edition?: never; phase?: never }) & {
   session: string
   version: 1
   step: number
-  kind: MiniTask['kind']
+  kind: MiniTask['kind'] | SentenceMode
   attempt: number
   help: number
   matched: number
   result:
+    | 'target'
+    | 'unchecked'
     | 'wrong'
     | 'right'
     | 'corrected'

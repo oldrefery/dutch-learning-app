@@ -1,10 +1,28 @@
-import { topicNames, type LearningScope } from '../learning-scope'
+import {
+  admitsSentence,
+  topicNames,
+  type LearningScope,
+} from '../learning-scope'
 import type { MiniTask } from '../mini-lesson'
 import { grammarCandidates, grammarPractice } from './bank'
 import { published } from './release'
 import type { GrammarWord } from './word'
-import { adapt, formats, fullLine, type GrammarFormat } from './formats'
+import { adapt, formats as gaps, fullLine } from './formats'
 
+const writingFormats = {
+  writing: ['Перевод в обе стороны', 'Two-way translation'],
+  translate: ['Перевод на нидерландский', 'Translate into Dutch'],
+  understand: ['Понимание нидерландского', 'Translate from Dutch'],
+  targeted: ['Перевод с заданным словом', 'Translate with a given word'],
+  compose: ['Своё предложение', 'Write your own sentence'],
+}
+const formats = { ...gaps, ...writingFormats }
+type GrammarFormat = keyof typeof formats
+export function writingFormat(
+  f: GrammarFormat
+): f is keyof typeof writingFormats {
+  return Object.prototype.hasOwnProperty.call(writingFormats, f)
+}
 const groups: Record<string, string[]> = {
   basic: ['Простая фраза', 'Simple sentences'],
   nominal: ['Именная группа', 'Noun phrases'],
@@ -78,7 +96,11 @@ export const automatic: WorkshopChoice = {
   collection: '',
   offset: 0,
 }
-const modes = Object.keys(formats) as GrammarFormat[]
+const modes = [
+  'mix',
+  ...Object.keys(writingFormats),
+  ...Object.keys(gaps).slice(1),
+] as GrammarFormat[]
 export function workshop(
   p: LearningScope,
   active: string[],
@@ -120,6 +142,10 @@ export function workshop(
     const missing = choice.collection && !owned.has(e.edition)
     const byFormat = (mode: GrammarFormat) => {
       if (!first || missing) return []
+      if (writingFormat(mode))
+        return admitsSentence(p, e) && second
+          ? [choice.offset % 2 ? second : first]
+          : []
       const list: MiniTask[] = []
       for (const q of [first, second]) {
         if (!q) continue
@@ -137,7 +163,12 @@ export function workshop(
       (missing
         ? t('Нет в коллекции', 'Not in collection')
         : !tasks.length
-          ? t('Выберите другой формат', 'Try a different format')
+          ? writingFormat(choice.format)
+            ? t(
+                'Сначала освойте тему и правописание',
+                'First practise the topic and spelling'
+              )
+            : t('Выберите другой формат', 'Try a different format')
           : '')
     return {
       id: e.id,
@@ -146,7 +177,10 @@ export function workshop(
       selected: choice.goals.includes(e.id),
       reason,
       owned: owned.has(e.edition),
-      example: !reason && first ? first.prompt.replaceAll('___', '…') : '',
+      example:
+        !reason && first && !writingFormat(choice.format)
+          ? first.prompt.replaceAll('___', '…')
+          : '',
       tasks,
       byFormat,
     }

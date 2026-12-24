@@ -5,9 +5,11 @@ import { readGrammar } from './prepositionExchange'
 import { useContext, useEffect, useState, useSyncExternalStore } from 'react'
 import {
   WorkshopSession,
+  writingFormat,
   workshop,
   type WorkshopProps,
 } from '@woordenaar/domain'
+import { WritingLesson } from './WritingLesson'
 import { Lesson } from './MiniLesson'
 import { PracticeHeading } from './PracticeFeedback'
 export function GrammarWorkshop({
@@ -32,6 +34,17 @@ export function GrammarWorkshop({
     choice
   )
   if (!gate) return null
+  if (s.deck && writingFormat(choice.format))
+    return (
+      <WritingLesson
+        owner={owner}
+        scope={scope}
+        revision={gate.snapshot().revision}
+        choice={choice}
+        deck={s.deck}
+        back={session.menu}
+      />
+    )
   if (s.deck)
     return (
       <Lesson

@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261224160000_sentence_evaluation.sql.
+// Generated from local migrations through 20261224181500_active_translation.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string

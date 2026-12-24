@@ -67,4 +67,45 @@ test('mini lessons preserve first attempts and exclude private text and other ow
     ),
     'wrong,corrected'
   )
+  const edition = await db.sql(
+    'select edition from private.grammar_editions_v1 limit 1'
+  )
+  const writing = {
+    ...e,
+    edition,
+    phase: 'independent',
+    kind: 'translate',
+    matched: 0,
+    id: randomUUID(),
+  }
+  const steps = [
+    writing,
+    {
+      ...writing,
+      id: randomUUID(),
+      attempt: 2,
+      result: 'corrected',
+      matched: 1,
+    },
+    { ...writing, id: randomUUID(), result: 'disputed' },
+  ]
+  await sync(steps)
+  await sync(steps)
+  assert.equal(
+    await db.sql(
+      "select count(*) from private.mini_attempts_v1 where kind='translate'"
+    ),
+    '3'
+  )
+  for (const patch of [
+    { phase: 'transfer' },
+    { answer: 'private' },
+    { matched: 1, result: 'unchecked' },
+    { result: 'target', kind: 'pair' },
+  ]) {
+    await assert.rejects(
+      sync([{ ...writing, ...patch, id: randomUUID() }]),
+      /23514/
+    )
+  }
 })
