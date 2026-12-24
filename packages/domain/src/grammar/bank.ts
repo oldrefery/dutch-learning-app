@@ -2,7 +2,8 @@ import { admits, type LearningScope } from '../learning-scope'
 import { calendarDay } from '../preposition-progress'
 import type { MiniTask } from '../mini-lesson'
 import { published } from './release'
-import type { GrammarEntry, GrammarWord, Phase } from './types'
+import type { GrammarWord } from './word'
+import type { GrammarEntry, Phase } from './types'
 
 const normalize = (value: string) =>
   value.normalize('NFC').trim().toLowerCase().replace(/\s+/gu, ' ')

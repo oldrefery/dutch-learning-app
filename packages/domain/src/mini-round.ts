@@ -1,7 +1,7 @@
 import type { LearningScope } from './learning-scope'
 import type { MiniHistory, MiniEvent } from './mini-history'
 import { gradeMini, miniDeck, type MiniTask } from './mini-lesson'
-import type { GrammarWord } from './grammar/types'
+import type { GrammarWord } from './grammar/word'
 import { toLocalDateKey } from './review-insights'
 
 type Result = Exclude<MiniEvent['result'], 'wrong'>

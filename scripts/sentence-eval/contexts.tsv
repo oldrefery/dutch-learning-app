@@ -1,0 +1,25 @@
+goal	band	nl0	ru0	en0	nl1	ru1	en1
+be	start	ben thuis	дома	at home	bent blij	рад	happy
+possession	start	hebt een hond	есть собака	have a dog	heeft de sleutel	есть ключ	has the key
+cat-article	start	zie de kat	вижу эту кошку	see the cat	voert de kat	кормит эту кошку	feeds the cat
+article	start	lees het boek	читаю эту книгу	reading the book	koopt het boek	покупает эту книгу	buys the book
+spelling	start	schrijf een brief	пишу письмо	writing a letter	schrijf mijn naam	пишу своё имя	write my name
+familiar	start	ken mijn buurman	знаком со своим соседом	know my neighbour	kent de arts	знаком с врачом	knows the doctor
+absence	guided	heb geen fiets	нет велосипеда	not have a bike	huurt geen fiets	не берёт велосипед	not renting a bike
+telephone	guided	bel mijn moeder op	звоню маме	call my mother	belt de dokter op	звонит врачу	calls the doctor
+before	guided	had het bericht al geschreven	уже написал сообщение	had already written	hadden samen een lied geschreven	вместе написали песню	had written a song
+would	guided	zou je graag helpen	охотно тебе помог	would like to help you	zouden de kinderen graag helpen	охотно помогли детям	would like to help the children
+passive	guided	wordt nu geschreven	сейчас пишут	being written now	worden met de hand geschreven	пишут от руки	written by hand
+count	open	heb er twee	у меня две	I have two	koop er vier	покупаю четыре	buy four
+agreement	start	werkt in een hotel	работаешь в отеле	work in a hotel	werk graag buiten	люблю работать на улице	like working outdoors
+fronting	guided	meestal werk jij	обычно ты работаешь	usually work	in utrecht werkt	в утрехте работает	works in utrecht
+promise	guided	zal morgen thuis werken	буду работать дома	will work at home	zal morgen alleen werken	будет работать один	will work alone
+ask	guided	lees jij de krant	читаешь газету	read the newspaper	wanneer leest hij	когда он читает	when does he read
+read-past	guided	las de brief	прочитал письмо	read the letter	lazen een verhaal	читали рассказ	read a story
+ending	guided	een klein huis	маленький дом	small house	de kleine hond	маленькая собака	small dog
+ability	guided	kan zwemmen	умею плавать	can swim	kunt goed koken	умеешь хорошо готовить	can cook well
+motion	guided	heb een uur gefietst	час катался на велосипеде	cycled for an hour	ben naar school gefietst	доехал на велосипеде до школы	cycled to school
+feeling	guided	voel me ziek	чувствую себя больным	feel ill	voelt je moe	чувствуешь усталость	feel tired
+reason	guided	omdat jij hier woont	потому что ты здесь живёшь	because you live here	omdat ik dichtbij woon	потому что живу рядом	because i live nearby
+listen	start	luister naar een concert	слушаю концерт	listen to a concert	luistert naar een interview	слушает интервью	listens to an interview
+children	guided	kinderen spelen	дети играют	children are playing	heb twee kinderen	двое детей	have two children

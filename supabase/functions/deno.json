@@ -1,5 +1,7 @@
 {
   "imports": {
+    "../../packages/domain/src/grammar/types": "../../packages/domain/src/grammar/types.ts",
+    "../../packages/domain/src/learning-scope": "../../packages/domain/src/learning-scope.ts",
     "@supabase/supabase-js": "npm:@supabase/supabase-js@2",
     "../../packages/domain/src/shared-dictionary": "../../packages/domain/src/shared-dictionary.ts",
     "../../packages/domain/src/dictionary-following": "../../packages/domain/src/dictionary-following.ts",

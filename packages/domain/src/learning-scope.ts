@@ -94,6 +94,8 @@ export type ScopeTask = {
   format: 'choice' | 'word' | 'sentence'
   language: 'ru' | 'en'
   version: string
+  // Only for the complete, reviewed contexts of the sentence bank.
+  sentenceEdition?: '5.6.1'
   // All visible content including explanations, distractors and the unmasked
   // answer must belong to this reviewed revision.
   reviewed: boolean
@@ -104,12 +106,30 @@ export function admits(scope: LearningScope, task: ScopeTask) {
     !task.reviewed ||
     task.version !== materialVersion ||
     task.language !== scope.language ||
-    task.format === 'sentence'
+    (task.format === 'sentence' && task.sentenceEdition !== '5.6.1')
   )
     return false
   return (
     scope.topics[task.target] >= (task.role === 'lesson' ? 1 : 2) &&
     task.requires.every(k => scope.topics[k] === 2)
+  )
+}
+export function admitsSentence(
+  scope: LearningScope,
+  entry: { target: Topic; needs: Topic[]; openOnly: boolean }
+) {
+  return (
+    (!entry.openOnly || scope.mode === 'open') &&
+    admits(scope, {
+      format: 'sentence',
+      role: 'independent',
+      language: scope.language,
+      reviewed: true,
+      version: materialVersion,
+      sentenceEdition: '5.6.1',
+      target: entry.target,
+      requires: [...entry.needs, 'spelling'],
+    })
   )
 }
 export const profileHelp =
