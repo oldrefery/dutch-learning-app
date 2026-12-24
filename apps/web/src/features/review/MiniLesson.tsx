@@ -7,12 +7,14 @@ import {
   miniView,
   type LearningScope,
   type GrammarWord,
+  type MiniTask,
   activeGrammar,
   grammarCandidates,
 } from '@woordenaar/domain'
 import { Button } from '@/components/ui/Button'
 import { useLearningProfile } from '@/features/settings/useLearningProfile'
 import { miniHistory, readGrammar } from './prepositionExchange'
+import { GrammarBlocks } from './GrammarBlocks'
 import { PracticeHeading } from './PracticeFeedback'
 
 export function MiniLesson({
@@ -99,14 +101,16 @@ function Start({ owner, word, back }: Data & { back: () => void }) {
     />
   )
 }
-function Lesson({
+export function Lesson({
   owner,
   word,
   scope,
   catalog,
   before,
   back,
-}: Data & {
+}: {
+  owner: string
+  word: GrammarWord | MiniTask[]
   catalog: string[]
   scope: LearningScope
   before: (run: () => void) => Promise<void>
@@ -129,6 +133,10 @@ function Lesson({
     round.snapshot
   )
   const v = miniView(scope, s)
+  if (Array.isArray(word)) {
+    v.title = 'Grammar'
+    v.back = scope.language === 'ru' ? 'К темам' : 'Back to topics'
+  }
   const { q } = v
   const [waiting, setWaiting] = useState(false)
   const next = () => {
@@ -139,7 +147,11 @@ function Lesson({
     void round.submit(...args)
   }
   const blocked = s.busy || waiting
-  const disabled = blocked || v.maxed || s.inputs.some(x => !x.trim())
+  const disabled =
+    blocked ||
+    v.maxed ||
+    (v.blocks && !v.blocks.ready) ||
+    s.inputs.some(x => !x.trim())
   const step = String(s.index) + (s.done ?? '')
 
   return (
@@ -206,7 +218,15 @@ function Lesson({
           ) : (
             <>
               <p>{q.instruction}</p>
-              {q.choices ? (
+              {v.blocks ? (
+                <GrammarBlocks
+                  round={round}
+                  view={v.blocks}
+                  blocked={blocked || v.maxed}
+                  check={v.check}
+                  submit={() => submit()}
+                />
+              ) : q.choices ? (
                 <div className="flex flex-wrap gap-3">
                   {q.choices.map(option => (
                     <Button

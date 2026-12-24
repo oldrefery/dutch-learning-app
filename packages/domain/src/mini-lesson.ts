@@ -9,6 +9,8 @@ import { grammarLesson } from './grammar/bank'
 import type { GrammarStamp, GrammarWord } from './grammar/types'
 export type MiniTask = {
   grammar?: GrammarStamp
+  blocks?: string[]
+  incorrect?: string
   kind: 'article' | 'prep' | 'word' | 'verb' | 'pair' | 'phrase'
   cue: string
   prompt: string

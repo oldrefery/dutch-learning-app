@@ -2,7 +2,7 @@ import 'server-only'
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@woordenaar/supabase-contracts'
-import type { SpellingWord } from '@woordenaar/domain'
+import type { GrammarWord, SpellingWord } from '@woordenaar/domain'
 import { fetchAllRows } from '@/lib/supabase/fetch-all-rows'
 import type { CollectionWordRow } from '@/features/collections/collection-detail'
 import type { InsightWord } from '@/features/insights/types'
@@ -58,6 +58,10 @@ export async function readOwnedDisplayWord(
 type CollectionView = { view: 'collection'; collectionId: string }
 type SearchView = { view: 'search'; query: string }
 type InsightsView = { view: 'insights' }
+type WorkshopCard = GrammarWord & {
+  collection_id?: string
+  dictionary?: DictionaryCardMetadata
+}
 type PracticeView = { view: 'practice' }
 type DisplayWord =
   | (CollectionWordRow & { dictionary?: DictionaryCardMetadata })
@@ -105,7 +109,7 @@ export function listOwnedDisplayWords(
   client: SupabaseClient<Database>,
   userId: string,
   scope: PracticeView
-): Promise<SpellingWord[]>
+): Promise<WorkshopCard[]>
 export async function listOwnedDisplayWords(
   client: SupabaseClient<Database>,
   userId: string,
@@ -167,7 +171,7 @@ export async function listOwnedDisplayWords(
   }
   if (scope.view === 'practice') {
     const { data, error } = await list(
-      'word_id, dutch_lemma, part_of_speech, article, preposition, examples, translations, is_reflexive, is_separable, is_expression, easiness_factor, repetition_count, last_reviewed_at'
+      'word_id, collection_id, plural, dutch_lemma, part_of_speech, article, preposition, examples, translations, is_reflexive, is_separable, is_expression, easiness_factor, repetition_count, last_reviewed_at'
     )
     if (error) throw new Error(errorMessage)
     return hydrateOwnedWords(client, data ?? [])

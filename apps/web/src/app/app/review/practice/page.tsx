@@ -1,11 +1,14 @@
 import { isDictionaryFollowingEnabled } from '@/features/dictionary/repository'
 import {
+  grammarLibrary,
+  spellingSyncEnabled,
   presentMaterial,
   firstLessonEnabled,
   preparePrepositionMaterial,
   buildVocabularyPracticeQuestions,
   prepareSpellingMaterial,
 } from '@woordenaar/domain'
+import { listOwnedCollectionOptions } from '@/features/analysis/repository'
 import { listCollectionOverviews } from '@/features/collections/repository'
 import Link from 'next/link'
 import { listOwnedDisplayWords } from '@/features/dictionary/owned-display-repository'
@@ -27,15 +30,20 @@ export default async function VocabularyPracticePage({
   const available =
     !isGuest && firstLessonEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)
   const adaptive = available && !today && (await searchParams)?.adaptive === '1'
+  const grammar =
+    !isGuest &&
+    process.env.NEXT_PUBLIC_GRAMMAR_BANK !== 'off' &&
+    spellingSyncEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)
+  const collections = today ? await listCollectionOverviews(userId) : null
   const todayDue = today
-    ? ((await listCollectionOverviews(userId))?.reduce(
-        (n, c) => n + c.dueWords,
-        0
-      ) ?? 0)
+    ? (collections?.reduce((n, c) => n + c.dueWords, 0) ?? 0)
     : undefined
-  const words = await listOwnedDisplayWords(await createClient(), userId, {
-    view: 'practice',
-  })
+  const [words, options] = await Promise.all([
+    listOwnedDisplayWords(await createClient(), userId, { view: 'practice' }),
+    grammar && !collections
+      ? listOwnedCollectionOptions(userId).catch(() => [])
+      : (collections ?? []),
+  ])
 
   const legacy = webPracticeDelivery(userId) === 'legacy'
   return (
@@ -60,6 +68,17 @@ export default async function VocabularyPracticePage({
           isGuest || process.env.NEXT_PUBLIC_PRESENT_PRACTICE === 'off'
             ? undefined
             : presentMaterial(words)
+        }
+        library={
+          grammar
+            ? grammarLibrary(
+                words.map(w => ({
+                  ...w,
+                  grammarReference: w.dictionary?.reference,
+                })),
+                options
+              )
+            : undefined
         }
         spelling={prepareSpellingMaterial(words)}
         material={legacy ? undefined : preparePrepositionMaterial(words)}
