@@ -1,29 +1,31 @@
+import type { Evidence } from './grammar/evidence'
 import type { SentenceMode } from './sentence-check'
 import type { MiniTask } from './mini-lesson'
 import { serialize, type Storage } from './practice-storage'
 import type { GrammarStamp } from './grammar/types'
-export type MiniEvent = (GrammarStamp | { edition?: never; phase?: never }) & {
-  id: string
-  session: string
-  version: 1
-  step: number
-  kind: MiniTask['kind'] | SentenceMode
-  attempt: number
-  help: number
-  matched: number
-  result:
-    | 'target'
-    | 'unchecked'
-    | 'wrong'
-    | 'right'
-    | 'corrected'
-    | 'helped'
-    | 'revealed'
-    | 'skipped'
-    | 'disputed'
-  day: string
-  platform: 'ios' | 'android' | 'web'
-}
+export type MiniEvent = (GrammarStamp | { edition?: never; phase?: never }) &
+  Partial<Evidence> & {
+    id: string
+    session: string
+    version: 1
+    step: number
+    kind: MiniTask['kind'] | SentenceMode
+    attempt: number
+    help: number
+    matched: number
+    result:
+      | 'target'
+      | 'unchecked'
+      | 'wrong'
+      | 'right'
+      | 'corrected'
+      | 'helped'
+      | 'revealed'
+      | 'skipped'
+      | 'disputed'
+    day: string
+    platform: 'ios' | 'android' | 'web'
+  }
 type Exchange = (
   owner: string,
   events: MiniEvent[],
@@ -59,8 +61,9 @@ export class MiniHistory {
     await this.update(queue => [...queue, event])
     this.flush()
   }
-  sync() {
-    return serialize(this.key + ':send', async () => {
+  async sync() {
+    let complete = false
+    await serialize(this.key + ':send', async () => {
       let local = await this.update()
       while (local.length) {
         const batch = local.slice(0, 50)
@@ -75,7 +78,9 @@ export class MiniHistory {
           clearTimeout(timer)
         }
       }
+      complete = true
     })
+    return complete
   }
   flush() {
     void this.sync().catch(() => {})

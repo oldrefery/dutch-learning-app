@@ -105,3 +105,7 @@ export type { GrammarStamp } from './grammar/types'
 
 export * from './grammar/writing'
 export * from './grammar/writing-view'
+export * from './grammar/activity'
+export * from './grammar/progression'
+export * from './grammar/evidence'
+export * from './grammar/path'

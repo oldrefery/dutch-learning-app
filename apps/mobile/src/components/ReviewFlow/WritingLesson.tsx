@@ -1,4 +1,5 @@
 import { useBeforePractice } from '@/hooks/useLearningProfile'
+import { usePracticeClock } from './usePracticeClock'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
   WritingRound,
@@ -40,6 +41,14 @@ export function WritingLesson(props: WritingProps) {
       })
   )
   useSyncExternalStore(round.subscribe, round.snapshot, round.snapshot)
+  usePracticeClock(round.clock)
+  const advance = (action: () => void) => {
+    round.clock.wait(true)
+    before(() => {
+      round.clock.wait(false)
+      action()
+    })
+  }
   useEffect(() => round.dispose, [round])
   const { task: q, summary, text: t } = writingView(round, props.scope)
   const back = () => {
@@ -88,7 +97,7 @@ export function WritingLesson(props: WritingProps) {
                   <>
                     <Button
                       label={t.resume + ' · ' + (i + 1)}
-                      onPress={() => before(() => round.resume(i))}
+                      onPress={() => advance(() => round.resume(i))}
                     />
                     <Button
                       label={t.remove + ' · ' + (i + 1)}
@@ -208,7 +217,7 @@ export function WritingLesson(props: WritingProps) {
               />
             )}
             {q.done ? (
-              <Button label={t.next} onPress={() => before(round.next)} />
+              <Button label={t.next} onPress={() => advance(round.next)} />
             ) : (
               <Button label={t.skip} onPress={() => round.finish('skipped')} />
             )}

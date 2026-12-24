@@ -3,6 +3,8 @@ import {
   type SentenceRequest,
   type SentenceResult,
 } from '../sentence-check'
+import { PracticeClock } from './activity'
+import { writingEvidence } from './evidence'
 import type { MiniEvent, MiniHistory } from '../mini-history'
 import { toLocalDateKey } from '../review-insights'
 import {
@@ -45,6 +47,7 @@ export class WritingRound {
   private listeners = new Set<() => void>()
   private controller?: AbortController
   private timer?: ReturnType<typeof setTimeout>
+  readonly clock = new PracticeClock()
   private session: string
   constructor(
     private props: WritingProps,
@@ -58,6 +61,7 @@ export class WritingRound {
       error: false,
     }
     this.session = deps.uuid()
+    this.clock.touch()
   }
   snapshot = () => this.state
   subscribe = (cb: () => void) => {
@@ -79,6 +83,7 @@ export class WritingRound {
     return this.state.items[this.state.index]
   }
   private update(patch: Partial<Item>) {
+    this.clock.touch()
     this.change(this.state.index, patch)
   }
   edit = (answer: string) => {
@@ -115,6 +120,8 @@ export class WritingRound {
         id,
         session: this.session,
         kind: task.mode,
+        ...writingEvidence(task.mode, this.item.checked),
+        ...this.clock.take(),
         edition,
         phase,
         step: index + 1,
@@ -132,6 +139,7 @@ export class WritingRound {
       })
   }
   private apply(checked: SentenceResult, id: string) {
+    this.clock.wait(false)
     const item = this.item
     this.state = { ...this.state, busy: false }
     if (checked.verdict === 'defer') {
@@ -166,6 +174,7 @@ export class WritingRound {
     const local = localSentenceCheck(task, s.answer)
     if (local) return this.apply(local, attemptId)
     const abort = new AbortController()
+    this.clock.wait(true)
     this.controller = abort
     this.state = { ...this.state, busy: true }
     this.update({ ticket: attemptId })
@@ -201,6 +210,7 @@ export class WritingRound {
     }
   }
   private stop() {
+    this.clock.wait(false)
     this.controller?.abort()
     this.controller = undefined
     this.state = { ...this.state, busy: false }

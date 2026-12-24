@@ -1,6 +1,11 @@
 import type { LearningScope } from '../learning-scope'
 import type { MiniTask } from '../mini-lesson'
-import { activeGrammar } from './bank'
+import {
+  readProgress,
+  type GrammarProgress,
+  type ProgressConnection,
+} from './progression'
+import { activeGrammar, grammarTransfer } from './bank'
 import {
   automatic,
   workshop,
@@ -16,7 +21,12 @@ export type WorkshopProps = {
   back: () => void
 }
 type Read = (signal: AbortSignal) => Promise<unknown>
+export type PracticeRoute =
+  'normal' | 'easier' | 'diagnostic' | 'weekly' | 'mistakes'
 type State = {
+  error?: boolean
+  route?: PracticeRoute
+  history?: GrammarProgress
   active?: string[]
   busy: boolean
   expanded: string
@@ -31,7 +41,10 @@ export class WorkshopSession {
   }
   private listeners = new Set<() => void>()
   private generation = 0
-  constructor(private read: Read) {}
+  constructor(
+    private read: Read,
+    private progress?: ProgressConnection
+  ) {}
   snapshot = () => this.state
   subscribe = (listener: () => void) => {
     this.listeners.add(listener)
@@ -45,9 +58,18 @@ export class WorkshopSession {
   }
   load = () => {
     const request = ++this.generation
-    this.update({ busy: true, active: undefined })
-    void activeGrammar(workshopKeys, this.read).then(active => {
-      if (this.generation === request) this.update({ active, busy: false })
+    this.update({
+      busy: true,
+      active: undefined,
+      history: undefined,
+      error: false,
+    })
+    void Promise.all([
+      activeGrammar(workshopKeys, this.read),
+      readProgress(this.progress),
+    ]).then(([active, history]) => {
+      if (this.generation === request)
+        this.update({ active, history, busy: false })
     })
     return () => {
       this.generation++
@@ -72,19 +94,71 @@ export class WorkshopSession {
     })
     this.load()
   }
+  async advance(action: () => void, before: (fn: () => void) => Promise<void>) {
+    const deck = this.state.deck,
+      id = this.generation
+    if (!deck) return
+    const active = await activeGrammar(workshopKeys, this.read)
+    if (this.generation !== id) return
+    if (deck.some(q => !q.grammar || !active.includes(q.grammar.edition))) {
+      this.menu()
+      return
+    }
+    await before(() => {
+      if (id === this.generation) action()
+    })
+  }
   async start(
     scope: LearningScope,
     library: GrammarLibrary,
-    before: (action: () => void) => Promise<void>
+    before: (action: () => void) => Promise<void>,
+    route: PracticeRoute = 'normal'
   ) {
     if (this.state.busy || !this.state.active?.length || this.state.deck) return
     const request = ++this.generation
     this.update({ busy: true })
     try {
-      const active = await activeGrammar(workshopKeys, this.read)
+      const [active, history] = await Promise.all([
+        activeGrammar(workshopKeys, this.read),
+        readProgress(this.progress),
+      ])
       if (request !== this.generation) return
-      this.update({ active })
-      const { deck } = workshop(scope, active, library, this.state.choice)
+      this.update({ active, history, error: false })
+      const { deck: normal, path } = workshop(
+        scope,
+        active,
+        library,
+        this.state.choice,
+        history
+      )
+      let deck =
+        route === 'normal' ? normal : route === 'weekly' ? [] : path[route]
+      if (route === 'weekly') {
+        const transfer = path.transfer
+        if (transfer && history) {
+          let allowed = false
+          await before(() => {
+            allowed = true
+          })
+          if (!allowed || request !== this.generation) return
+          const confirmed = await readProgress(this.progress, transfer.edition)
+          if (request !== this.generation) return
+          if (confirmed?.day === history.day) {
+            const task = grammarTransfer(scope, active, {
+              ...transfer,
+              today: history.day,
+              online: true,
+              seen: [],
+              opened: false,
+            })
+            if (task) deck = [task]
+          }
+        }
+      }
+      if (!deck.length) {
+        this.update({ error: true })
+        return
+      }
       for (const task of deck) {
         if (!task.blocks) continue
         const blocks = [...task.blocks]
@@ -97,7 +171,7 @@ export class WorkshopSession {
       }
       if (deck.length)
         await before(() => {
-          if (request === this.generation) this.update({ deck })
+          if (request === this.generation) this.update({ deck, route })
         })
     } finally {
       if (request === this.generation) this.update({ busy: false })

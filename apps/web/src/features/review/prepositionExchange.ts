@@ -104,6 +104,25 @@ export function personalPractice(
   )
 }
 
+export async function readProgression(
+  owner: string,
+  revision: number,
+  day: string,
+  signal: AbortSignal,
+  claim?: string
+) {
+  if (!enableSpelling() || !(await miniHistory(owner).sync()) || signal.aborted)
+    return null
+  const { data, error } = await createClient()
+    .rpc('grammar_progress_v1', {
+      p_user_id: owner,
+      p_day: day,
+      p_revision: revision,
+      ...(claim ? { p_claim: claim } : {}),
+    })
+    .abortSignal(signal)
+  return error ? null : data
+}
 export async function readGrammar(signal: AbortSignal) {
   if (!enableSpelling()) return []
   const { data, error } = await createClient()

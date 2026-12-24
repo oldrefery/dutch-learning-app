@@ -1,10 +1,12 @@
 'use client'
 import { Button } from '@/components/ui/Button'
 import { PracticeGate } from '@/features/settings/useLearningProfile'
-import { readGrammar } from './prepositionExchange'
+import { readGrammar, readProgression } from './prepositionExchange'
 import { useContext, useEffect, useState, useSyncExternalStore } from 'react'
 import {
   WorkshopSession,
+  changeTopic,
+  type PracticeRoute,
   writingFormat,
   workshop,
   type WorkshopProps,
@@ -19,7 +21,28 @@ export function GrammarWorkshop({
   back,
 }: WorkshopProps) {
   const gate = useContext(PracticeGate)
-  const [session] = useState(() => new WorkshopSession(readGrammar))
+  const [session] = useState(
+    () =>
+      new WorkshopSession(
+        readGrammar,
+        gate
+          ? {
+              owner,
+              revision: gate.snapshot().revision,
+              read: (day, signal, claim) =>
+                gate.snapshot().status === 'ready'
+                  ? readProgression(
+                      owner,
+                      gate.snapshot().revision,
+                      day,
+                      signal,
+                      claim
+                    )
+                  : Promise.resolve(null),
+            }
+          : undefined
+      )
+  )
   const s = useSyncExternalStore(
     session.subscribe,
     session.snapshot,
@@ -27,11 +50,12 @@ export function GrammarWorkshop({
   )
   useEffect(() => session.load(), [session])
   const { choice, active, expanded, busy } = s
-  const { categories, choices, deck, text, selected } = workshop(
+  const { categories, choices, deck, text, selected, path } = workshop(
     scope,
     active ?? [],
     library,
-    choice
+    choice,
+    s.history
   )
   if (!gate) return null
   if (s.deck && writingFormat(choice.format))
@@ -52,11 +76,17 @@ export function GrammarWorkshop({
         scope={scope}
         owner={owner}
         back={session.menu}
-        before={gate.before}
+        route={s.route}
+        exclude={topic => {
+          void gate.save(changeTopic(scope, topic, 0), gate.snapshot().revision)
+        }}
+        before={run => session.advance(run, gate.before)}
         catalog={[]}
       />
     )
-  const start = () => void session.start(scope, library, gate.before)
+  const launch = (route: PracticeRoute) =>
+    void session.start(scope, library, gate.before, route)
+  const start = () => launch('normal')
   const options = [{ id: '', name: text.all }, ...library]
   const selection = selected.map(o => o.title).join(' · ') || text.auto
   const reset = () =>
@@ -87,6 +117,50 @@ export function GrammarWorkshop({
       ) : (
         <>
           <p>{text.intro}</p>
+          {choice.format === 'mix' && !!deck.length && (
+            <div className="grid gap-2 rounded border border-current/15 p-3">
+              <p role="status">{path.note}</p>
+              <div className="flex flex-wrap gap-2">
+                {path.transfer && (
+                  <Button disabled={busy} onClick={() => launch('weekly')}>
+                    {path.labels.weekly}
+                  </Button>
+                )}
+                {!!path.mistakes.length && (
+                  <Button
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => launch('mistakes')}
+                  >
+                    {path.labels.mistakes}
+                  </Button>
+                )}
+                {!!path.easier.length && (
+                  <Button
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => launch('easier')}
+                  >
+                    {path.labels.easier}
+                  </Button>
+                )}
+                {!!path.diagnostic.length && (
+                  <Button
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => launch('diagnostic')}
+                  >
+                    {path.labels.diagnostic}
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+          {s.error && (
+            <Button variant="secondary" onClick={session.load}>
+              {path.labels.retry}
+            </Button>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="grid min-w-0 gap-1">
               {text.source}
