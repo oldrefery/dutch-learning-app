@@ -1,6 +1,7 @@
 import type { MiniTask } from './mini-lesson'
 import { serialize, type Storage } from './practice-storage'
-export type MiniEvent = {
+import type { GrammarStamp } from './grammar/types'
+export type MiniEvent = (GrammarStamp | { edition?: never; phase?: never }) & {
   id: string
   session: string
   version: 1

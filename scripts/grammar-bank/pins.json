@@ -1,0 +1,375 @@
+{
+  "boek": {
+    "article": "het",
+    "content_sha256": "7cd14fd0f671786e9c41dddfd3c0ef56789da64fd360f4d1590159c2b66f4f60",
+    "entry_id": "5beae263-202f-4e0f-a82e-bcbb065a90a1",
+    "forms": null,
+    "gloss": {
+      "en": "book",
+      "ru": "книга"
+    },
+    "lemma": "boek",
+    "plural": "boeken",
+    "pos": "noun",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "7f6bfb0e-5ec5-4227-8e60-a362c9d84988",
+    "separable": "false"
+  },
+  "fiets": {
+    "article": "de",
+    "content_sha256": "56269a07e66d29055f7c35e4222576f3084ad150add661ec8c233fb4ef20d24c",
+    "entry_id": "ff7ee5de-1725-40c9-a2a1-1db54764fcdc",
+    "forms": null,
+    "gloss": {
+      "en": "bicycle",
+      "ru": "велосипед"
+    },
+    "lemma": "fiets",
+    "plural": "fietsen",
+    "pos": "noun",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "032255ae-8336-4857-a5e8-5a770aab2009",
+    "separable": "false"
+  },
+  "fietsen": {
+    "article": null,
+    "content_sha256": "7edb99ea5df56e820e143e7851d35db0a830e4f953308416c1a8b8e3cf1473d2",
+    "entry_id": "6faa4327-1a12-45c7-8f72-390709ee6914",
+    "forms": {
+      "past_participle": "gefietst",
+      "present": "fiets",
+      "simple_past": "fietste",
+      "simple_past_plural": "fietsten"
+    },
+    "gloss": {
+      "en": "to cycle",
+      "ru": "ехать на велосипеде"
+    },
+    "lemma": "fietsen",
+    "plural": null,
+    "pos": "verb",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "88c001a2-9efd-4a44-bca9-e3b32855426a",
+    "separable": "false"
+  },
+  "hebben": {
+    "article": null,
+    "content_sha256": "2cf66794fc6cbc84bbf213e997e5061a6c7ce913f15178e1cadc14ebc84e754d",
+    "entry_id": "983de501-29f5-4e07-a705-f896039f9500",
+    "forms": {
+      "past_participle": "gehad",
+      "present": "heb",
+      "simple_past": "had",
+      "simple_past_plural": "hadden"
+    },
+    "gloss": {
+      "en": "to have",
+      "ru": "иметь"
+    },
+    "lemma": "hebben",
+    "plural": null,
+    "pos": "verb",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "8d552087-ee2f-41f8-a67b-48dac01729fa",
+    "separable": "false"
+  },
+  "helpen": {
+    "article": null,
+    "content_sha256": "50eb28e63a85649fcf676793d833d1a01b431de7119a6e974ec8d3036ba8cad9",
+    "entry_id": "7c052bae-f428-48d2-8893-40b41443ecc6",
+    "forms": {
+      "past_participle": "geholpen",
+      "present": "help",
+      "simple_past": "hielp",
+      "simple_past_plural": "hielpen"
+    },
+    "gloss": {
+      "en": "to help",
+      "ru": "помогать"
+    },
+    "lemma": "helpen",
+    "plural": null,
+    "pos": "verb",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "fb59cb8c-9d15-4e9f-bc6b-bc074adcb3d1",
+    "separable": "false"
+  },
+  "kat": {
+    "article": "de",
+    "content_sha256": "bb3a01a05a0eb32eb4d763875462f8d8289c4198817a4f55ea76d5fd398fbc80",
+    "entry_id": "24eb06fa-37d6-44f7-aeeb-04dc7bc43bf2",
+    "forms": null,
+    "gloss": {
+      "en": "cat",
+      "ru": "кошка"
+    },
+    "lemma": "kat",
+    "plural": "katten",
+    "pos": "noun",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "7876bbca-19a8-52bb-973f-39a61b3dd1bf",
+    "separable": "false",
+    "alsoReviewed": ["0e05ac10-eb73-4498-8b8d-bfde23c7025f"]
+  },
+  "kennen": {
+    "article": null,
+    "content_sha256": "5113d039f3cc65fbc65642c330aa14c31843ee02a0d0dd90924bf8e7c622d98b",
+    "entry_id": "b6f8cb4e-ab19-4a44-aaee-7e4983b782d3",
+    "forms": {
+      "past_participle": "gekend",
+      "present": "ken",
+      "simple_past": "kende",
+      "simple_past_plural": "kenden"
+    },
+    "gloss": {
+      "en": "to know (be familiar with)",
+      "ru": "знать (быть знакомым)"
+    },
+    "lemma": "kennen",
+    "plural": null,
+    "pos": "verb",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "5c1f1966-fb3d-457b-b82d-958ad20f079c",
+    "separable": "false"
+  },
+  "kind": {
+    "article": "het",
+    "content_sha256": "97a97dc42909601a6dfc1aa64c9eeb0497d161d8d6932f4bc964d856333cb80b",
+    "entry_id": "d34bf7fa-9d08-4c23-973a-2f7cc312dfd5",
+    "forms": null,
+    "gloss": {
+      "en": "child",
+      "ru": "ребёнок"
+    },
+    "lemma": "kind",
+    "plural": "kinderen",
+    "pos": "noun",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "b4cc7185-e59c-42cc-949f-73857f53be45",
+    "separable": "false"
+  },
+  "klein": {
+    "article": null,
+    "content_sha256": "21d2fbe674b66dfe44a7bf7f9ead5de08dc70382027621d52bc2cc15f3d22498",
+    "entry_id": "318e34fb-c550-4f83-a329-9236c3679201",
+    "forms": null,
+    "gloss": {
+      "en": "small",
+      "ru": "маленький"
+    },
+    "lemma": "klein",
+    "plural": null,
+    "pos": "adjective",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "863c77e1-fa07-48a5-80e9-d425a6f6c1bf",
+    "separable": "false"
+  },
+  "kunnen": {
+    "article": null,
+    "content_sha256": "1cbb2065eafa057abb7a6eed62f6f44c64c67daf75355eb5c225231bb9fa2fd4",
+    "entry_id": "5c7d74b3-4556-421b-badd-ae9e64757002",
+    "forms": {
+      "past_participle": "gekund",
+      "present": "kan",
+      "simple_past": "kon",
+      "simple_past_plural": "konden"
+    },
+    "gloss": {
+      "en": "can",
+      "ru": "мочь"
+    },
+    "lemma": "kunnen",
+    "plural": null,
+    "pos": "verb",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "52e03b2e-eafe-429a-abd6-62f75e7f3bd3",
+    "separable": "false"
+  },
+  "lezen": {
+    "article": null,
+    "content_sha256": "91d29025e577f23d247059274cecc26c6fbf5936e5bbc6726b690e6d8f663e38",
+    "entry_id": "8638fc8e-fb07-46ec-af0f-54d062aaa1c0",
+    "forms": {
+      "past_participle": "gelezen",
+      "present": "lees",
+      "simple_past": "las",
+      "simple_past_plural": "lazen"
+    },
+    "gloss": {
+      "en": "to read",
+      "ru": "читать"
+    },
+    "lemma": "lezen",
+    "plural": null,
+    "pos": "verb",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "b484d775-badb-4065-aa15-8ab1672a5ae2",
+    "separable": "false"
+  },
+  "luisteren": {
+    "article": null,
+    "content_sha256": "5c8c25c6df2ad285cc7a86fb9aae5975b20dd1376199b60b6816bdae36ec9df2",
+    "entry_id": "de952d5e-33f0-4043-a309-885ee4616a30",
+    "forms": {
+      "past_participle": "geluisterd",
+      "present": "luister",
+      "simple_past": "luisterde",
+      "simple_past_plural": "luisterden"
+    },
+    "gloss": {
+      "en": "to listen to",
+      "ru": "слушать"
+    },
+    "lemma": "luisteren",
+    "plural": null,
+    "pos": "verb",
+    "prep": "naar",
+    "reflexive": "false",
+    "revision_id": "d13417bc-a7fb-46b1-b9c3-157d985bc49a",
+    "separable": "false"
+  },
+  "opbellen": {
+    "article": null,
+    "content_sha256": "eedc3d7d0a21833e1553df7b4e81621b7923195e60403aaabb77a97902778fb7",
+    "entry_id": "e8b732c2-2614-4ba6-a35a-6c699bb08a39",
+    "forms": {
+      "past_participle": "opgebeld",
+      "present": "bel op",
+      "simple_past": "belde op",
+      "simple_past_plural": "belden op"
+    },
+    "gloss": {
+      "en": "to call",
+      "ru": "позвонить"
+    },
+    "lemma": "opbellen",
+    "plural": null,
+    "pos": "verb",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "d3e2bcb5-96a5-5c4f-9ce6-85f3df6ea1e2",
+    "separable": "true",
+    "alsoReviewed": ["977be03a-b980-4df5-acdd-e66a651f4e61"]
+  },
+  "schrijven": {
+    "article": null,
+    "content_sha256": "5a063c91c13e70069a5c75131e1c6df38f26e5dd419807c9ffe833f7ae4057c6",
+    "entry_id": "c4000e31-0189-4ecd-940c-2514f9aa8ab0",
+    "forms": {
+      "past_participle": "geschreven",
+      "present": "schrijf",
+      "simple_past": "schreef",
+      "simple_past_plural": "schreven"
+    },
+    "gloss": {
+      "en": "to write",
+      "ru": "писать"
+    },
+    "lemma": "schrijven",
+    "plural": null,
+    "pos": "verb",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "96432850-e911-42da-8da2-5bfb3d4b4494",
+    "separable": "false"
+  },
+  "werken": {
+    "article": null,
+    "content_sha256": "c4dea320861a8136c08c5784f3c9585891482b655b386629114bc84f9e752883",
+    "entry_id": "f07455cf-0fc2-41bb-bcb5-1d44a8d0f341",
+    "forms": {
+      "past_participle": "gewerkt",
+      "present": "werk",
+      "simple_past": "werkte",
+      "simple_past_plural": "werkten"
+    },
+    "gloss": {
+      "en": "to work",
+      "ru": "работать"
+    },
+    "lemma": "werken",
+    "plural": null,
+    "pos": "verb",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "a35c400f-3a59-44b7-9867-97a27eb405d0",
+    "separable": "false"
+  },
+  "wonen": {
+    "article": null,
+    "content_sha256": "63b83e7516a89aa6bb89aba054a0e6248ca532afdb290fb0e75fed3678053474",
+    "entry_id": "11651d08-7790-4d8a-9d94-027b628a8013",
+    "forms": {
+      "past_participle": "gewoond",
+      "present": "woon",
+      "simple_past": "woonde",
+      "simple_past_plural": "woonden"
+    },
+    "gloss": {
+      "en": "to live",
+      "ru": "жить"
+    },
+    "lemma": "wonen",
+    "plural": null,
+    "pos": "verb",
+    "prep": "in",
+    "reflexive": "false",
+    "revision_id": "bd442ee6-5934-4cc6-8b04-b1e71d3be2fc",
+    "separable": "false"
+  },
+  "zich voelen": {
+    "article": null,
+    "content_sha256": "ded8ec8976f5a139ac1c6abb08c59073b3170411c165e7f394c172352a283f35",
+    "entry_id": "15df7e4c-f02a-4d53-bc79-5beed390a28a",
+    "forms": {
+      "past_participle": "gevoeld",
+      "present": "voel me",
+      "simple_past": "voelde me",
+      "simple_past_plural": "voelden ons"
+    },
+    "gloss": {
+      "en": "to feel (oneself)",
+      "ru": "чувствовать себя"
+    },
+    "lemma": "zich voelen",
+    "plural": null,
+    "pos": "verb",
+    "prep": null,
+    "reflexive": "true",
+    "revision_id": "62321844-dc7f-4caa-9cb9-c218d519e610",
+    "separable": "false"
+  },
+  "zijn": {
+    "article": null,
+    "content_sha256": "d7b24ca221abe8f35db195d321e5f371bd0e30ccc0971cd64ce4d3d876bc5a63",
+    "entry_id": "ecfd8329-d8cf-44c4-9255-8e4ae3fe616a",
+    "forms": {
+      "past_participle": "geweest",
+      "present": "ben",
+      "simple_past": "was",
+      "simple_past_plural": "waren"
+    },
+    "gloss": {
+      "en": "to be",
+      "ru": "быть"
+    },
+    "lemma": "zijn",
+    "plural": null,
+    "pos": "verb",
+    "prep": null,
+    "reflexive": "false",
+    "revision_id": "5ddd8cf4-8cfc-4c14-958c-d2ce8a39acdb",
+    "separable": "false"
+  }
+}

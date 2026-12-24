@@ -6,11 +6,13 @@ import {
   MiniRound,
   miniView,
   type LearningScope,
-  type SpellingWord,
+  type GrammarWord,
+  activeGrammar,
+  grammarCandidates,
 } from '@woordenaar/domain'
 import { Button } from '@/components/ui/Button'
 import { useLearningProfile } from '@/features/settings/useLearningProfile'
-import { miniHistory } from './prepositionExchange'
+import { miniHistory, readGrammar } from './prepositionExchange'
 import { PracticeHeading } from './PracticeFeedback'
 
 export function MiniLesson({
@@ -49,10 +51,29 @@ export function MiniLesson({
     </div>
   )
 }
-type Data = { owner: string; word: SpellingWord }
+type Data = { owner: string; word: GrammarWord }
 function Start({ owner, word, back }: Data & { back: () => void }) {
   const { scope, key, store, loading } = useLearningProfile(owner, true)
-  if (loading || !scope || !store)
+  const candidates = grammarCandidates(word)
+  const [response, setResponse] = useState<{
+    candidates: string
+    ids: string[]
+  }>()
+  const catalog = response?.candidates === candidates ? response.ids : undefined
+  useEffect(() => {
+    let active = true
+    const pending =
+      process.env.NEXT_PUBLIC_GRAMMAR_BANK === 'off'
+        ? Promise.resolve([])
+        : activeGrammar(candidates, readGrammar)
+    void pending.then(ids => {
+      if (active) setResponse({ candidates, ids })
+    })
+    return () => {
+      active = false
+    }
+  }, [candidates])
+  if (loading || !scope || !store || !catalog)
     return (
       <>
         <p role="status">Готовим урок…</p>
@@ -61,10 +82,18 @@ function Start({ owner, word, back }: Data & { back: () => void }) {
     )
   return (
     <Lesson
-      key={key + word.word_id}
+      key={
+        key +
+        word.word_id +
+        catalog.join(',') +
+        (word.grammarReference?.revision_id ??
+          word.dictionary_content_state?.reference?.revision_id ??
+          '')
+      }
       owner={owner}
       word={word}
       scope={scope}
+      catalog={catalog}
       before={store.before}
       back={back}
     />
@@ -74,17 +103,24 @@ function Lesson({
   owner,
   word,
   scope,
+  catalog,
   before,
   back,
 }: Data & {
+  catalog: string[]
   scope: LearningScope
   before: (run: () => void) => Promise<void>
   back: () => void
 }) {
   const [round] = useState(
     () =>
-      new MiniRound(miniHistory(owner), scope, word, 'web', () =>
-        crypto.randomUUID()
+      new MiniRound(
+        miniHistory(owner),
+        scope,
+        word,
+        'web',
+        () => crypto.randomUUID(),
+        catalog
       )
   )
   const s = useSyncExternalStore(

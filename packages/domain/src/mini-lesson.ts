@@ -5,7 +5,10 @@ import { eligiblePresentItem, presentMaterial } from './present-practice'
 import { buildVocabularyPracticeQuestions } from './vocabulary-practice'
 import { prepareSpellingMaterial, type SpellingWord } from './spelling-practice'
 
+import { grammarLesson } from './grammar/bank'
+import type { GrammarStamp, GrammarWord } from './grammar/types'
 export type MiniTask = {
+  grammar?: GrammarStamp
   kind: 'article' | 'prep' | 'word' | 'verb' | 'pair' | 'phrase'
   cue: string
   prompt: string
@@ -66,7 +69,27 @@ function reviewedPhrase(p: LearningScope, answer: string, cue: string) {
   )
 }
 
-export function miniDeck(p: LearningScope, w: SpellingWord): MiniTask[] {
+export function miniDeck(
+  p: LearningScope,
+  w: GrammarWord,
+  active: readonly string[] = []
+): MiniTask[] {
+  const original = cardDeck(p, w)
+  if (!active.length) return original
+  const grammar = grammarLesson(p, w, active)
+  if (!grammar.length) return original
+  const remaining = original.filter(
+    q =>
+      !grammar.some(
+        g =>
+          g.prompt === q.prompt ||
+          (q.kind === 'article' && g.kind === 'article')
+      )
+  )
+  return [...grammar, ...remaining].slice(0, 4)
+}
+
+function cardDeck(p: LearningScope, w: SpellingWord): MiniTask[] {
   const ru = p.language === 'ru'
   const t = (r: string, e: string) => (ru ? r : e)
   const deck: MiniTask[] = []
