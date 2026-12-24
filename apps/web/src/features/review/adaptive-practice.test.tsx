@@ -165,9 +165,10 @@ test('rotates cloze contexts, skips compounds and keeps ambiguous translations d
     [row(id)],
     today
   )
+  expect(article.deck[0].recall).toBeFalsy()
   expect(article.deck[0]).toMatchObject({
     prompt: 'Hier is ___ huis.',
-    recall: true,
+    options: ['de', 'het'],
   })
 })
 test('cycles personal and editorial prompts without using reserved weekly checks', () => {
@@ -227,6 +228,41 @@ test('a spelling hint counts even if abandoned and a retry is not logged as My m
   practice.start(true)
   expect(sessions.start).not.toHaveBeenCalled()
   expect(b.getSnapshot().rows).toEqual([])
+})
+test('short lesson offers three prepositions on first try and retry without recording a hint', async () => {
+  const material = preparePrepositionMaterial([
+    {
+      ...noun,
+      word_id: 'wait',
+      dutch_lemma: 'wachten',
+      part_of_speech: 'verb',
+      preposition: 'op',
+      examples: [{ nl: 'Ik wacht op de bus.' }],
+    },
+  ])
+  render(
+    <VocabularyPractice
+      userId="five-preps"
+      adaptiveAvailable
+      material={material}
+      questions={{ articles: [], prepositions: [] }}
+    />
+  )
+  const click = (name: string) =>
+    fireEvent.click(screen.getByRole('button', { name }))
+  click('I have 5 minutes')
+  await screen.findByText('Ik wacht … de bus.')
+  for (const name of ['op', 'naar', 'van'])
+    expect(screen.getByRole('button', { name })).toBeEnabled()
+  expect(screen.queryByRole('textbox')).toBeNull()
+  expect(screen.queryByText('Show choices')).toBeNull()
+  click('van')
+  click('See results')
+  click('Practise again · 1')
+  click('op')
+  expect(screen.getByText('Correct')).toBeVisible()
+  click('See results')
+  expect(screen.getByText('1 of 1 correct without help')).toBeVisible()
 })
 test('five-minute web entry, feedback, retry, clean exit and empty queue', async () => {
   const ui = (userId: string) => (

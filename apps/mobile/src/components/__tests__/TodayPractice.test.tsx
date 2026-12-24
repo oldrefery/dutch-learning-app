@@ -1,3 +1,4 @@
+import { preparePrepositionMaterial } from '@woordenaar/domain'
 import { useEffect } from 'react'
 import { Platform } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -125,7 +126,7 @@ describe.each(['ios', 'android'] as const)('daily plan on %s', platform => {
     expect(await task.findByText('Next exercise')).toBeTruthy()
     expect(dailyAction).toHaveBeenCalledWith(owner, 'skills_finished')
   })
-  test('opens a gentle block, then an independent short lesson with a recorded hint', async () => {
+  test('opens a gentle block with both article buttons even after earlier success', async () => {
     const page = await render(
       <TodayPractice {...props} count={0} quietWeek target={20} />
     )
@@ -165,15 +166,43 @@ describe.each(['ios', 'android'] as const)('daily plan on %s', platform => {
         onBack={onBack}
       />
     )
-    expect(await task.findByText('Type de or het.')).toBeTruthy()
-    expect(task.queryByText('het')).toBeNull()
-    await fireEvent.press(await task.findByText('Show choices'))
+    expect(await task.findByText('de')).toBeTruthy()
+    expect(task.queryByText('Show choices')).toBeNull()
+    expect(task.queryByLabelText('Your Dutch answer')).toBeNull()
     await fireEvent.press(await task.findByText('het'))
-    expect(await task.findByText('Correct with a hint')).toBeTruthy()
+    expect(await task.findByText('Correct')).toBeTruthy()
     await fireEvent.press(await task.findByText('See results'))
-    expect(await task.findByText('0 of 1 correct without help')).toBeTruthy()
+    expect(await task.findByText('1 of 1 correct without help')).toBeTruthy()
     await fireEvent.press(await task.findByText('Choose another practice'))
     expect(onBack).toHaveBeenCalled()
+  })
+  test('the short lesson gives preposition choices without using a hint', async () => {
+    const prepositions = preparePrepositionMaterial([
+      createMockWord({
+        user_id: owner,
+        dutch_lemma: 'wachten',
+        article: null,
+        part_of_speech: 'verb',
+        preposition: 'op',
+        examples: [
+          { nl: 'Ik wacht op de bus.', en: 'I am waiting for the bus.' },
+        ],
+      }),
+    ])
+    const task = await render(
+      <MyMistakes
+        adaptive
+        userId={owner}
+        storageKey="old"
+        material={{ articles: [], spelling: [], prepositions }}
+        onBack={jest.fn()}
+      />
+    )
+    expect(await task.findByText('naar')).toBeTruthy()
+    expect(task.getByText('van')).toBeTruthy()
+    expect(task.queryByText('Show choices')).toBeNull()
+    await fireEvent.press(task.getByText('op'))
+    expect(await task.findByText('Correct')).toBeTruthy()
   })
   test('offers optional practice when the goal is complete', async () => {
     const page = await render(<TodayPractice {...props} count={5} />)

@@ -174,7 +174,6 @@ export function adaptiveDeck(
               attempts.at(-2)?.correct === true))
       }
     }
-    if (q.skill === 'articles') question.recall = !!confident
     const score =
       (due != null
         ? 100 + Math.min(14, day - due) + Math.min(5, lapse?.missed ?? 0)
