@@ -1,0 +1,180 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { ScrollView, View } from 'react-native'
+import { PracticeGate } from '@/hooks/useLearningProfile'
+import { LearningSettings } from '@/components/LearningSettings'
+import { TextThemed as Text } from '@/components/Themed'
+import { readGrammar } from '@/services/prepositionExchange'
+import { ReviewFlowButton as Button } from './ReviewFlowButton'
+import { reviewFlowStyles as styles } from './styles'
+import { useContext, useEffect, useState, useSyncExternalStore } from 'react'
+import {
+  WorkshopSession,
+  workshop,
+  type WorkshopProps,
+} from '@woordenaar/domain'
+import { Lesson } from './MiniLesson'
+import { PracticeHeading } from './PracticeFeedback'
+export function GrammarWorkshop({
+  owner,
+  scope,
+  library,
+  back,
+}: WorkshopProps) {
+  const insets = useSafeAreaInsets()
+  const gate = useContext(PracticeGate)
+  const [session] = useState(() => new WorkshopSession(readGrammar))
+  const s = useSyncExternalStore(
+    session.subscribe,
+    session.snapshot,
+    session.snapshot
+  )
+  useEffect(() => session.load(), [session])
+  const { choice, active, expanded, busy } = s
+  const { categories, choices, deck, text, selected } = workshop(
+    scope,
+    active ?? [],
+    library,
+    choice
+  )
+  if (!gate) return null
+  if (s.deck)
+    return (
+      <Lesson
+        word={s.deck}
+        scope={scope}
+        owner={owner}
+        back={session.menu}
+        before={gate.before}
+        catalog={[]}
+      />
+    )
+  const start = () => void session.start(scope, library, gate.before)
+  const options = [{ id: '', name: text.all }, ...library]
+  const selection = selected.map(o => o.title).join(' · ') || text.auto
+  const reset = () =>
+    session.choose({ goals: [], collection: '', format: 'mix' })
+
+  const filter = (
+    id: string,
+    label: string,
+    items: { id: string; name: string }[],
+    current: string,
+    select: (id: string) => void
+  ) => (
+    <View style={{ gap: 8 }}>
+      <Button
+        label={
+          label +
+          ' · ' +
+          (items.find(o => o.id === current)?.name ?? '') +
+          (expanded === id ? ' −' : ' +')
+        }
+        expanded={expanded === id}
+        onPress={() => session.expand(id)}
+      />
+      {expanded === id &&
+        items.map(o => (
+          <Button
+            key={o.id}
+            label={(o.id === current ? '✓ ' : '') + o.name}
+            onPress={() => {
+              select(o.id)
+              session.expand(id)
+            }}
+          />
+        ))}
+    </View>
+  )
+  return (
+    <View style={styles.root}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={[styles.scroll, { paddingBottom: 26 }]}
+      >
+        <PracticeHeading step="grammar">Grammar</PracticeHeading>
+        <Button label={text.back} onPress={back} />
+        {!active?.length ? (
+          <>
+            <Text accessibilityLiveRegion="polite">
+              {busy ? text.loading : text.offline}
+            </Text>
+            {!busy && <Button label={text.retry} onPress={session.load} />}
+          </>
+        ) : (
+          <>
+            <Text>{text.intro}</Text>
+            {filter(
+              'source',
+              text.source,
+              options,
+              choice.collection,
+              collection => session.choose({ collection })
+            )}
+            {filter(
+              'format',
+              text.format,
+              choices.map(f => ({ id: f.id, name: f.label + ' · ' + f.count })),
+              choice.format,
+              id =>
+                session.choose({
+                  format: choices.find(f => f.id === id)?.id ?? 'mix',
+                })
+            )}
+            <Text style={styles.title}>{text.topics}</Text>
+            <Text accessibilityLiveRegion="polite">{selection}</Text>
+            {categories.map(group => (
+              <View key={group.id} style={{ gap: 8 }}>
+                <Button
+                  expanded={expanded === group.id}
+                  label={
+                    group.title +
+                    ' · ' +
+                    group.count +
+                    ' / ' +
+                    group.items.length +
+                    (expanded === group.id ? ' −' : ' +')
+                  }
+                  onPress={() => session.expand(group.id)}
+                />
+                {expanded === group.id &&
+                  group.items.map(o => (
+                    <Button
+                      key={o.id}
+                      disabled={!!o.reason && !o.selected}
+                      label={
+                        (o.selected ? '✓ ' : '') +
+                        o.title +
+                        '\n' +
+                        (o.reason || o.example)
+                      }
+                      onPress={() => session.toggle(o.id)}
+                    />
+                  ))}
+              </View>
+            ))}
+            <Button label={text.clear} onPress={reset} />
+            <LearningSettings owner={owner} />
+          </>
+        )}
+      </ScrollView>
+      {!!active?.length && (
+        <View
+          style={{
+            padding: 14,
+            paddingBottom: Math.max(insets.bottom, 14),
+            gap: 6,
+          }}
+        >
+          {!deck.length && (
+            <Text accessibilityLiveRegion="polite">{text.empty}</Text>
+          )}
+          <Button
+            disabled={!deck.length || busy}
+            label={busy ? text.loading : text.start}
+            onPress={start}
+          />
+        </View>
+      )}
+    </View>
+  )
+}

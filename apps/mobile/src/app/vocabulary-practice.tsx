@@ -1,3 +1,4 @@
+import { GrammarWorkshop } from '@/components/ReviewFlow/GrammarWorkshop'
 import { PresentPractice } from '@/components/ReviewFlow/PresentPractice'
 import { LearningSettings } from '@/components/LearningSettings'
 import {
@@ -9,6 +10,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   presentMaterial,
   presentTitle,
+  grammarLibrary,
+  spellingSyncEnabled,
   prepareSpellingMaterial,
   selectSpellingMaterial,
   scopePrepositions,
@@ -105,6 +108,14 @@ export default function VocabularyPracticeScreen() {
   )
 }
 
+function hasGrammar(scope?: LearningScope) {
+  return (
+    !!scope &&
+    spellingSyncEnabled(process.env.EXPO_PUBLIC_SUPABASE_URL) &&
+    process.env.EXPO_PUBLIC_GRAMMAR_BANK !== 'off'
+  )
+}
+
 function Practice({
   editing,
   onToggle,
@@ -126,6 +137,9 @@ function Practice({
   const [simple, setSimple] = useState(false)
   const [adaptive, setAdaptive] = useState(initialAdaptive)
   const words = useApplicationStore(state => state.words)
+  // Practice is remounted for every owner and profile revision.
+  const [grammar, setGrammar] = useState<LearningScope>()
+  const library = useGrammarLibrary(!!grammar, userId)
   const legacy = mobilePracticeDelivery(userId) === 'legacy'
   const access = useApplicationStore(state => state.userAccessLevel)
   const wordError = useApplicationStore(
@@ -282,6 +296,15 @@ function Practice({
         }}
       />
     )
+  if (grammar)
+    return (
+      <GrammarWorkshop
+        owner={userId}
+        scope={grammar}
+        library={library}
+        back={() => setGrammar(undefined)}
+      />
+    )
   if (simple && scope)
     return (
       <PresentPractice
@@ -331,6 +354,12 @@ function Practice({
             label={presentTitle(scope)}
             disabled={unavailable || !permits(scope, 'present')}
             onPress={() => before(() => setSimple(true))}
+          />
+        )}
+        {hasGrammar(scope) && (
+          <ReviewFlowButton
+            label="Grammar"
+            onPress={() => before(() => setGrammar(scope))}
           />
         )}
         <ReviewFlowButton
@@ -589,5 +618,22 @@ function PersonalRound({
       todayNext={today ? <AfterSkills owner={userId} /> : undefined}
       onBack={today ? () => router.replace(ROUTES.TABS.HOME) : onBack}
     />
+  )
+}
+
+function useGrammarLibrary(grammar: boolean, userId: string) {
+  const words = useApplicationStore(state => state.words)
+  const collections = useApplicationStore(state => state.collections)
+  return useMemo(
+    () =>
+      grammar
+        ? grammarLibrary(
+            words.filter(w => w.user_id === userId),
+            collections
+              .filter(c => c.user_id === userId)
+              .map(c => ({ id: c.collection_id, name: c.name }))
+          )
+        : [],
+    [grammar, userId, collections, words]
   )
 }

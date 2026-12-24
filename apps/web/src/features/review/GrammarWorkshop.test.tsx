@@ -1,0 +1,237 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  automatic,
+  starterScope,
+  openScope,
+  changeTopic,
+  grammarLibrary,
+  workshop,
+  workshopKeys,
+  MiniRound,
+  miniView,
+  gradeMini,
+  WorkshopSession,
+  preparePrepositionMaterial,
+  type MiniEvent,
+} from '@woordenaar/domain'
+import { published } from '../../../../../packages/domain/src/grammar/release'
+import { ScopedPractice } from './ScopedPractice'
+const mockRpc = jest.fn()
+jest.mock('@/lib/supabase/client', () => ({
+  createClient: () => ({ rpc: mockRpc }),
+}))
+const ids = workshopKeys.split(',')
+const fixture = {
+  word_id: 'private-id',
+  collection_id: 'mine',
+  part_of_speech: 'verb',
+  article: null,
+  preposition: null,
+  examples: [{ nl: 'Private sentence' }],
+  dutch_lemma: 'schrijven',
+  translations: { ru: ['писать'], en: ['to write'] },
+}
+const library = grammarLibrary(
+  [
+    fixture,
+    { ...fixture, collection_id: 'empty', dictionary_content_conflict: true },
+  ],
+  [
+    { id: 'mine', name: 'A1' },
+    { id: 'empty', name: 'B2' },
+  ]
+)
+test('nine groups, collection limits, multiple topics, and a hard starter boundary through hints and answers', () => {
+  const menu = workshop(openScope, ids, [], automatic)
+  expect(menu.categories).toHaveLength(9)
+  expect(menu.categories.every(c => c.count > 0)).toBe(true)
+  expect(menu.categories.flatMap(c => c.items)).toHaveLength(24)
+  expect(JSON.stringify(library)).not.toMatch(/Private|private-id|писать/)
+  expect(
+    workshop(starterScope, ids, library, { ...automatic, collection: 'empty' })
+      .deck
+  ).toEqual([])
+  expect(
+    workshop(starterScope, ids, library, {
+      ...automatic,
+      collection: 'mine',
+      format: 'gap',
+    }).deck.map(q => q.prompt)
+  ).toEqual(['Ik ___ een brief.', 'Ik ___ mijn naam.'])
+  const topics = workshop(starterScope, ids, [], {
+    ...automatic,
+    goals: ['article', 'be'],
+  })
+  expect(topics.deck).toHaveLength(4)
+  for (const { id: format } of menu.choices) {
+    const restricted = workshop(starterScope, ids, [], { ...automatic, format })
+    const tasks = restricted.categories.flatMap(c =>
+      c.items.flatMap(o => o.tasks)
+    )
+    expect(tasks.length).toBeGreaterThan(0)
+    expect(tasks.every(q => ids.slice(0, 8).includes(q.grammar!.edition))).toBe(
+      true
+    )
+    expect(JSON.stringify(tasks)).not.toMatch(
+      /gefietst|lazen|omdat|werkt mijn zus|kinderen|zouden/
+    )
+    for (const item of workshop(openScope, ids, [], {
+      ...automatic,
+      format,
+    }).categories.flatMap(c => c.items)) {
+      const entry = published.find(e => e.id === item.id)!
+      for (const q of item.tasks) {
+        expect(q.grammar?.phase).not.toBe('transfer')
+        expect(q.cue).not.toBe(entry.tasks[2].cue.ru)
+        expect(gradeMini(q, q.answers[0]).every(Boolean)).toBe(true)
+        if (q.incorrect) expect(gradeMini(q, [q.incorrect])).toEqual([false])
+        if (q.choices) expect(q.choices).toContain(q.answers[0][0])
+        if (q.blocks)
+          for (const [line] of q.answers) {
+            const built = [...q.blocks]
+              .sort((a, b) => b.length - a.length)
+              .reduce((s, b) => s.replace(b, ' '), line)
+            expect(built.trim()).toBe('')
+          }
+      }
+    }
+  }
+  const learning = changeTopic(starterScope, 'perfect', 1)
+  const motion = { ...automatic, goals: ['motion'] }
+  expect(workshop(learning, ids, [], motion).deck).toHaveLength(1)
+  expect(workshop(starterScope, ids, [], motion).deck).toHaveLength(0)
+  expect(workshop(openScope, [], [], motion).deck).toHaveLength(0)
+  expect(
+    workshop({ ...openScope, language: 'en' }, ids, [], motion).deck[0].cue
+  ).toMatch(/cycled/)
+})
+test('only valid orders can be submitted. Alternative V2, feedback, no duplicate, no learner text', async () => {
+  const tasks = workshop(openScope, ids, [], {
+    ...automatic,
+    format: 'order',
+    goals: ['fronting'],
+  }).deck
+  const events: MiniEvent[] = []
+  const round = new MiniRound(
+    {
+      record: async e => {
+        events.push(e)
+      },
+    },
+    openScope,
+    tasks,
+    'ios',
+    () => String(events.length)
+  )
+  const blocks = tasks[1].blocks!
+  round.arrange([0, 0])
+  round.arrange([10])
+  await round.submit()
+  expect(events).toHaveLength(0)
+  round.arrange([0, 1, 2, 3])
+  await round.submit()
+  round.arrange(
+    ['thuis', 'werk', 'jij', 'meestal'].map(s => tasks[0].blocks!.indexOf(s))
+  )
+  await round.submit()
+  expect(round.snapshot().done).toBe('corrected')
+  round.next()
+  round.arrange(['mijn zus', 'werkt', 'in Utrecht'].map(s => blocks.indexOf(s)))
+  await Promise.all([round.submit(), round.submit()])
+  expect(miniView(openScope, round.snapshot()).sentence).toBe(
+    'Mijn zus werkt in Utrecht.'
+  )
+  expect(events.map(e => e.result)).toEqual(['wrong', 'corrected', 'right'])
+  expect(JSON.stringify(events)).not.toMatch(/Utrecht|thuis/)
+})
+test('a late response cannot open a different selection or withdrawn task', async () => {
+  let resolve!: (r: string[]) => void
+  const read = jest
+    .fn()
+    .mockResolvedValueOnce(ids)
+    .mockImplementationOnce(
+      () =>
+        new Promise(r => {
+          resolve = r
+        })
+    )
+    .mockResolvedValue([])
+  const session = new WorkshopSession(read)
+  session.load()
+  await waitFor(() => expect(session.snapshot().active).toEqual(ids))
+  const before = jest.fn()
+  const promise = session.start(openScope, [], before)
+  session.toggle('motion')
+  resolve(ids)
+  await promise
+  await session.start(openScope, [], before)
+  expect(session.snapshot().deck).toBeUndefined()
+  expect(before).not.toHaveBeenCalled()
+})
+test('open Grammar, retry a failed catalog, select topic, reorder by keyboard and return', async () => {
+  const old = process.env.NEXT_PUBLIC_SUPABASE_URL
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'http://127.0.0.1:54321'
+  let fail = true
+  mockRpc.mockImplementation((name, args) => ({
+    abortSignal: async () => {
+      if (name === 'grammar_catalog_v1' && fail) {
+        fail = false
+        throw Error('offline')
+      }
+      return {
+        data:
+          name === 'grammar_catalog_v1'
+            ? ids
+            : name === 'learning_scope_v1'
+              ? {
+                  owner: args.p_user_id,
+                  revision: 1,
+                  profile: starterScope,
+                  conflict: false,
+                }
+              : true,
+        error: null,
+      }
+    },
+  }))
+  try {
+    render(
+      <ScopedPractice
+        userId="grammar-web"
+        library={library}
+        material={preparePrepositionMaterial([])}
+        questions={{ articles: [], prepositions: [] }}
+      />
+    )
+    const click = async (name: string | RegExp) =>
+      fireEvent.click(await screen.findByRole('button', { name }))
+    await click('Grammar')
+    await click('Повторить загрузку')
+    expect(
+      mockRpc.mock.calls.map(x => x[0]).filter(n => n === 'grammar_catalog_v1')
+    ).toHaveLength(2)
+    fireEvent.change(await screen.findByLabelText(/Формат/), {
+      target: { value: 'order' },
+    })
+    await click(/Простая фраза/)
+    fireEvent.click(screen.getByRole('checkbox', { name: /Быть/ }))
+    await click('Начать · 2')
+    await click('ben')
+    await click('ik')
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Убрать · ik' }), {
+      key: 'ArrowLeft',
+      altKey: true,
+    })
+    await click('thuis')
+    await click('Проверить')
+    expect(await screen.findByText('Ik ben thuis.')).toBeVisible()
+    await click('К темам')
+    await click('К выбору заданий')
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Grammar' })).toHaveFocus()
+    )
+  } finally {
+    if (old === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL
+    else process.env.NEXT_PUBLIC_SUPABASE_URL = old
+  }
+})

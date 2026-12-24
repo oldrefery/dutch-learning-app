@@ -7,6 +7,7 @@ import { toLocalDateKey } from './review-insights'
 type Result = Exclude<MiniEvent['result'], 'wrong'>
 function fresh(q?: MiniTask) {
   return {
+    order: [] as number[],
     inputs: q?.answers[0].map(() => '') ?? [],
     marks: [] as boolean[],
     attempt: 0,
@@ -29,13 +30,13 @@ export class MiniRound {
   constructor(
     private history: Pick<MiniHistory, 'record'>,
     scope: LearningScope,
-    w: GrammarWord,
+    w: GrammarWord | MiniTask[],
     private platform: MiniEvent['platform'],
     private uuid: () => string,
     active: readonly string[] = []
   ) {
     this.session = uuid()
-    const deck = miniDeck(scope, w, active)
+    const deck = Array.isArray(w) ? w.slice(0, 4) : miniDeck(scope, w, active)
     this.state = { deck, index: 0, results: [], ...fresh(deck[0]) }
   }
   snapshot = () => this.state
@@ -54,6 +55,24 @@ export class MiniRound {
     if (s.busy || s.done || s.attempt >= 3 || s.inputs[i] === undefined) return
     this.update({
       inputs: s.inputs.map((v, k) => (i === k ? value : v)),
+      marks: [],
+    })
+  }
+  arrange(order: number[]) {
+    const s = this.state
+    const blocks = s.deck[s.index]?.blocks
+    if (
+      !blocks ||
+      s.busy ||
+      s.done ||
+      s.attempt >= 3 ||
+      new Set(order).size !== order.length ||
+      order.some(i => !Number.isInteger(i) || !blocks[i])
+    )
+      return
+    this.update({
+      order,
+      inputs: [order.map(i => blocks[i]).join(' ')],
       marks: [],
     })
   }
@@ -79,6 +98,7 @@ export class MiniRound {
       return
     const inputs = choice === undefined ? s.inputs : [choice]
     const check = action === 'check'
+    if (check && q.blocks && s.order.length !== q.blocks.length) return
     if (check && (s.attempt >= 3 || inputs.some(x => !x.trim()))) return
     const marks = check ? gradeMini(q, inputs) : s.marks
     const attempt = s.attempt + Number(check)
@@ -166,7 +186,11 @@ export function miniView(p: LearningScope, s: State) {
           ? t('артикль', 'the article')
           : t('написание по карточке', 'the spelling on the card')
   const error = s.marks.indexOf(false)
-  const target = q?.kind === 'pair' ? gap(error < 0 ? 0 : error) : focus
+  const target = q?.blocks
+    ? t('порядок блоков', 'block order')
+    : q?.kind === 'pair'
+      ? gap(error < 0 ? 0 : error)
+      : focus
   const feedback = done
     ? labels[done]
     : error >= 0
@@ -193,19 +217,24 @@ export function miniView(p: LearningScope, s: State) {
       const n = s.results.filter(r => r === k).length
       return n ? [labels[k] + ' · ' + n] : []
     }),
-    sentence: q
-      ? fill(
-          show
-            ? (canonical ?? q.answers[0]).map((v, i) =>
-                i === 0 && q.grammar && q.prompt.startsWith('___')
-                  ? v[0].toUpperCase() + v.slice(1)
-                  : v
+    sentence:
+      q?.incorrect && !show
+        ? q.prompt.replace('___', '[' + q.incorrect + ']')
+        : q?.blocks && !show
+          ? s.inputs[0] || '…'
+          : q
+            ? fill(
+                show
+                  ? (canonical ?? q.answers[0]).map((v, i) =>
+                      i === 0 && q.grammar && q.prompt.startsWith('___')
+                        ? v[0].toUpperCase() + v.slice(1)
+                        : v
+                    )
+                  : s.inputs.map((_, i) =>
+                      s.inputs.length > 1 ? '… (' + (i + 1) + ')' : '…'
+                    )
               )
-            : s.inputs.map((_, i) =>
-                s.inputs.length > 1 ? '… (' + (i + 1) + ')' : '…'
-              )
-        )
-      : '',
+            : '',
     fields: s.inputs.map((_, i) => ({
       label: gap(i),
       mark:
@@ -220,11 +249,53 @@ export function miniView(p: LearningScope, s: State) {
     solved,
     maxed,
     tried: s.attempt > 0 && !solved ? s.inputs.join(' · ') : '',
+    blocks: q?.blocks
+      ? {
+          selected: s.order.map((id, i) => ({
+            id,
+            label: q.blocks![id],
+            remove: s.order.filter(n => n !== id),
+            earlier:
+              i > 0
+                ? [
+                    ...s.order.slice(0, i - 1),
+                    id,
+                    s.order[i - 1],
+                    ...s.order.slice(i + 1),
+                  ]
+                : null,
+            later:
+              i + 1 < s.order.length
+                ? [
+                    ...s.order.slice(0, i),
+                    s.order[i + 1],
+                    id,
+                    ...s.order.slice(i + 2),
+                  ]
+                : null,
+          })),
+          bank: q.blocks.map((label, id) => ({
+            label,
+            id,
+            used: s.order.includes(id),
+          })),
+          undo: t('Отменить последний блок', 'Undo last block'),
+          remove: t('Убрать', 'Remove'),
+          left: t('Левее', 'Move left'),
+          right: t('Правее', 'Move right'),
+          ready: s.order.length === q.blocks.length,
+        }
+      : undefined,
     explanation: explanation
       ? [
           q.why,
           q.example,
-          ...q.answers.filter(a => a !== (canonical ?? q.answers[0])).map(fill),
+          ...q.answers
+            .filter(a => a !== (canonical ?? q.answers[0]))
+            .map(a => {
+              const line = fill(a)
+              return q.blocks ? line[0].toUpperCase() + line.slice(1) : line
+            }),
         ].filter((x): x is string => !!x)
       : [],
     clue:

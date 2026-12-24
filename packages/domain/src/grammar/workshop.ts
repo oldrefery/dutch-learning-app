@@ -1,0 +1,236 @@
+import { topicNames, type LearningScope } from '../learning-scope'
+import type { MiniTask } from '../mini-lesson'
+import { grammarCandidates, grammarPractice } from './bank'
+import { published } from './release'
+import type { GrammarWord } from './types'
+import { adapt, formats, fullLine, type GrammarFormat } from './formats'
+
+const groups: Record<string, string[]> = {
+  basic: ['Простая фраза', 'Simple sentences'],
+  nominal: ['Именная группа', 'Noun phrases'],
+  questions: ['Вопрос и отрицание', 'Questions and negation'],
+  combinations: ['Глагольные сочетания', 'Verb combinations'],
+  tense: ['Время и аспект', 'Tense and aspect'],
+  order: ['Порядок слов', 'Word order'],
+  advanced: ['Сложные конструкции · B1–B2', 'Advanced patterns · B1–B2'],
+  pronouns: ['Местоименные формы · B1–B2', 'Pronouns · B1–B2'],
+  context: ['Лексика в контексте', 'Words in context'],
+}
+const names: Record<string, string[]> = {
+  be: ['Быть', 'To be'],
+  possession: ['Обладание', 'Possession'],
+  agreement: ['Согласование', 'Agreement'],
+  'cat-article': ['Артикль · kat', 'Article · kat'],
+  article: ['Артикль · boek', 'Article · boek'],
+  spelling: ['Написание · schrijven', 'Spelling · schrijven'],
+  listen: ['Предлог · luisteren', 'Preposition · luisteren'],
+  familiar: ['Знать человека или факт', 'Knowing a person or a fact'],
+  children: ['Множественное число', 'Plural nouns'],
+  ending: ['Окончание прилагательного', 'Adjective endings'],
+  fronting: ['Инверсия', 'Inversion'],
+  ask: ['Вопросы', 'Questions'],
+  absence: ['Отрицание', 'Negation'],
+  ability: ['Модальные глаголы', 'Modal verbs'],
+  telephone: ['Отделяемые глаголы', 'Separable verbs'],
+  feeling: ['Возвратные глаголы', 'Reflexive verbs'],
+  'read-past': ['Простое прошедшее', 'Simple past'],
+  motion: ['Перфект и движение', 'Perfect tense and motion'],
+  before: ['Давнопрошедшее', 'Past perfect'],
+  promise: ['Будущее', 'Future'],
+  reason: ['Придаточное причины', 'Giving a reason'],
+  would: ['Условная форма', 'Conditional'],
+  passive: ['Пассивный залог', 'Passive voice'],
+  count: ['Количество', 'Quantities'],
+}
+export type GrammarLibrary = { id: string; name: string; editions: string[] }[]
+// Minimise what crosses the server / browser boundary. Keep only the public
+// editions that match each collection, never the learner's examples.
+export function grammarLibrary(
+  words: readonly (GrammarWord & { collection_id?: string | null })[],
+  collections: readonly { id: string; name: string }[]
+): GrammarLibrary {
+  const map = new Map<string, Set<string>>()
+  for (const w of words) {
+    const id = w.collection_id
+    if (!id) continue
+    const candidates = grammarCandidates(w)
+    if (!candidates) continue
+    const items = map.get(id) ?? new Set<string>()
+    candidates.split(',').forEach(e => items.add(e))
+    map.set(id, items)
+  }
+  return collections.map(({ id, name }) => ({
+    id,
+    name,
+    editions: [...(map.get(id) ?? [])],
+  }))
+}
+export const workshopKeys = published.map(e => e.edition).join(',')
+export type WorkshopChoice = {
+  format: GrammarFormat
+  goals: string[]
+  collection: string
+  offset: number
+}
+export const automatic: WorkshopChoice = {
+  format: 'mix',
+  goals: [],
+  collection: '',
+  offset: 0,
+}
+const modes = Object.keys(formats) as GrammarFormat[]
+export function workshop(
+  p: LearningScope,
+  active: string[],
+  library: GrammarLibrary,
+  choice: WorkshopChoice
+) {
+  const index = p.language === 'ru' ? 0 : 1
+  const t = (ru: string, en: string) => (index ? en : ru)
+  const owned = new Set(
+    library
+      .filter(c => !choice.collection || choice.collection === c.id)
+      .flatMap(c => c.editions)
+  )
+  const menu = grammarPractice(p, active, [], 'lesson')
+  const solo = grammarPractice(p, active, [], 'independent')
+  const options = published.map(e => {
+    const title = names[e.id][index]
+    const first = menu.find(x => x.goal === e.id)?.task
+    const second = solo.find(x => x.goal === e.id)?.task
+    const topics = [
+      ...new Set([
+        ...(p.topics[e.target] === 0 ? [e.target] : []),
+        ...e.needs.filter(k => p.topics[k] !== 2),
+        ...(!e.tasks[0].options && p.topics.spelling !== 2
+          ? ['spelling' as const]
+          : []),
+      ]),
+    ]
+    const locked = !active.includes(e.edition)
+      ? t('На проверке', 'Under review')
+      : !first
+        ? e.openOnly
+          ? t('Только в режиме «Все материалы»', 'Open mode only')
+          : t(
+              'Сначала отметьте темы в настройках · ',
+              'Check your learning settings · '
+            ) + topics.map(k => topicNames[k]).join(', ')
+        : ''
+    const missing = choice.collection && !owned.has(e.edition)
+    const byFormat = (mode: GrammarFormat) => {
+      if (!first || missing) return []
+      const list: MiniTask[] = []
+      for (const q of [first, second]) {
+        if (!q) continue
+        const variant = mode === 'mix' ? q : adapt(e, q, mode, p)
+        if (!variant) continue
+        list.push(
+          q === second ? { ...variant, example: fullLine(first) } : variant
+        )
+      }
+      return list
+    }
+    const tasks = byFormat(choice.format)
+    const reason =
+      locked ||
+      (missing
+        ? t('Нет в коллекции', 'Not in collection')
+        : !tasks.length
+          ? t('Выберите другой формат', 'Try a different format')
+          : '')
+    return {
+      id: e.id,
+      title,
+      group: e.group,
+      selected: choice.goals.includes(e.id),
+      reason,
+      owned: owned.has(e.edition),
+      example: !reason && first ? first.prompt.replaceAll('___', '…') : '',
+      tasks,
+      byFormat,
+    }
+  })
+  const filtered = options.filter(o => !choice.goals.length || o.selected)
+  const choices = modes.map(id => ({
+    id,
+    label: formats[id][index],
+    count: filtered.filter(o => o.byFormat(id).length).length,
+  }))
+  const available = filtered.filter(o => o.tasks.length)
+  const categories = Object.entries(groups).map(([id, titles]) => {
+    const items = options.filter(o => o.group === id)
+    return {
+      id,
+      title: titles[index],
+      items,
+      count: items.filter(x => !x.reason).length,
+    }
+  })
+  const rotate = <T>(a: readonly T[], i: number) =>
+    a.length ? [...a.slice(i % a.length), ...a.slice(0, i % a.length)] : []
+  const pool = rotate(available, choice.offset).sort(
+    (a, b) => Number(b.owned) - Number(a.owned)
+  )
+  const deck: MiniTask[] = []
+  for (const step of [0, 1]) {
+    for (const o of pool) {
+      if (deck.length === 4) break
+      const base =
+        o.tasks[
+          pool.length >= 4 && o.tasks.length === 2
+            ? (choice.offset + deck.length) % 2
+            : step
+        ]
+      if (!base) continue
+      let task = base
+      if (choice.format === 'mix') {
+        const variants = rotate(
+          ['order', 'meaning', 'verb', 'repair', 'gap'] as const,
+          choice.offset + deck.length
+        )
+        for (const f of variants) {
+          const candidate = o
+            .byFormat(f)
+            .find(q => q.grammar?.phase === base.grammar?.phase)
+          if (candidate) {
+            task = candidate
+            break
+          }
+        }
+      }
+      deck.push(task)
+    }
+  }
+  return {
+    categories,
+    choices,
+    deck,
+    selected: options.filter(o => o.selected),
+    text: {
+      intro: t(
+        'До четырёх заданий по пройденным темам. Сначала слова из ваших коллекций.',
+        'Up to four tasks on topics you know. Your words come first.'
+      ),
+      format: t('Формат', 'Format'),
+      source: t('Коллекция', 'Collection'),
+      all: t('Мои слова и общий банк', 'My words and the shared bank'),
+      topics: t('Темы', 'Topics'),
+      auto: t('Все доступные темы', 'All available topics'),
+      clear: t('Сбросить выбор', 'Clear selection'),
+      start: t('Начать', 'Start') + ' · ' + deck.length,
+      empty: t(
+        'Нет заданий для такого выбора. Измените формат, темы или коллекцию.',
+        'No tasks match. Change the format, topics or collection.'
+      ),
+      back: t('К выбору заданий', 'Back to practice'),
+      settings: t('Что я уже проходил', 'Learning settings'),
+      retry: t('Повторить загрузку', 'Try again'),
+      offline: t(
+        'Не удалось получить задания. Проверьте подключение.',
+        'No tasks available. Check your connection.'
+      ),
+      loading: t('Проверяем задания…', 'Checking tasks…'),
+    },
+  }
+}

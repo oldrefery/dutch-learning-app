@@ -1,0 +1,175 @@
+'use client'
+import { Button } from '@/components/ui/Button'
+import { PracticeGate } from '@/features/settings/useLearningProfile'
+import { readGrammar } from './prepositionExchange'
+import { useContext, useEffect, useState, useSyncExternalStore } from 'react'
+import {
+  WorkshopSession,
+  workshop,
+  type WorkshopProps,
+} from '@woordenaar/domain'
+import { Lesson } from './MiniLesson'
+import { PracticeHeading } from './PracticeFeedback'
+export function GrammarWorkshop({
+  owner,
+  scope,
+  library,
+  back,
+}: WorkshopProps) {
+  const gate = useContext(PracticeGate)
+  const [session] = useState(() => new WorkshopSession(readGrammar))
+  const s = useSyncExternalStore(
+    session.subscribe,
+    session.snapshot,
+    session.snapshot
+  )
+  useEffect(() => session.load(), [session])
+  const { choice, active, expanded, busy } = s
+  const { categories, choices, deck, text, selected } = workshop(
+    scope,
+    active ?? [],
+    library,
+    choice
+  )
+  if (!gate) return null
+  if (s.deck)
+    return (
+      <Lesson
+        word={s.deck}
+        scope={scope}
+        owner={owner}
+        back={session.menu}
+        before={gate.before}
+        catalog={[]}
+      />
+    )
+  const start = () => void session.start(scope, library, gate.before)
+  const options = [{ id: '', name: text.all }, ...library]
+  const selection = selected.map(o => o.title).join(' · ') || text.auto
+  const reset = () =>
+    session.choose({ goals: [], collection: '', format: 'mix' })
+
+  return (
+    <section
+      className="dw-surface mt-4 grid min-w-0 gap-4 break-words p-4"
+      lang={scope.language}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <PracticeHeading step="grammar">Grammar</PracticeHeading>
+        <Button variant="ghost" onClick={back}>
+          {text.back}
+        </Button>
+      </div>
+      {!active?.length ? (
+        <div role="status">
+          {busy ? (
+            text.loading
+          ) : (
+            <>
+              {text.offline}{' '}
+              <Button onClick={session.load}>{text.retry}</Button>
+            </>
+          )}
+        </div>
+      ) : (
+        <>
+          <p>{text.intro}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="grid min-w-0 gap-1">
+              {text.source}
+              <select
+                className="dw-field w-full min-w-0"
+                value={choice.collection}
+                onChange={e => session.choose({ collection: e.target.value })}
+              >
+                {options.map(o => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="grid min-w-0 gap-1">
+              {text.format}
+              <select
+                className="dw-field w-full min-w-0"
+                value={choice.format}
+                onChange={e =>
+                  session.choose({
+                    format:
+                      choices.find(f => f.id === e.target.value)?.id ?? 'mix',
+                  })
+                }
+              >
+                {choices.map(f => (
+                  <option key={f.id} value={f.id}>
+                    {f.label} · {f.count}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-semibold">{text.topics}</h3>
+            <Button variant="ghost" onClick={reset}>
+              {text.clear}
+            </Button>
+          </div>
+          <p role="status">{selection}</p>
+          <div className="grid divide-y divide-current/15">
+            {categories.map(group => (
+              <div key={group.id}>
+                <button
+                  className="flex min-h-12 w-full items-center justify-between gap-3 py-3 text-left font-semibold"
+                  aria-expanded={expanded === group.id}
+                  onClick={() => session.expand(group.id)}
+                >
+                  <span>{group.title}</span>
+                  <span className="dw-support whitespace-nowrap">
+                    {group.count} / {group.items.length}　
+                    {expanded === group.id ? '−' : '+'}
+                  </span>
+                </button>
+                {expanded === group.id && (
+                  <div className="mb-3 grid gap-2">
+                    {group.items.map(o => (
+                      <label
+                        key={o.id}
+                        className="flex min-h-12 cursor-pointer items-center gap-3 rounded border border-current/20 p-3"
+                      >
+                        <input
+                          type="checkbox"
+                          className="size-5 shrink-0"
+                          checked={o.selected}
+                          disabled={!!o.reason && !o.selected}
+                          onChange={() => session.toggle(o.id)}
+                        />
+                        <span>
+                          {o.title}
+                          <span
+                            className="dw-support block"
+                            lang={o.reason ? scope.language : 'nl'}
+                          >
+                            {o.reason || o.example}
+                          </span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          {!deck.length && <p role="status">{text.empty}</p>}
+          <Button
+            className="sticky bottom-4 shadow-sm"
+            disabled={!deck.length || busy}
+            onClick={start}
+          >
+            {busy ? text.loading : text.start}
+          </Button>
+        </>
+      )}
+    </section>
+  )
+}

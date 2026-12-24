@@ -16,12 +16,14 @@ import {
   miniView,
   type LearningScope,
   type GrammarWord,
+  type MiniTask,
   activeGrammar,
   grammarCandidates,
 } from '@woordenaar/domain'
 import { TextThemed as Text, useThemeColor } from '@/components/Themed'
 import { useLearningProfile } from '@/hooks/useLearningProfile'
 import { miniHistory, readGrammar } from '@/services/prepositionExchange'
+import { GrammarBlocks } from './GrammarBlocks'
 import { PracticeHeading } from './PracticeFeedback'
 import { ReviewFlowButton as Button } from './ReviewFlowButton'
 import { reviewFlowStyles as styles } from './styles'
@@ -119,14 +121,16 @@ function Start({ owner, word, back }: Data & { back: () => void }) {
     />
   )
 }
-function Lesson({
+export function Lesson({
   owner,
   word,
   scope,
   catalog,
   before,
   back,
-}: Data & {
+}: {
+  owner: string
+  word: GrammarWord | MiniTask[]
   catalog: string[]
   scope: LearningScope
   before: (run: () => void) => Promise<void>
@@ -149,6 +153,10 @@ function Lesson({
     round.snapshot
   )
   const v = miniView(scope, s)
+  if (Array.isArray(word)) {
+    v.title = 'Grammar'
+    v.back = scope.language === 'ru' ? 'К темам' : 'Back to topics'
+  }
   const { q } = v
   const [waiting, setWaiting] = useState(false)
   const next = () => {
@@ -160,7 +168,11 @@ function Lesson({
     void round.submit(...args)
   }
   const blocked = s.busy || waiting
-  const disabled = blocked || v.maxed || s.inputs.some(x => !x.trim())
+  const disabled =
+    blocked ||
+    v.maxed ||
+    (v.blocks && !v.blocks.ready) ||
+    s.inputs.some(x => !x.trim())
   const step = String(s.index) + (s.done ?? '')
 
   const color = useThemeColor({}, 'text')
@@ -170,23 +182,19 @@ function Lesson({
       style={styles.root}
       behavior={Platform.OS === 'android' ? 'height' : undefined}
     >
-      <View
-        style={[
-          styles.row,
-          { paddingHorizontal: 16, justifyContent: 'space-between' },
-        ]}
-      >
-        <Text>
-          {v.title} {q && v.progress}
-        </Text>
-        <Button label={v.back} onPress={back} />
-      </View>
       <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
         key={s.index}
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 80 }}
       >
+        <View style={[styles.row, { justifyContent: 'space-between' }]}>
+          <Text>
+            {v.title} {q && v.progress}
+          </Text>
+          <Button label={v.back} onPress={back} />
+        </View>
         {!q ? (
           <>
             <PracticeHeading step={step}>{v.status}</PracticeHeading>
@@ -247,7 +255,15 @@ function Lesson({
             ) : (
               <>
                 <Text>{q.instruction}</Text>
-                {q.choices ? (
+                {v.blocks ? (
+                  <GrammarBlocks
+                    round={round}
+                    view={v.blocks}
+                    blocked={blocked || v.maxed}
+                    check={v.check}
+                    submit={() => submit()}
+                  />
+                ) : q.choices ? (
                   <View style={styles.row}>
                     {q.choices.map(option => (
                       <Button
