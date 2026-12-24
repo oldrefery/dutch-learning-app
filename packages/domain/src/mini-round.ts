@@ -1,7 +1,7 @@
 import type { LearningScope } from './learning-scope'
 import type { MiniHistory, MiniEvent } from './mini-history'
 import { gradeMini, miniDeck, type MiniTask } from './mini-lesson'
-import type { SpellingWord } from './spelling-practice'
+import type { GrammarWord } from './grammar/types'
 import { toLocalDateKey } from './review-insights'
 
 type Result = Exclude<MiniEvent['result'], 'wrong'>
@@ -29,12 +29,13 @@ export class MiniRound {
   constructor(
     private history: Pick<MiniHistory, 'record'>,
     scope: LearningScope,
-    w: SpellingWord,
+    w: GrammarWord,
     private platform: MiniEvent['platform'],
-    private uuid: () => string
+    private uuid: () => string,
+    active: readonly string[] = []
   ) {
     this.session = uuid()
-    const deck = miniDeck(scope, w)
+    const deck = miniDeck(scope, w, active)
     this.state = { deck, index: 0, results: [], ...fresh(deck[0]) }
   }
   snapshot = () => this.state
@@ -92,7 +93,7 @@ export class MiniRound {
             : 'right'
     this.update({ busy: true, inputs, error: false })
     try {
-      await this.history.record({
+      const event: MiniEvent = {
         id: this.uuid(),
         version: 1,
         session: this.session,
@@ -107,7 +108,8 @@ export class MiniRound {
           (mask, ok, i) => (ok ? mask | (1 << i) : mask),
           0
         ),
-      })
+      }
+      await this.history.record(q.grammar ? { ...event, ...q.grammar } : event)
       this.update({
         busy: false,
         attempt,
@@ -154,8 +156,9 @@ export function miniView(p: LearningScope, s: State) {
     answers.reduce((v, a) => v.replace('___', () => a), q.prompt)
   const gap = (i: number) => t('Пропуск ', 'Gap ') + (i + 1)
   const check = t('Проверьте', 'Check')
-  const focus =
-    q?.kind === 'prep'
+  const focus = q?.grammar
+    ? t('форму в пропуске', 'the missing form')
+    : q?.kind === 'prep'
       ? t('предлог после глагола', 'the preposition after the verb')
       : q?.kind === 'verb'
         ? t('форму для ik', 'the ik form')
@@ -193,7 +196,11 @@ export function miniView(p: LearningScope, s: State) {
     sentence: q
       ? fill(
           show
-            ? (canonical ?? q.answers[0])
+            ? (canonical ?? q.answers[0]).map((v, i) =>
+                i === 0 && q.grammar && q.prompt.startsWith('___')
+                  ? v[0].toUpperCase() + v.slice(1)
+                  : v
+              )
             : s.inputs.map((_, i) =>
                 s.inputs.length > 1 ? '… (' + (i + 1) + ')' : '…'
               )

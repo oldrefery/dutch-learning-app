@@ -104,6 +104,14 @@ export function personalPractice(
   )
 }
 
+export async function readGrammar(signal: AbortSignal) {
+  if (!enableSpelling()) return []
+  const { data, error } = await createClient()
+    .rpc('grammar_catalog_v1')
+    .abortSignal(signal)
+  return error ? [] : data
+}
+
 export function miniHistory(owner: string) {
   return new MiniHistory(
     owner,

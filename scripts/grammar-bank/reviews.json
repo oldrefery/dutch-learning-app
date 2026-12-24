@@ -1,0 +1,146 @@
+{
+  "be": {
+    "edition": "89b3ea3e26c3063d48e58d19fcc1b5a9895c1219ae12704455861a5d76b7911c",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Distinct forms of copular zijn. Auxiliary and possessive senses excluded."
+  },
+  "possession": {
+    "edition": "05e13965fb04289319d5843b409c6d6cd75d6160857273ffa324678eed29fe40",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Singular bezit with an explicit singular cue for zij."
+  },
+  "agreement": {
+    "edition": "67970fced7f31be386f0541c142ee723ef38e7ad6e56f89123b6dc0a7e38c196",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Regular werk and werkt with present habitual contexts."
+  },
+  "cat-article": {
+    "edition": "982a2d2d544fe82fbacb2fed322427e4228c4e350a2ce8db1231d4412c0b90f2",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Common gender singular. The older A1 noun, article, forms and primary meanings also match."
+  },
+  "article": {
+    "edition": "887acea890fe8fede0a71b9792ff0a2156e2225a88a3f92369efd8baf3c13f79",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Neuter definite singular with an explicit article request."
+  },
+  "spelling": {
+    "edition": "6cdd9308fdfce4f8997c903e80551a8c3baaea690ee0227f172f5ba8cf18a4e1",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "schrijf with ij and final f in all three ik contexts."
+  },
+  "listen": {
+    "edition": "3ab1960ad7aeecfd902e74185d4f4571d5edca0acb58b42b49fc31c010e4e918",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Only the sound sense. One fixed preposition and no obedience reading."
+  },
+  "familiar": {
+    "edition": "958e19f19e410258587f53f05b030309462d9761052e3bc8abdd9f772667cb46",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "All objects are people personally known to the subject."
+  },
+  "children": {
+    "edition": "9b3e3c6f566353ec362ef85fccabd13973d45b0bdf9be46760eb6fb5e46bbef7",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Irregular plural kinderen in subject and object positions."
+  },
+  "ending": {
+    "edition": "3414e195a4bc0b0444bf84f4f4de8401b9378e5c904629ecec148c5d0dd1588c",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Neuter indefinite singular contrasts with definite phrases."
+  },
+  "fronting": {
+    "edition": "47e7eef93111a0ad25e3dc2d24d46d5420cc0f080e10455c9d8ff829fce6aff5",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "The subject follows the finite verb. Remove t only for inverted jij."
+  },
+  "ask": {
+    "edition": "3d8acae9cd6b23affc2f80957e7b12ee1719f3c551dc2a2be4792152d66d7620",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Yes/no and wh questions require inversion. The reserve asks about reading preferences."
+  },
+  "absence": {
+    "edition": "e9aac91f59304b60bc3151fcd0c88219effce34a448be86c97519631e4ab069c",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Negation scopes over a non-specific noun phrase."
+  },
+  "ability": {
+    "edition": "bc299499bc654ae0bbafe3f647b91ec6fd3b4ff5873196aaaa3419475e1fe03a",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Both kan and kunt allowed with jij. Bare infinitive in final position."
+  },
+  "telephone": {
+    "edition": "5f5abc53da8045f03e694b6f76a0f07b0aff099a7c432366c033438d623b3811",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "The particle follows the object. Older A1 forms and meaning match."
+  },
+  "feeling": {
+    "edition": "45c39f0f3bbd315c718a2a9acbeeddf361d0310da92300e802b2ae1f07151fec",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "The unstressed reflexive follows the finite verb and matches person."
+  },
+  "read-past": {
+    "edition": "ddff4e345f7b579222674eb3e990f5a164ee81c0a56a4a3483e3d6c2d36c0425",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "The present head confirms both past forms. Older incomplete A1 revision excluded."
+  },
+  "motion": {
+    "edition": "bd9bf099aab87fd03e23e626041fcd1565ec94595773e1ea1f9ecb1257dda0af",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Duration and directional travel disambiguated in both cues. Auxiliary and participle are one tuple."
+  },
+  "before": {
+    "edition": "4a7a2de5eda613e3269da5f1801cd1d8cacfa159601004e25972083bb9b8bb31",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Past auxiliary agrees in number. Earlier action specified in both cues."
+  },
+  "promise": {
+    "edition": "a4e8f17d2d7f891b0bcf09c47e625412ac54ec2c755337863072006964e15530",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Future with explicit zullen plus infinitive. No open translation grading."
+  },
+  "reason": {
+    "edition": "a5055616a4b635e4b74abaeeb949acb5452184834626ba7f9dd562c6ffb00780",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Single finite verb at the end of the omdat clause."
+  },
+  "would": {
+    "edition": "7d341f9283d405f52d3e66aa1822229af68c3bd859778ea1910977f8158e11d9",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Conditional wish with fixed infinitive and number agreement."
+  },
+  "passive": {
+    "edition": "c37abf08b20f1a1b0e2386d9832047eaa96c050d063917e75502508827ac726c",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Present process, with singular and plural worden and one participle."
+  },
+  "count": {
+    "edition": "bb4fba995646162774966bff0b695e3f3ec53f5fd0792adedc01e0b594117c4b",
+    "state": "published",
+    "reviewedOn": "2026-12-24",
+    "reason": "Quantitative er has an explicit antecedent. Unmapped subtopic reserved for open mode."
+  }
+}

@@ -55,7 +55,9 @@ export default async function WordDetailPage({
           is_expression: data.word.isExpression,
           is_reflexive: data.word.isReflexive,
           is_separable: data.word.isSeparable,
-          examples: null,
+          examples: data.word.examples.map(({ nl }) => ({ nl })),
+          grammarReference: data.word.dictionary?.reference,
+          plural: data.word.plural,
         }}
       />
 
