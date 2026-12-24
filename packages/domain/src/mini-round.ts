@@ -1,0 +1,266 @@
+import type { LearningScope } from './learning-scope'
+import type { MiniHistory, MiniEvent } from './mini-history'
+import { gradeMini, miniDeck, type MiniTask } from './mini-lesson'
+import type { SpellingWord } from './spelling-practice'
+import { toLocalDateKey } from './review-insights'
+
+type Result = Exclude<MiniEvent['result'], 'wrong'>
+function fresh(q?: MiniTask) {
+  return {
+    inputs: q?.answers[0].map(() => '') ?? [],
+    marks: [] as boolean[],
+    attempt: 0,
+    help: 0,
+    why: false,
+    busy: false,
+    error: false,
+    done: undefined as Result | undefined,
+  }
+}
+type State = ReturnType<typeof fresh> & {
+  deck: MiniTask[]
+  index: number
+  results: Result[]
+}
+export class MiniRound {
+  private readonly session: string
+  private state: State
+  private listeners = new Set<() => void>()
+  constructor(
+    private history: Pick<MiniHistory, 'record'>,
+    scope: LearningScope,
+    w: SpellingWord,
+    private platform: MiniEvent['platform'],
+    private uuid: () => string
+  ) {
+    this.session = uuid()
+    const deck = miniDeck(scope, w)
+    this.state = { deck, index: 0, results: [], ...fresh(deck[0]) }
+  }
+  snapshot = () => this.state
+  subscribe = (listen: () => void) => {
+    this.listeners.add(listen)
+    return () => {
+      this.listeners.delete(listen)
+    }
+  }
+  private update(change: Partial<State>) {
+    this.state = { ...this.state, ...change }
+    this.listeners.forEach(f => f())
+  }
+  edit(i: number, value: string) {
+    const s = this.state
+    if (s.busy || s.done || s.attempt >= 3 || s.inputs[i] === undefined) return
+    this.update({
+      inputs: s.inputs.map((v, k) => (i === k ? value : v)),
+      marks: [],
+    })
+  }
+  hint = () => {
+    const s = this.state
+    if (!s.done && !s.busy && s.attempt < 3 && s.help < 3)
+      this.update({ help: s.help + 1 })
+  }
+  explain = () => this.update({ why: !this.state.why })
+  async submit(
+    action: 'check' | 'revealed' | 'skipped' | 'disputed' = 'check',
+    choice?: string
+  ) {
+    const s = this.state,
+      q = s.deck[s.index]
+    if (
+      !q ||
+      s.busy ||
+      s.done === 'disputed' ||
+      (s.done && action !== 'disputed') ||
+      (!s.done && action === 'disputed')
+    )
+      return
+    const inputs = choice === undefined ? s.inputs : [choice]
+    const check = action === 'check'
+    if (check && (s.attempt >= 3 || inputs.some(x => !x.trim()))) return
+    const marks = check ? gradeMini(q, inputs) : s.marks
+    const attempt = s.attempt + Number(check)
+    const result = !check
+      ? action
+      : !marks.every(Boolean)
+        ? 'wrong'
+        : s.help
+          ? 'helped'
+          : attempt > 1
+            ? 'corrected'
+            : 'right'
+    this.update({ busy: true, inputs, error: false })
+    try {
+      await this.history.record({
+        id: this.uuid(),
+        version: 1,
+        session: this.session,
+        step: s.index + 1,
+        kind: q.kind,
+        day: toLocalDateKey(new Date()),
+        platform: this.platform,
+        attempt,
+        help: s.help,
+        result,
+        matched: marks.reduce(
+          (mask, ok, i) => (ok ? mask | (1 << i) : mask),
+          0
+        ),
+      })
+      this.update({
+        busy: false,
+        attempt,
+        marks,
+        done: result === 'wrong' ? undefined : result,
+        why: result === 'revealed',
+      })
+    } catch {
+      this.update({ busy: false, error: true })
+    }
+  }
+  next = () => {
+    const { done, index, deck, busy, results } = this.state
+    if (!done || busy) return
+    this.update({
+      index: index + 1,
+      results: [...results, done],
+      ...fresh(deck[index + 1]),
+    })
+  }
+}
+
+export function miniView(p: LearningScope, s: State) {
+  const t = (r: string, e: string) => (p.language === 'ru' ? r : e)
+  const q = s.deck[s.index]
+  const labels = {
+    right: t('Сразу без подсказки', 'First try'),
+    corrected: t('Исправлено самостоятельно', 'Self-corrected'),
+    helped: t('С подсказкой', 'With help'),
+    revealed: t('Разобрали ответ', 'Revealed'),
+    skipped: t('Пропущено', 'Skipped'),
+    disputed: t('Проверка отложена', 'Check deferred'),
+  }
+  const done = s.done
+  const show = !!done && done !== 'skipped'
+  const solved = s.marks.length > 0 && s.marks.every(Boolean)
+  const canonical =
+    q && solved
+      ? q.answers.find(tuple =>
+          gradeMini({ ...q, answers: [tuple] }, s.inputs).every(Boolean)
+        )
+      : undefined
+  const fill = (answers: string[]) =>
+    answers.reduce((v, a) => v.replace('___', () => a), q.prompt)
+  const gap = (i: number) => t('Пропуск ', 'Gap ') + (i + 1)
+  const check = t('Проверьте', 'Check')
+  const focus =
+    q?.kind === 'prep'
+      ? t('предлог после глагола', 'the preposition after the verb')
+      : q?.kind === 'verb'
+        ? t('форму для ik', 'the ik form')
+        : q?.kind === 'article'
+          ? t('артикль', 'the article')
+          : t('написание по карточке', 'the spelling on the card')
+  const error = s.marks.indexOf(false)
+  const target = q?.kind === 'pair' ? gap(error < 0 ? 0 : error) : focus
+  const feedback = done
+    ? labels[done]
+    : error >= 0
+      ? s.attempt >= 3
+        ? t(
+            'Можно открыть разбор или пропустить.',
+            'Reveal or skip to continue.'
+          )
+        : check + ' · ' + target
+      : ''
+  const maxed = s.attempt >= 3
+  const explanation = show && s.why
+  return {
+    q,
+    title: t('Мини-урок', 'Mini lesson'),
+    progress: s.index + 1 + ' / ' + s.deck.length,
+    status: s.deck.length
+      ? t('Урок завершён', 'Lesson complete')
+      : t(
+          'Для этой карточки пока нет заданий по выбранным темам.',
+          'No tasks for this card match your topics yet.'
+        ),
+    summary: (Object.keys(labels) as Result[]).flatMap(k => {
+      const n = s.results.filter(r => r === k).length
+      return n ? [labels[k] + ' · ' + n] : []
+    }),
+    sentence: q
+      ? fill(
+          show
+            ? (canonical ?? q.answers[0])
+            : s.inputs.map((_, i) =>
+                s.inputs.length > 1 ? '… (' + (i + 1) + ')' : '…'
+              )
+        )
+      : '',
+    fields: s.inputs.map((_, i) => ({
+      label: gap(i),
+      mark:
+        s.marks[i] === undefined
+          ? ''
+          : s.marks[i]
+            ? t('верно', 'correct')
+            : t('проверьте', 'check'),
+    })),
+    feedback,
+    show,
+    solved,
+    maxed,
+    tried: s.attempt > 0 && !solved ? s.inputs.join(' · ') : '',
+    explanation: explanation
+      ? [
+          q.why,
+          q.example,
+          ...q.answers.filter(a => a !== (canonical ?? q.answers[0])).map(fill),
+        ].filter((x): x is string => !!x)
+      : [],
+    clue:
+      !q || !s.help || done
+        ? ''
+        : s.help === 1
+          ? check + ' · ' + target
+          : s.help === 2
+            ? q.answers[0]
+                .map(a =>
+                  a
+                    .split(' ')
+                    .map(w => w.slice(0, 1) + '…')
+                    .join(' ')
+                )
+                .join(' · ')
+            : q.answers[0].join(' · '),
+    hint: [
+      t('Подсказка', 'Hint'),
+      t('Первые буквы', 'First letters'),
+      t('Показать образец', 'Show model'),
+    ][s.help],
+    check: t('Проверить', 'Check answer'),
+    skip: t('Пропустить', 'Skip'),
+    reveal: t('Открыть ответ', 'Reveal answer'),
+    dispute: t('Оспорить проверку', 'Dispute result'),
+    why: explanation
+      ? t('Скрыть разбор', 'Hide explanation')
+      : t('Почему так?', 'Why?'),
+    next:
+      s.index + 1 === s.deck.length
+        ? t('Итоги', 'Results')
+        : t('Дальше', 'Next'),
+    error: s.error
+      ? t(
+          'Не удалось сохранить на устройстве. Повторите действие.',
+          'Could not save on this device. Try again.'
+        )
+      : '',
+    back: t('К карточке', 'Back to card'),
+    offline: t(
+      'Без сети результаты сохраняются на этом устройстве.',
+      'Offline results stay on this device until sync.'
+    ),
+  }
+}

@@ -139,6 +139,7 @@ export type Database = Omit<GeneratedDatabase, 'public'> & {
       record_daily_practice_v1: TargetDatabase['public']['Functions']['record_daily_practice_v1']
       daily_review_goal_v1: TargetDatabase['public']['Functions']['daily_review_goal_v1']
       web_reminder_v1: TargetDatabase['public']['Functions']['web_reminder_v1']
+      sync_mini_lessons_v1: TargetDatabase['public']['Functions']['sync_mini_lessons_v1']
       sync_personal_practice_v1: TargetDatabase['public']['Functions']['sync_personal_practice_v1']
       sync_preposition_practice_v2: TargetDatabase['public']['Functions']['sync_preposition_practice_v2']
       record_mobile_onboarding_metric: TargetDatabase['public']['Functions']['record_mobile_onboarding_metric']

@@ -1,0 +1,244 @@
+import type { LearningScope, Topic } from './learning-scope'
+import { permits, scopeArticles, scopeSpelling } from './scope-material'
+import { presentBank } from './present-bank'
+import { eligiblePresentItem, presentMaterial } from './present-practice'
+import { buildVocabularyPracticeQuestions } from './vocabulary-practice'
+import { prepareSpellingMaterial, type SpellingWord } from './spelling-practice'
+
+export type MiniTask = {
+  kind: 'article' | 'prep' | 'word' | 'verb' | 'pair' | 'phrase'
+  cue: string
+  prompt: string
+  instruction: string
+  answers: string[][]
+  why: string
+  example?: string
+  choices?: readonly string[]
+}
+const normalize = (s: string) =>
+  s
+    .normalize('NFC')
+    .replace(/[’‘]/gu, "'")
+    .trim()
+    .replace(/\s+/gu, ' ')
+    .toLowerCase()
+
+// These are reviewed first-person forms in the *learn* lines only.
+const forms: Record<string, string[]> = {
+  wait: ['wacht'],
+  like: ['hou', 'houd'],
+  think: ['denk'],
+  listen: ['luister'],
+}
+const phrases: [string, string, string, Topic[]][] = [
+  [
+    'het zwarte schaap',
+    'белая ворона|паршивая овца',
+    'the black sheep|black sheep',
+    ['articles', 'adjective'],
+  ],
+  ['tot ziens', 'до свидания|до встречи', 'goodbye|see you', ['prepositions']],
+  ['dank je wel', 'спасибо|большое спасибо', 'thank you|thanks', []],
+  ['een kop koffie', 'чашка кофе', 'a cup of coffee', ['articles']],
+  ['op tijd', 'вовремя', 'on time', ['prepositions']],
+  ['veel succes', 'удачи|успехов', 'good luck', []],
+  [
+    'graag gedaan',
+    'пожалуйста|не за что',
+    'you are welcome|you’re welcome',
+    [],
+  ],
+  [
+    'zich ontfermen over',
+    'сжалиться над|взять под опеку',
+    'to take pity on|to take care of',
+    ['reflexive', 'prepositions'],
+  ],
+]
+function reviewedPhrase(p: LearningScope, answer: string, cue: string) {
+  return phrases.some(
+    ([nl, ru, en, needs]) =>
+      normalize(answer) === nl &&
+      normalize(p.language === 'ru' ? ru : en)
+        .split('|')
+        .includes(normalize(cue)) &&
+      permits(p, 'spelling', needs)
+  )
+}
+
+export function miniDeck(p: LearningScope, w: SpellingWord): MiniTask[] {
+  const ru = p.language === 'ru'
+  const t = (r: string, e: string) => (ru ? r : e)
+  const deck: MiniTask[] = []
+  const ids =
+    w.is_reflexive || w.is_separable
+      ? []
+      : presentMaterial([{ ...w, examples: null }]).owned
+  const pair = t('По одному слову в каждый пропуск', 'One word in each gap')
+  const phrase = (n: number) =>
+    t(
+      'Впишите сочетание из карточки. Слов в ответе — ',
+      'Enter the exact phrase from the card. Word count — '
+    ) + n
+  const word = t('Впишите слово из карточки', 'Enter the word from the card')
+  const verb = t('Форма для ik', 'Form for ik')
+  const item = presentBank.find(
+    i =>
+      ids.includes(i.id) &&
+      (!w.preposition ||
+        i.kind !== 'prep' ||
+        normalize(w.preposition) === i.answer)
+  )
+  const article =
+    w.is_expression || w.preposition
+      ? undefined
+      : scopeArticles(buildVocabularyPracticeQuestions([w], 'articles'), p)[0]
+  if (article)
+    deck.push({
+      kind: 'article',
+      cue: '',
+      instruction: t('Выберите артикль', 'Choose the article'),
+      prompt: article.prompt,
+      answers: [[article.answer]],
+      choices: article.options,
+      why: t(
+        'Запоминайте артикль вместе со словом.',
+        'Learn the noun and its article together.'
+      ),
+    })
+  if (
+    item &&
+    eligiblePresentItem(p, item, 'learn') &&
+    (!w.preposition || item.kind === 'prep')
+  ) {
+    const [prompt, r, e] = item.learn
+    const cue = ru ? r : e
+    const why = item.why[ru ? 0 : 1]
+    const base = { cue, prompt, why, answers: [[item.answer]] }
+    if (item.kind === 'prep') {
+      const verbs = forms[item.id]
+      const text = verbs
+        ? prompt.replace(verbs[0] + ' ___', '___ ' + item.answer)
+        : ''
+      deck.push({
+        ...base,
+        kind: 'prep',
+        choices: item.options,
+        instruction: t('Выберите предлог', 'Choose the preposition'),
+      })
+      if (verbs && permits(p, 'present', ['prepositions', 'spelling'])) {
+        const example = eligiblePresentItem(p, item, 'repeat')
+          ? item.repeat[0].replace('___', item.answer)
+          : undefined
+        deck.push({
+          ...base,
+          kind: 'verb',
+          prompt: text,
+          answers: verbs.map(v => [v]),
+          instruction: verb + ' · ' + item.head,
+          why:
+            t('В настоящем времени', 'In the present tense') +
+            ' · ik ' +
+            verbs.join(' / ik '),
+          example,
+        })
+        if (
+          permits(p, 'spelling', ['present', 'prepositions'], 'independent')
+        ) {
+          const answers = verbs.map(v => [v, item.answer])
+          const gaps = prompt.replace(verbs[0] + ' ___', '___ ___')
+          deck.push(
+            {
+              ...base,
+              kind: 'pair',
+              prompt: gaps,
+              instruction: pair,
+              answers,
+              example,
+            },
+            {
+              ...base,
+              kind: 'phrase',
+              prompt: gaps.replace('___ ___', '___'),
+              instruction: t(
+                'Впишите два слова — форму для ik и предлог',
+                'Enter two words — the ik form and preposition'
+              ),
+              answers: answers.map(a => [a.join(' ')]),
+              example,
+            }
+          )
+        }
+      }
+      if (verbs) return deck
+    } else if (permits(p, 'spelling')) {
+      deck.push({
+        ...base,
+        kind: item.kind,
+        instruction: item.kind === 'word' ? word : verb + ' · ' + item.head,
+      })
+    }
+  }
+  // Literal recall only. Never infer grammar from a saved example or show
+  // a translation in the wrong language. The open profile may use personal phrases.
+  const material = prepareSpellingMaterial([{ ...w, examples: null }])
+  const q = material[0]
+  const cue = q?.localized?.[p.language]
+  if (!q || !cue || cue.includes('___') || !permits(p, 'spelling')) return deck
+  const parts = q.answer.split(' ')
+  if (!scopeSpelling(material, p).length && !reviewedPhrase(p, q.answer, cue))
+    return deck
+  if (parts.length > 12 || q.answer.includes('___') || q.answer.length > 180)
+    return deck
+  const why = article
+    ? t(
+        'Вспомните слово вместе с артиклем.',
+        'Include the article with the noun.'
+      )
+    : t(
+        'Повторите написание именно этой карточки.',
+        'Recall the exact wording of this card.'
+      )
+  if (parts.length > 1 && !article) {
+    deck.push({
+      cue,
+      kind: 'word',
+      instruction: t(
+        'Вспомните последнее слово из карточки',
+        'Recall the last word on the card'
+      ),
+      prompt: parts.slice(0, -1).join(' ') + ' ___',
+      answers: [[parts[parts.length - 1]]],
+      why,
+    })
+    if (parts.length > 2 && p.topics.spelling === 2)
+      deck.push({
+        cue,
+        kind: 'pair',
+        instruction: pair,
+        prompt: ['___', ...parts.slice(1, -1), '___'].join(' '),
+        answers: [[parts[0], parts[parts.length - 1]]],
+        why,
+      })
+  }
+  if (parts.length === 1 || p.topics.spelling === 2)
+    deck.push({
+      cue,
+      kind: parts.length === 1 ? 'word' : 'phrase',
+      instruction: parts.length === 1 ? word : phrase(parts.length),
+      prompt: '___',
+      answers: [[q.answer]],
+      why,
+    })
+  return deck.slice(0, 4)
+}
+
+// Match a single permitted tuple, never the Cartesian product of slot variants.
+export function gradeMini(q: MiniTask, inputs: string[]) {
+  const attempts = q.answers.map(a =>
+    a.map((s, i) => normalize(s) === normalize(inputs[i] ?? ''))
+  )
+  return attempts.reduce((a, b) =>
+    a.filter(Boolean).length >= b.filter(Boolean).length ? a : b
+  )
+}

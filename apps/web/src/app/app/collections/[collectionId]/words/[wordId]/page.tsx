@@ -1,3 +1,4 @@
+import { MiniLesson } from '@/features/review/MiniLesson'
 import Link from 'next/link'
 import { CollectionSharedAnalysis } from '@/features/analysis/CollectionSharedAnalysis'
 import { DictionaryRevisionForm } from '@/features/dictionary/DictionaryRevisionForm'
@@ -40,6 +41,23 @@ export default async function WordDetailPage({
         </Link>{' '}
         <span>/</span> <strong>{data.word.dutchLemma}</strong>
       </nav>
+      <MiniLesson
+        key={auth.userId + data.word.id}
+        owner={auth.userId}
+        collection={data.collection.id}
+        word={{
+          word_id: data.word.id,
+          dutch_lemma: data.word.dutchLemma,
+          part_of_speech: data.word.partOfSpeech,
+          article: data.word.article,
+          preposition: data.word.preposition,
+          translations: data.word.translations,
+          is_expression: data.word.isExpression,
+          is_reflexive: data.word.isReflexive,
+          is_separable: data.word.isSeparable,
+          examples: null,
+        }}
+      />
 
       {canRefreshShared && (
         <div className={styles.sharedAnalysis}>

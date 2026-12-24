@@ -1,3 +1,4 @@
+import { MiniLesson } from '@/components/ReviewFlow/MiniLesson'
 import React, { useMemo, useEffect, useCallback } from 'react'
 import {
   TouchableOpacity,
@@ -216,6 +217,11 @@ export default function WordDetailModal({
                 scrollEventThrottle={16}
                 onScroll={scrollHandler}
               >
+                <MiniLesson
+                  key={word.user_id + word.word_id}
+                  owner={word.user_id}
+                  word={word}
+                />
                 <UniversalWordCard
                   word={word}
                   config={{

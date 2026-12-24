@@ -1,4 +1,5 @@
 import {
+  MiniHistory,
   PresentHistory,
   PersonalPractice,
   PersonalSessions,
@@ -103,6 +104,18 @@ export function personalPractice(
   )
 }
 
+export function miniHistory(owner: string) {
+  return new MiniHistory(
+    owner,
+    practiceStorage,
+    async (user, events, signal) => {
+      const { data, error } = await createClient()
+        .rpc('sync_mini_lessons_v1', { p_user_id: user, p_events: events })
+        .abortSignal(signal)
+      return !error && data === true
+    }
+  )
+}
 export function presentHistory(owner: string) {
   return new PresentHistory(
     owner,
@@ -117,6 +130,7 @@ export function presentHistory(owner: string) {
   )
 }
 export function flushPractice(owner: string) {
+  if (enableSpelling()) miniHistory(owner).flush()
   if (enableSpelling()) presentHistory(owner).flush()
   void personalSessions(owner)?.flush()
   if (enableSpelling()) void skillHistory(owner).sync(false)

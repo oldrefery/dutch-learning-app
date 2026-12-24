@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 
 import {
   useEffect,
@@ -374,6 +375,17 @@ export function DictionaryFollowingTransferPanel({
             return (
               <li className={styles.panel} key={index}>
                 <strong>{entry.content.dutch_lemma}</strong>
+                {intent &&
+                  latest?.result?.outcome === 'inserted' &&
+                  !officialManifest &&
+                  !sharedSource && (
+                    <Link
+                      className="dw-button dw-button--secondary"
+                      href={`/app/collections/${intent.collection_id}/words/${intent.word_id}`}
+                    >
+                      Открыть карточку и потренироваться
+                    </Link>
+                  )}
                 <span>{entry.content.translations.en.join(', ')}</span>
                 {!saved && (
                   <label>

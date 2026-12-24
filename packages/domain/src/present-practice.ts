@@ -127,7 +127,11 @@ export function presentMaterial(
   }
 }
 
-function eligible(p: LearningScope, item: PresentItem, stage: Stage) {
+export function eligiblePresentItem(
+  p: LearningScope,
+  item: PresentItem,
+  stage: Stage
+) {
   const sentence = item[stage][0].replace('___', item.answer)
   const target =
     item.kind === 'prep'
@@ -203,13 +207,13 @@ export function presentDeck(
       m.familiar.includes(item.id) &&
       !m.seen.includes(item.id) &&
       !attempts.some(e => e.stage === 'reserve') &&
-      eligible(p, item, 'reserve')
+      eligiblePresentItem(p, item, 'reserve')
     const stage = due
       ? 'reserve'
-      : age >= 1 && eligible(p, item, 'repeat')
+      : age >= 1 && eligiblePresentItem(p, item, 'repeat')
         ? 'repeat'
         : 'learn'
-    if (!eligible(p, item, stage)) continue
+    if (!eligiblePresentItem(p, item, stage)) continue
     const [prompt, ru, en] = item[stage]
     const order = due
       ? 0
