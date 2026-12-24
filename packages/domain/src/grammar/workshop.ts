@@ -2,7 +2,7 @@ import { topicNames, type LearningScope } from '../learning-scope'
 import type { MiniTask } from '../mini-lesson'
 import { grammarCandidates, grammarPractice } from './bank'
 import { published } from './release'
-import type { GrammarWord } from './types'
+import type { GrammarWord } from './word'
 import { adapt, formats, fullLine, type GrammarFormat } from './formats'
 
 const groups: Record<string, string[]> = {

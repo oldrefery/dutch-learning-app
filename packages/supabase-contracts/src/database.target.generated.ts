@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261224103000_grammar_bank.sql.
+// Generated from local migrations through 20261224160000_sentence_evaluation.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -2042,6 +2042,15 @@ export type Database = {
       request_dictionary_meaning_resolution_v2: {
         Args: { p_request: Json }
         Returns: Json
+      }
+      reserve_sentence_check_v1: {
+        Args: {
+          p_attempt: string
+          p_edition: string
+          p_owner: string
+          p_revision: number
+        }
+        Returns: string
       }
       reset_word_learning_progress: {
         Args: {

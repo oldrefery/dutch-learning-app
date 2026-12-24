@@ -1,0 +1,11 @@
+{
+  "set": "sentences-v1",
+  "table": "d5eea5816771c96187a8f9a031a51633accaf04c447982fce2c058d698da6426",
+  "entries": "be57f655d5de82801736c9da5577f756f0195316f8c09758dbe50c56bb20628c",
+  "rounds": 3,
+  "limits": {
+    "falseReject": 0.02,
+    "falseAccept": 0.05,
+    "uncertain": 0.1
+  }
+}

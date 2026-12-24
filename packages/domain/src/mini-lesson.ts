@@ -6,7 +6,8 @@ import { buildVocabularyPracticeQuestions } from './vocabulary-practice'
 import { prepareSpellingMaterial, type SpellingWord } from './spelling-practice'
 
 import { grammarLesson } from './grammar/bank'
-import type { GrammarStamp, GrammarWord } from './grammar/types'
+import type { GrammarWord } from './grammar/word'
+import type { GrammarStamp } from './grammar/types'
 export type MiniTask = {
   grammar?: GrammarStamp
   blocks?: string[]

@@ -1,14 +1,6 @@
 import type { Topic } from '../learning-scope'
 import type { DictionaryReference } from '../shared-dictionary'
-import type { SpellingWord } from '../spelling-practice'
-
 type Bilingual = { ru: string; en: string }
-export type GrammarWord = SpellingWord & {
-  grammarReference?: DictionaryReference | null
-  dictionary_content_state?: { reference: DictionaryReference | null }
-  dictionary_content_conflict?: boolean
-  plural?: string | null
-}
 export type Phase = 'lesson' | 'independent' | 'transfer'
 export type GrammarStamp = { edition: string; phase: Phase }
 export type GrammarContext = {
