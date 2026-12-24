@@ -20,6 +20,13 @@ type Round = {
   misses: Exercise[]
   feedback?: { label: string; answer: string; detail?: string }
 }
+// The short lesson tests selection. Dedicated delayed recall and mistake
+// recovery for prepositions still require typing before help.
+function startsWithChoices(q: Exercise, round: Round) {
+  return (
+    q.skill === 'articles' || (q.skill === 'prepositions' && !!round.adaptive)
+  )
+}
 type Snapshot = {
   progress: ReturnType<typeof personalProgress>
   round?: Round
@@ -163,7 +170,12 @@ export class PersonalPractice {
     const r = this.snapshot.round
     if (!r || r.feedback || r.hinted) return
     const q = r.deck[r.index]
-    if (!q || (q.skill !== 'prepositions' && !q.recall)) return
+    if (
+      !q ||
+      startsWithChoices(q, r) ||
+      (q.skill !== 'prepositions' && !q.recall)
+    )
+      return
     this.publish({ round: { ...r, hinted: true } })
     // Leaving after seeing the choices must not count as unaided recall.
     if (q.skill === 'spelling') {
@@ -252,8 +264,8 @@ export function personalView(
   const q = round?.deck[round.index]
   const spellingPrompt = q?.skill === 'spelling'
   const choices =
-    (q?.skill === 'articles' && !q.recall) || round?.hinted
-      ? q?.options
+    q && round && (startsWithChoices(q, round) || round.hinted)
+      ? q.options
       : undefined
   const prompt = spellingPrompt ? q?.prompt : q?.prompt.replace('___', '…')
   const label = spellingPrompt
@@ -274,7 +286,7 @@ export function personalView(
         ? undefined
         : q?.cue,
     hintLabel:
-      q?.skill === 'prepositions' || (q?.skill === 'articles' && q.recall)
+      q?.skill === 'prepositions' && !choices
         ? 'Show choices'
         : spellingPrompt && q?.recall && !round?.hinted
           ? 'Show sentence'
@@ -283,10 +295,7 @@ export function personalView(
       round?.gentle && !round.index
         ? 'Ease back in with up to 5 questions.'
         : q?.reason,
-    help:
-      q?.skill === 'articles'
-        ? 'Type de or het.'
-        : 'Type the missing preposition.',
+    help: choices ? '' : 'Type the missing preposition.',
     choices,
     prompt,
     label,
