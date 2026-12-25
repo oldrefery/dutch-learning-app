@@ -1,0 +1,557 @@
+import { createHash, randomUUID } from 'node:crypto'
+import {
+  changeTopic,
+  starterScope,
+  planTeacherLesson,
+  TeacherJournal,
+  TeacherStore,
+  prepareSpellingMaterial,
+  type TeacherRequest,
+  type TeacherCard,
+  type TeacherFact,
+  type TeacherReview,
+  type PracticeDay,
+  type GrammarProgress,
+} from '@woordenaar/domain'
+import { published } from '../../../../../packages/domain/src/grammar/release'
+import { presentBank } from '../../../../../packages/domain/src/present-bank'
+
+const owner = randomUUID(),
+  collection = randomUUID()
+const day = '2026-12-25'
+const defaults: TeacherRequest = {
+  owner,
+  collection,
+  scope: starterScope,
+  revision: 1,
+  day,
+  minutes: 5,
+}
+const digest = async (s: string) => createHash('sha256').update(s).digest('hex')
+const at = (date: string) => Date.parse(date + 'T09:00:00Z')
+function noun(
+  lemma: string,
+  ru: string,
+  fields: Partial<TeacherCard> = {}
+): TeacherCard {
+  return {
+    word_id: randomUUID(),
+    user_id: owner,
+    collection_id: collection,
+    article: 'de',
+    part_of_speech: 'noun',
+    dutch_lemma: lemma,
+    preposition: null,
+    translations: { ru: [ru] },
+    examples: [{ nl: 'Ik had de kat al gezien.' }],
+    created_at: '2026-10-10',
+    next_review_date: '2027-01-02',
+    ...fields,
+  }
+}
+const cat = noun('kat', 'кошка')
+const book = noun('boek', 'книга', { article: 'het' })
+const wait = noun('wachten', 'ждать', {
+  part_of_speech: 'verb',
+  preposition: 'op',
+  article: null,
+})
+const words =
+  'stoel tafel kamer school appel hond bloem deur fiets markt tuin winkel vogel jas maan rivier tas keuken jongen koffie'
+    .split(' ')
+    .map((s, i) => noun(s, 'предмет ' + i))
+
+function fixture(
+  change: Partial<TeacherRequest> = {},
+  days: PracticeDay[] = [],
+  progress?: GrammarProgress
+) {
+  let current: TeacherRequest = { ...defaults, ...change }
+  const events: TeacherFact[] = [],
+    reviews: TeacherReview[] = []
+  const catalog = jest.fn(async () => published.map(e => e.edition))
+  const read = jest.fn(async (user: string, ids: string[], today: string) => ({
+    owner: user,
+    day: today,
+    words: ids,
+    events: events.filter(e => ids.includes(e.word)),
+    reviews: reviews.filter(e => ids.includes(e.word)),
+  }))
+  const save = jest.fn(async () => true)
+  const journal = new TeacherJournal(
+    new TeacherStore(
+      owner,
+      { read: async () => null, write: async () => {} },
+      { read, save }
+    ),
+    'web',
+    randomUUID,
+    digest
+  )
+  const source = {
+    journal,
+    catalog,
+    history: async () => ({ days, progress }),
+    current: () => current,
+  }
+  return {
+    read,
+    save,
+    catalog,
+    source,
+    update: (next: Partial<TeacherRequest>) => {
+      current = { ...current, ...next }
+    },
+    recognize: (card: TeacherCard, ...dates: string[]) =>
+      dates.forEach(d =>
+        reviews.push({
+          id: randomUUID(),
+          day: d,
+          word: card.word_id,
+          at: at(d),
+          recognized: true,
+        })
+      ),
+    async fact(
+      card: TeacherCard,
+      date: string,
+      fields: Partial<TeacherFact> = {},
+      prompt = ''
+    ) {
+      const q = prepareSpellingMaterial([card])[0]
+      events.push({
+        ...(await journal.target(q)),
+        id: randomUUID(),
+        task: randomUUID(),
+        day: date,
+        at: at(date),
+        result: 'wrong',
+        platform: 'web',
+        source: 'teacher',
+        skill: 'recall',
+        format: 'typed',
+        language: 'ru',
+        attempt: 1,
+        context: await journal.context(q, fields.format ?? 'typed', prompt),
+        ...fields,
+      })
+    },
+    plan: (cards: TeacherCard[]) => planTeacherLesson(current, cards, source),
+    async ready(cards: TeacherCard[]) {
+      const plan = await planTeacherLesson(current, cards, source)
+      if (plan.status !== 'ready') throw Error(plan.status)
+      return plan
+    },
+  }
+}
+test('both durations use the same deterministic order, reserve feedback time and never spend extra Review credit', async () => {
+  const short = fixture(),
+    long = fixture({ minutes: 10 })
+  const frozen = JSON.stringify(words)
+  const a = await short.ready(words),
+    b = await long.ready(words.slice().reverse())
+  expect(a.seconds).toBeLessThanOrEqual(300)
+  expect(a.seconds).toBeGreaterThan(240)
+  expect(b.seconds).toBeLessThanOrEqual(600)
+  expect(b.seconds).toBeGreaterThan(540)
+  const targets = async (plan: typeof a) =>
+    Promise.all(
+      plan.steps.map(async s => (await s.open(words))?.target().wordId)
+    )
+  const full = await targets(b)
+  expect(new Set(full).size).toBe(b.steps.length)
+  expect(await targets(a)).toEqual(full.slice(0, a.steps.length))
+  expect(JSON.stringify(a)).not.toMatch(/stoel|предмет|answers|why/)
+  expect(short.save).not.toHaveBeenCalled()
+  expect(JSON.stringify(words)).toBe(frozen)
+})
+test('keeps new words, due Review and recognized but untested senses distinct', async () => {
+  const f = fixture()
+  f.recognize(cat, '2026-12-21', '2026-12-22')
+  const rows = [
+    { ...book, next_review_date: day },
+    { ...words[0], created_at: day },
+    cat,
+  ]
+  const p = await f.ready(rows)
+  expect(p.steps.map(s => s.reason)).toEqual(['recall', 'review', 'fresh'])
+  expect(p.steps[1].reviewDue).toBe(true)
+  expect(p.steps[2].fresh).toBe(true)
+  expect((await p.steps[0].open(rows))?.front).toEqual({
+    kind: 'phrase',
+    cue: 'кошка',
+    prompt: '___',
+  })
+  const fresh = await fixture({ focus: 'fresh' }).ready(rows)
+  expect(fresh.steps).toHaveLength(1)
+  expect(fresh.seconds).toBeLessThan(100)
+  f.recognize(cat, day)
+  expect(await p.steps[0].open(rows)).toBeUndefined()
+  expect(await f.plan([cat])).toEqual({ status: 'empty' })
+})
+test('a repeated difficulty wins once, has no cross-meaning effect and picks a different approved present context', async () => {
+  const f = fixture()
+  f.recognize(wait, '2026-12-18', '2026-12-19')
+  for (const date of ['2026-12-21', '2026-12-23'])
+    await f.fact(
+      wait,
+      date,
+      { skill: 'preposition', format: 'gap' },
+      'Ik wacht ___ de bus.'
+    )
+  const pool = [wait, { ...book, next_review_date: day }]
+  const p = await f.ready(pool)
+  expect(p.steps.map(s => s.reason)).toEqual(['priority', 'review'])
+  const task = await p.steps[0].open(pool)
+  expect(task?.front).toEqual({
+    cue: 'Я жду поезд.',
+    prompt: 'Ik wacht ___ de trein.',
+    kind: 'prep',
+  })
+  expect(task?.hint()).toEqual({ choices: ['naar', 'op', 'van'] })
+  expect(task?.reveal().answers).toEqual([['op']])
+  expect(task?.reveal().why).toContain('wachten op')
+  expect(JSON.stringify(task)).not.toContain('wachten op')
+  f.update({ focus: 'mistakes' })
+  expect(
+    await f.plan([{ ...wait, translations: { ru: ['ожидать'] } }])
+  ).toEqual({ status: 'empty' })
+})
+test('does not widen the profile on request, guided topics allow only choices, support can be removed at stage two', async () => {
+  const f = fixture({ support: 'less' })
+  const p = await f.ready([wait])
+  expect((await p.steps[0].open([wait]))?.front).toEqual({
+    kind: 'prep',
+    cue: 'Я жду автобус.',
+    prompt: 'Ik wacht ___ de bus.',
+  })
+  f.update({ scope: changeTopic(starterScope, 'prepositions', 1) })
+  expect(await p.steps[0].open([wait])).toBeUndefined()
+  const supported = await f.ready([wait])
+  expect((await supported.steps[0].open([wait]))?.front.choices).toContain('op')
+  for (const topic of ['prepositions', 'present', 'articles'] as const) {
+    f.update({ scope: changeTopic(starterScope, topic, 0) })
+    expect(await f.plan([wait])).toEqual({ status: 'empty' })
+  }
+  f.update({ scope: { ...starterScope, language: 'en' }, support: 'more' })
+  const english = { ...wait, translations: { en: ['to wait'] } }
+  const en = await f.ready([english])
+  expect((await en.steps[0].open([english]))?.front.cue).toBe(
+    'I am waiting for the bus.'
+  )
+})
+test('no public fallback, mixed owners, stale imports, duplicate IDs, deleted cards or arbitrary saved sentences', async () => {
+  const f = fixture()
+  expect(await f.plan([])).toEqual({ status: 'empty' })
+  const excluded = [
+    { ...wait, user_id: randomUUID() },
+    { ...wait, collection_id: randomUUID() },
+    { ...words[0], deleted_at: day },
+    { ...words[1], dictionary_content_conflict: true },
+    { ...words[2], dictionary_import_conflict: true },
+    book,
+    book,
+    noun('liep', 'шёл', { article: null, part_of_speech: 'verb' }),
+    noun('het zwarte schaap', 'белая ворона', {
+      part_of_speech: 'expression',
+      article: null,
+      is_expression: true,
+    }),
+    noun('ik heb gelezen', 'я прочитал', {
+      part_of_speech: 'expression',
+      article: null,
+      is_expression: true,
+    }),
+  ]
+  expect(await f.plan(excluded)).toEqual({ status: 'empty' })
+  expect(f.read).not.toHaveBeenCalled()
+  const p = await f.ready([...excluded, cat])
+  const t = await p.steps[0].open([cat])
+  expect(t?.target().context).toBeNull()
+  expect(JSON.stringify([t?.front, t?.reveal()])).not.toContain('gezien')
+  expect(await p.steps[0].open([])).toBeUndefined()
+  expect(
+    await p.steps[0].open([{ ...cat, translations: { ru: ['кот'] } }])
+  ).toBeUndefined()
+  f.update({ revision: 2 })
+  expect(await p.steps[0].open([cat])).toBeUndefined()
+})
+test('a due correction does not duplicate SRS, an early repeat cannot preempt day 3 or 7', async () => {
+  const dates: PracticeDay[] = [
+    { word_id: cat.word_id, day: '2026-12-22', correct: false },
+    { word_id: cat.word_id, day: '2026-12-23', correct: true },
+  ]
+  const f = fixture({ focus: 'mistakes' }, dates)
+  const rows = [{ ...cat, next_review_date: day }, book]
+  const p = await f.ready(rows)
+  expect(p.steps).toHaveLength(1)
+  expect(p.steps[0]).toMatchObject({
+    skill: 'spelling',
+    reason: 'correction',
+    reviewDue: true,
+  })
+  dates.push({ word_id: cat.word_id, day, correct: true })
+  expect(await f.plan(rows)).toEqual({ status: 'empty' })
+  f.update({ day: '2026-12-28' })
+  expect(await f.plan(rows)).toEqual({ status: 'empty' })
+  f.update({ day: '2026-12-29' })
+  expect((await f.ready(rows)).steps[0].reason).toBe('correction')
+})
+test('eligibility is checked before limiting candidates, scoped memory reads are batched and previous owners cannot finish', async () => {
+  const f = fixture()
+  const rows = Array.from({ length: 86 }, (_, i) =>
+    noun(
+      'woord' + String.fromCharCode(97 + Math.floor(i / 10), 97 + (i % 10)),
+      'слово ' + i
+    )
+  )
+  const p = await f.ready(rows)
+  expect(f.read).toHaveBeenCalledTimes(2)
+  expect(f.read.mock.calls.every(([, ids]) => ids.length <= 25)).toBe(true)
+  f.update({ owner: randomUUID() })
+  expect(await p.steps[0].open(rows)).toBeUndefined()
+  expect(await f.plan(rows)).toEqual({ status: 'unavailable' })
+  const lost = fixture()
+  lost.read.mockRejectedValueOnce(Error('offline'))
+  expect(await lost.plan(rows)).toEqual({ status: 'unavailable' })
+  const stale = fixture()
+  stale.read.mockImplementationOnce(async (user, ids, date) => {
+    stale.update({ owner: randomUUID() })
+    return { owner: user, words: ids, day: date, events: [], reviews: [] }
+  })
+  expect(await stale.plan(rows)).toEqual({ status: 'unavailable' })
+})
+
+test('conflicting cues suppress blind recall, a spelling slip gets spelling practice and is not a failure of meaning', async () => {
+  const f = fixture({ focus: 'recall' })
+  expect(await f.plan([cat, noun('poes', 'Кошка!')])).toEqual({
+    status: 'empty',
+  })
+  const incorrect = noun('taugé', 'ростки фасоли', {
+    translations: { en: ['tauGe!'] },
+  })
+  expect(
+    await fixture({
+      focus: 'recall',
+      scope: { ...starterScope, language: 'en' },
+    }).plan([incorrect])
+  ).toEqual({ status: 'empty' })
+  f.update({ focus: 'mistakes' })
+  await f.fact(cat, '2026-12-24', { result: 'typo' })
+  expect((await f.ready([cat])).steps[0]).toMatchObject({
+    reason: 'retry',
+    skill: 'spelling',
+  })
+  await f.fact(cat, day, { result: 'seen' })
+  expect(await f.plan([cat])).toEqual({ status: 'empty' })
+})
+test('keeps choices, distractors, stems and earlier feedback out of subsequent blind checks', async () => {
+  const f = fixture({}, [
+    { word_id: 'prepositions:wachten-op', day: '2026-12-24', correct: false },
+  ])
+  const bus = noun('bus', 'автобус'),
+    van = noun('van', 'из', { article: null }),
+    train = noun('trein', 'поезд')
+  const rows = [bus, wait, van, train]
+  const p = await f.ready(rows)
+  expect(p.steps.map(s => s.reason)).toEqual(['correction', 'practice'])
+  expect((await p.steps[1].open(rows))?.target().wordId).toBe(train.word_id)
+  const lone = fixture({}, [
+    {
+      word_id: 'articles:' + cat.word_id + ':de',
+      day: '2026-12-24',
+      correct: false,
+    },
+  ])
+  expect((await lone.ready([cat])).steps[0]).toMatchObject({
+    reason: 'correction',
+    skill: 'article',
+  })
+})
+test('after a break offers a shorter lesson, recent practice restores the full budget', async () => {
+  const f = fixture()
+  f.recognize(words[0], '2026-12-14')
+  const gentle = await f.ready(words)
+  expect(gentle.gentle).toBe(true)
+  expect(gentle.seconds).toBeLessThan(200)
+  f.recognize(words[1], '2026-12-23')
+  const full = await f.ready(words)
+  expect(full.gentle).toBe(false)
+  expect(full.steps.length).toBeGreaterThan(gentle.steps.length)
+})
+const pinned = (id: string) => {
+  const { pin } = published.find(e => e.id === id)!
+  return noun(pin.lemma, pin.gloss.ru, {
+    part_of_speech: pin.pos,
+    article: pin.article,
+    preposition: pin.prep,
+    translations: { ru: [pin.gloss.ru], en: [pin.gloss.en] },
+    is_reflexive: pin.reflexive,
+    is_separable: pin.separable,
+    plural: pin.plural,
+  })
+}
+test('checks grammar edition on every step, a due goal cannot consume its transfer or unlock another tense', async () => {
+  const edition = published.find(e => e.id === 'be')!.edition
+  const f = fixture({ focus: 'grammar' }, [], {
+    day,
+    opened: [],
+    recent: {},
+    events: [
+      {
+        id: 'event',
+        session: 'session',
+        step: 1,
+        day: '2026-12-18',
+        skill: 'form',
+        edition,
+        phase: 'lesson',
+        kind: 'word',
+        channel: 'gap',
+        attempt: 1,
+        result: 'wrong',
+        help: 0,
+      },
+    ],
+  })
+  const be = pinned('be')
+  const rows = [pinned('read-past'), pinned('motion'), be]
+  const p = await f.ready(rows)
+  expect(p.steps).toHaveLength(1)
+  expect(p.steps[0].reason).toBe('grammar')
+  const t = await p.steps[0].open(rows)
+  expect(t?.reveal().grammar).toEqual({ edition, phase: 'independent' })
+  expect(t?.front.prompt).toBe('Jij ___ blij.')
+  f.catalog.mockResolvedValue([])
+  expect(await p.steps[0].open(rows)).toBeUndefined()
+  expect(await f.plan(rows)).toEqual({ status: 'empty' })
+  f.catalog.mockResolvedValue([edition])
+  expect(
+    await f.plan([{ ...be, translations: { ru: ['его'], en: ['his'] } }])
+  ).toEqual({ status: 'empty' })
+})
+test('audit every starter grammar prompt against active owned pins and protect all weekly lines', async () => {
+  const reserved = [
+    ...published.map(e => e.tasks[2].prompt),
+    ...presentBank.map(e => e.reserve[0]),
+  ]
+  for (const entry of published) {
+    const rows = [pinned(entry.id)]
+    const p = await fixture({ focus: 'grammar' }).plan(rows)
+    if (p.status === 'empty') continue
+    if (p.status !== 'ready') throw Error('Missing history')
+    const t = await p.steps[0].open(rows)
+    const stamp = t?.reveal().grammar
+    const reviewed = published.find(e => e.edition === stamp?.edition)!
+    expect(['present', 'articles', 'spelling', 'prepositions']).toContain(
+      reviewed.target
+    )
+    expect(reviewed.needs.every(k => starterScope.topics[k] === 2)).toBe(true)
+    expect(stamp?.phase).not.toBe('transfer')
+    expect(reserved).not.toContain(t?.front.prompt)
+    expect(reviewed.pin.lemma).toBe(entry.pin.lemma)
+  }
+})
+test('weekly reserve stays hidden on either context of each reviewed preposition', async () => {
+  for (const item of presentBank.filter(
+    i => i.kind === 'prep' && i.head !== 'trein'
+  )) {
+    const w = noun(item.head, item.gloss.split('|')[0], {
+      article: null,
+      part_of_speech: 'verb',
+      preposition: item.answer,
+    })
+    const f = fixture()
+    const first = await f.ready([w])
+    expect((await first.steps[0].open([w]))?.front.prompt).toBe(item.learn[0])
+    await f.fact(
+      w,
+      '2026-12-23',
+      { skill: 'preposition', format: 'gap' },
+      item.learn[0]
+    )
+    const second = await f.ready([w])
+    expect((await second.steps[0].open([w]))?.front.prompt).toBe(item.repeat[0])
+  }
+})
+
+test('finds scheduled corrections and fresh cards in a large collection in two scoped reads', async () => {
+  const rows = Array.from({ length: 2000 }, (_, i) =>
+    noun(
+      'woord' +
+        String.fromCharCode(
+          97 + Math.floor(i / 400),
+          97 + (Math.floor(i / 20) % 20),
+          97 + (i % 20)
+        ),
+      'слово ' + i,
+      { next_review_date: '2026-10-12' }
+    )
+  )
+  const f = fixture({}, [
+    { word_id: cat.word_id, day: '2026-12-24', correct: false },
+  ])
+  const cards = [...rows, cat, { ...book, created_at: day }]
+  const p = await f.ready(cards)
+  expect(f.read).toHaveBeenCalledTimes(2)
+  expect(p.steps[0].reason).toBe('correction')
+  expect(p.steps.some(s => s.fresh)).toBe(true)
+  expect((await p.steps[0].open(cards))?.target().wordId).toBe(cat.word_id)
+  const reversed = await f.ready(cards.reverse())
+  expect(JSON.stringify(p)).toEqual(JSON.stringify(reversed))
+})
+test('skips missing server rows without treating them as untested and continues beyond the first window', async () => {
+  const rows = Array.from({ length: 51 }, (_, i) =>
+    noun(
+      'woord' + String.fromCharCode(97 + Math.floor(i / 10), 97 + (i % 10)),
+      'слово ' + i
+    )
+  )
+  const f = fixture()
+  const none = async (user: string, _ids: string[], today: string) => ({
+    day: today,
+    owner: user,
+    words: [],
+    events: [],
+    reviews: [],
+  })
+  f.read.mockImplementationOnce(none).mockImplementationOnce(none)
+  const p = await f.ready(rows)
+  expect(f.read).toHaveBeenCalledTimes(3)
+  expect(p.steps).toHaveLength(1)
+  f.read.mockImplementationOnce(none)
+  expect(await p.steps[0].open(rows)).toBeUndefined()
+})
+test('the first review was helped, the second is only a practice and does not create independent evidence', async () => {
+  const f = fixture()
+  await f.fact(cat, '2026-12-24', { result: 'helped' })
+  const p = await f.ready([cat])
+  expect(p.steps[0].reason).toBe('support')
+  f.update({ focus: 'mistakes' })
+  expect((await f.plan([cat])).status).toBe('empty')
+  f.update({ focus: 'mixed' })
+  const first = await f.ready([cat])
+  await f.fact(cat, day, { result: 'hint' })
+  expect(await first.steps[0].open([cat])).toBeUndefined()
+})
+test('a different device can consume the check while the lesson is open', async () => {
+  const progress: GrammarProgress = { day, events: [], opened: [], recent: {} }
+  const f = fixture({}, [], progress)
+  const p = await f.ready([wait])
+  progress.recent.wait = day
+  expect(await p.steps[0].open([wait])).toBeUndefined()
+  expect(await f.plan([wait])).toEqual({ status: 'empty' })
+})
+test('inflected prompts and a changed dictionary edition cannot masquerade as a permitted pin', async () => {
+  const f = fixture({ focus: 'grammar' })
+  const card = pinned('be')
+  const p = await f.ready([card])
+  const stale = {
+    ...card,
+    dictionary: {
+      reference: { entry_id: randomUUID(), revision_id: randomUUID() },
+    },
+  }
+  expect(await p.steps[0].open([stale])).toBeUndefined()
+  expect(await f.plan([stale])).toEqual({ status: 'empty' })
+})

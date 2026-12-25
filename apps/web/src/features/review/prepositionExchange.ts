@@ -1,4 +1,5 @@
 import {
+  teacherPlanner,
   TeacherJournal,
   TeacherStore,
   MiniHistory,
@@ -215,3 +216,11 @@ export const practiceStorage = {
   read: async (key: string) => localStorage.getItem(key),
   write: async (key: string, value: string) => localStorage.setItem(key, value),
 }
+
+export const loadTeacherLesson = teacherPlanner({
+  teacherJournal,
+  spellingHistory,
+  skillHistory,
+  readGrammar,
+  readProgression,
+})

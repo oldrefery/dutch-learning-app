@@ -6,6 +6,7 @@ import {
 } from 'expo-crypto'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
+  teacherPlanner,
   TeacherJournal,
   TeacherStore,
   MiniHistory,
@@ -214,3 +215,11 @@ const practiceStorage = {
   read: (key: string) => AsyncStorage.getItem(key),
   write: (key: string, value: string) => AsyncStorage.setItem(key, value),
 }
+
+export const loadTeacherLesson = teacherPlanner({
+  teacherJournal,
+  spellingHistory,
+  skillHistory,
+  readGrammar,
+  readProgression,
+})
