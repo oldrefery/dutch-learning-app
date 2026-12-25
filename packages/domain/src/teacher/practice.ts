@@ -72,21 +72,20 @@ export class TeacherJournal {
       return
     }
   }
+  context(q: SpellingQuestion, format: Spec['format'], cue: string) {
+    return this.digest(
+      JSON.stringify([this.store.owner, q.wordId, format, cue]).normalize('NFC')
+    )
+  }
   // One closure per task, including any hints, corrections and withdrawal.
   begin(q: SpellingQuestion, spec: Spec): Note | undefined {
     if (!teacherId(q.wordId) || q.conflict) return
     try {
       const task = this.uuid()
       const { cue, ...meta } = spec
-      const contextInput = JSON.stringify([
-        this.store.owner,
-        q.wordId,
-        meta.format,
-        cue,
-      ]).normalize('NFC')
       const binding = Promise.all([
         this.target(q),
-        this.digest(contextInput),
+        this.context(q, meta.format, cue),
       ]).catch(() => undefined)
       return async (result, attempt = 1) => {
         try {
