@@ -1,4 +1,6 @@
 import {
+  TeacherJournal,
+  TeacherStore,
   MiniHistory,
   PresentHistory,
   PersonalPractice,
@@ -42,11 +44,49 @@ const exchangeSpelling: SpellingExchange = async (owner, days, signal) => {
 }
 const enableSpelling = () =>
   spellingSyncEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)
+export function teacherJournal(owner: string) {
+  if (!enableSpelling()) return
+
+  const store = new TeacherStore(owner, practiceStorage, {
+    async save(user, events, signal) {
+      const { data, error } = await createClient()
+        .rpc('sync_teacher_memory_v1', { p_user_id: user, p_events: events })
+        .abortSignal(signal)
+      return !error && data === true
+    },
+    async read(user, words, day, signal) {
+      const { data, error } = await createClient()
+        .rpc('teacher_memory_v1', {
+          p_user_id: user,
+          p_words: words,
+          p_day: day,
+        })
+        .abortSignal(signal)
+      return error ? undefined : data
+    },
+  })
+  return new TeacherJournal(
+    store,
+    'web',
+    () => crypto.randomUUID(),
+    async value => {
+      const bytes = await crypto.subtle.digest(
+        'SHA-256',
+        new TextEncoder().encode(value)
+      )
+      return Array.from(new Uint8Array(bytes), b =>
+        b.toString(16).padStart(2, '0')
+      ).join('')
+    }
+  )
+}
 export function spellingHistory(owner: string) {
   return new SpellingHistory(
     owner,
     practiceStorage,
-    enableSpelling() ? exchangeSpelling : undefined
+    enableSpelling() ? exchangeSpelling : undefined,
+    'spelling',
+    teacherJournal(owner)
   )
 }
 
@@ -157,6 +197,7 @@ export function presentHistory(owner: string) {
   )
 }
 export function flushPractice(owner: string) {
+  void teacherJournal(owner)?.store.flush()
   if (enableSpelling()) miniHistory(owner).flush()
   if (enableSpelling()) presentHistory(owner).flush()
   void personalSessions(owner)?.flush()

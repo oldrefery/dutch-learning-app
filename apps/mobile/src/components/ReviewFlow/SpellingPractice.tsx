@@ -66,6 +66,11 @@ export function SpellingPractice({
   }, [history])
   const progress = spellingProgress(questions, rows)
   const [pool, setPool] = useState<SpellingQuestion[] | null>(null)
+  useEffect(() => {
+    if (!pool && limit)
+      for (const item of progress.items.slice(0, limit))
+        history.teacher?.shown(item.question.wordId)
+  }, [history, limit, pool, progress.items])
   const content = (
     <ScrollView
       automaticallyAdjustKeyboardInsets
@@ -193,6 +198,7 @@ function Lesson({
     if (q && feedback && last.current !== feedback) {
       last.current = feedback
       void history.record(q.wordId, feedback.correct)
+      void history.teacher?.spelling(q, feedback.result)
     }
   }, [history, feedback, q])
   function check(value: string) {

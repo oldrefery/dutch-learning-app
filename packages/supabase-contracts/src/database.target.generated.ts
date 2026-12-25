@@ -2201,6 +2201,10 @@ export type Database = {
         Args: { p_events: Json; p_user_id: string }
         Returns: Json
       }
+      sync_teacher_memory_v1: {
+        Args: { p_events: Json; p_user_id: string }
+        Returns: boolean
+      }
       sync_user_access_levels: {
         Args: never
         Returns: {
@@ -2210,6 +2214,10 @@ export type Database = {
           updated: boolean
           user_id: string
         }[]
+      }
+      teacher_memory_v1: {
+        Args: { p_day: string; p_user_id: string; p_words: string[] }
+        Returns: Json
       }
       track_study_v1: {
         Args: { p_spans: Json; p_user_id: string }

@@ -56,6 +56,9 @@ export function MyMistakes({
   const studyEvents = useStudyTime(userId, !!round && !state.loading)
   const [limit, setLimit] = useState(0)
   const view = personalView(state, limit)
+  useEffect(() => {
+    if (limit && !round) practice.historyShown(limit)
+  }, [limit, round, practice, state.progress])
   const { q, step } = view
   const refresh = practice.refresh
   const today = !!todayNext
