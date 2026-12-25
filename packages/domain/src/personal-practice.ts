@@ -28,6 +28,7 @@ function startsWithChoices(q: Exercise, round: Round) {
   )
 }
 type Snapshot = {
+  quickStatus?: 'quick_caught_up' | 'quick_empty'
   progress: ReturnType<typeof personalProgress>
   round?: Round
   loading: boolean
@@ -110,12 +111,18 @@ export class PersonalPractice {
       this.refreshing = undefined
     }))
   startAdaptive = () => {
-    const { deck, gentle } = adaptiveDeck(
+    const { deck, gentle, available } = adaptiveDeck(
       this.material,
       this.spelling.planDays(),
       this.skills.planDays(),
       toLocalDateKey(new Date())
     )
+    if (!deck.length) {
+      this.publish({
+        quickStatus: available ? 'quick_caught_up' : 'quick_empty',
+      })
+      return
+    }
     this.begin(deck.slice(0, gentle ? 3 : 6), false, true, gentle)
   }
   startToday = () => {
@@ -246,13 +253,11 @@ export class PersonalPractice {
 export function practiceMessage(
   ready: boolean,
   adaptive: boolean,
-  material: PersonalMaterial
+  status: Snapshot['quickStatus']
 ) {
   if (!ready) return 'Preparing today’s practice…'
   if (!adaptive) return 'No more mistakes to practise today.'
-  return material.articles.length ||
-    material.spelling.length ||
-    Object.keys(material.prepositions?.personal ?? {}).length
+  return status === 'quick_caught_up'
     ? 'All caught up. Come back tomorrow or choose another exercise.'
     : 'Add words with translations to start a short lesson.'
 }

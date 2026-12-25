@@ -35,6 +35,7 @@ type Item = {
   attempt: number
   help: number
   why: boolean
+  metTargetLater?: boolean
   checked?: SentenceResult
   done?: Outcome
   ticket?: string
@@ -155,7 +156,14 @@ export class WritingRound {
             ? 'corrected'
             : 'right'
         : undefined
-    this.update({ checked, attempt, done, ticket: undefined })
+    this.update({
+      checked,
+      attempt,
+      done,
+      ticket: undefined,
+      metTargetLater:
+        attempt === 1 ? checked.verdict === 'target' : item.metTargetLater,
+    })
     this.record(done ?? (checked.verdict === 'target' ? 'target' : 'wrong'), id)
   }
   check = async () => {
@@ -224,6 +232,24 @@ export class WritingRound {
     this.update({ done, why: done === 'revealed', ticket: undefined })
     this.record(done, this.deps.uuid())
   }
+  // A slow profile refresh may finish after another navigation, edit or exit.
+  // Never apply that stale callback to a different prompt or pending draft.
+  guarded(
+    before: (run: () => void) => void | Promise<void>,
+    action: () => void
+  ) {
+    const current = this.state
+    this.clock.wait(true)
+    const release = () => {
+      if (!this.state.busy) this.clock.wait(false)
+    }
+    const refresh = before(() => {
+      release()
+      if (current === this.state) action()
+    })
+    // The profile can decline navigation without invoking the callback.
+    if (refresh) void refresh.then(release, release)
+  }
   private advance() {
     const next = this.state.items.findIndex(
       (s, i) => i !== this.state.index && !s.done && !s.pendingUntil
@@ -257,6 +283,7 @@ export class WritingRound {
     if (this.state.items[i]?.pendingUntil)
       this.change(i, {
         ...fresh(),
+        metTargetLater: undefined,
         pendingUntil: undefined,
         ticket: undefined,
         done: 'unchecked',

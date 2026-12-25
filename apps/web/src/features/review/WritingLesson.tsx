@@ -1,4 +1,5 @@
 'use client'
+import { dailyAction } from '@/features/goals/dailyAction'
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 import { usePracticeClock } from './usePracticeClock'
 import { useEffect, useState, useSyncExternalStore } from 'react'
@@ -33,14 +34,25 @@ export function WritingLesson(props: WritingProps) {
   useSyncExternalStore(round.subscribe, round.snapshot, round.snapshot)
   usePracticeClock(round.clock)
   const advance = (action: () => void) => {
-    round.clock.wait(true)
-    before(() => {
-      round.clock.wait(false)
-      action()
-    })
+    round.guarded(before, action)
   }
   useEffect(() => round.dispose, [round])
   const { task: q, summary, text: t } = writingView(round, props.scope)
+  const finished =
+    !q && summary.length > 0 && summary.every(item => !item.pending)
+  const deferred = round
+    .snapshot()
+    .items.some(item => item.pendingUntil || item.checked?.verdict === 'defer')
+  useEffect(() => {
+    if (summary.length)
+      void dailyAction(
+        props.owner,
+        finished ? 'writing_finished' : 'writing_started'
+      )
+  }, [summary.length, props.owner, finished])
+  useEffect(() => {
+    if (deferred) void dailyAction(props.owner, 'writing_deferred')
+  }, [props.owner, deferred])
   const back = () => {
     round.dispose()
     props.back()
@@ -188,7 +200,7 @@ export function WritingLesson(props: WritingProps) {
           )}
           {q.later && (
             <div className="grid gap-1 border-t border-current/20 pt-3">
-              <Button variant="secondary" onClick={round.later}>
+              <Button variant="secondary" onClick={() => advance(round.later)}>
                 {t.later}
               </Button>
               <p className="dw-support">{t.retention}</p>

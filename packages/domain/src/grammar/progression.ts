@@ -88,7 +88,13 @@ export async function readProgress(
     clearTimeout(timer)
   }
 }
-const ignored = ['unchecked', 'skipped', 'disputed']
+// A valid paraphrase can leave the requested skill untested. Neither it
+// nor a later rewrite of that answer is a first independent assessment.
+function scored(e: Row) {
+  return e.result === 'revealed'
+    ? e.attempt === 0
+    : e.attempt === 1 && ['right', 'wrong', 'helped'].includes(e.result)
+}
 // Resolve by task and attempt number, not by device clock or delivery order.
 // A dispute cancels the entire task, including a late arriving first answer.
 function evidence(p: GrammarProgress) {
@@ -102,23 +108,27 @@ function evidence(p: GrammarProgress) {
   return [...byStep.values()]
     .flatMap(rows => {
       if (rows.some(r => r.result === 'disputed')) return []
-      const first = rows.filter(
-        r =>
-          !ignored.includes(r.result) &&
-          (r.attempt === 1 || (r.result === 'revealed' && r.attempt === 0))
+      const first = rows.filter(scored)
+      const r = first[0]
+      if (
+        !r ||
+        first.length !== 1 ||
+        r.day > p.day ||
+        rows.some(e => e.result === 'target' && e.attempt === 1)
       )
-      const r =
-        first.find(e => e.result === 'wrong' || e.result === 'target') ??
-        first[0]
-      if (!r || r.day > p.day) return []
-      const failed = r.result === 'wrong' || r.result === 'target'
+        return []
+      const failed = r.result === 'wrong'
+      const helped = rows.some(
+        e => e.help > 0 || e.result === 'revealed' || e.result === 'helped'
+      )
       const solo =
-        first.length === 1 &&
         r.result === 'right' &&
         r.attempt === 1 &&
         !r.help &&
         (r.channel === 'gap' || r.channel === 'writing')
-      return [{ ...r, failed, solo, context: r.edition + ':' + r.phase }]
+      return [
+        { ...r, failed, helped, solo, context: r.edition + ':' + r.phase },
+      ]
     })
     .sort(
       (a, b) =>
@@ -205,9 +215,10 @@ export function grammarProgress(p: GrammarProgress) {
     active: activeMilliseconds(p.events.flatMap(e => e.spans ?? [])),
     counts: {
       total: rows.length,
-      helped: rows.filter(e => !!e.help || e.result === 'revealed').length,
-      corrected: rows.filter(e => corrected.has(e.session + ':' + e.step))
-        .length,
+      helped: rows.filter(e => e.helped).length,
+      corrected: rows.filter(
+        e => e.failed && corrected.has(e.session + ':' + e.step)
+      ).length,
       transfers: rows.filter(e => e.phase === 'transfer' && e.solo).length,
     },
   }

@@ -51,8 +51,8 @@ export function useBeforePractice() {
   const gate = useContext(PracticeGate)
   return useCallback(
     (action: () => void) => {
-      if (gate) void gate.before(action)
-      else action()
+      if (gate) return gate.before(action)
+      action()
     },
     [gate]
   )

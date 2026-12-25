@@ -75,12 +75,38 @@ test('private progress, offline replay, guarded week and simultaneous devices', 
   ])
     await assert.rejects(send({ ...event, ...patch }), /23514/)
   assert.equal(await claim(), 'false')
+  const assessed = `private.assessed_tasks('${owner}',current_date,30)`
+  const target = {
+    ...event,
+    kind: 'targeted',
+    session: randomUUID(),
+    id: randomUUID(),
+    step: 1,
+    channel: 'writing',
+    diagnostic: false,
+    result: 'target',
+    matched: 0,
+  }
+  await send(target)
+  await send({
+    ...target,
+    id: randomUUID(),
+    attempt: 2,
+    result: 'corrected',
+    matched: 1,
+  })
+  assert.equal(await claim(), 'false')
+  assert.equal(await db.sql('select count(*) from ' + assessed), '0')
+  await assert.rejects(
+    db.sql(asUser(other, 'select * from ' + assessed)),
+    /42501/
+  )
   await send(event)
   await send({ ...event, platform: 'android' })
   const s = await read()
-  assert.equal(s.events.length, 1)
-  assert.equal(s.events[0].skill, 'form')
-  assert.deepEqual(s.events[0].spans, event.spans)
+  assert.equal(s.events.length, 3)
+  assert.equal(s.events.find(x => x.id === event.id).skill, 'form')
+  assert.deepEqual(s.events.find(x => x.id === event.id).spans, event.spans)
   assert.deepEqual((await read(other)).events, [])
   assert.equal(await claim(0, 'current_date-1'), 'false')
   assert.equal(await claim(1), '')
@@ -138,6 +164,26 @@ test('private progress, offline replay, guarded week and simultaneous devices', 
     skills: [{ skill: 'form', total: 3, tries: 2, right_first: 1 }],
   })
   assert.equal(report.grammar[30].total, 4)
+  assert.equal(
+    await db.sql('select distinct scope_band from private.mini_attempts_v1'),
+    'present_only'
+  )
+  const later = {
+    ...miss,
+    day: event.day,
+    session: randomUUID(),
+    id: randomUUID(),
+  }
+  await send(later)
+  await send({ ...later, id: randomUUID(), result: 'disputed', day: today })
+  await send({
+    ...miss,
+    session: randomUUID(),
+    id: randomUUID(),
+    attempt: 2,
+    result: 'corrected',
+  })
+  assert.equal(await db.sql('select count(*) from ' + assessed), '4')
   await db.sql(
     `update private.grammar_editions_v1 set withdrawn_at=now() where edition='${edition}'`
   )

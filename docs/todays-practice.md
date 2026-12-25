@@ -22,6 +22,8 @@ Apply `20261222152000_daily_practice_events.sql` before releasing the clients. T
 
 Migration `20261225020000_daily_minutes.sql` adds quick, theme and grammar start and finish observations, with the unit saved in the nullable minutes column. Exclude disposable accounts from product measurements. Personal sessions retain their own history.
 
+Migration `20261225110000_learning_audit.sql` separates missing material from caught-up short sessions. It adds mini lesson and writing observations, deferred checks, a topic exclusion signal and a coarse profile group at receipt. Use the [cohort query](learning-audit.sql) for production. The simple query below is for disposable fixtures only.
+
 Count distinct accounts by local day and platform in `private.daily_practice_events`. Each action records its first occurrence for that combination. The target is a snapshot. These are best-effort user-day signals, not session totals or notification delivery receipts. An open records entry from a reminder. Use the saved review events and target for actual card progress. Do not infer completion of the full plan from a single finished block.
 
 ```sql

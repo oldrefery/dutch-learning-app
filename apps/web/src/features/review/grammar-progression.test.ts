@@ -383,3 +383,34 @@ test('a late mistake restarts ordinary checks without reissuing the weekly reser
   expect(blocked.path.mistakes).toEqual([])
   expect(blocked.text.empty).toContain('Что я уже проходил')
 })
+
+test('unassessed targets, partial uploads and replays cannot award or lower readiness', () => {
+  const target = row({ kind: 'targeted', channel: 'writing', result: 'target' })
+  const rewrite = row({
+    ...target,
+    id: 'rewrite',
+    attempt: 2,
+    result: 'corrected',
+  })
+  for (const events of [
+    [target],
+    [rewrite],
+    [rewrite, target],
+    [target, rewrite, target],
+    [row(), row({ session: String(counter) })],
+  ]) {
+    const report = grammarProgress(history(events))
+    expect(report.counts.total).toBe(0)
+    expect(report.goals.size).toBe(0)
+  }
+  const miss = row({ result: 'wrong' })
+  const reveal = row({ session: miss.session, result: 'revealed' })
+  expect(grammarProgress(history([reveal, miss])).counts).toMatchObject({
+    total: 1,
+    helped: 1,
+    corrected: 0,
+  })
+  expect(
+    grammarProgress(history([miss, reveal])).goals.get(miss.edition)?.failed
+  ).toBe(true)
+})

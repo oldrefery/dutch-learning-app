@@ -1,3 +1,4 @@
+import { dailyAction } from '@/services/dailyAction'
 import { useBeforePractice } from '@/hooks/useLearningProfile'
 import { usePracticeClock } from './usePracticeClock'
 import { useEffect, useState, useSyncExternalStore } from 'react'
@@ -43,14 +44,25 @@ export function WritingLesson(props: WritingProps) {
   useSyncExternalStore(round.subscribe, round.snapshot, round.snapshot)
   usePracticeClock(round.clock)
   const advance = (action: () => void) => {
-    round.clock.wait(true)
-    before(() => {
-      round.clock.wait(false)
-      action()
-    })
+    round.guarded(before, action)
   }
   useEffect(() => round.dispose, [round])
   const { task: q, summary, text: t } = writingView(round, props.scope)
+  const finished =
+    !q && summary.length > 0 && summary.every(item => !item.pending)
+  const deferred = round
+    .snapshot()
+    .items.some(item => item.pendingUntil || item.checked?.verdict === 'defer')
+  useEffect(() => {
+    if (summary.length)
+      void dailyAction(
+        props.owner,
+        finished ? 'writing_finished' : 'writing_started'
+      )
+  }, [summary.length, props.owner, finished])
+  useEffect(() => {
+    if (deferred) void dailyAction(props.owner, 'writing_deferred')
+  }, [props.owner, deferred])
   const back = () => {
     round.dispose()
     props.back()
@@ -233,7 +245,7 @@ export function WritingLesson(props: WritingProps) {
                   label={t.later}
                   onPress={() => {
                     Keyboard.dismiss()
-                    round.later()
+                    advance(round.later)
                   }}
                 />
                 <Text>{t.retention}</Text>
