@@ -1,6 +1,6 @@
 import { dailyAction } from '@/services/dailyAction'
 import { TodayPractice } from './TodayPractice'
-import { useState, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   AppState,
   Linking,
@@ -13,7 +13,9 @@ import {
 import { useFocusEffect } from 'expo-router'
 import {
   DAILY_TARGETS,
-  dailyProgress,
+  studyProgress,
+  MINUTE_TARGETS,
+  type MinuteTarget,
   dailyNextStep,
   toLocalDateKey,
   type DailyTarget,
@@ -25,6 +27,7 @@ import { useNormalizedColorScheme } from '@/hooks/useNormalizedColorScheme'
 import { localGoal, serverGoal } from '@/services/dailyGoal'
 import {
   changeReminder,
+  reconcileGoalReminder,
   goalsAvailable,
   reminderTime,
 } from '@/services/dailyReminder'
@@ -43,7 +46,7 @@ export function DailyGoal(props: Props) {
 const pad = (n: number) => String(n).padStart(2, '0')
 function Panel({ owner, due, completion, plan }: Props) {
   const theme = Colors[useNormalizedColorScheme()]
-  const [week, setWeek] = useState<ReturnType<typeof dailyProgress>>()
+  const [week, setWeek] = useState<ReturnType<typeof studyProgress>>()
   const [open, setOpen] = useState(false)
   const [offline, setOffline] = useState(false)
   const [time, setTime] = useState('19:00')
@@ -63,12 +66,11 @@ function Panel({ owner, due, completion, plan }: Props) {
     const cached = await localGoal(owner, date).catch(() => null)
     if (token !== version.current) return
     local.current = { date, days: cached?.days ?? {} }
-    if (cached) setWeek(dailyProgress(date, cached.target, cached.days))
+    if (cached) setWeek(studyProgress(date, cached))
     const result = await remote
     if (token !== version.current) return
     setOffline(!result)
-    if (result)
-      setWeek(dailyProgress(date, result.target, result.days, cached?.days))
+    if (result) setWeek(studyProgress(date, result, cached?.days))
     else if (!cached) setWeek(undefined)
   }, [owner])
   useFocusEffect(
@@ -92,6 +94,12 @@ function Panel({ owner, due, completion, plan }: Props) {
       }
     }, [refresh])
   )
+  useEffect(() => {
+    if (week && (!offline || !week.minutes))
+      void reconcileGoalReminder?.(owner, !week.remaining).catch(
+        () => undefined
+      )
+  }, [owner, week, scheduled, offline])
   const edit = () => {
     setProblem('')
     setOpen(true)
@@ -102,22 +110,33 @@ function Panel({ owner, due, completion, plan }: Props) {
       })
       .catch(() => setProblem('Could not read the reminder.'))
   }
-  const save = async (target?: DailyTarget, alarm?: string | null) => {
+  const saveError = (e: unknown, goal: boolean) =>
+    goal
+      ? 'Goal not saved. Check your connection and try again.'
+      : e instanceof Error && e.message === 'Permission'
+        ? 'Notifications are off. Allow them in device settings.'
+        : 'Could not save your reminder. Try again.'
+  const save = async (
+    target?: DailyTarget,
+    alarm?: string | null,
+    minutes?: MinuteTarget
+  ) => {
     if (busy.current) return
     busy.current = true
     setSaving(true)
     setProblem('')
     try {
-      if (target) {
+      if (target || minutes) {
         ++version.current
         const today = toLocalDateKey(new Date())
-        const result = await serverGoal(owner, today, target)
+        const result = minutes
+          ? await serverGoal(owner, today, undefined, minutes)
+          : await serverGoal(owner, today, target)
         void dailyAction(owner, 'goal_changed')
         setWeek(
-          dailyProgress(
+          studyProgress(
             today,
-            result.target,
-            result.days,
+            result,
             local.current?.date === today ? local.current.days : undefined
           )
         )
@@ -131,13 +150,7 @@ function Panel({ owner, due, completion, plan }: Props) {
         )
       }
     } catch (e) {
-      setProblem(
-        target
-          ? 'Goal not saved. Check your connection and try again.'
-          : e instanceof Error && e.message === 'Permission'
-            ? 'Notifications are off. Allow them in device settings.'
-            : 'Could not save your reminder. Try again.'
-      )
+      setProblem(saveError(e, !!(target || minutes)))
     } finally {
       busy.current = false
       setSaving(false)
@@ -188,9 +201,7 @@ function Panel({ owner, due, completion, plan }: Props) {
       >
         <View style={styles.row}>
           <TextThemed style={[styles.title, styles.fill]}>
-            {week
-              ? 'Daily goal · ' + week.count + ' / ' + week.target
-              : 'Daily goal'}
+            {week ? 'Daily goal · ' + week.label : 'Daily goal'}
           </TextThemed>
           <TextThemed style={{ color: theme.tint }}>
             {week && !week.remaining ? 'Reached · ' : ''}Edit
@@ -213,7 +224,9 @@ function Panel({ owner, due, completion, plan }: Props) {
           </TextThemed>
         )}
         {week && completion && (
-          <TextThemed>{dailyNextStep(week.remaining, due ?? 0)}</TextThemed>
+          <TextThemed>
+            {week.next ?? dailyNextStep(week.remaining, due ?? 0)}
+          </TextThemed>
         )}
       </Pressable>
       {week && plan && (
@@ -224,6 +237,12 @@ function Panel({ owner, due, completion, plan }: Props) {
           quietWeek={week.active === 0}
           count={week.count}
           target={week.target}
+          minutes={week.minutes}
+          grammarToday={
+            process.env.EXPO_PUBLIC_GRAMMAR_BANK === 'off'
+              ? undefined
+              : week.grammarToday
+          }
           owner={owner}
           due={due ?? 0}
         />
@@ -250,7 +269,7 @@ function Panel({ owner, due, completion, plan }: Props) {
                     key={n}
                     accessibilityRole="radio"
                     accessibilityState={{
-                      checked: n === week?.target,
+                      checked: !week?.minutes && n === week?.target,
                       disabled: saving,
                     }}
                     disabled={saving}
@@ -260,8 +279,11 @@ function Panel({ owner, due, completion, plan }: Props) {
                       styles.fill,
                       {
                         borderColor:
-                          n === week?.target ? theme.tint : theme.border,
-                        borderWidth: n === week?.target ? 2 : 1,
+                          !week?.minutes && n === week?.target
+                            ? theme.tint
+                            : theme.border,
+                        borderWidth:
+                          !week?.minutes && n === week?.target ? 2 : 1,
                       },
                     ]}
                   >
@@ -269,6 +291,39 @@ function Panel({ owner, due, completion, plan }: Props) {
                   </Pressable>
                 ))}
               </View>
+              <TextThemed style={styles.title}>
+                Active minutes per day
+              </TextThemed>
+              <View style={[styles.row, { flexWrap: 'wrap' }]}>
+                {MINUTE_TARGETS.map(n => (
+                  <Pressable
+                    key={n}
+                    accessibilityRole="radio"
+                    accessibilityState={{
+                      checked: n === week?.minutes,
+                      disabled: saving,
+                    }}
+                    disabled={saving}
+                    onPress={() => void save(undefined, undefined, n)}
+                    style={[
+                      styles.choice,
+                      {
+                        flexGrow: 1,
+                        paddingHorizontal: 7,
+                        borderColor:
+                          n === week?.minutes ? theme.tint : theme.border,
+                        borderWidth: n === week?.minutes ? 2 : 1,
+                      },
+                    ]}
+                  >
+                    <TextThemed>{n} min</TextThemed>
+                  </Pressable>
+                ))}
+              </View>
+              <TextThemed>
+                Choose cards or minutes. Active time includes review and
+                exercises. Pauses longer than a minute stop the clock.
+              </TextThemed>
               {week && (
                 <>
                   <TextThemed style={styles.title}>
@@ -281,25 +336,23 @@ function Panel({ owner, due, completion, plan }: Props) {
                         <TextThemed
                           style={{
                             fontWeight: '700',
-                            color: d.count ? theme.tint : theme.text,
+                            color: d.count || d.ms ? theme.tint : theme.text,
                           }}
                         >
-                          {d.count}
+                          {d.display}
                         </TextThemed>
                       </View>
                     ))}
                   </View>
-                  <TextThemed>
-                    {week.total} daily card reviews. Every active day counts.
-                  </TextThemed>
+                  <TextThemed>{week.summary}</TextThemed>
                 </>
               )}
               <TextThemed style={styles.title}>
                 Daily reminder · {scheduled ?? 'Off'}
               </TextThemed>
               <TextThemed>
-                On this device, at local time. Sign out to stop reminders for
-                this account.
+                This device skips a completed goal after syncing. Sign out to
+                stop reminders for this account.
               </TextThemed>
               <View
                 style={[

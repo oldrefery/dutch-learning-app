@@ -152,6 +152,34 @@ export function LearningReport({ owner, cards, due, refreshing }: Props) {
         ))}
       </View>
       <View style={s.group}>
+        <TextThemed accessibilityRole="header" style={s.bold}>
+          Study time &amp; Grammar
+        </TextThemed>
+        <View style={[s.row, { flexWrap: 'wrap' }]}>
+          {report.study.stats.map(stat => (
+            <View key={stat.label} accessible style={[s.metric, card]}>
+              <TextThemed style={s.bold}>{stat.value}</TextThemed>
+              <TextThemed style={[muted, s.caption]}>{stat.label}</TextThemed>
+            </View>
+          ))}
+        </View>
+        <TextThemed style={muted}>{report.study.note}</TextThemed>
+        {report.study.details.map(line => (
+          <TextThemed key={line}>{line}</TextThemed>
+        ))}
+        {history.grammar && process.env.EXPO_PUBLIC_GRAMMAR_BANK !== 'off' && (
+          <ReviewFlowButton
+            label="Practise grammar"
+            onPress={() =>
+              router.push({
+                pathname: ROUTES.VOCABULARY_PRACTICE,
+                params: { grammar: '1' },
+              })
+            }
+          />
+        )}
+      </View>
+      <View style={s.group}>
         {report.achievements.length ? (
           report.achievements.map(a => (
             <TextThemed key={a} style={s.bold}>
@@ -174,8 +202,8 @@ export function LearningReport({ owner, cards, due, refreshing }: Props) {
         style={s.help}
       >
         <TextThemed style={[s.bold, { color: theme.tint }]}>
-          {show ? 'Hide details' : 'How progress is counted'} · {history.target}{' '}
-          cards per day
+          {show ? 'Hide details' : 'How progress is counted'} ·{' '}
+          {report.study.currentGoal} per day
         </TextThemed>
       </Pressable>
       {show && (

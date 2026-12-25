@@ -15,6 +15,7 @@ import {
 } from './workshop'
 
 export type WorkshopProps = {
+  quick?: boolean
   owner: string
   scope: LearningScope
   library: GrammarLibrary

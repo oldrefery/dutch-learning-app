@@ -20,7 +20,11 @@ import { createClient } from '@/lib/supabase/server'
 export default async function VocabularyPracticePage({
   searchParams,
 }: {
-  searchParams?: Promise<{ today?: string; adaptive?: string }>
+  searchParams?: Promise<{
+    today?: string
+    adaptive?: string
+    grammar?: string
+  }>
 }) {
   const { userId, accessLevel, isGuest } = await requireAuthContext()
   const today =
@@ -34,6 +38,8 @@ export default async function VocabularyPracticePage({
     !isGuest &&
     process.env.NEXT_PUBLIC_GRAMMAR_BANK !== 'off' &&
     spellingSyncEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)
+  const short =
+    grammar && !today && !adaptive && (await searchParams)?.grammar === '1'
   const collections = today ? await listCollectionOverviews(userId) : null
   const todayDue = today
     ? (collections?.reduce((n, c) => n + c.dueWords, 0) ?? 0)
@@ -59,7 +65,8 @@ export default async function VocabularyPracticePage({
       </h1>
       <ScopedPractice
         todayDue={todayDue}
-        key={userId + String(today) + String(adaptive)}
+        initialGrammar={short}
+        key={userId + String(today) + String(adaptive) + String(short)}
         adaptiveAvailable={available}
         initialAdaptive={adaptive}
         userId={userId}

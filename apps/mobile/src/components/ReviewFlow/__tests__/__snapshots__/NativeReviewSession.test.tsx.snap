@@ -2,6 +2,7 @@
 
 exports[`native review in dark theme advances correct answers, opens history/details, and restores the exact pending question 1`] = `
 <View
+  onTouchStart={[Function]}
   style={
     [
       {
@@ -711,6 +712,7 @@ exports[`native review in dark theme advances correct answers, opens history/det
 
 exports[`native review in light theme advances correct answers, opens history/details, and restores the exact pending question 1`] = `
 <View
+  onTouchStart={[Function]}
   style={
     [
       {

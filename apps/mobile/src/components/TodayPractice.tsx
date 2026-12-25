@@ -24,6 +24,8 @@ interface Props {
   count: number
   due: number
   quietWeek?: boolean
+  minutes?: number | null
+  grammarToday?: boolean
   position: PlanPosition
 }
 
@@ -35,6 +37,8 @@ export function TodayPractice({
   due,
   position,
   quietWeek,
+  minutes,
+  grammarToday,
 }: Props) {
   const router = useRouter()
   const existing = useApplicationStore(state => !!state.reviewSession)
@@ -90,12 +94,19 @@ export function TodayPractice({
     due,
     skills ?? noSkills,
     position,
-    quietWeek
+    quietWeek,
+    minutes,
+    grammarToday
   )
   const done = plan.next === 'done'
   const start = () => {
     if (useApplicationStore.getState().currentUserId !== owner) return
-    if (done) router.push(ROUTES.VOCABULARY_PRACTICE)
+    if (plan.next === 'grammar')
+      router.push({
+        pathname: ROUTES.VOCABULARY_PRACTICE,
+        params: { grammar: '1' },
+      })
+    else if (done) router.push(ROUTES.VOCABULARY_PRACTICE)
     else
       router.push({
         pathname: ROUTES.VOCABULARY_PRACTICE,
@@ -111,7 +122,7 @@ export function TodayPractice({
       <TextThemed>
         {done ? plan.message : plan.steps.join('   ·   ')}
       </TextThemed>
-      {quietWeek && due > 5 && (
+      {quietWeek && !minutes && due > 5 && (
         <TextThemed>
           Ease back in with 5 review cards. Your goal stays the same.
         </TextThemed>

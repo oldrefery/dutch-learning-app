@@ -1,4 +1,15 @@
-import { isDailyTarget, type DailyTarget } from './daily-goal'
+import {
+  readGrammarReport,
+  studyReport,
+  type GrammarReport,
+} from './study-report'
+import {
+  readStudy,
+  dayPreference,
+  type StudySummary,
+  isDailyTarget,
+  type DailyTarget,
+} from './daily-goal'
 import { skillLabels, type Skill } from './personal-history'
 import { calendarDay } from './preposition-progress'
 import { CEFR_LEVELS } from './shared-dictionary'
@@ -28,6 +39,8 @@ export interface InsightActivity {
   remembered: number
 }
 export interface LearningHistory {
+  study?: StudySummary
+  grammar?: GrammarReport
   target: DailyTarget
   activity: InsightActivity[]
   spelling: PracticeDay[]
@@ -58,7 +71,12 @@ export function readLearningActivity(input: unknown) {
     new Set(rows.map(r => r.day)).size !== rows.length
   )
     throw new Error('Invalid learning report')
-  return { target: report.target, activity: rows }
+  return {
+    target: report.target,
+    activity: rows,
+    ...(report.study ? { study: readStudy(report.study) } : {}),
+    ...(report.grammar ? { grammar: readGrammarReport(report.grammar) } : {}),
+  }
 }
 
 export async function loadLearningHistory(
@@ -270,10 +288,16 @@ export function learningInsights(
   const { bars, maximum, days } = reviewTimeline(history.activity, start, size)
   const practice = practiceStats(history, cards, day, first, previous, allowed)
   const active = new Set([
+    ...days.filter(d => history.study?.time[d.day]).map(d => d.day),
     ...practice.practiceDays,
     ...days.filter(d => d.reviews).map(d => d.day),
   ]).size
-  const goals = days.filter(d => d.reviews >= history.target).length
+  const goals = days.filter(d => {
+    const pref = dayPreference(d.day, history.target, history.study)
+    return pref.minutes
+      ? (history.study?.time[d.day] ?? 0) >= pref.minutes * 60000
+      : d.reviews >= pref.cards
+  }).length
   const sum = (field: keyof Omit<InsightActivity, 'day'>) =>
     days.reduce((n, d) => n + d[field], 0)
   const prior = history.activity
@@ -306,6 +330,11 @@ export function learningInsights(
         : 'Back for another study day'
     )
   return {
+    study: studyReport(
+      history,
+      size,
+      days.map(d => d.day)
+    ),
     title: size === 7 ? 'Your week in Dutch' : 'Your last 30 days',
     range: monthDay(first) + ' – ' + monthDay(day),
     bars,
@@ -334,7 +363,7 @@ export function learningInsights(
 export type LearningReportData = ReturnType<typeof learningInsights>
 export const reportNotes = {
   counts:
-    'Each card counts once per day. New cards are counted on their first review. Goal days use your current target.',
+    'Each card counts once per day. New cards are counted on their first review. Goal days use the preference saved for each date. Earlier dates use the original card target.',
   recall:
     'Recall counts Good or Easy on the latest test after a break of at least 7 days, excluding multiple choice. A dash means no eligible test.',
   recovery:

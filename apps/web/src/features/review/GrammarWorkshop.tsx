@@ -2,7 +2,13 @@
 import { Button } from '@/components/ui/Button'
 import { PracticeGate } from '@/features/settings/useLearningProfile'
 import { readGrammar, readProgression } from './prepositionExchange'
-import { useContext, useEffect, useState, useSyncExternalStore } from 'react'
+import {
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import {
   WorkshopSession,
   changeTopic,
@@ -16,6 +22,7 @@ import { Lesson } from './MiniLesson'
 import { PracticeHeading } from './PracticeFeedback'
 export function GrammarWorkshop({
   owner,
+  quick,
   scope,
   library,
   back,
@@ -50,13 +57,20 @@ export function GrammarWorkshop({
   )
   useEffect(() => session.load(), [session])
   const { choice, active, expanded, busy } = s
-  const { categories, choices, deck, text, selected, path } = workshop(
+  const { themes, categories, choices, deck, text, selected, path } = workshop(
     scope,
     active ?? [],
     library,
     choice,
     s.history
   )
+  const autoStart = useRef(quick)
+  useEffect(() => {
+    if (!autoStart.current || !gate || busy || !active?.length || !deck.length)
+      return
+    autoStart.current = false
+    void session.start(scope, library, gate.before)
+  }, [active, busy, deck.length, gate, library, scope, session])
   if (!gate) return null
   if (s.deck && writingFormat(choice.format))
     return (
@@ -77,6 +91,11 @@ export function GrammarWorkshop({
         owner={owner}
         back={session.menu}
         route={s.route}
+        measure={
+          s.route === 'normal' && themes.some(t => t.selected)
+            ? 'theme'
+            : 'grammar'
+        }
         exclude={topic => {
           void gate.save(changeTopic(scope, topic, 0), gate.snapshot().revision)
         }}
@@ -197,6 +216,30 @@ export function GrammarWorkshop({
             </label>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
+            {!!themes.length && (
+              <>
+                <h3 className="font-semibold">{text.theme}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {themes.map(t => (
+                    <Button
+                      variant="secondary"
+                      key={t.title}
+                      aria-pressed={t.selected}
+                      disabled={busy}
+                      onClick={() =>
+                        session.choose({
+                          format: 'mix',
+                          goals: t.selected ? [] : t.goals,
+                        })
+                      }
+                    >
+                      {t.selected ? '✓ ' : ''}
+                      {t.title}
+                    </Button>
+                  ))}
+                </div>
+              </>
+            )}
             <h3 className="font-semibold">{text.topics}</h3>
             <Button variant="ghost" onClick={reset}>
               {text.clear}

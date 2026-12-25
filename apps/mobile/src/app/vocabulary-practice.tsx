@@ -1,3 +1,4 @@
+import { useStudyTime } from '@/components/ReviewFlow/useStudyTime'
 import { GrammarWorkshop } from '@/components/ReviewFlow/GrammarWorkshop'
 import { PresentPractice } from '@/components/ReviewFlow/PresentPractice'
 import { LearningSettings } from '@/components/LearningSettings'
@@ -90,8 +91,19 @@ export default function VocabularyPracticeScreen() {
               scope={profile.scope}
               revision={profile.revision}
               initialAdaptive={adaptive}
+              initialGrammar={
+                params?.grammar === '1' &&
+                !today &&
+                !adaptive &&
+                hasGrammar(profile.scope)
+              }
               today={today}
-              key={profile.key + String(today) + String(adaptive)}
+              key={
+                profile.key +
+                String(today) +
+                String(adaptive) +
+                String(params?.grammar)
+              }
               userId={userId}
             />
           </PracticeGate.Provider>
@@ -116,6 +128,16 @@ function hasGrammar(scope?: LearningScope) {
   )
 }
 
+function initialScope(start: boolean, scope?: LearningScope) {
+  return start ? scope : undefined
+}
+function tracking(
+  kind: VocabularyPracticeKind | null,
+  question: unknown,
+  loading: boolean
+) {
+  return !!kind && !!question && !loading
+}
 function Practice({
   editing,
   onToggle,
@@ -124,6 +146,7 @@ function Practice({
   userId,
   today,
   initialAdaptive,
+  initialGrammar,
 }: {
   userId: string
   editing: boolean
@@ -132,13 +155,16 @@ function Practice({
   revision: number
   today: boolean
   initialAdaptive: boolean
+  initialGrammar: boolean
 }) {
   const before = useBeforePractice()
   const [simple, setSimple] = useState(false)
   const [adaptive, setAdaptive] = useState(initialAdaptive)
   const words = useApplicationStore(state => state.words)
   // Practice is remounted for every owner and profile revision.
-  const [grammar, setGrammar] = useState<LearningScope>()
+  const [grammar, setGrammar] = useState<LearningScope | undefined>(
+    initialScope(initialGrammar, scope)
+  )
   const library = useGrammarLibrary(!!grammar, userId)
   const legacy = mobilePracticeDelivery(userId) === 'legacy'
   const access = useApplicationStore(state => state.userAccessLevel)
@@ -165,6 +191,7 @@ function Practice({
   const storageKey = vocabularyPracticeStorageKey(userId)
   const unavailable = loading || wordsLoading || wordError
   const question = deck[index]
+  const studyEvents = useStudyTime(userId, tracking(kind, question, loading))
   const questions = useMemo(() => {
     const owned = words.filter(word => word.user_id === userId)
     return {
@@ -299,6 +326,7 @@ function Practice({
   if (grammar)
     return (
       <GrammarWorkshop
+        quick={initialGrammar}
         owner={userId}
         scope={grammar}
         library={library}
@@ -414,6 +442,7 @@ function Practice({
   const progress = summarizeVocabularyPractice(history, questions[kind])
   return (
     <ScrollView
+      {...studyEvents}
       key={`${kind}:${index}`}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.scroll}

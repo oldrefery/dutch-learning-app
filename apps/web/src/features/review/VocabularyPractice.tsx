@@ -1,4 +1,5 @@
 'use client'
+import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
 import {
@@ -46,6 +47,7 @@ export function VocabularyPractice({
   canAdd = false,
   adaptiveAvailable = false,
   initialAdaptive = false,
+  initialGrammar = false,
   todayDue,
 }: {
   userId: string
@@ -56,11 +58,12 @@ export function VocabularyPractice({
   canAdd?: boolean
   adaptiveAvailable?: boolean
   initialAdaptive?: boolean
+  initialGrammar?: boolean
   todayDue?: number
   questions: Record<VocabularyPracticeKind, VocabularyPracticeQuestion[]>
 }) {
   const before = useBeforePractice()
-  const [grammar, setGrammar] = useState(false)
+  const [grammar, setGrammar] = useState(initialGrammar)
   const [simple, setSimple] = useState(false)
   const [writing, setWriting] = useState(false)
   const [adaptive, setAdaptive] = useState(initialAdaptive && adaptiveAvailable)
@@ -95,6 +98,10 @@ export function VocabularyPractice({
   }, [kind, failedRead, writing, personal, simple, grammar])
   const storageKey = `woordenaar:vocabulary-practice:${userId}`
   const question = deck[index]
+  const studyEvents = useStudyTime(
+    userId,
+    !!kind && !!question && !failedAnswer
+  )
 
   useEffect(() => {
     const sync = () => void syncVocabularyPracticeMetrics(userId, storageKey)
@@ -214,6 +221,7 @@ export function VocabularyPractice({
   if (grammar && scope && library)
     return (
       <GrammarWorkshop
+        quick={initialGrammar}
         library={library}
         owner={userId}
         scope={scope}
@@ -324,7 +332,7 @@ export function VocabularyPractice({
 
   const progress = summarizeVocabularyPractice(history, questions[kind])
   return (
-    <div className="dw-surface mt-4 grid gap-4 p-5">
+    <div {...studyEvents} className="dw-surface mt-4 grid gap-4 p-5">
       {question ? (
         <div className="grid min-w-0 gap-3">
           <p className="dw-support">

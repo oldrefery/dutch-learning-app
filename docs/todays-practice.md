@@ -2,6 +2,12 @@
 
 Collections offers a short plan after the first review. New learners keep the first lesson and quick review. Regular review and manual practice stay available independently.
 
+## Short sessions and themes
+
+“I have 5 minutes” uses up to six available personal questions, up to three when easing back in. The learner can finish without a timer. If there are no personal questions, a short Grammar lesson is available. The daily plan also offers Grammar after practice and due reviews. With a minute target a block uses up to seven cards, estimated at two per remaining minute. A short Grammar lesson is estimated at three minutes. The estimates never award progress.
+
+In Grammar, select Home and family, Reading and letters or People and communication to filter the approved topic pool. Themes respect the chosen collection, learning scope, available editions and reserved transfer contexts. “Why?” uses the approved rule and example for the current exercise. The learner can select individual topics or reset.
+
 ## Scheduling
 
 - Start with up to eight due article, preposition and spelling mistakes. Use the same priority and rotation as My mistakes. Personal practice uses introductory contexts and leaves the weekly transfer check separate.
@@ -13,6 +19,8 @@ Collections offers a short plan after the first review. New learners keep the fi
 ## Delivery and measurement
 
 Apply `20261222152000_daily_practice_events.sql` before releasing the clients. The migration is additive. It does not update card content, review history, or practice results. A failed telemetry call does not block learning.
+
+Migration `20261225020000_daily_minutes.sql` adds quick, theme and grammar start and finish observations, with the unit saved in the nullable minutes column. Exclude disposable accounts from product measurements. Personal sessions retain their own history.
 
 Count distinct accounts by local day and platform in `private.daily_practice_events`. Each action records its first occurrence for that combination. The target is a snapshot. These are best-effort user-day signals, not session totals or notification delivery receipts. An open records entry from a reminder. Use the saved review events and target for actual card progress. Do not infer completion of the full plan from a single finished block.
 

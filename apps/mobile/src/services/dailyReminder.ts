@@ -6,6 +6,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { firstLessonEnabled, isReminderTime } from '@woordenaar/domain'
 
 const identifier = 'woordenaar-daily-review-v1'
+const pausedKey = identifier + '-skip'
+const horizon = 28
+const dailyId = (index: number) => identifier + '-day-' + index
+const matches = (id: string) =>
+  id === identifier || id.startsWith(identifier + '-day-')
 const channel = 'daily-review'
 const ownerKey = 'woordenaar:daily-reminder-owner:v1'
 export const goalsAvailable = () =>
@@ -19,7 +24,14 @@ function serial<T>(task: () => Promise<T>) {
   tail = result.catch(() => undefined)
   return result
 }
+async function clearSeries() {
+  if (!(await AsyncStorage.getItem(pausedKey))) return
+  for (let i = 1; i <= horizon; i++)
+    await Notifications.cancelScheduledNotificationAsync(dailyId(i))
+  await AsyncStorage.removeItem(pausedKey)
+}
 async function remove() {
+  await clearSeries()
   await Notifications.cancelScheduledNotificationAsync(identifier)
   await AsyncStorage.removeItem(ownerKey)
 }
@@ -33,9 +45,79 @@ export function reconcileReminder(owner: string | null) {
 export async function reminderTime(owner: string) {
   if ((await AsyncStorage.getItem(ownerKey)) !== owner) return null
   const entries = await Notifications.getAllScheduledNotificationsAsync()
-  const time = entries.find(entry => entry.identifier === identifier)?.content
-    .data?.time
+  const time = entries.find(entry => matches(entry.identifier))?.content.data
+    ?.time
   return isReminderTime(time) ? time : null
+}
+const content = (time: string) => ({
+  title: 'Time for Dutch',
+  body: 'Open De Woordenaar for a short study session.',
+  data: { time },
+})
+const deviceChannel = () =>
+  Platform.OS === 'android' ? { channelId: channel } : {}
+async function repeat(time: string) {
+  const [hour, minute] = time.split(':').map(Number)
+  await Notifications.scheduleNotificationAsync({
+    identifier,
+    content: content(time),
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DAILY,
+      hour,
+      minute,
+      ...deviceChannel(),
+    },
+  })
+  await clearSeries()
+}
+// A daily trigger cannot skip one day. Keep tomorrow's reminders available
+// offline and switch back to repeating at the next unfinished day.
+export function reconcileGoalReminder(owner: string, reached: boolean) {
+  return serial(async () => {
+    if (!goalsAvailable() || (await AsyncStorage.getItem(ownerKey)) !== owner)
+      return
+    const now = new Date()
+    const skipped = await AsyncStorage.getItem(pausedKey)
+    if (!skipped && !reached) return
+    const time = skipped?.slice(-5) ?? (await reminderTime(owner))
+    if (!isReminderTime(time)) return
+    const stamp =
+      now.toDateString() + ' ' + now.getTimezoneOffset() + ' ' + time
+    const [hour, minute] = time.split(':').map(Number)
+    if (
+      !reached ||
+      now.getHours() * 60 + now.getMinutes() >= hour * 60 + minute
+    ) {
+      if (skipped) await repeat(time)
+      return
+    }
+    if (skipped === stamp) return
+    await AsyncStorage.setItem(pausedKey, stamp)
+    try {
+      for (let i = 1; i <= horizon; i++) {
+        const date = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate() + i,
+          hour,
+          minute
+        )
+        await Notifications.scheduleNotificationAsync({
+          identifier: dailyId(i),
+          content: content(time),
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.DATE,
+            date,
+            ...deviceChannel(),
+          },
+        })
+      }
+      await Notifications.cancelScheduledNotificationAsync(identifier)
+    } catch (error) {
+      await repeat(time)
+      throw error
+    }
+  })
 }
 export function changeReminder(owner: string, time: string | null) {
   return serial(async () => {
@@ -62,22 +144,8 @@ export function changeReminder(owner: string, time: string | null) {
         ios: { allowAlert: true, allowSound: true, allowBadge: false },
       })
     if (!permission.granted) throw Error('Permission')
-    const [hour, minute] = time.split(':').map(Number)
     await AsyncStorage.setItem(ownerKey, owner)
-    await Notifications.scheduleNotificationAsync({
-      identifier,
-      content: {
-        title: 'Time for Dutch',
-        body: 'Open De Woordenaar for a short review.',
-        data: { time },
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DAILY,
-        hour,
-        minute,
-        ...(Platform.OS === 'android' ? { channelId: channel } : {}),
-      },
-    })
+    await repeat(time)
   })
 }
 export function listenForReminder(open: () => void) {
@@ -91,7 +159,7 @@ export function listenForReminder(open: () => void) {
     }),
   })
   const handle = (response: Notifications.NotificationResponse | null) => {
-    if (response?.notification.request.identifier !== identifier) return
+    if (!response || !matches(response.notification.request.identifier)) return
     Notifications.clearLastNotificationResponse()
     void AsyncStorage.getItem(ownerKey)
       .then(owner => {

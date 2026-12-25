@@ -1,3 +1,5 @@
+import { dailyAction } from '@/services/dailyAction'
+import { useStudyTime } from './useStudyTime'
 import { usePracticeClock } from './usePracticeClock'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
@@ -132,6 +134,7 @@ export function Lesson({
   catalog,
   before,
   route,
+  measure,
   exclude,
   back,
 }: {
@@ -140,6 +143,7 @@ export function Lesson({
   catalog: string[]
   scope: LearningScope
   before: (run: () => void) => Promise<void>
+  measure?: 'theme' | 'grammar'
   route?: PracticeRoute
   exclude?: (topic: Topic) => void
   back: () => void
@@ -179,6 +183,15 @@ export function Lesson({
     void round.submit(...args)
   }
   const blocked = s.busy || waiting
+  const studyEvents = useStudyTime(owner, !!q && !q.grammar && !blocked)
+  const ended = !q && s.results.length > 0
+  useEffect(() => {
+    if (measure)
+      void dailyAction(
+        owner,
+        ended ? `${measure}_finished` : `${measure}_started`
+      )
+  }, [measure, ended, owner])
   const disabled =
     blocked ||
     v.maxed ||
@@ -196,6 +209,7 @@ export function Lesson({
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         key={s.index}
+        {...studyEvents}
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 80 }}

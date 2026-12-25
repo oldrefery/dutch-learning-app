@@ -1,4 +1,5 @@
 'use client'
+import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
 import Link from 'next/link'
@@ -109,6 +110,7 @@ export function PrepositionPractice({
   const explanation = prepositionCatalog.find(goal => goal.id === q?.goalId)
     ?.explanation[lang]
   const active = lesson?.progress.active
+  const studyEvents = useStudyTime(userId, !!active && !busy && !error)
   const add = (goal: string) => (
     <Link
       className="dw-button dw-button--secondary"
@@ -193,7 +195,7 @@ export function PrepositionPractice({
   }
   if (!active) return null
   return (
-    <div className="dw-surface grid min-w-0 gap-4 p-5">
+    <div {...studyEvents} className="dw-surface grid min-w-0 gap-4 p-5">
       <p className="dw-support">
         Question {run.index + 1} of {run.questions.length} ·{' '}
         {q.source === 'theme' ? 'Topic example' : 'My expressions'}

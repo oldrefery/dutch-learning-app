@@ -90,6 +90,54 @@ test('private progress, offline replay, guarded week and simultaneous devices', 
   ])
   assert.deepEqual((await read()).opened, [edition])
   assert.deepEqual((await read(other)).opened, [])
+  const today = new Date(day).toISOString().slice(0, 10)
+  const task = {
+    ...event,
+    day: today,
+    step: 1,
+    diagnostic: false,
+    id: randomUUID(),
+    session: randomUUID(),
+    phase: 'transfer',
+  }
+  await send(task)
+  const miss = {
+    ...task,
+    id: randomUUID(),
+    session: randomUUID(),
+    phase: 'lesson',
+    result: 'wrong',
+  }
+  await send(miss)
+  await send({ ...miss, id: randomUUID(), attempt: 2, result: 'corrected' })
+  await send({
+    ...miss,
+    id: randomUUID(),
+    session: randomUUID(),
+    help: 1,
+    result: 'helped',
+  })
+  const report = JSON.parse(
+    await db.sql(
+      asUser(
+        owner,
+        `select public.learning_insights_v1('${owner}',current_date)`
+      )
+    )
+  )
+  assert.equal(report.study.time[today], 10000)
+  assert.equal(report.study.grammarToday, true)
+  assert.deepEqual(report.grammar[7], {
+    total: 3,
+    tries: 2,
+    first: 1,
+    help: 1,
+    corrected: 1,
+    weekly: 1,
+    transfer: 1,
+    skills: [{ skill: 'form', total: 3, tries: 2, right_first: 1 }],
+  })
+  assert.equal(report.grammar[30].total, 4)
   await db.sql(
     `update private.grammar_editions_v1 set withdrawn_at=now() where edition='${edition}'`
   )

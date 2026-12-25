@@ -1,4 +1,5 @@
 'use client'
+import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
 import Link from 'next/link'
@@ -41,6 +42,7 @@ export function MyMistakes({
     practice.getSnapshot
   )
   const { round, error } = state
+  const studyEvents = useStudyTime(userId, !!round && !state.loading)
   const [limit, setLimit] = useState(0)
   const [input, setInput] = useState('')
   const view = personalView(state, limit)
@@ -64,11 +66,17 @@ export function MyMistakes({
       active = false
     }
   }, [today, adaptive, practice, userId, before])
+  const started = !!round
+  useEffect(() => {
+    if (started && adaptive) void dailyAction(userId, 'quick_started')
+  }, [started, adaptive, userId])
   const finished = !!round?.feedback && round.index + 1 === round.deck.length
   useEffect(() => {
+    if (adaptive && finished && error !== 'save')
+      void dailyAction(userId, 'quick_finished')
     if (today && finished && error !== 'save')
       void dailyAction(userId, 'skills_finished')
-  }, [today, finished, error, userId])
+  }, [today, adaptive, finished, error, userId])
   const back = () => {
     setInput('')
     if (round && !adaptive) practice.back()
@@ -85,7 +93,10 @@ export function MyMistakes({
     }
   }, [refresh])
   return (
-    <section className="dw-surface mt-4 grid min-w-0 gap-4 break-words p-5">
+    <section
+      {...studyEvents}
+      className="dw-surface mt-4 grid min-w-0 gap-4 break-words p-5"
+    >
       {adaptive && (
         <p className="dw-label">5-minute practice · No time limit</p>
       )}
@@ -100,6 +111,14 @@ export function MyMistakes({
       {(today || adaptive) && !round ? (
         <>
           <p>{practiceMessage(ready, adaptive, material)}</p>
+          {adaptive && ready && (
+            <Link
+              href="/app/review/practice?grammar=1"
+              className="dw-button dw-button--secondary"
+            >
+              Start grammar lesson
+            </Link>
+          )}
           {ready && error !== 'save' && todayNext}
         </>
       ) : !round ? (

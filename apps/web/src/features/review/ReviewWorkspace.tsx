@@ -1,5 +1,6 @@
 'use client'
 
+import { useStudyTime } from './useStudyTime'
 import { useTodayReview } from '@/features/goals/useTodayReview'
 import { DailyGoal } from '@/features/goals/DailyGoal'
 import Link from 'next/link'
@@ -179,6 +180,13 @@ function AccountReviewWorkspace({
     bounded
   )
   const collections = session.batchCollections ?? data.collections
+  const studyEvents = useStudyTime(
+    userId,
+    session.stage === 'review' &&
+      !session.batchLoading &&
+      !session.pending &&
+      !refreshingDictionary
+  )
   const [detailCache] = useState(() => new ReviewDetailCache())
   const { play: playAudio, stop: stopAudio } = useAudioReviewPlayback()
   const { isHydrated, settings, update } = useWebSettings(userId)
@@ -457,7 +465,7 @@ function AccountReviewWorkspace({
   const modeLabel = MODE_LABELS[session.effectiveMode]
 
   return (
-    <section className={`dw-review-focus ${styles.focus}`}>
+    <section {...studyEvents} className={`dw-review-focus ${styles.focus}`}>
       <header className={styles.sessionTopbar}>
         <button
           className={styles.exit}

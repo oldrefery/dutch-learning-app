@@ -27,7 +27,8 @@ export function readDailyGoal(value: unknown) {
       throw Error('Invalid review day')
     days[date] = ids
   }
-  return { target: payload.target, days }
+  const study = readStudy((payload as DailyRecord).study)
+  return { target: payload.target, days, ...(study ? { study } : {}) }
 }
 
 export function dailyProgress(
@@ -80,4 +81,109 @@ export function dailyNextStep(remaining: number, due: number) {
     (Math.min(remaining, due) === 1 ? 'card' : 'cards') +
     (due >= remaining ? ' to reach your goal.' : ' due today.')
   )
+}
+
+export const MINUTE_TARGETS = [5, 10, 15, 30] as const
+export type MinuteTarget = (typeof MINUTE_TARGETS)[number]
+type Goal = { cards: DailyTarget; minutes: MinuteTarget | null }
+export interface StudySummary {
+  minutes: MinuteTarget | null
+  goals: Record<string, Goal>
+  time: Record<string, number>
+  grammarToday: boolean
+}
+export type DailyRecord = {
+  days: ReviewDays
+  target: DailyTarget
+  study?: StudySummary
+}
+export function readStudy(value: unknown) {
+  if (value === undefined) return
+  const s = value as StudySummary
+  if (
+    !s ||
+    !(s.minutes === null || MINUTE_TARGETS.includes(s.minutes)) ||
+    typeof s.grammarToday !== 'boolean' ||
+    !s.time ||
+    !s.goals ||
+    Object.entries(s.time).some(
+      ([k, n]) =>
+        !/^\d{4}-\d{2}-\d{2}$/.test(k) || !Number.isSafeInteger(n) || n < 0
+    ) ||
+    Object.values(s.goals).some(
+      g =>
+        !isDailyTarget(g.cards) ||
+        !(g.minutes === null || MINUTE_TARGETS.includes(g.minutes))
+    )
+  )
+    throw Error('Invalid study summary')
+  return s
+}
+export function dayPreference(
+  day: string,
+  target: DailyTarget,
+  study?: StudySummary
+): Goal {
+  const last = Object.keys(study?.goals ?? {})
+    .filter(d => d <= day)
+    .sort()
+    .pop()
+  return last && study
+    ? study.goals[last]
+    : { cards: target, minutes: study?.minutes ?? null }
+}
+export function studyProgress(
+  today: string,
+  record: DailyRecord,
+  local?: ReviewDays
+) {
+  const { study, target, days } = record
+  const base = dailyProgress(today, target, days, local)
+  const minutes = study?.minutes
+  const week = base.week.map(d => {
+    const ms = study?.time[d.day] ?? 0
+    const goal = dayPreference(d.day, target, study)
+    return {
+      ...d,
+      ms,
+      display: goal.minutes ? Math.floor(ms / 60000) + 'm' : String(d.count),
+      reached: goal.minutes
+        ? ms >= goal.minutes * 60000
+        : d.count >= goal.cards,
+    }
+  })
+  const ms = week[6].ms
+  const count = minutes ? Math.floor(ms / 60000) : base.count
+  const amount = minutes ?? target
+  const remaining = Math.max(0, amount - count)
+  return {
+    ...base,
+    week,
+    count,
+    remaining,
+    minutes,
+    amount,
+    grammarToday: study?.grammarToday,
+    active: week.filter(d => d.ms > 0 || d.count > 0).length,
+    label: minutes
+      ? formatTime(ms) + ' / ' + minutes + ' min'
+      : count + ' / ' + target,
+    percent: minutes
+      ? Math.min(100, Math.floor(ms / (minutes * 600)))
+      : base.percent,
+    summary:
+      week.filter(d => d.reached).length +
+      ' days at goal · ' +
+      formatTime(week.reduce((total, d) => total + d.ms, 0)) +
+      ' active',
+    next:
+      minutes && remaining
+        ? 'Keep practising for about ' + remaining + ' more min.'
+        : undefined,
+  }
+}
+export function formatTime(ms: number) {
+  const min = Math.floor(ms / 60000),
+    sec = Math.floor(ms / 1000) % 60
+  return min + 'm ' + String(sec).padStart(2, '0') + 's'
 }

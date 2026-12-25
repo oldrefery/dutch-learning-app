@@ -1,3 +1,4 @@
+import { useStudyTime } from './useStudyTime'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
   PresentRound,
@@ -52,6 +53,7 @@ export function PresentPractice({
   const [input, setInput] = useState('')
   const v = presentView(scope, s)
   const { q } = v
+  const studyEvents = useStudyTime(owner, !!q && !s.busy)
   const submit = (answer: string | null) => {
     if (s.busy) return
     Keyboard.dismiss()
@@ -69,6 +71,7 @@ export function PresentPractice({
       behavior={Platform.OS === 'android' ? 'height' : undefined}
     >
       <ScrollView
+        {...studyEvents}
         key={s.index}
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"

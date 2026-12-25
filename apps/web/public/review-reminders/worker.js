@@ -2,7 +2,7 @@
 self.addEventListener('push', event => {
   event.waitUntil(
     self.registration.showNotification('Time for Dutch', {
-      body: 'Open De Woordenaar for a short review.',
+      body: 'Open De Woordenaar for a short study session.',
       tag: 'woordenaar-daily-review',
     })
   )

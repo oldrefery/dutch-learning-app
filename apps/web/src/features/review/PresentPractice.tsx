@@ -1,4 +1,5 @@
 'use client'
+import { useStudyTime } from './useStudyTime'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
   PresentRound,
@@ -39,6 +40,7 @@ export function PresentPractice({
   const [input, setInput] = useState('')
   const v = presentView(scope, s)
   const { q } = v
+  const studyEvents = useStudyTime(owner, !!q && !s.busy)
   const submit = (answer: string | null) => {
     if (s.busy) return
 
@@ -50,6 +52,7 @@ export function PresentPractice({
 
   return (
     <section
+      {...studyEvents}
       className="dw-surface mt-4 grid min-w-0 gap-4 p-5"
       lang={scope.language}
     >

@@ -1,4 +1,5 @@
 'use client'
+import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
 import {
@@ -71,7 +72,7 @@ export function SpellingPractice({
         </>
       )}
       {pool ? (
-        <Lesson pool={pool} history={history} />
+        <Lesson userId={userId} pool={pool} history={history} />
       ) : limit ? (
         <>
           <PracticeHeading step="history">My mistakes</PracticeHeading>
@@ -170,9 +171,11 @@ export function SpellingPractice({
 }
 
 function Lesson({
+  userId,
   pool,
   history,
 }: {
+  userId: string
   pool: SpellingQuestion[]
   history: SpellingHistory
 }) {
@@ -180,6 +183,7 @@ function Lesson({
   const [round, send] = useReducer(updateSpelling, pool, spellingRound)
   const { deck, index, input, feedback, missed, remaining } = round
   const q = deck[index]
+  const studyEvents = useStudyTime(userId, !!q)
   const last = useRef<typeof feedback>(null)
   useEffect(() => {
     if (q && feedback && last.current !== feedback) {
@@ -209,7 +213,7 @@ function Lesson({
       </>
     )
   return (
-    <>
+    <div {...studyEvents} className="grid gap-4">
       <p className="dw-label">
         Spelling · {index + 1} of {deck.length}
         {q.level && ' · ≈ ' + q.level}
@@ -293,6 +297,6 @@ function Lesson({
           </Button>
         </form>
       )}
-    </>
+    </div>
   )
 }
