@@ -35,7 +35,16 @@ test('private insights respect corrected, delayed recall and calendar boundaries
     /Invalid insights date/
   )
   await assert.rejects(db.sql('SET ROLE anon;' + query), /permission denied/)
-  assert.deepEqual(await call(), { target: 5, activity: [] })
+  const empty = await call()
+  assert.deepEqual(empty.activity, [])
+  assert.equal(empty.target, 5)
+  assert.equal(empty.grammar['7'].total, 0)
+  assert.deepEqual(empty.study, {
+    minutes: null,
+    time: {},
+    goals: {},
+    grammarToday: false,
+  })
   const day = await db.sql('select current_date::text')
   const date = delta =>
     new Date(Date.parse(day) - delta * 86400000).toISOString().slice(0, 10)

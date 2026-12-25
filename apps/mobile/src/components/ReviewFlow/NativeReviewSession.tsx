@@ -1,3 +1,4 @@
+import { useStudyTime } from './useStudyTime'
 import {
   useCallback,
   useEffect,
@@ -107,6 +108,10 @@ export function NativeReviewSession({
     controller.areWritesBlocked() ||
     flow.active?.submission?.status === 'saving' ||
     flow.active?.submission?.status === 'failed'
+  const studyEvents = useStudyTime(
+    userId,
+    !!flow.active && !busy && !summary.finished
+  )
   const exit = () => {
     if (
       controller.exit() &&
@@ -179,6 +184,7 @@ export function NativeReviewSession({
   )
   return (
     <ViewThemed
+      {...studyEvents}
       testID="screen-review"
       style={[styles.root, { paddingTop: insets.top }]}
     >

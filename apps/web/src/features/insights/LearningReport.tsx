@@ -1,4 +1,5 @@
 'use client'
+import { syncStudy } from '@/features/goals/studyTime'
 import { useAvailableExercises } from '@/features/settings/useAvailableExercises'
 
 import Link from 'next/link'
@@ -37,6 +38,7 @@ const links = {
 async function fetchReport(owner: string, day: string, signal: AbortSignal) {
   return loadLearningHistory(
     async () => {
+      if ((await syncStudy(owner)) === false) throw Error('Pending study time')
       const { data, error } = await createClient()
         .rpc('learning_insights_v1', { p_user_id: owner, p_day: day })
         .abortSignal(signal)
@@ -242,6 +244,29 @@ export function LearningReport({ owner, day, cards, due }: Props) {
           ))}
         </dl>
       </div>
+      <section className={styles.panel}>
+        <h3>Study time &amp; Grammar</h3>
+        <dl className={styles.stats}>
+          {report.study.stats.map(s => (
+            <div key={s.label}>
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>{report.study.note}</p>
+        {report.study.details.map(line => (
+          <p key={line}>{line}</p>
+        ))}
+        {history.grammar && process.env.NEXT_PUBLIC_GRAMMAR_BANK !== 'off' && (
+          <Link
+            className="dw-button dw-button--secondary"
+            href="/app/review/practice?grammar=1"
+          >
+            Practise grammar
+          </Link>
+        )}
+      </section>
       <div className={styles.wins}>
         {report.achievements.length
           ? report.achievements.map(a => (
@@ -267,7 +292,7 @@ export function LearningReport({ owner, day, cards, due }: Props) {
       </div>
       <details className={styles.note}>
         <summary>
-          How progress is counted · {history.target} cards per day
+          How progress is counted · {report.study.currentGoal} per day
         </summary>
         <p>{reportNotes.counts}</p>
         <p>{reportNotes.recall}</p>

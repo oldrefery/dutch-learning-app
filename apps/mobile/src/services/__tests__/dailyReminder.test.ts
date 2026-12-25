@@ -6,6 +6,7 @@ import {
   listenForReminder,
   reminderTime,
   reconcileReminder,
+  reconcileGoalReminder,
 } from '../dailyReminder'
 import { localGoal, serverGoal } from '../dailyGoal'
 import { createTestDatabase } from '@/db/__tests__/sqlite.fixture'
@@ -133,5 +134,40 @@ test('offline progress uses the saved target and the signed-in learner’s own S
     expect((await localGoal('other', today)).target).toBe(5)
   } finally {
     db.close()
+  }
+})
+
+test('a completed day skips only the local reminder, reopens on goal increase, and never asks permission again', async () => {
+  jest.useFakeTimers().setSystemTime(new Date(2026, 11, 24, 9))
+  try {
+    Platform.OS = 'ios'
+    await changeReminder('learner', '19:30')
+    const schedule = jest.mocked(Notifications.scheduleNotificationAsync)
+    const alarm = schedule.mock.calls[0][0]
+    jest
+      .mocked(Notifications.getAllScheduledNotificationsAsync)
+      .mockResolvedValue([
+        alarm as unknown as Notifications.NotificationRequest,
+      ])
+    await reconcileGoalReminder('other', true)
+    expect(schedule).toHaveBeenCalledTimes(1)
+    await reconcileGoalReminder('learner', true)
+    expect(schedule.mock.calls[1][0].trigger).toMatchObject({
+      date: new Date(2026, 11, 25, 19, 30),
+    })
+    expect(Notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(
+      alarm.identifier
+    )
+    await reconcileGoalReminder('learner', true)
+    expect(schedule).toHaveBeenCalledTimes(29)
+    await reconcileGoalReminder('learner', false)
+    expect(schedule.mock.calls[29][0].trigger).toMatchObject({
+      type: 'daily',
+      hour: 19,
+      minute: 30,
+    })
+    expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1)
+  } finally {
+    jest.useRealTimers()
   }
 })

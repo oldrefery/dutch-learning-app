@@ -116,7 +116,7 @@ export class PersonalPractice {
       this.skills.planDays(),
       toLocalDateKey(new Date())
     )
-    this.begin(deck, false, true, gentle)
+    this.begin(deck.slice(0, gentle ? 3 : 6), false, true, gentle)
   }
   startToday = () => {
     const byId = new Map(

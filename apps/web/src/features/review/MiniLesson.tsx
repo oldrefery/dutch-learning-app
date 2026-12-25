@@ -1,4 +1,6 @@
 'use client'
+import { dailyAction } from '@/features/goals/dailyAction'
+import { useStudyTime } from './useStudyTime'
 import { usePracticeClock } from './usePracticeClock'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
@@ -112,6 +114,7 @@ export function Lesson({
   catalog,
   before,
   route,
+  measure,
   exclude,
   back,
 }: {
@@ -120,6 +123,7 @@ export function Lesson({
   catalog: string[]
   scope: LearningScope
   before: (run: () => void) => Promise<void>
+  measure?: 'theme' | 'grammar'
   route?: PracticeRoute
   exclude?: (topic: Topic) => void
   back: () => void
@@ -158,6 +162,15 @@ export function Lesson({
     void round.submit(...args)
   }
   const blocked = s.busy || waiting
+  const studyEvents = useStudyTime(owner, !!q && !q.grammar && !blocked)
+  const ended = !q && s.results.length > 0
+  useEffect(() => {
+    if (measure)
+      void dailyAction(
+        owner,
+        ended ? `${measure}_finished` : `${measure}_started`
+      )
+  }, [measure, ended, owner])
   const disabled =
     blocked ||
     v.maxed ||
@@ -166,7 +179,11 @@ export function Lesson({
   const step = String(s.index) + (s.done ?? '')
 
   return (
-    <div lang={scope.language} className="grid min-w-0 gap-4 break-words">
+    <div
+      lang={scope.language}
+      className="grid min-w-0 gap-4 break-words"
+      {...studyEvents}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="dw-support">
           {v.title} {q && v.progress}

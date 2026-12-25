@@ -1,5 +1,6 @@
 'use client'
 
+import { syncStudy } from './studyTime'
 import { dailyAction } from './dailyAction'
 import { TodayPractice } from './TodayPractice'
 import { type PlanPosition } from '@woordenaar/domain'
@@ -7,7 +8,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Bell, Check, ChevronDown, Target } from 'lucide-react'
 import {
   dailyNextStep,
-  dailyProgress,
+  studyProgress,
+  MINUTE_TARGETS,
+  type MinuteTarget,
   DAILY_TARGETS,
   firstLessonEnabled,
   isReminderTime,
@@ -57,37 +60,45 @@ function Panel({
   completion: boolean
   plan?: PlanPosition
 }) {
-  const [week, setWeek] = useState<ReturnType<typeof dailyProgress>>()
+  const [week, setWeek] = useState<ReturnType<typeof studyProgress>>()
   const [expanded, setExpanded] = useState(false)
   const [error, setError] = useState(false)
   const [saving, setSaving] = useState(false)
   const serial = useRef(0)
   const busy = useRef(false)
   const load = useCallback(
-    async (target?: DailyTarget) => {
+    async (target?: DailyTarget, minutes?: MinuteTarget) => {
       if (busy.current) return
       const id = ++serial.current
-      if (target) {
+      if (target || minutes) {
         busy.current = true
         setSaving(true)
       }
       try {
         const day = toLocalDateKey(new Date())
-        const { data, error } = await createClient().rpc(
-          'daily_review_goal_v1',
-          { p_user_id: owner, p_day: day, p_target: target }
-        )
+        await syncStudy(owner)
+        const { data, error } = minutes
+          ? await createClient().rpc('set_daily_minutes_v1', {
+              p_user_id: owner,
+              p_day: day,
+              p_minutes: minutes,
+            })
+          : await createClient().rpc('daily_review_goal_v1', {
+              p_user_id: owner,
+              p_day: day,
+              p_target: target,
+            })
         if (error) throw error
         const goal = readDailyGoal(data)
-        if (target) void dailyAction(owner, 'goal_changed')
+        if (target || minutes) void dailyAction(owner, 'goal_changed')
         if (serial.current === id) {
-          setWeek(dailyProgress(day, goal.target, goal.days))
+          setWeek(studyProgress(day, goal))
           setError(false)
         }
       } catch {
         if (serial.current === id) setError(true)
       } finally {
-        if (target) {
+        if (target || minutes) {
           busy.current = false
           setSaving(false)
         }
@@ -125,15 +136,15 @@ function Panel({
           )}
           <strong>{reached ? 'Goal reached' : 'Daily goal'}</strong>
           <span aria-live="polite">
-            {week ? week.count + ' / ' + week.target + ' cards' : '—'}
+            {week ? week.label + (week.minutes ? '' : ' cards') : '—'}
           </span>
         </div>
         {week && (
           <progress
             className={styles.progress}
             aria-label="Daily progress"
-            max={week.target}
-            value={Math.min(week.count, week.target)}
+            max={week.amount}
+            value={Math.min(week.count, week.amount)}
           />
         )}
         {week && (
@@ -161,7 +172,9 @@ function Panel({
         </p>
       )}
       {week && completion && !plan && (
-        <p className={styles.note}>{dailyNextStep(week.remaining, due)}</p>
+        <p className={styles.note}>
+          {week.next ?? dailyNextStep(week.remaining, due)}
+        </p>
       )}
       {expanded && (
         <div className={styles.options}>
@@ -173,7 +186,7 @@ function Panel({
                   type="button"
                   key={n}
                   disabled={saving}
-                  aria-pressed={week?.target === n}
+                  aria-pressed={!week?.minutes && week?.target === n}
                   onClick={() => void load(n)}
                 >
                   {n} cards
@@ -185,6 +198,26 @@ function Panel({
               devices.
             </p>
           </div>
+          <div>
+            <strong>Active minutes per day</strong>
+            <div className={styles.actions}>
+              {MINUTE_TARGETS.map(n => (
+                <button
+                  type="button"
+                  key={n}
+                  disabled={saving}
+                  aria-pressed={week?.minutes === n}
+                  onClick={() => void load(undefined, n)}
+                >
+                  {n} min
+                </button>
+              ))}
+            </div>
+            <p className={styles.note}>
+              Choose cards or minutes. Active time includes review and
+              exercises. Pauses longer than a minute stop the clock.
+            </p>
+          </div>
           {week && (
             <div>
               <strong>Last 7 days</strong>
@@ -192,13 +225,11 @@ function Panel({
                 {week.week.map(d => (
                   <li key={d.day}>
                     <span>{d.label}</span>
-                    <b data-active={d.count > 0}>{d.count}</b>
+                    <b data-active={d.count > 0 || d.ms > 0}>{d.display}</b>
                   </li>
                 ))}
               </ol>
-              <p className={styles.note}>
-                {week.total} daily card reviews. Every active day counts.
-              </p>
+              <p className={styles.note}>{week.summary}</p>
             </div>
           )}
           <Reminder owner={owner} />
@@ -212,6 +243,12 @@ function Panel({
           quietWeek={week.active === 0}
           count={week.count}
           target={week.target}
+          minutes={week.minutes}
+          grammarToday={
+            process.env.NEXT_PUBLIC_GRAMMAR_BANK === 'off'
+              ? undefined
+              : week.grammarToday
+          }
           owner={owner}
           due={due}
         />

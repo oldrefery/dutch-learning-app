@@ -1,3 +1,4 @@
+import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/hooks/useLearningProfile'
 import {
   useReducer,
@@ -12,6 +13,7 @@ import {
   AppState,
   Keyboard,
   ScrollView,
+  View,
   TextInput,
   Platform,
   KeyboardAvoidingView,
@@ -85,7 +87,7 @@ export function SpellingPractice({
         </>
       )}
       {pool ? (
-        <Lesson pool={pool} history={history} />
+        <Lesson userId={userId} pool={pool} history={history} />
       ) : limit ? (
         <>
           <PracticeHeading step="history">My mistakes</PracticeHeading>
@@ -171,9 +173,11 @@ export function SpellingPractice({
 }
 
 function Lesson({
+  userId,
   pool,
   history,
 }: {
+  userId: string
   pool: SpellingQuestion[]
   history: SpellingHistory
 }) {
@@ -183,6 +187,7 @@ function Lesson({
   const borderColor = useThemeColor({}, 'border')
   const { deck, index, input, feedback, missed, remaining } = round
   const q = deck[index]
+  const studyEvents = useStudyTime(userId, !!q)
   const last = useRef<typeof feedback>(null)
   useEffect(() => {
     if (q && feedback && last.current !== feedback) {
@@ -216,7 +221,7 @@ function Lesson({
       </>
     )
   return (
-    <>
+    <View {...studyEvents} style={{ gap: 12 }}>
       <TextThemed>
         Spelling · {index + 1} of {deck.length}
         {q.level && ' · ≈ ' + q.level}
@@ -253,7 +258,10 @@ function Lesson({
             returnKeyType="done"
             submitBehavior="submit"
             value={input}
-            onChangeText={value => send({ type: 'type', value })}
+            onChangeText={value => {
+              studyEvents.onTouchStart?.()
+              send({ type: 'type', value })
+            }}
             onSubmitEditing={e => check(e.nativeEvent.text)}
           />
           <Button
@@ -270,6 +278,6 @@ function Lesson({
           />
         </>
       )}
-    </>
+    </View>
   )
 }

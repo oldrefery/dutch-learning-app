@@ -1,3 +1,4 @@
+import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/hooks/useLearningProfile'
 import { recordPreposition } from '@/services/prepositionExchange'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -117,6 +118,7 @@ export function PrepositionLesson({
     [stopAudio]
   )
   const active = lesson?.progress.active
+  const studyEvents = useStudyTime(userId, !!active && !busy && !error)
   const run = lesson?.run
   const q = run?.questions[run.index]
   const add = (goal: string) => onAdd(prepositionExpression(goal))
@@ -187,6 +189,7 @@ export function PrepositionLesson({
     )
   const scroll = (
     <ScrollView
+      {...studyEvents}
       key={error ?? run?.index ?? 'setup'}
       contentInsetAdjustmentBehavior="automatic"
       automaticallyAdjustKeyboardInsets

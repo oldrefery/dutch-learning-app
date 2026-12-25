@@ -93,6 +93,20 @@ export function grammarLibrary(
   }))
 }
 export const workshopKeys = published.map(e => e.edition).join(',')
+const themes = [
+  {
+    name: ['Дом и семья', 'Home and family'],
+    ids: ['be', 'possession', 'cat-article', 'children', 'ending', 'fronting'],
+  },
+  {
+    name: ['Чтение и письма', 'Reading and letters'],
+    ids: ['article', 'spelling', 'ask', 'read-past', 'passive', 'count'],
+  },
+  {
+    name: ['Люди и общение', 'People and communication'],
+    ids: ['familiar', 'telephone', 'feeling', 'listen', 'promise', 'would'],
+  },
+]
 export type WorkshopChoice = {
   format: GrammarFormat
   goals: string[]
@@ -195,6 +209,25 @@ export function workshop(
       byFormat,
     }
   })
+  // A theme is a shortcut into the same approved collection and scope.
+  const availableThemes = themes.flatMap(({ name, ids }) => {
+    const eligible = options.filter(
+      o => ids.includes(o.id) && o.byFormat('mix').length
+    )
+    if (eligible.reduce((n, o) => n + o.byFormat('mix').length, 0) < 2)
+      return []
+    const goals = eligible.map(o => o.id)
+    return [
+      {
+        title: name[index],
+        goals,
+        selected:
+          choice.format === 'mix' &&
+          goals.length === choice.goals.length &&
+          goals.every(id => choice.goals.includes(id)),
+      },
+    ]
+  })
   const filtered = options.filter(o => !choice.goals.length || o.selected)
   const choices = modes.map(id => ({
     id,
@@ -259,11 +292,13 @@ export function workshop(
     deck.splice(0, deck.length, ...path.adaptive)
   return {
     path,
+    themes: availableThemes,
     categories,
     choices,
     deck,
     selected: options.filter(o => o.selected),
     text: {
+      theme: t('Занятия по темам', 'Themed lessons'),
       intro: t(
         'До четырёх заданий по пройденным темам с учётом ваших слов и ответов.',
         'Up to four tasks based on your topics, words and answers.'

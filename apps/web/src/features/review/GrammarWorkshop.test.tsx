@@ -235,3 +235,22 @@ test('open Grammar, retry a failed catalog, select topic, reorder by keyboard an
     else process.env.NEXT_PUBLIC_SUPABASE_URL = old
   }
 })
+
+test('themes use only currently available starter prompts, including the follow-up', () => {
+  const themes = workshop(starterScope, ids, [], automatic).themes
+  expect(themes.length).toBeGreaterThan(0)
+  for (const theme of themes) {
+    const { deck } = workshop(starterScope, ids, [], {
+      ...automatic,
+      goals: theme.goals,
+    })
+    expect(deck.length).toBeGreaterThan(0)
+    expect(theme.goals).not.toEqual(expect.arrayContaining(['read-past']))
+    for (const task of deck) expect(task.grammar?.phase).not.toBe('transfer')
+  }
+  expect(workshop(starterScope, [], [], automatic).themes).toEqual([])
+  expect(
+    workshop(starterScope, ids, [], { ...automatic, collection: 'empty' })
+      .themes
+  ).toEqual([])
+})

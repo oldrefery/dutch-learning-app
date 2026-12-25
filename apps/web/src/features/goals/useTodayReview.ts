@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  dailyProgress,
+  studyProgress,
   readDailyGoal,
-  reviewBlock,
+  todayPlan,
+  noSkills,
   toLocalDateKey,
 } from '@woordenaar/domain'
 import { createClient } from '@/lib/supabase/client'
@@ -17,8 +18,17 @@ async function remainingCards(owner: string) {
   })
   if (error) throw error
   const goal = readDailyGoal(data)
-  const { count, active } = dailyProgress(day, goal.target, goal.days)
-  return reviewBlock(count, goal.target, 10, active === 0)
+  const { count, active, minutes, grammarToday } = studyProgress(day, goal)
+  return todayPlan(
+    count,
+    goal.target,
+    10,
+    noSkills,
+    'home',
+    active === 0,
+    minutes,
+    process.env.NEXT_PUBLIC_GRAMMAR_BANK === 'off' ? undefined : grammarToday
+  ).cards
 }
 
 export function useTodayReview(

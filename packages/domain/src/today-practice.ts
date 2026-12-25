@@ -90,9 +90,24 @@ export function todayPlan(
   due: number,
   skills: TodaySkills,
   position: PlanPosition = 'home',
-  quietWeek = false
+  quietWeek = false,
+  minutes?: number | null,
+  grammarToday?: boolean
 ) {
-  const cards = reviewBlock(count, target, due, quietWeek)
+  const budget = minutes ? Math.max(0, minutes - count) : undefined
+  const questions = skills.remaining.length
+  const remainingTime =
+    budget === undefined
+      ? undefined
+      : Math.max(0, budget - Math.ceil(questions / 2))
+  const reserve =
+    remainingTime !== undefined && remainingTime >= 3 && grammarToday === false
+      ? 3
+      : 0
+  const cards =
+    remainingTime === undefined
+      ? reviewBlock(count, target, due, quietWeek)
+      : Math.min(due, (remainingTime - reserve) * 2, quietWeek ? 5 : 7)
   const counts: Record<Skill, number> = {
     articles: 0,
     prepositions: 0,
@@ -103,24 +118,40 @@ export function todayPlan(
     .filter(k => counts[k])
     .map(k => skillLabels[k] + ' · ' + counts[k])
   if (cards) steps.push('Review · ' + cards)
-  const questions = skills.remaining.length
-  const minutes = Math.ceil((cards + questions) / 2)
+  const grammar =
+    grammarToday !== undefined &&
+    (remainingTime === undefined
+      ? !grammarToday
+      : reserve > 0 || (remainingTime > 0 && !cards))
+  if (grammar) steps.push('Grammar · short lesson')
+  const estimate = Math.ceil((cards + questions) / 2) + (grammar ? 3 : 0)
   const continuing = count > 0 || skills.done > 0
-  const next = questions ? 'skills' : cards ? 'review' : 'done'
+  const next =
+    budget === 0
+      ? 'done'
+      : questions
+        ? 'skills'
+        : cards
+          ? 'review'
+          : grammar
+            ? 'grammar'
+            : 'done'
   const label =
-    position !== 'home' && next === 'review'
-      ? 'Review ' + cards + (cards === 1 ? ' card' : ' cards')
-      : (continuing ? 'Continue' : 'Start') + " today's practice"
+    next === 'grammar'
+      ? 'Start grammar lesson'
+      : position !== 'home' && next === 'review'
+        ? 'Review ' + cards + (cards === 1 ? ' card' : ' cards')
+        : (continuing ? 'Continue' : 'Start') + " today's practice"
   const message = skills.incomplete
     ? 'Some practice results are unavailable.'
-    : count >= target
+    : count >= (minutes ?? target)
       ? 'Daily goal reached. Come back tomorrow or keep practising.'
       : 'All caught up. Try an exercise or add a new word.'
   return {
     cards,
     questions,
     steps,
-    minutes,
+    minutes: estimate,
     label,
     next,
     message,
@@ -136,6 +167,12 @@ export const noSkills: TodaySkills = {
 }
 
 export type DailyAction =
+  | 'quick_started'
+  | 'quick_finished'
+  | 'theme_started'
+  | 'theme_finished'
+  | 'grammar_started'
+  | 'grammar_finished'
   | 'plan_started'
   | 'skills_finished'
   | 'review_finished'

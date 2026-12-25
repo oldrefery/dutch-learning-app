@@ -1,3 +1,6 @@
+import { router } from 'expo-router'
+import { ROUTES } from '@/constants/Routes'
+import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/hooks/useLearningProfile'
 import { dailyAction } from '@/services/dailyAction'
 import { useState, useEffect, useSyncExternalStore } from 'react'
@@ -50,6 +53,7 @@ export function MyMistakes({
     practice.getSnapshot
   )
   const { round, error } = state
+  const studyEvents = useStudyTime(userId, !!round && !state.loading)
   const [limit, setLimit] = useState(0)
   const view = personalView(state, limit)
   const { q, step } = view
@@ -72,11 +76,17 @@ export function MyMistakes({
       active = false
     }
   }, [today, adaptive, practice, userId, before])
+  const started = !!round
+  useEffect(() => {
+    if (started && adaptive) void dailyAction(userId, 'quick_started')
+  }, [started, adaptive, userId])
   const finished = !!round?.feedback && round.index + 1 === round.deck.length
   useEffect(() => {
+    if (adaptive && finished && error !== 'save')
+      void dailyAction(userId, 'quick_finished')
     if (today && finished && error !== 'save')
       void dailyAction(userId, 'skills_finished')
-  }, [today, finished, error, userId])
+  }, [today, adaptive, finished, error, userId])
   const back = () => {
     if (today) {
       onBack()
@@ -100,6 +110,7 @@ export function MyMistakes({
   }, [refresh])
   const content = (
     <ScrollView
+      {...studyEvents}
       key={step}
       automaticallyAdjustKeyboardInsets
       contentInsetAdjustmentBehavior="automatic"
@@ -118,6 +129,17 @@ export function MyMistakes({
       {(today || adaptive) && !round ? (
         <>
           <Text>{practiceMessage(ready, adaptive, material)}</Text>
+          {adaptive && ready && (
+            <Button
+              label="Start grammar lesson"
+              onPress={() =>
+                router.replace({
+                  pathname: ROUTES.VOCABULARY_PRACTICE,
+                  params: { grammar: '1' },
+                })
+              }
+            />
+          )}
           {ready && error !== 'save' && todayNext}
         </>
       ) : !round ? (

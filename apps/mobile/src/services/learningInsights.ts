@@ -1,3 +1,4 @@
+import { syncStudy } from './studyTime'
 import {
   loadLearningHistory,
   readLearningActivity,
@@ -42,8 +43,8 @@ async function localReviews(owner: string, day: string) {
     day,
     day,
   ])
-  const { target } = await localGoal(owner, day)
-  return { ...readLearningActivity({ target, activity }), local: true }
+  const { target, study } = await localGoal(owner, day)
+  return { ...readLearningActivity({ target, activity, study }), local: true }
 }
 async function pendingReviews(owner: string) {
   const db = await getDatabase()
@@ -56,6 +57,7 @@ async function reviewActivity(owner: string, day: string, signal: AbortSignal) {
   if (await pendingReviews(owner).catch(() => false))
     return localReviews(owner, day)
   try {
+    if ((await syncStudy(owner)) === false) throw Error('Pending study time')
     const { data, error } = await supabase
       .rpc('learning_insights_v1', { p_user_id: owner, p_day: day })
       .abortSignal(signal)

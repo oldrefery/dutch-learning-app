@@ -24,6 +24,8 @@ interface Props {
   count: number
   due: number
   quietWeek?: boolean
+  minutes?: number | null
+  grammarToday?: boolean
   position: PlanPosition
 }
 
@@ -35,6 +37,8 @@ export function TodayPractice({
   due,
   position,
   quietWeek,
+  minutes,
+  grammarToday,
 }: Props) {
   const [checkOwner, checkMaterial] = useState<string>()
   const allowed = useAvailableExercises(
@@ -94,15 +98,19 @@ export function TodayPractice({
     due,
     skills ?? noSkills,
     position,
-    quietWeek
+    quietWeek,
+    minutes,
+    grammarToday
   )
   const done = plan.next === 'done'
   const href =
-    plan.next === 'skills'
-      ? '/app/review/practice?today=1'
-      : position === 'after-review'
-        ? '/app/review?today=1&block=' + count
-        : '/app/review?today=1'
+    plan.next === 'grammar'
+      ? '/app/review/practice?grammar=1'
+      : plan.next === 'skills'
+        ? '/app/review/practice?today=1'
+        : position === 'after-review'
+          ? '/app/review?today=1&block=' + count
+          : '/app/review?today=1'
   return (
     <div className={styles.plan}>
       <div>
@@ -119,7 +127,7 @@ export function TodayPractice({
             ))}
           </ul>
         )}
-        {quietWeek && due > 5 && (
+        {quietWeek && !minutes && due > 5 && (
           <p className={styles.note}>
             Ease back in with 5 review cards. Your goal stays the same.
           </p>

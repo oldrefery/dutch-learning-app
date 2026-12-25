@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261224235000_grammar_progression.sql.
+// Generated from local migrations through 20261225020000_daily_minutes.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -2102,6 +2102,10 @@ export type Database = {
         }
         Returns: Json
       }
+      set_daily_minutes_v1: {
+        Args: { p_day: string; p_minutes: number; p_user_id: string }
+        Returns: Json
+      }
       settle_dictionary_cefr_job_v1: {
         Args: {
           p_attempt: number
@@ -2206,6 +2210,10 @@ export type Database = {
           updated: boolean
           user_id: string
         }[]
+      }
+      track_study_v1: {
+        Args: { p_spans: Json; p_user_id: string }
+        Returns: boolean
       }
       uuid_generate_v1: { Args: never; Returns: string }
       uuid_generate_v1mc: { Args: never; Returns: string }

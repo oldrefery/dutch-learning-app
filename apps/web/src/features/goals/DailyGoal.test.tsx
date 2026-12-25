@@ -134,3 +134,29 @@ test('asks only after opt-in, updates a single browser subscription, and disable
   requestPermission.mockResolvedValue('denied')
   await expect(enableReminder('me', '19:00')).rejects.toThrow('Permission')
 })
+
+test('minute goals are opt-in and keep the card preference', async () => {
+  mockRpc.mockImplementation(async (name, { p_day }) => ({
+    data: {
+      target: 10,
+      days: {},
+      study: {
+        minutes: name === 'set_daily_minutes_v1' ? 5 : null,
+        grammarToday: false,
+        time: { [p_day]: 300000 },
+        goals: {},
+      },
+    },
+  }))
+  render(<DailyGoal owner="me" due={2} />)
+  await screen.findByText('0 / 10 cards')
+  fireEvent.click(screen.getByText('Goal & reminder'))
+  fireEvent.click(screen.getByText('5 min'))
+  await screen.findByText('5m 00s / 5 min')
+  expect(screen.getByText('5 min')).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByText('10 cards')).toHaveAttribute('aria-pressed', 'false')
+  expect(mockRpc).toHaveBeenCalledWith(
+    'set_daily_minutes_v1',
+    expect.objectContaining({ p_user_id: 'me', p_minutes: 5 })
+  )
+})

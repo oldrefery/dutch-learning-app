@@ -173,3 +173,45 @@ test('failed reads can be retried without displaying empty totals', async () => 
 jest.mock('@/features/settings/useAvailableExercises', () => ({
   useAvailableExercises: () => undefined,
 }))
+
+test('Grammar totals, active time and eligible skills follow the window and sync state', () => {
+  const totals = {
+    total: 6,
+    first: 2,
+    tries: 3,
+    help: 2,
+    corrected: 1,
+    weekly: 0,
+    transfer: 0,
+    skills: [{ skill: 'form' as const, total: 3, right_first: 2, tries: 3 }],
+  }
+  const data: LearningHistory = {
+    ...history,
+    grammar: { 7: totals, 30: { ...totals, weekly: 1, transfer: 1 } },
+    study: {
+      goals: {},
+      minutes: 10,
+      time: { [day]: 150000, '2026-03-10': 60000 },
+      grammarToday: true,
+    },
+  }
+  const week = learningInsights(data, cards, day, 7, 0).study
+  expect(week.details).toEqual(['Word form · 2 / 3 · 67%'])
+  expect(week.stats.map(s => s.value)).toEqual([
+    '2m 30s',
+    '2 / 3 · 67%',
+    '1 / 6 · 17%',
+    '2 / 6 · 33%',
+    '—',
+  ])
+  const month = learningInsights(
+    { ...data, incomplete: true },
+    cards,
+    day,
+    30,
+    0
+  ).study
+  expect(month.details).toEqual([])
+  expect(month.stats[0].value).toBe('3m 30s')
+  expect(month.stats.at(-1)?.value).toBe('1 / 1 · 100%')
+})
