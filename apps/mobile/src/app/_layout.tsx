@@ -201,6 +201,7 @@ function RootLayoutNav() {
             }}
           />
           <Stack.Screen name="audio-review" options={{ headerShown: false }} />
+          <Stack.Screen name="teacher" options={{ headerShown: true }} />
           <Stack.Screen
             name="vocabulary-practice"
             options={{ headerShown: true }}

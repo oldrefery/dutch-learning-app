@@ -1,0 +1,263 @@
+'use client'
+import Link from 'next/link'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  teacherFocus,
+  teacherLabels,
+  teacherSupport,
+  teacherView,
+  TeacherSession,
+  toLocalDateKey,
+  type TeacherCard,
+  type TeacherRequest,
+} from '@woordenaar/domain'
+import { useLearningProfile } from '@/features/settings/useLearningProfile'
+import { loadTeacherLesson, teacherJournal } from './prepositionExchange'
+import { useStudyTime } from './useStudyTime'
+
+type Props = {
+  owner: string
+  cards: TeacherCard[]
+  collections: { id: string; name: string }[]
+  collection?: string
+}
+type Options = Pick<
+  TeacherRequest,
+  'minutes' | 'collection' | 'focus' | 'support'
+>
+export function Teacher({ owner, cards, collections, collection }: Props) {
+  const p = useLearningProfile(owner, true)
+  const [options, set] = useState<Options>({
+    minutes: 5,
+    collection,
+    focus: 'mixed',
+    support: 'auto',
+  })
+  const [more, toggle] = useState(false)
+  const [reset, restart] = useState(0)
+  if (p.loading || !p.scope) return <p role="status">Проверяем настройки…</p>
+  const l = teacherLabels(p.scope.language)
+  const request = {
+    ...options,
+    owner,
+    scope: p.scope,
+    revision: p.revision,
+    day: toLocalDateKey(new Date()),
+  }
+  const picker = (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        {([5, 10] as const).map(minutes => (
+          <button
+            type="button"
+            className={
+              'dw-button ' +
+              (minutes === options.minutes
+                ? 'dw-button--primary'
+                : 'dw-button--secondary')
+            }
+            aria-pressed={minutes === options.minutes}
+            key={minutes}
+            onClick={() => set({ ...options, minutes })}
+          >
+            {minutes} {l.minutes}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="dw-button dw-button--ghost"
+          aria-expanded={more}
+          onClick={() => toggle(!more)}
+        >
+          {l.again} {more ? '−' : '+'}
+        </button>
+      </div>
+      {more && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="grid min-w-0 gap-1">
+            {l.collection}
+            <select
+              className="dw-surface min-h-11 w-full px-2"
+              value={options.collection ?? ''}
+              onChange={e =>
+                set({ ...options, collection: e.target.value || undefined })
+              }
+            >
+              <option value="">{l.all}</option>
+              {collections.map(c => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {(['focus', 'support'] as const).map(k => (
+            <label key={k} className="grid gap-1">
+              {l[k]}
+              <select
+                className="dw-surface min-h-11 w-full px-2"
+                value={options[k]}
+                onChange={e => set({ ...options, [k]: e.target.value })}
+              >
+                {(k === 'focus' ? teacherFocus : teacherSupport).map((v, i) => (
+                  <option key={v} value={v}>
+                    {(k === 'focus' ? l.focuses : l.supports)[i]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+      )}
+      {!more && options.collection && (
+        <p className="dw-support break-words">
+          {collections.find(c => c.id === options.collection)?.name}
+        </p>
+      )}
+    </div>
+  )
+  return (
+    <section className="mx-auto max-w-[640px] space-y-5">
+      <h1 className="dw-page-title">{l.title}</h1>
+      <Panel
+        key={p.key + JSON.stringify(options) + reset}
+        request={request}
+        cards={cards}
+        picker={picker}
+        reset={() => restart(reset + 1)}
+      />
+      <Link className="dw-button dw-button--ghost" href="/app/collections">
+        {l.back}
+      </Link>
+    </section>
+  )
+}
+
+function Panel({
+  request,
+  cards,
+  picker,
+  reset,
+}: {
+  request: TeacherRequest
+  cards: TeacherCard[]
+  picker: React.ReactNode
+  reset: () => void
+}) {
+  const [s] = useState(
+    () =>
+      new TeacherSession(
+        request,
+        cards,
+        loadTeacherLesson,
+        teacherJournal(request.owner)
+      )
+  )
+  useEffect(() => s.updateCards(cards), [cards, s])
+  useSyncExternalStore(s.subscribe, s.snapshot, s.snapshot)
+  useEffect(() => {
+    void s.prepare()
+    return s.dispose
+  }, [s])
+  const active = s.phase === 'answer' || s.phase === 'feedback'
+  const clock = useStudyTime(request.owner, active && !s.busy)
+  const l = teacherLabels(request.scope.language)
+  const v = teacherView(s)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const phase = s.phase
+  useEffect(() => {
+    if (active || phase === 'done') heading.current?.focus()
+  }, [active, phase])
+  return (
+    <div {...clock} className="space-y-4">
+      {!active && s.phase !== 'done' && picker}
+      <div className="dw-surface grid gap-4 p-5 sm:p-7" aria-busy={s.busy}>
+        {v.badge && <div className="dw-label">{v.badge}</div>}
+        {active && (
+          <progress
+            className="w-full h-1"
+            aria-label={l.title}
+            value={s.index + Number(s.phase === 'feedback')}
+            max={s.total}
+          />
+        )}
+        <h2
+          tabIndex={-1}
+          ref={heading}
+          className="text-xl font-semibold outline-none"
+          aria-live="polite"
+        >
+          {v.heading}
+        </h2>
+        {v.question && (
+          <p
+            lang={
+              s.task?.front.prompt === '___' ? request.scope.language : 'nl'
+            }
+            className="break-words text-2xl font-semibold"
+          >
+            {v.question}
+          </p>
+        )}
+        {v.solution && (
+          <p lang="nl" className="break-words text-2xl font-semibold">
+            {v.solution}
+          </p>
+        )}
+        {v.rows.map(row => (
+          <p key={row} className="break-words">
+            {row}
+          </p>
+        ))}
+        {v.body && (
+          <p role="status" className="dw-support">
+            {v.body}
+          </p>
+        )}
+        {v.showInput && (
+          <input
+            className="dw-surface w-full min-w-0 p-3 text-lg"
+            aria-label={l.answer}
+            placeholder={l.answer}
+            lang="nl"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={s.input}
+            onChange={e => s.type(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing)
+                void s.answer()
+            }}
+          />
+        )}
+        <div className="flex flex-wrap gap-2">
+          {v.actions.map(a => (
+            <button
+              key={a.label}
+              type="button"
+              className={
+                'dw-button ' +
+                (a.primary ? 'dw-button--primary' : 'dw-button--secondary')
+              }
+              disabled={s.busy || a.disabled}
+              onClick={a.run}
+            >
+              {a.label}
+            </button>
+          ))}
+          {['done', 'unavailable', 'empty'].includes(s.phase) && (
+            <button
+              type="button"
+              className="dw-button dw-button--primary"
+              onClick={reset}
+            >
+              {s.phase === 'done' ? l.again : l.retry}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

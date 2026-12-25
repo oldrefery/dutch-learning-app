@@ -1,0 +1,171 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  act,
+} from '@testing-library/react-native'
+import { Platform } from 'react-native'
+import { supabase } from '@/lib/supabaseClient'
+import { createMockWord } from '@/__tests__/helpers/factories'
+import { useApplicationStore } from '@/stores/useApplicationStore'
+import {
+  starterScope,
+  type TeacherFact,
+  toLocalDateKey,
+} from '@woordenaar/domain'
+import Teacher from '../teacher'
+import { randomUUID } from 'node:crypto'
+jest.mock('@/utils/network', () => ({
+  ...jest.requireActual('@/utils/network'),
+  subscribeToNetworkChanges: () => () => {},
+}))
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  useSafeAreaInsets: () => ({ bottom: 32, top: 44, left: 0, right: 0 }),
+}))
+jest.mock('expo-router', () => ({
+  useLocalSearchParams: () => ({}),
+  useRouter: () => ({ push: jest.fn(), navigate: jest.fn() }),
+  Color: { android: { dynamic: {} }, ios: {} },
+  Stack: { Screen: () => null },
+}))
+jest.mock('@/contexts/AudioContext', () => ({
+  useAudio: () => ({ playWord: jest.fn(), stopAudio: jest.fn() }),
+}))
+
+jest.mock('expo-crypto', () => ({
+  randomUUID: () => jest.requireActual('node:crypto').randomUUID(),
+  CryptoDigestAlgorithm: { SHA256: 'SHA256' },
+  digestStringAsync: async (_algorithm: string, value: string) =>
+    jest
+      .requireActual('node:crypto')
+      .createHash('sha256')
+      .update(value)
+      .digest('hex'),
+}))
+jest.mock('@/components/ReviewFlow/useStudyTime', () => ({
+  useStudyTime: () => ({}),
+}))
+
+test.each(['ios', 'android'] as const)(
+  'the %s Teacher route keeps a correction with the first answer',
+  async platform => {
+    const original = Platform.OS
+    const url = process.env.EXPO_PUBLIC_SUPABASE_URL
+    const previous = useApplicationStore.getState()
+    const owner = randomUUID(),
+      day = toLocalDateKey(new Date()),
+      id = randomUUID()
+    const events: TeacherFact[] = []
+    const memory = new Map<string, string>()
+    jest
+      .mocked(AsyncStorage.getItem)
+      .mockImplementation(async key => memory.get(key) ?? null)
+    jest.mocked(AsyncStorage.setItem).mockImplementation(async (key, value) => {
+      memory.set(key, value)
+    })
+    const rpc = jest.fn((name, args) => ({
+      abortSignal: async () => {
+        if (name === 'learning_scope_v1')
+          return {
+            data: {
+              owner,
+              profile: starterScope,
+              revision: 0,
+              conflict: false,
+            },
+          }
+        if (name === 'grammar_progress_v1')
+          return {
+            data: {
+              owner,
+              day,
+              revision: 0,
+              version: 1,
+              recent: {},
+              events: [],
+              opened: [],
+            },
+          }
+        if (name === 'teacher_memory_v1')
+          return {
+            data: { owner, day, words: [id], events: [...events], reviews: [] },
+          }
+        if (name === 'sync_teacher_memory_v1') {
+          events.push(...args.p_events)
+          return { data: true }
+        }
+        if (
+          [
+            'grammar_catalog_v1',
+            'sync_spelling_practice_v1',
+            'sync_skill_practice_v1',
+          ].includes(name)
+        )
+          return { data: [] }
+        throw Error(name)
+      },
+    }))
+    jest
+      .mocked(supabase.rpc)
+      .mockImplementation(rpc as unknown as typeof supabase.rpc)
+    Platform.OS = platform
+    process.env.EXPO_PUBLIC_SUPABASE_URL = 'http://localhost:54321'
+    useApplicationStore.setState({
+      currentUserId: owner,
+      wordsLoading: false,
+      collectionsLoading: false,
+      words: [
+        createMockWord({
+          user_id: owner,
+          word_id: id,
+          dutch_lemma: 'wachten',
+          part_of_speech: 'verb',
+          preposition: 'op',
+          article: null,
+          is_reflexive: false,
+          is_separable: false,
+          created_at: '2026-01-01',
+          last_reviewed_at: null,
+          translations: { ru: ['ждать'], en: ['wait'] },
+        }),
+      ],
+    })
+    try {
+      await render(<Teacher />)
+      const tap = async (s: string) =>
+        fireEvent.press(await screen.findByText(s))
+      await tap('Начать')
+      expect(await screen.findByText('Ik wacht ___ de bus.')).toBeVisible()
+      expect(screen.queryByText('op')).toBeNull()
+      await tap('Подсказка')
+      await tap('van')
+      await tap('Попробовать ещё раз')
+      await fireEvent.changeText(
+        await screen.findByLabelText('Ответ по-нидерландски'),
+        'op'
+      )
+      await tap('Проверить')
+      await tap('Итоги')
+      expect(await screen.findByText('Вернёмся позже · 1')).toBeVisible()
+      expect(screen.getByText('Ik wacht op de bus.')).toBeVisible()
+      await waitFor(() =>
+        expect(events.map(e => e.result)).toEqual([
+          'hint',
+          'hinted_miss',
+          'corrected',
+        ])
+      )
+      expect(new Set(events.map(e => e.task)).size).toBe(1)
+    } finally {
+      Platform.OS = original
+      if (url === undefined) delete process.env.EXPO_PUBLIC_SUPABASE_URL
+      else process.env.EXPO_PUBLIC_SUPABASE_URL = url
+      await act(async () => {
+        useApplicationStore.setState(previous)
+      })
+    }
+  }
+)

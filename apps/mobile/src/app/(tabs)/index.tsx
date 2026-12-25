@@ -1,3 +1,4 @@
+import { TeacherLink } from '@/components/TeacherLink'
 import { DailyGoal } from '@/components/DailyGoal'
 import { goalsAvailable } from '@/services/dailyReminder'
 import { QuickReviewButton } from '@/components/QuickReviewButton'
@@ -48,7 +49,10 @@ function dailyGoalFor(
   personal: boolean
 ) {
   return owner && goalsAvailable() ? (
-    <DailyGoal owner={owner} due={due} plan={personal ? 'home' : undefined} />
+    <>
+      <DailyGoal owner={owner} due={due} plan={personal ? 'home' : undefined} />
+      {personal && <TeacherLink home={{ owner, due }} />}
+    </>
   ) : undefined
 }
 
