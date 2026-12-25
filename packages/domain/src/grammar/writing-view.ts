@@ -90,11 +90,14 @@ export function writingView(round: WritingRound, scope: LearningScope) {
       ? t('Не удалось сохранить результат.', 'Could not save result.')
       : '',
   }
+  const outcome = (item: (typeof items)[number]) =>
+    item.done === 'corrected' && item.metTargetLater
+      ? t('Цель выполнена со следующей попытки', 'Target met on retry')
+      : tr(item.done ?? 'pending')
   const summary = items.map((item, i) => ({
     i,
     pending: !!item.pendingUntil,
-    label:
-      i + 1 + ' · ' + round.tasks[i].word + ' — ' + tr(item.done ?? 'pending'),
+    label: i + 1 + ' · ' + round.tasks[i].word + ' — ' + outcome(item),
   }))
   if (!q || !s) return { text, summary }
   const p = sentencePrompt(q.task)
@@ -122,7 +125,7 @@ export function writingView(round: WritingRound, scope: LearningScope) {
     s.done === 'disputed'
       ? tr('disputed')
       : s.done
-        ? tr(s.done)
+        ? outcome(s)
         : maxed
           ? t('Разберём образец?', 'Review the sample?')
           : ''

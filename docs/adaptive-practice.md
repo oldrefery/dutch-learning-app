@@ -1,6 +1,6 @@
 # Adaptive practice
 
-Signed-in learners can choose **I have 5 minutes** on the home plan or in Dutch practice. The lesson has no countdown. It stops after at most ten tasks, with a planning allowance of 20 seconds per article, 30 per preposition and 40 per spelling prompt. It can finish earlier if there are fewer suitable items.
+Signed-in learners can choose **I have 5 minutes** on the home plan or in Dutch practice. The lesson has no countdown. The planner ranks up to ten candidates. The session stops after at most six tasks, with a planning allowance of 20 seconds per article, 30 per preposition and 40 per spelling prompt. It can finish earlier if there are fewer suitable items.
 
 ## How a lesson is chosen
 
@@ -13,7 +13,7 @@ Signed-in learners can choose **I have 5 minutes** on the home plan or in Dutch 
 
 ## Returning to reviews
 
-A week without reviews in the daily goal window limits the first daily review block to five. A new account with no history gets the same small start. A short lesson also has a five-question cap when the latest available activity on its material was at least seven days ago.
+A week without reviews in the daily goal window limits the first daily review block to five. A new account with no history gets the same small start. A short lesson also has a three-question cap when the latest available activity on its material was at least seven days ago.
 
 Daily review ranks lapses and low easiness first, preserving a slot for the oldest due card when there is room. The web uses the existing bounded batch. No not-yet-due card is pulled forward. Explicit full review, quick review, the selected goal and SRS intervals are unchanged.
 

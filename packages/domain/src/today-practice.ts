@@ -167,6 +167,15 @@ export const noSkills: TodaySkills = {
 }
 
 export type DailyAction =
+  | 'quick_empty'
+  | 'quick_caught_up'
+  | 'mini_started'
+  | 'mini_finished'
+  | 'mini_empty'
+  | 'grammar_excluded'
+  | 'writing_started'
+  | 'writing_finished'
+  | 'writing_deferred'
   | 'quick_started'
   | 'quick_finished'
   | 'theme_started'

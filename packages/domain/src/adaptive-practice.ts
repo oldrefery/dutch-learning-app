@@ -112,6 +112,7 @@ export function adaptiveDeck(
     }
   }
   const gentle = last > 0 && day - last >= 7
+  let available = false
   const candidates = questions.flatMap(q => {
     const id = q.wordId
     const key = id.split(':')[1]
@@ -120,6 +121,7 @@ export function adaptiveDeck(
     const attempts = history.get(id) ?? []
     const previous = attempts.at(-1)
     if (goal && !personal.length && !previous) return []
+    available = true
     const due = mistakes.get(id)?.next
     const age = previous ? day - calendarDay(previous.day) : 0
     if (previous && (due != null ? due > day : age < 7)) return []
@@ -204,5 +206,5 @@ export function adaptiveDeck(
     budget -= cost
     if (deck.length === (gentle ? 5 : 10)) break
   }
-  return { deck, gentle }
+  return { deck, gentle, available }
 }

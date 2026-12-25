@@ -165,12 +165,13 @@ export function Lesson({
   const studyEvents = useStudyTime(owner, !!q && !q.grammar && !blocked)
   const ended = !q && s.results.length > 0
   useEffect(() => {
-    if (measure)
-      void dailyAction(
-        owner,
-        ended ? `${measure}_finished` : `${measure}_started`
-      )
-  }, [measure, ended, owner])
+    const mode = measure ?? 'mini'
+    if (!s.deck.length) {
+      if (!measure) void dailyAction(owner, 'mini_empty')
+      return
+    }
+    void dailyAction(owner, ended ? `${mode}_finished` : `${mode}_started`)
+  }, [measure, ended, owner, s.deck.length])
   const disabled =
     blocked ||
     v.maxed ||
@@ -336,7 +337,10 @@ export function Lesson({
                   <Button
                     variant="ghost"
                     disabled={blocked}
-                    onClick={() => exclude(topic)}
+                    onClick={() => {
+                      void dailyAction(owner, 'grammar_excluded')
+                      exclude(topic)
+                    }}
                   >
                     {excludeLabel}
                   </Button>

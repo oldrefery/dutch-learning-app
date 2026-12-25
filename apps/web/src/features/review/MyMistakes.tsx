@@ -68,8 +68,11 @@ export function MyMistakes({
   }, [today, adaptive, practice, userId, before])
   const started = !!round
   useEffect(() => {
-    if (started && adaptive) void dailyAction(userId, 'quick_started')
-  }, [started, adaptive, userId])
+    if (!adaptive) return
+    if (started) void dailyAction(userId, 'quick_started')
+    else if (ready && !error && state.quickStatus)
+      void dailyAction(userId, state.quickStatus)
+  }, [started, adaptive, userId, ready, error, state.quickStatus])
   const finished = !!round?.feedback && round.index + 1 === round.deck.length
   useEffect(() => {
     if (adaptive && finished && error !== 'save')
@@ -110,7 +113,7 @@ export function MyMistakes({
       )}
       {(today || adaptive) && !round ? (
         <>
-          <p>{practiceMessage(ready, adaptive, material)}</p>
+          <p>{practiceMessage(ready, adaptive, state.quickStatus)}</p>
           {adaptive && ready && (
             <Link
               href="/app/review/practice?grammar=1"

@@ -1,5 +1,7 @@
 import {
   adaptiveDeck,
+  dailyReviews,
+  buildVocabularyPracticeQuestions,
   materialVersion,
   availableExercises,
   changeTopic,
@@ -27,7 +29,7 @@ import {
   type SpellingWord,
 } from '@woordenaar/domain'
 
-const cat: SpellingWord = {
+const cat = {
   word_id: 'cat',
   dutch_lemma: 'kat',
   part_of_speech: 'noun',
@@ -35,7 +37,7 @@ const cat: SpellingWord = {
   preposition: null,
   translations: { ru: ['кошка'], en: ['cat'] },
   examples: [{ nl: 'Ik heb een kat gezien.' }, { nl: 'De kat slaapt.' }],
-}
+} satisfies SpellingWord
 const verb = {
   ...cat,
   word_id: 'wait',
@@ -328,4 +330,60 @@ test('bad owner, missing server and unknown device stay restricted', async () =>
   await bad.save(openScope, 0)
   expect(bad.snapshot().profile).toEqual(scope)
   expect(store.map.size).toBe(0)
+})
+
+test.each([0, 1, 2, 6, 300])(
+  'selecting 5 from %i due cards leaves the source and personal schedule untouched',
+  n => {
+    const due = Array.from({ length: n }, (_, i) => ({
+      ...cat,
+      word_id: String(i),
+      nextReviewDate: '2026-03-01',
+      repetitionCount: i,
+      easinessFactor: 2.5,
+      lastReviewedAt: null,
+    }))
+    const before = JSON.stringify(due)
+    const selected = dailyReviews(due, 5, w => w)
+    expect(new Set(selected).size).toBe(Math.min(n, 5))
+    expect(selected[0]).toBe(due[0])
+    for (const w of selected)
+      expect(reviewExample(scope, w.dutch_lemma, w.examples)?.nl).toBe(
+        'De kat slaapt.'
+      )
+    expect(JSON.stringify(due)).toBe(before)
+  }
+)
+
+test('short lesson reports no permitted material separately from caught up', () => {
+  const articles = scopeArticles(
+    buildVocabularyPracticeQuestions([cat], 'articles'),
+    scope
+  )
+  const material = {
+    articles,
+    spelling: [],
+    prepositions: scopePrepositions(preparePrepositionMaterial([]), scope),
+  }
+  const empty = adaptiveDeck({ ...material, articles: [] }, [], [], today)
+  expect(empty.available).toBe(false)
+  const task = adaptiveDeck(material, [], [], today)
+  expect(task.deck).toHaveLength(1)
+  const done = adaptiveDeck(
+    material,
+    [],
+    [{ day: today, word_id: task.deck[0].wordId, correct: true }],
+    today
+  )
+  expect(done.available).toBe(true)
+  expect(done.deck).toHaveLength(0)
+  const excluded = changeTopic(scope, 'articles', 0)
+  expect(
+    adaptiveDeck(
+      { ...material, prepositions: scopePrepositions(all, excluded) },
+      [],
+      [],
+      today
+    ).available
+  ).toBe(false)
 })

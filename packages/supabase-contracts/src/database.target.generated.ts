@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261225020000_daily_minutes.sql.
+// Generated from local migrations through 20261225110000_learning_audit.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string

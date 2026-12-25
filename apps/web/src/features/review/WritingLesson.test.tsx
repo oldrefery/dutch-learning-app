@@ -252,3 +252,39 @@ test('offer the sample after two corrections, without making another request', a
   round.finish('revealed')
   expect(view().task?.answer).toBe('Ik ben thuis.')
 })
+
+test('meeting the required form after a valid paraphrase is not labelled a mistake', async () => {
+  const { round, invoke, view } = setup('targeted')
+  invoke.mockResolvedValue({ verdict: 'target' })
+  round.edit('Ik zit thuis.')
+  await round.check()
+  round.edit('Ik ben thuis.')
+  await round.check()
+  expect(view().task?.note).toMatch(/Цель выполнена/)
+  round.next()
+  expect(view().summary[0].label).toMatch(/Цель выполнена/)
+})
+
+test('refresh while postponing a check never advances a changed or closed prompt', () => {
+  const { round } = setup('targeted')
+  const pending: Array<() => void> = []
+  const gate = (fn: () => void) => {
+    pending.push(fn)
+  }
+  round.edit('Ik ben hier.')
+  round.guarded(gate, round.later)
+  round.edit('Ik ben daar.')
+  pending[0]()
+  expect(round.snapshot().items[0].answer).toBe('Ik ben daar.')
+  expect(round.snapshot().index).toBe(0)
+  const move = jest.fn(round.later)
+  round.guarded(gate, move)
+  round.guarded(gate, move)
+  pending[2]()
+  pending[1]()
+  expect(move).toHaveBeenCalledTimes(1)
+  round.guarded(gate, move)
+  round.dispose()
+  pending[3]()
+  expect(move).toHaveBeenCalledTimes(1)
+})
