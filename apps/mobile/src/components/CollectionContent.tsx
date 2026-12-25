@@ -24,6 +24,7 @@ interface CollectionContentProps {
   onRefresh: () => void
   onWordPress: (word: Word) => void
   onDeleteWord: (wordId: string) => void
+  teacher?: React.ReactNode
   onStartReview: () => void
   onMoveToCollection?: (wordId: string) => void
   onWordLongPress?: (word: Word) => void
@@ -41,6 +42,7 @@ export default function CollectionContent({
   onRefresh,
   onWordPress,
   onDeleteWord,
+  teacher,
   onStartReview,
   onMoveToCollection,
   onWordLongPress,
@@ -109,6 +111,7 @@ export default function CollectionContent({
         wordsForReview={stats.wordsForReview}
         onPress={onStartReview}
       />
+      {teacher}
       <CollectionSearchBar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}

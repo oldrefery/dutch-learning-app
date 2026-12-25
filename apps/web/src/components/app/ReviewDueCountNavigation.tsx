@@ -15,6 +15,7 @@ export async function ReviewDueCountNavigation({
 
   return (
     <AppNavigation
+      isGuest={auth.isGuest}
       accessLevel={auth.accessLevel}
       dueCount={dueCount}
       userLabel={auth.email?.trim() || `User ${auth.userId.slice(0, 8)}`}

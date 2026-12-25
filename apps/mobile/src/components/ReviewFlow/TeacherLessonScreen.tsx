@@ -1,0 +1,278 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  Keyboard,
+  ScrollView,
+  TextInput,
+  View,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+} from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { TextThemed, useThemeColor } from '@/components/Themed'
+import {
+  teacherFocus,
+  teacherLabels,
+  teacherSupport,
+  teacherView,
+  TeacherSession,
+  toLocalDateKey,
+  type TeacherCard,
+  type TeacherRequest,
+} from '@woordenaar/domain'
+import {
+  loadTeacherLesson,
+  teacherJournal,
+} from '@/services/prepositionExchange'
+import { useStudyTime } from './useStudyTime'
+import { reviewFlowStyles as styles } from './styles'
+import { ReviewFlowButton as Button } from './ReviewFlowButton'
+
+type Props = {
+  cards: TeacherCard[]
+  collections: { id: string; name: string }[]
+  base: Pick<TeacherRequest, 'owner' | 'scope' | 'revision' | 'collection'>
+  back: () => void
+}
+type Options = Pick<
+  TeacherRequest,
+  'minutes' | 'collection' | 'focus' | 'support'
+>
+export function TeacherLessonScreen({ cards, collections, base, back }: Props) {
+  const [options, set] = useState<Options>({
+    minutes: 5,
+    collection: base.collection,
+    focus: 'mixed',
+    support: 'auto',
+  })
+  const [more, toggle] = useState(false)
+  const [reset, restart] = useState(0)
+  const l = teacherLabels(base.scope.language)
+  const request = { ...base, ...options, day: toLocalDateKey(new Date()) }
+  const picker = (
+    <View style={{ gap: 12 }}>
+      <TextThemed accessibilityRole="header" style={styles.title}>
+        {l.title}
+      </TextThemed>
+      <View style={styles.row}>
+        {([5, 10] as const).map(minutes => (
+          <Button
+            key={minutes}
+            label={
+              (options.minutes === minutes ? '✓ ' : '') +
+              minutes +
+              ' ' +
+              l.minutes
+            }
+            onPress={() => set({ ...options, minutes })}
+          />
+        ))}
+        <Button label={l.again} expanded={more} onPress={() => toggle(!more)} />
+      </View>
+      {more && (
+        <>
+          {(['focus', 'support'] as const).map(k => (
+            <View key={k} style={{ gap: 6 }}>
+              <TextThemed style={styles.label}>{l[k]}</TextThemed>
+              <View style={styles.row}>
+                {(k === 'focus' ? teacherFocus : teacherSupport).map((v, i) => (
+                  <Button
+                    key={v}
+                    label={
+                      (options[k] === v ? '✓ ' : '') +
+                      (k === 'focus' ? l.focuses : l.supports)[i]
+                    }
+                    onPress={() => set({ ...options, [k]: v })}
+                  />
+                ))}
+              </View>
+            </View>
+          ))}
+          <TextThemed style={styles.label}>{l.collection}</TextThemed>
+          <ScrollView
+            nestedScrollEnabled
+            style={{ maxHeight: 178 }}
+            contentContainerStyle={{ gap: 6 }}
+          >
+            {[{ id: undefined, name: l.all }, ...collections].map(c => (
+              <Button
+                key={c.id ?? 'all'}
+                label={(options.collection === c.id ? '✓ ' : '') + c.name}
+                onPress={() => {
+                  set({ ...options, collection: c.id })
+                  toggle(false)
+                }}
+              />
+            ))}
+          </ScrollView>
+        </>
+      )}
+      {!more && options.collection && (
+        <TextThemed>
+          {collections.find(c => c.id === options.collection)?.name}
+        </TextThemed>
+      )}
+    </View>
+  )
+  return (
+    <Panel
+      key={JSON.stringify(options) + reset}
+      request={request}
+      cards={cards}
+      picker={picker}
+      reset={() => restart(reset + 1)}
+      back={back}
+    />
+  )
+}
+
+function Panel({
+  request,
+  cards,
+  picker,
+  reset,
+  back,
+}: {
+  request: TeacherRequest
+  cards: TeacherCard[]
+  picker: React.ReactNode
+  reset: () => void
+  back: () => void
+}) {
+  const [s] = useState(
+    () =>
+      new TeacherSession(
+        request,
+        cards,
+        loadTeacherLesson,
+        teacherJournal(request.owner)
+      )
+  )
+  useEffect(() => s.updateCards(cards), [cards, s])
+  useSyncExternalStore(s.subscribe, s.snapshot, s.snapshot)
+  useEffect(() => {
+    void s.prepare()
+    return s.dispose
+  }, [s])
+  const active = s.phase === 'answer' || s.phase === 'feedback'
+  const clock = useStudyTime(request.owner, active && !s.busy)
+  const l = teacherLabels(request.scope.language)
+  const v = teacherView(s)
+  const color = useThemeColor({}, 'text')
+  const borderColor = useThemeColor({}, 'border')
+  const scroll = useRef<React.ElementRef<typeof ScrollView>>(null)
+  const phase = s.phase
+  const inset = useSafeAreaInsets()
+  useEffect(() => {
+    if (phase !== 'answer') Keyboard.dismiss()
+    if (active || phase === 'done')
+      scroll.current?.scrollTo({ y: 0, animated: false })
+  }, [active, phase])
+  return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'android' ? 'height' : undefined}
+      style={styles.root}
+    >
+      <ScrollView
+        ref={scroll}
+        {...clock}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          styles.scroll,
+          { paddingBottom: inset.bottom + 24 },
+        ]}
+      >
+        {!active && s.phase !== 'done' && picker}
+        <View style={[styles.feedback, { borderColor, gap: 12 }]}>
+          {v.badge && <TextThemed style={styles.note}>{v.badge}</TextThemed>}
+          {active && (
+            <View style={{ height: 4, backgroundColor: borderColor }}>
+              <View
+                style={{
+                  height: 4,
+                  backgroundColor: color,
+                  width: (((s.index + Number(phase === 'feedback')) / s.total) *
+                    100 +
+                    '%') as `${number}%`,
+                }}
+              />
+            </View>
+          )}
+          <TextThemed
+            accessibilityRole="header"
+            accessibilityLiveRegion="polite"
+            style={styles.title}
+          >
+            {v.heading}
+          </TextThemed>
+          {!!v.question && (
+            <TextThemed style={styles.title}>{v.question}</TextThemed>
+          )}
+          {!!v.solution && (
+            <TextThemed style={styles.title}>{v.solution}</TextThemed>
+          )}
+          {v.rows.map(row => (
+            <TextThemed key={row}>{row}</TextThemed>
+          ))}
+          {!!v.body && (
+            <TextThemed accessibilityLiveRegion="polite" style={styles.note}>
+              {v.body}
+            </TextThemed>
+          )}
+          {v.showInput && (
+            <TextInput
+              accessibilityLabel={l.answer}
+              placeholder={l.answer}
+              autoCorrect={false}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              style={[styles.button, { color, borderColor, fontSize: 18 }]}
+              value={s.input}
+              onChangeText={s.type}
+              returnKeyType="done"
+              onSubmitEditing={() => void s.answer()}
+            />
+          )}
+          {v.actions.map(a =>
+            a.primary ? (
+              <Pressable
+                key={a.label}
+                accessibilityRole="button"
+                disabled={s.busy || a.disabled}
+                onPress={a.run}
+                style={[
+                  styles.button,
+                  {
+                    backgroundColor: '#225db4',
+                    borderColor: '#225db4',
+                    opacity: s.busy || a.disabled ? 0.55 : 1,
+                  },
+                ]}
+              >
+                <TextThemed style={[styles.label, { color: '#fff' }]}>
+                  {a.label}
+                </TextThemed>
+              </Pressable>
+            ) : (
+              <Button
+                key={a.label}
+                label={a.label}
+                disabled={s.busy || a.disabled}
+                onPress={a.run}
+              />
+            )
+          )}
+          {['done', 'empty', 'unavailable'].includes(s.phase) && (
+            <Button
+              label={phase === 'done' ? l.again : l.retry}
+              onPress={reset}
+            />
+          )}
+        </View>
+        {!active && <Button label={l.back} onPress={back} />}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  )
+}

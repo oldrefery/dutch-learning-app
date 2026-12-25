@@ -1,3 +1,4 @@
+import { TeacherLink } from '@/components/TeacherLink'
 import { useState, useSyncExternalStore } from 'react'
 import { ActivityIndicator, ScrollView } from 'react-native'
 import { useRouter, type Href } from 'expo-router'
@@ -118,7 +119,12 @@ function ReviewSetup({
         </ScrollView>
       ) : (
         <ReviewModeSelector
-          quickAction={<QuickReviewButton />}
+          quickAction={
+            <>
+              <QuickReviewButton />
+              <TeacherLink />
+            </>
+          }
           selectedMode={mode}
           onSelectMode={setMode}
           onStart={start}

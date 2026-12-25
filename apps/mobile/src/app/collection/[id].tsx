@@ -1,3 +1,4 @@
+import { TeacherLink } from '@/components/TeacherLink'
 import React from 'react'
 import { StyleSheet, TouchableOpacity, useColorScheme } from 'react-native'
 import { useLocalSearchParams, router, Stack } from 'expo-router'
@@ -139,6 +140,11 @@ export default function CollectionDetailScreen() {
         darkColor={Colors.dark.background}
       >
         <CollectionContent
+          teacher={
+            collectionWords.length > 0 ? (
+              <TeacherLink collection={collection.collection_id} />
+            ) : undefined
+          }
           words={collectionWords}
           stats={stats}
           refreshing={refreshing}

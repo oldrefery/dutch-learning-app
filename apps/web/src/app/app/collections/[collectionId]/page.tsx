@@ -1,3 +1,4 @@
+import { spellingSyncEnabled } from '@woordenaar/domain'
 import { Ellipsis, Plus, RotateCcw } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -50,6 +51,15 @@ export default async function CollectionDetailPage({
           </div>
 
           <div className={styles.actions}>
+            {!auth.isGuest &&
+              spellingSyncEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL) && (
+                <Link
+                  className="dw-button dw-button--secondary"
+                  href={'/app/teacher?collection=' + collection.id}
+                >
+                  Study with Teacher
+                </Link>
+              )}
             {collection.dueWords > 0 ? (
               <Link
                 className="dw-button dw-button--primary"

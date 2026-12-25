@@ -4,6 +4,7 @@ import {
   BarChart3,
   Brain,
   Headphones,
+  GraduationCap,
   History,
   LibraryBig,
   ListPlus,
@@ -17,7 +18,7 @@ import Link from 'next/link'
 import { SearchForm } from '@/features/search/SearchNavigation'
 import { usePathname } from 'next/navigation'
 import { useSyncExternalStore } from 'react'
-import type { AccessLevel } from '@woordenaar/domain'
+import { spellingSyncEnabled, type AccessLevel } from '@woordenaar/domain'
 import { stopBrowserReminder } from '@/features/goals/web-reminder'
 import { logout } from '@/app/(auth)/actions'
 import styles from './AuthenticatedShell.module.css'
@@ -72,6 +73,12 @@ const SECONDARY_ITEMS: readonly NavigationItem[] = [
     icon: BarChart3,
     label: 'Insights',
     match: pathname => pathname.startsWith('/app/insights'),
+  },
+  {
+    href: '/app/teacher',
+    icon: GraduationCap,
+    label: 'Teacher',
+    match: pathname => pathname === '/app/teacher',
   },
   {
     href: '/app/batch-capture',
@@ -165,6 +172,7 @@ function NavLink({
 }
 
 export function AppNavigation({
+  isGuest,
   accessLevel,
   dueCount,
   userLabel,
@@ -172,6 +180,7 @@ export function AppNavigation({
   accessLevel: AccessLevel
   dueCount: number
   userLabel: string
+  isGuest?: boolean
 }) {
   const pathname = usePathname()
   const isOnline = useSyncExternalStore(
@@ -209,16 +218,20 @@ export function AppNavigation({
             )
           )}
           <span className={styles.groupLabel}>More</span>
-          {SECONDARY_ITEMS.filter(item => isItemVisible(item, accessLevel)).map(
-            item => (
-              <NavLink
-                dueCount={dueCount}
-                item={item}
-                key={item.label}
-                pathname={pathname}
-              />
-            )
-          )}
+          {SECONDARY_ITEMS.filter(
+            item =>
+              isItemVisible(item, accessLevel) &&
+              (item.label !== 'Teacher' ||
+                (!isGuest &&
+                  spellingSyncEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)))
+          ).map(item => (
+            <NavLink
+              dueCount={dueCount}
+              item={item}
+              key={item.label}
+              pathname={pathname}
+            />
+          ))}
         </nav>
 
         <div className={styles.sidebarFooter}>

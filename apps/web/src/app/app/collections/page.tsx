@@ -1,3 +1,4 @@
+import { TeacherOffer } from '@/features/review/TeacherOffer'
 import { DailyGoal } from '@/features/goals/DailyGoal'
 import { FirstLesson } from '@/features/collections/FirstLesson'
 import { firstLessonEnabled, quickReviewLabel } from '@woordenaar/domain'
@@ -270,6 +271,9 @@ export default async function CollectionsPage() {
           due={totals.due}
           plan={quick ? undefined : 'home'}
         />
+      )}
+      {overview && !quick && !firstLesson && totals.words > 0 && (
+        <TeacherOffer owner={auth.userId} due={totals.due} />
       )}
       {overview && (!firstLesson || collections.length > 0) && (
         <div>

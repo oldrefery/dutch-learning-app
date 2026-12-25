@@ -27,6 +27,7 @@ export default async function AppLayout({
     <Suspense
       fallback={
         <AppNavigation
+          isGuest={auth.isGuest}
           accessLevel={auth.accessLevel}
           dueCount={0}
           userLabel={userLabel}
