@@ -1,7 +1,13 @@
 import { Platform } from 'react-native'
-import { randomUUID } from 'expo-crypto'
+import {
+  randomUUID,
+  digestStringAsync,
+  CryptoDigestAlgorithm,
+} from 'expo-crypto'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
+  TeacherJournal,
+  TeacherStore,
   MiniHistory,
   PresentHistory,
   PersonalPractice,
@@ -52,11 +58,38 @@ const exchangeSpelling: SpellingExchange = async (owner, days, signal) => {
 }
 const enableSpelling = () =>
   spellingSyncEnabled(process.env.EXPO_PUBLIC_SUPABASE_URL)
+export function teacherJournal(owner: string) {
+  if (!enableSpelling()) return
+  if (Platform.OS !== 'ios' && Platform.OS !== 'android') return
+  const store = new TeacherStore(owner, practiceStorage, {
+    async save(user, events, signal) {
+      const { data, error } = await supabase
+        .rpc('sync_teacher_memory_v1', { p_user_id: user, p_events: events })
+        .abortSignal(signal)
+      return !error && data === true
+    },
+    async read(user, words, day, signal) {
+      const { data, error } = await supabase
+        .rpc('teacher_memory_v1', {
+          p_user_id: user,
+          p_words: words,
+          p_day: day,
+        })
+        .abortSignal(signal)
+      return error ? undefined : data
+    },
+  })
+  return new TeacherJournal(store, Platform.OS, randomUUID, value =>
+    digestStringAsync(CryptoDigestAlgorithm.SHA256, value)
+  )
+}
 export function spellingHistory(owner: string) {
   return new SpellingHistory(
     owner,
     practiceStorage,
-    enableSpelling() ? exchangeSpelling : undefined
+    enableSpelling() ? exchangeSpelling : undefined,
+    'spelling',
+    teacherJournal(owner)
   )
 }
 
@@ -167,6 +200,7 @@ export function presentHistory(owner: string) {
   )
 }
 export function flushPractice(owner: string) {
+  void teacherJournal(owner)?.store.flush()
   if (enableSpelling()) miniHistory(owner).flush()
   if (enableSpelling()) presentHistory(owner).flush()
   void personalSessions(owner)?.flush()

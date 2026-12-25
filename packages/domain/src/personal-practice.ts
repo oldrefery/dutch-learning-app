@@ -3,7 +3,7 @@ import { todaySkills } from './today-practice'
 import { normalize } from './preposition-progress'
 import { toLocalDateKey } from './review-insights'
 import { type PracticeDay, type PracticeDayHistory } from './spelling-history'
-import { checkSpelling } from './spelling-practice'
+import { checkSpelling, orthographicVariant } from './spelling-practice'
 import {
   type Exercise,
   type PersonalMaterial,
@@ -47,6 +47,9 @@ export class PersonalPractice {
   private listeners = new Set<() => void>()
   private refreshing?: Promise<void>
   private readError = false
+  private note?: ReturnType<
+    import('./teacher/practice').TeacherJournal['personal']
+  >
   private finishRound?: () => void
   constructor(
     private material: PersonalMaterial,
@@ -157,6 +160,7 @@ export class PersonalPractice {
     if (!deck?.length || (current && current.index < current.deck.length))
       return
     this.finishRound = undefined
+    this.note = undefined
     try {
       if (!adaptive) this.finishRound = this.sessions?.start(retry)
     } catch {
@@ -172,6 +176,10 @@ export class PersonalPractice {
       },
     })
   }
+  historyShown(limit: number) {
+    for (const item of this.snapshot.progress.items.slice(0, limit))
+      this.spelling.teacher?.shown(item.question.wordId)
+  }
   back = () => this.publish({ round: undefined })
   hint = () => {
     const r = this.snapshot.round
@@ -183,6 +191,8 @@ export class PersonalPractice {
       (q.skill !== 'prepositions' && !q.recall)
     )
       return
+    this.note = this.spelling.teacher?.personal(this.material, q, false)
+    void this.note?.('hint')
     this.publish({ round: { ...r, hinted: true } })
     // Leaving after seeing the choices must not count as unaided recall.
     if (q.skill === 'spelling') {
@@ -211,6 +221,27 @@ export class PersonalPractice {
       input !== null &&
       (q.skill === 'spelling' ? !diff : normalize(input) === q.answer)
     const independent = correct && !r.hinted
+    const note = r.hinted
+      ? this.note
+      : this.spelling.teacher?.personal(
+          this.material,
+          q,
+          startsWithChoices(q, r)
+        )
+    void note?.(
+      input === null
+        ? 'revealed'
+        : r.hinted
+          ? correct
+            ? 'helped'
+            : 'hinted_miss'
+          : correct
+            ? 'right'
+            : diff && orthographicVariant(input, q.answer)
+              ? 'typo'
+              : 'wrong'
+    )
+    this.note = undefined
     const feedback = {
       label:
         input === null

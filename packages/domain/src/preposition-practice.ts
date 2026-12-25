@@ -22,6 +22,7 @@ interface Context {
   contextSource: string
   source: Source
   wordId?: string
+  ambiguousOwnerCard?: true
 }
 export interface PrepositionQuestion extends Context {
   goalId: string
@@ -87,7 +88,7 @@ function matchesVerb(word: PracticeWord, goal: PrepositionGoal) {
 function findPersonalContexts(words: readonly PracticeWord[]) {
   const byGoal = new Map<string, Context[]>()
   const ownedClauses = new Map<number, string[][]>()
-  const recorded = new Set<string>()
+  const recorded = new Map<string, Context>()
   const sourceIndex = new Map<
     string,
     { goal: PrepositionGoal; prompt: string; sourceId: string }[]
@@ -110,11 +111,15 @@ function findPersonalContexts(words: readonly PracticeWord[]) {
   ) {
     const contexts = byGoal.get(goal.id) ?? []
     const key = JSON.stringify([goal.id, source, contextKey(prompt)])
-    if (!recorded.has(key)) {
-      recorded.add(key)
-      contexts.push({ prompt, wordId, source, sentence, contextSource })
-      byGoal.set(goal.id, contexts)
+    const previous = recorded.get(key)
+    if (previous) {
+      if (previous.wordId !== wordId) previous.ambiguousOwnerCard = true
+      return
     }
+    const item = { prompt, wordId, source, sentence, contextSource }
+    recorded.set(key, item)
+    contexts.push(item)
+    byGoal.set(goal.id, contexts)
   }
   for (const word of [...words].sort((a, b) =>
     a.word_id.localeCompare(b.word_id)

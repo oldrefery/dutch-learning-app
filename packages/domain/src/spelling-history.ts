@@ -155,7 +155,8 @@ export class PracticeDayHistory {
     private owner: string,
     private storage: Storage,
     private exchange?: SpellingExchange,
-    namespace: 'spelling' | 'skills' = 'spelling'
+    namespace: 'spelling' | 'skills' = 'spelling',
+    readonly teacher?: import('./teacher/practice').TeacherJournal
   ) {
     this.key =
       namespace === 'skills'

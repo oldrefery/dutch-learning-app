@@ -14,7 +14,12 @@ export interface SpellingWord extends VocabularyPracticeWord {
   is_reflexive?: boolean | null
   is_separable?: boolean | null
   cefr_level?: CefrLevel | null
-  dictionary?: { cefr?: { level?: CefrLevel | null } }
+  dictionary?: {
+    cefr?: { level?: CefrLevel | null }
+    reference?: { revision_id: string } | null
+  }
+  dictionary_content_state?: { reference: { revision_id: string } | null }
+  dictionary_content_conflict?: boolean
 }
 
 export const spellingTopics = {
@@ -27,6 +32,8 @@ export const spellingTopics = {
 export type SpellingTopic = keyof typeof spellingTopics
 
 export interface SpellingQuestion {
+  revision?: string
+  conflict?: boolean
   wordId: string
   prompt: string
   localized?: { ru: string; en: string }
@@ -136,6 +143,10 @@ function questionFor(word: SpellingWord): SpellingQuestion | null {
     ...(word.last_reviewed_at && { reviewed: word.last_reviewed_at }),
     ...((word.repetition_count ?? 0) > 0 && { familiar: true }),
     wordId: word.word_id,
+    revision:
+      word.dictionary?.reference?.revision_id ??
+      word.dictionary_content_state?.reference?.revision_id,
+    ...(word.dictionary_content_conflict && { conflict: true }),
     prompt,
     answer,
     topics,
@@ -184,8 +195,11 @@ export function selectSpellingMaterial(
     else if (previous?.answer !== question.answer) prompts.set(id, null)
     else {
       // The collection order differs between SQLite and the web query.
-      if (question.wordId < previous.wordId) previous.wordId = question.wordId
-      previous.topics = [...new Set([...previous.topics, ...question.topics])]
+      const chosen = question.wordId < previous.wordId ? question : previous
+      prompts.set(id, {
+        ...chosen,
+        topics: [...new Set([...previous.topics, ...question.topics])],
+      })
     }
   }
   return [...prompts.values()].filter((q): q is SpellingQuestion => !!q)
@@ -201,6 +215,14 @@ function omittedWords(shorter: string, longer: string) {
   return tokens.slice(i).every((word, j) => word === full[i + count + j])
     ? full.slice(i, i + count).join(' ')
     : null
+}
+
+// Only case and diacritics are safely distinguishable from a different word.
+// An orthographic mismatch never changes the existing exact spelling score.
+export function orthographicVariant(input: string, answer: string) {
+  const strip = (value: string) =>
+    key(value).normalize('NFD').replace(/\p{M}/gu, '')
+  return strip(input) === strip(answer)
 }
 
 export function checkSpelling(input: string, answer: string) {
@@ -261,7 +283,11 @@ export function spellingRound(pool: SpellingQuestion[], level?: CefrLevel) {
     remaining: shuffled.slice(5),
     index: 0,
     missed: [] as SpellingQuestion[],
-    feedback: null as null | { correct: boolean; message: string },
+    feedback: null as null | {
+      correct: boolean
+      message: string
+      result: 'right' | 'wrong' | 'revealed' | 'typo'
+    },
     input: '',
   }
 }
@@ -304,6 +330,14 @@ export function updateSpelling(
     missed: difference ? [...round.missed, q] : round.missed,
     feedback: {
       correct: difference === null,
+      result:
+        action.type === 'reveal'
+          ? 'revealed'
+          : !difference
+            ? 'right'
+            : orthographicVariant(action.value, q.answer)
+              ? 'typo'
+              : 'wrong',
       message: difference ?? 'Correct.',
     },
   }
