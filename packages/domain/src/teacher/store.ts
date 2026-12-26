@@ -3,6 +3,8 @@ import { toLocalDateKey } from '../review-insights'
 import {
   isTeacherFact,
   teacherId,
+  teacherSkills,
+  type TeacherSkill,
   teacherSnapshot,
   type TeacherFact,
 } from './facts'
@@ -44,6 +46,30 @@ export class TeacherStore {
     private transport: TeacherTransport
   ) {
     this.key = 'woordenaar:teacher:v1:' + owner
+  }
+  // Local to the device and calendar day, deliberately separate from learning history.
+  async topics(day: string, change?: TeacherSkill | 'reset') {
+    const key = 'woordenaar:teacher:topics:v1:' + this.owner
+    let skills: TeacherSkill[] = []
+    const work = async () => {
+      const raw = await this.storage.read(key)
+      let data
+      try {
+        data = JSON.parse(raw ?? 'null')
+      } catch {
+        data = null
+      }
+      if (data?.day === day && Array.isArray(data.skills))
+        skills = teacherSkills.filter(s => data.skills.includes(s))
+      if (!change) return
+      if (change === 'reset') skills = []
+      else if (!skills.includes(change)) skills.push(change)
+      await this.storage.write(key, JSON.stringify({ day, skills }))
+    }
+    await serialize(key, () =>
+      this.storage.exclusive ? this.storage.exclusive(key, work) : work()
+    )
+    return skills
   }
   private change(update: (rows: TeacherFact[]) => TeacherFact[]) {
     const commit = async () => {

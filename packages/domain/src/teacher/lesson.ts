@@ -66,6 +66,8 @@ function requestKey(r?: TeacherRequest) {
     r.focus,
     r.support,
     r.localOnly,
+    r.targets,
+    r.paused,
   ])
 }
 
@@ -139,7 +141,18 @@ export async function planTeacherLesson(
     const { days, progress } = history
     const grammar = progress && grammarProgress(progress)
     const pool = material(r, cards, active)
-    const { rows, pending } = shortlist(r, pool, days, grammar)
+    if (
+      r.targets &&
+      (r.focus !== 'recall' ||
+        r.targets.length > 25 ||
+        !r.targets.every(teacherId))
+    )
+      return unavailable
+    // Resolve ambiguous translations across the entire collection before narrowing.
+    const eligible = r.targets
+      ? pool.filter(row => r.targets?.includes(row.q.wordId))
+      : pool
+    const { rows, pending } = shortlist(r, eligible, days, grammar)
     if (!rows.length || (r.localOnly && r.focus === 'compose')) return empty
     const candidates: Awaited<ReturnType<typeof rankWindow>> = []
     const visits: string[] = []

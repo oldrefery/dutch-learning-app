@@ -13,7 +13,10 @@ export default function Teacher() {
     s => s.userAccessLevel !== 'full_access'
   )
   const profile = useLearningProfile(owner ?? '', true)
-  const { collection } = useLocalSearchParams<{ collection?: string }>()
+  const { collection, view } = useLocalSearchParams<{
+    collection?: string
+    view?: string
+  }>()
   const router = useRouter()
   const words = useApplicationStore(s => s.words)
   const loading = useApplicationStore(
@@ -52,7 +55,8 @@ export default function Teacher() {
         <TextThemed style={{ padding: 20 }}>Проверяем настройки…</TextThemed>
       ) : allowed && base ? (
         <TeacherLessonScreen
-          key={profile.key + collection + localOnly}
+          key={profile.key + collection + localOnly + view}
+          insights={view === 'insights'}
           base={base}
           cards={words}
           collections={collections}

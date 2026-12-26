@@ -6,8 +6,9 @@ import {
   StyleSheet,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { router } from 'expo-router'
+import { router, type Href } from 'expo-router'
 import { spellingSyncEnabled } from '@woordenaar/domain'
+import { ReviewFlowButton } from '@/components/ReviewFlow/ReviewFlowButton'
 import { LearningReport } from '@/components/ReviewInsights/LearningReport'
 import { ToastService } from '@/components/AppToast'
 import WordDetailModal from '@/components/WordDetailModal'
@@ -141,6 +142,24 @@ export default function InsightsScreen() {
                   refreshing={refreshing}
                   due={insights.forecast.today + insights.forecast.overdue}
                 />
+              )}
+            {currentUserId &&
+              spellingSyncEnabled(process.env.EXPO_PUBLIC_SUPABASE_URL) && (
+                <ViewThemed style={{ padding: 16, gap: 10 }}>
+                  <TextThemed style={{ fontWeight: '600', fontSize: 18 }}>
+                    Recognition and recall
+                  </TextThemed>
+                  <TextThemed>
+                    See which translations you recognized and which words you
+                    typed without help.
+                  </TextThemed>
+                  <ReviewFlowButton
+                    label="Check my recall with Teacher"
+                    onPress={() =>
+                      router.push('/teacher?view=insights' as Href)
+                    }
+                  />
+                </ViewThemed>
               )}
             <ReviewInsightsSummary
               insights={insights}

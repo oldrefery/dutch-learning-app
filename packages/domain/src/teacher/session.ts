@@ -7,7 +7,7 @@ import {
 import { LessonReview, type TeacherReviewOutbox } from './review'
 import type { SRSAssessmentType } from '../srs'
 import type { TeacherJournal } from './practice'
-import type { TeacherFact } from './facts'
+import type { TeacherFact, TeacherSkill } from './facts'
 import { checkSpelling, orthographicVariant } from '../spelling-practice'
 import { toLocalDateKey } from '../review-insights'
 
@@ -38,6 +38,39 @@ export class TeacherSession {
   private pending: { result: Result; attempt: number }[] = []
   private outcomes: Outcome[] = []
   private plan?: Plan
+  paused: TeacherSkill[] = []
+  pauseFailed = false
+  get gentle() {
+    return this.plan?.gentle
+  }
+  get freshCount() {
+    return this.plan?.steps.filter(s => s.fresh).length ?? 0
+  }
+  get mixed() {
+    return (this.request.focus ?? 'mixed') === 'mixed'
+  }
+  changePause = async (change: TeacherSkill | 'reset') => {
+    if (
+      this.busy ||
+      !this.mixed ||
+      !['setup', 'empty'].includes(this.phase) ||
+      !this.valid(this.epoch)
+    )
+      return
+    const epoch = this.epoch
+    this.busy = true
+    this.emit()
+    try {
+      await this.journal?.store.topics(this.request.day, change)
+      if (this.epoch === epoch) await this.prepare()
+    } catch {
+      if (this.epoch === epoch) {
+        this.pauseFailed = true
+        this.busy = false
+        this.emit()
+      }
+    }
+  }
   phase:
     | 'loading'
     | 'setup'
@@ -201,8 +234,20 @@ export class TeacherSession {
         this.phase = 'unavailable'
         return
       }
+      this.pauseFailed = false
+      if (this.mixed && this.journal) {
+        try {
+          this.paused = await this.journal.store.topics(this.request.day)
+        } catch {
+          this.pauseFailed = true
+        }
+      }
+      if (!this.valid(epoch)) return
+      const request = this.mixed
+        ? { ...this.request, paused: this.paused }
+        : this.request
       const plan = await this.loader(this.cards, () =>
-        this.valid(epoch) ? this.request : undefined
+        this.valid(epoch) ? request : undefined
       )
       if (!this.valid(epoch) || plan.status === 'unavailable')
         this.phase = 'unavailable'

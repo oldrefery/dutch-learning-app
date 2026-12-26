@@ -9,12 +9,12 @@ import { Teacher } from '@/features/review/Teacher'
 export default async function TeacherPage({
   searchParams,
 }: {
-  searchParams: Promise<{ collection?: string }>
+  searchParams: Promise<{ collection?: string; view?: string }>
 }) {
   const { userId, isGuest, accessLevel } = await requireAuthContext()
   if (isGuest || !spellingSyncEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL))
     redirect('/app/collections')
-  const [words, collections, { collection }] = await Promise.all([
+  const [words, collections, { collection, view }] = await Promise.all([
     listOwnedDisplayWords(await createClient(), userId, { view: 'practice' }),
     listOwnedCollectionOptions(userId),
     searchParams,
@@ -45,7 +45,8 @@ export default async function TeacherPage({
   }))
   return (
     <Teacher
-      key={userId + collection + accessLevel}
+      key={userId + collection + accessLevel + view}
+      insights={view === 'insights'}
       localOnly={accessLevel !== 'full_access'}
       owner={userId}
       cards={cards}

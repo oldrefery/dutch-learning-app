@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   teacherFocus,
+  insightLabels,
   teacherLabels,
   teacherSupport,
   teacherView,
@@ -19,9 +20,11 @@ import {
   teacherReviews,
   teacherWriter,
 } from './prepositionExchange'
+import { TeacherInsights } from './TeacherInsights'
 import { useStudyTime } from './useStudyTime'
 
 type Props = {
+  insights?: boolean
   localOnly: boolean
   owner: string
   cards: TeacherCard[]
@@ -30,10 +33,11 @@ type Props = {
 }
 type Options = Pick<
   TeacherRequest,
-  'minutes' | 'collection' | 'focus' | 'support'
+  'minutes' | 'collection' | 'focus' | 'support' | 'targets'
 >
 export function Teacher({
   localOnly,
+  insights,
   owner,
   cards,
   collections,
@@ -46,6 +50,18 @@ export function Teacher({
     focus: 'mixed',
     support: 'auto',
   })
+  const [report, show] = useState(!!insights)
+  const choose = (focus: 'mixed' | 'fresh' | 'recall', targets?: string[]) => {
+    set({
+      minutes: 5,
+      collection: options.collection,
+      focus,
+      targets,
+      support: 'auto',
+    })
+    toggle(false)
+    show(false)
+  }
   const [more, toggle] = useState(false)
   const [reset, restart] = useState(0)
   if (p.loading || !p.scope) return <p role="status">Проверяем настройки…</p>
@@ -58,6 +74,16 @@ export function Teacher({
     revision: p.revision,
     day: toLocalDateKey(new Date()),
   }
+  const copy = insightLabels(request.scope.language)
+  if (report)
+    return (
+      <TeacherInsights
+        key={request.owner + request.day + request.revision}
+        request={request}
+        cards={cards}
+        choose={choose}
+      />
+    )
   const picker = (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
@@ -94,7 +120,11 @@ export function Teacher({
               className="dw-surface min-h-11 w-full px-2"
               value={options.collection ?? ''}
               onChange={e =>
-                set({ ...options, collection: e.target.value || undefined })
+                set({
+                  ...options,
+                  targets: undefined,
+                  collection: e.target.value || undefined,
+                })
               }
             >
               <option value="">{l.all}</option>
@@ -111,7 +141,13 @@ export function Teacher({
               <select
                 className="dw-surface min-h-11 w-full px-2"
                 value={options[k]}
-                onChange={e => set({ ...options, [k]: e.target.value })}
+                onChange={e =>
+                  set({
+                    ...options,
+                    targets: k === 'focus' ? undefined : options.targets,
+                    [k]: e.target.value,
+                  })
+                }
               >
                 {(k === 'focus'
                   ? teacherFocus.filter(f => !localOnly || f !== 'compose')
@@ -126,6 +162,7 @@ export function Teacher({
           ))}
         </div>
       )}
+      {options.targets && <p className="dw-label">{copy.targeted}</p>}
       {!more && options.collection && (
         <p className="dw-support break-words">
           {collections.find(c => c.id === options.collection)?.name}
@@ -141,6 +178,8 @@ export function Teacher({
         request={request}
         cards={cards}
         picker={picker}
+        changeFocus={choose}
+        report={() => show(true)}
         reset={() => restart(reset + 1)}
       />
       <Link className="dw-button dw-button--ghost" href="/app/collections">
@@ -154,11 +193,15 @@ function Panel({
   request,
   cards,
   picker,
+  changeFocus,
+  report,
   reset,
 }: {
   request: TeacherRequest
   cards: TeacherCard[]
   picker: React.ReactNode
+  changeFocus: (focus: 'fresh' | 'mixed') => void
+  report: () => void
   reset: () => void
 }) {
   const router = useRouter()
@@ -183,6 +226,7 @@ function Panel({
   const clock = useStudyTime(request.owner, s.studying)
   const l = teacherLabels(request.scope.language)
   const v = teacherView(s)
+  const copy = insightLabels(request.scope.language)
   const heading = useRef<HTMLHeadingElement>(null)
   const phase = s.phase
   useEffect(() => {
@@ -298,6 +342,35 @@ function Panel({
               {a.label}
             </button>
           ))}
+          {s.phase === 'setup' && s.mixed && s.freshCount > 0 && (
+            <button
+              type="button"
+              className="dw-button dw-button--secondary"
+              onClick={() => changeFocus('fresh')}
+            >
+              {copy.fresh}
+            </button>
+          )}
+          {request.targets && !active && (
+            <button
+              type="button"
+              className="dw-button dw-button--secondary"
+              onClick={() => changeFocus('mixed')}
+            >
+              {copy.mixed}
+            </button>
+          )}
+          {(phase === 'setup' ||
+            phase === 'empty' ||
+            (phase === 'done' && !s.deferred.length)) && (
+            <button
+              type="button"
+              className="dw-button dw-button--ghost"
+              onClick={report}
+            >
+              {copy.title}
+            </button>
+          )}
           {['done', 'unavailable', 'empty'].includes(s.phase) && (
             <button
               type="button"
