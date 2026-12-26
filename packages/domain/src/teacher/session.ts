@@ -293,12 +293,23 @@ export class TeacherSession {
       this.phase = 'done'
       return
     }
-    const task = await this.step.open(this.cards)
-    if (!task || !this.valid(epoch)) {
+    const cards = this.cards
+    const task = await this.step.open(cards)
+    if (epoch !== this.epoch) return
+    if (
+      !task ||
+      !this.valid(epoch) ||
+      (cards !== this.cards && !task.current(this.cards))
+    ) {
       this.phase = 'unavailable'
       return
     }
     this.task = task
+    this.note = this.journal?.begin(task.target(), task.spec)
+    if (!this.note) {
+      this.phase = 'unavailable'
+      return
+    }
     if (this.box && this.reviewSlots.has(this.index)) {
       const card = this.cards.find(
         c =>
@@ -342,12 +353,12 @@ export class TeacherSession {
         )
       this.input = this.writing.item.answer
     }
-    this.note = this.journal?.begin(task.target(), task.spec)
-    if (!this.note) {
-      this.phase = 'unavailable'
-      return
-    }
     this.phase = 'answer'
+  }
+  private current() {
+    if (this.task?.current(this.cards)) return true
+    this.phase = 'unavailable'
+    return false
   }
   start = () =>
     this.run(async e => {
@@ -355,9 +366,12 @@ export class TeacherSession {
     })
   revealReview = () =>
     this.run(async () => {
-      if (this.review?.status !== 'question') return
+      if (this.review?.status !== 'question' || !this.current()) return
       this.review.reveal()
       this.phase = 'feedback'
+      // The learner can leave without grading. Record exposure only, never
+      // an exercise answer or a second assessment alongside the Review.
+      await this.save('seen')
     })
   skipReview = () =>
     this.run(async () => {
@@ -378,7 +392,9 @@ export class TeacherSession {
   grade = (assessment?: SRSAssessmentType) =>
     this.run(async epoch => {
       const review = this.review
-      if (!review || this.phase !== 'feedback') return
+      if (!review || this.error || this.phase !== 'feedback') return
+      // A retry or correction must keep its original event even after sync.
+      if (review.status === 'revealed' && !this.current()) return
       await review.grade(assessment)
       if (!this.valid(epoch)) {
         this.phase = 'unavailable'
@@ -423,7 +439,14 @@ export class TeacherSession {
   defer = () =>
     this.run(async e => {
       const w = this.writing
-      if (!w || this.error || w.item.attempt || this.returning) return
+      if (
+        !w ||
+        this.error ||
+        w.item.attempt ||
+        this.returning ||
+        w.privateInput
+      )
+        return
       w.round.later()
       if (!w.item.pendingUntil) return
       this.drafts.set(this.index, w)
@@ -469,6 +492,7 @@ export class TeacherSession {
             this.choices
           )
             return
+          if (!this.current()) return
           this.hinted = true
           await this.save('hint')
         })
@@ -486,6 +510,7 @@ export class TeacherSession {
           const submitted = (value ?? this.input).trim()
           if (!submitted || (this.choices && !this.choices.includes(submitted)))
             return
+          if (!this.current()) return
           this.input = submitted
           const { answers } = this.task.reveal()
           const exact = answers.some(
@@ -526,6 +551,7 @@ export class TeacherSession {
         return
       if (this.mark === 'disputed' || this.mark === 'skipped') return
       this.phase = 'feedback'
+      if (mark === 'revealed' && !this.current()) return
       this.mark = mark
       await this.save(mark)
     })

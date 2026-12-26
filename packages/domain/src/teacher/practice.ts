@@ -56,7 +56,11 @@ export class TeacherJournal {
   target(q: SpellingQuestion) {
     return teacherTarget(this.store.owner, q, this.digest)
   }
-  async memories(questions: SpellingQuestion[], day?: string) {
+  async memories(
+    questions: SpellingQuestion[],
+    day?: string,
+    recallLanguage?: 'ru' | 'en'
+  ) {
     const cards = questions.filter(q => !q.conflict)
     const snapshot = await this.store.load(
       cards.map(q => q.wordId),
@@ -66,7 +70,7 @@ export class TeacherJournal {
     try {
       const targets = await Promise.all(cards.map(q => this.target(q)))
       return targets.flatMap(
-        t => teacherMemory(snapshot, this.store.owner, t) ?? []
+        t => teacherMemory(snapshot, this.store.owner, t, recallLanguage) ?? []
       )
     } catch {
       return

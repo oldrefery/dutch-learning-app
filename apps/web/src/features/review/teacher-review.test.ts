@@ -92,3 +92,70 @@ test('unavailable storage and mismatched receipts cannot acknowledge a review', 
   expect(await box.deliver(command)).toEqual({ status: 'pending' })
   expect(refresh).not.toHaveBeenCalled()
 })
+
+test('rejects malformed or text-bearing entries before queueing or replay', async () => {
+  const send = jest.fn()
+  const write = jest.fn()
+  for (const fields of [
+    { answer: 'free text' },
+    { ms: -1 },
+    { correction: randomUUID() },
+    { last: 'free text' },
+    { day: '2026-02-31' },
+    { assessment: 'pass' },
+    { collection: { id: command.word } },
+  ]) {
+    const bad = { ...command, ...fields } as TeacherReviewCommand
+    const box = new TeacherReviewOutbox(
+      owner,
+      randomUUID,
+      { read: async () => JSON.stringify(bad), write },
+      send,
+      () => {}
+    )
+    expect(await box.deliver()).toEqual({ status: 'storage' })
+    const fresh = new TeacherReviewOutbox(
+      owner,
+      randomUUID,
+      { read: async () => null, write },
+      send,
+      () => {}
+    )
+    expect(await fresh.deliver(bad)).toEqual({ status: 'storage' })
+  }
+  expect(send).not.toHaveBeenCalled()
+  expect(write).not.toHaveBeenCalled()
+})
+test('a wrong grade at the same revision or an invalid date cannot clear a pending command', async () => {
+  const saved = {
+    status: 'saved',
+    event: command.event,
+    word: command.word,
+    assessment: 'good',
+    revision: 0,
+    remaining: 0,
+    next: '2026-12-27',
+  }
+  const send = jest
+    .fn()
+    .mockResolvedValueOnce({ ...saved, assessment: 'again' })
+    .mockResolvedValueOnce({ ...saved, next: '2026-02-31' })
+    .mockResolvedValueOnce({ ...saved, revision: 1, assessment: 'hard' })
+  const write = jest.fn()
+  const box = new TeacherReviewOutbox(
+    owner,
+    randomUUID,
+    { read: async () => JSON.stringify(command), write },
+    send,
+    () => {}
+  )
+  expect(await box.deliver()).toEqual({ status: 'pending' })
+  expect(await box.deliver()).toEqual({ status: 'pending' })
+  expect(write).not.toHaveBeenCalled()
+  expect(await box.deliver()).toMatchObject({
+    status: 'saved',
+    revision: 1,
+    assessment: 'hard',
+  })
+  expect(write).toHaveBeenCalledTimes(1)
+})

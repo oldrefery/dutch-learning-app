@@ -112,7 +112,9 @@ function describe(m: Memory, r: TeacherRequest) {
           'Самостоятельный ввод ещё не проверен',
           'Unaided recall not tested yet'
         )
-  const check = !recall && (recognition >= 2 || !!last)
+  if (skill.priority && last?.verdict === 'right')
+    note = t('Закрепим результат в другой день', 'Check again on another day')
+  const check = skill.priority || (!recall && (recognition >= 2 || !!last))
   if (check && m.seenToday)
     evidence.push(
       t(
@@ -152,7 +154,8 @@ export async function teacherReport(
     window.length && journal?.store.owner === request.owner
       ? await journal.memories(
           window.map(x => x.q),
-          request.day
+          request.day,
+          request.scope.language
         )
       : []
   if (

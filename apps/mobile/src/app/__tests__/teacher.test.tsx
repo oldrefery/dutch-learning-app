@@ -176,6 +176,7 @@ test.each([
         createMockWord({
           user_id: owner,
           word_id: id,
+          collection_id: randomUUID(),
           dutch_lemma: 'wachten',
           part_of_speech: 'verb',
           preposition: 'op',
@@ -231,6 +232,12 @@ test.each([
         expect(screen.queryByText('Ik zie de kat.')).toBeNull()
         await fireEvent.changeText(
           await screen.findByLabelText('Ваш ответ на нидерландском'),
+          'Mijn kat mailt kat@example.com'
+        )
+        expect(await screen.findByText(/Ответ не отправлен/)).toBeVisible()
+        expect(events).toHaveLength(0)
+        await fireEvent.changeText(
+          await screen.findByLabelText('Ваш ответ на нидерландском'),
           'Ik zie de kat.'
         )
         await tap('Проверить')
@@ -268,7 +275,7 @@ test.each([
           revision: 0,
           assessment: 'good',
         })
-        expect(events).toHaveLength(0)
+        expect(events.map(e => e.result)).toEqual(['seen'])
         return
       }
       expect(await screen.findByText('Ik wacht ___ de bus.')).toBeVisible()

@@ -315,11 +315,23 @@ export function material(
         : !/[a-z]/iu.test(cue) || /[а-яё]/iu.test(cue))
     )
       return []
-    const other = translations.get(key)
-    translations.set(
-      key,
-      other === undefined || other === q.answer ? q.answer : ''
-    )
+    // Another card may list the displayed translation as a synonym.
+    // Index every available gloss before narrowing to an individual target.
+    const all = (
+      word.translations as Partial<Record<'ru' | 'en', unknown>> | null
+    )?.[r.scope.language]
+    const keys = new Set([key])
+    if (Array.isArray(all))
+      for (const gloss of all) {
+        if (typeof gloss === 'string') keys.add(tokens(gloss).join(' '))
+      }
+    for (const alias of keys) {
+      const other = translations.get(alias)
+      translations.set(
+        alias,
+        other === undefined || other === q.answer ? q.answer : ''
+      )
+    }
     if (onlyWord && onlyWord !== q.wordId) return []
     const due = localDay(w.next_review_date)
     const reviewed = w.last_reviewed_at && localDay(w.last_reviewed_at)

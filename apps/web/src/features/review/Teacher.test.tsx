@@ -264,7 +264,7 @@ test('Review is explicit, retries retain the grade and a correction changes only
     assessment: 'again',
   })
   expect(sent[2].correction).toBeTruthy()
-  expect(events).toHaveLength(0)
+  expect(events.map(e => e.result)).toEqual(['seen'])
 })
 test('unrated reveal never sends an assessment', async () => {
   const save = jest.fn()
@@ -275,6 +275,9 @@ test('unrated reveal never sends an assessment', async () => {
   await tap('Итоги')
   expect(await screen.findByText('Зачтено в Review · 0')).toBeVisible()
   expect(save).not.toHaveBeenCalled()
+  expect(events.map(e => e.result)).toEqual(['seen'])
+  await tap('Другое занятие')
+  expect(await screen.findByText('Пока нет подходящих заданий')).toBeVisible()
 })
 test('a concurrent review does not give the second lesson credit', async () => {
   mount(false, () => ({ status: 'stale' }))
@@ -408,4 +411,56 @@ test('new words can be practised from the explanation and the report without rev
   await tap('Закрепить недавние слова')
   await tap('Начать')
   expect(await screen.findByText('Ik wacht ___ de bus.')).toBeVisible()
+})
+
+test('contact details never leave Teacher, then an edited answer can be checked locally', async () => {
+  await focus('translate')
+  for (const contact of [
+    'kat@example.com',
+    'https://example.com',
+    '+31 (0) 123-456-789',
+  ]) {
+    fireEvent.change(await screen.findByRole('textbox'), {
+      target: { value: 'Mijn kat ' + contact },
+    })
+    expect(await screen.findByText(/Ответ не отправлен/)).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Проверить' })).toBeDisabled()
+    expect(screen.queryByText('Проверить позже')).toBeNull()
+  }
+  expect(events).toHaveLength(0)
+  expect(JSON.stringify(localStorage)).not.toContain('example.com')
+  await enter('Ik zie de kat.')
+  await tap('Итоги')
+  expect(await screen.findByText('Самостоятельно · 1')).toBeVisible()
+  expect(invoke).not.toHaveBeenCalled()
+})
+test('a valid paraphrase is accepted without proving use of another word', async () => {
+  invoke.mockResolvedValueOnce({ data: { verdict: 'accept', note: 'style' } })
+  await focus('translate')
+  await enter('Ik zie de poes.')
+  await tap('Итоги')
+  expect(await screen.findByText('Самостоятельно · 1')).toBeVisible()
+  expect(events.map(e => e.result)).toEqual(['seen'])
+  expect(invoke).toHaveBeenCalledTimes(1)
+})
+test('a correct alternative followed by the requested word is not a mistake', async () => {
+  invoke.mockResolvedValueOnce({ data: { verdict: 'target' } })
+  await focus('compose')
+  await enter('De poes slaapt.')
+  invoke.mockResolvedValueOnce({ data: { verdict: 'accept', note: null } })
+  await enter('De kat slaapt.')
+  await tap('Итоги')
+  expect(await screen.findByText('С опорой или выбором · 1')).toBeVisible()
+  expect(events.map(e => e.result)).toEqual(['target', 'corrected'])
+})
+
+test('revealing a sample after an outage is neutral and creates no mistake or extra call', async () => {
+  invoke.mockRejectedValueOnce(Error('offline'))
+  await focus('translate')
+  await enter('Ik zie een kat.')
+  await tap('Показать образец')
+  await tap('Итоги')
+  expect(await screen.findByText('Без оценки · 1')).toBeVisible()
+  expect(events.map(e => e.result)).toEqual(['seen'])
+  expect(invoke).toHaveBeenCalledTimes(1)
 })
