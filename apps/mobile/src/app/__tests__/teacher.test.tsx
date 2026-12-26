@@ -74,6 +74,7 @@ test.each([
       id = randomUUID()
     const events: TeacherFact[] = []
     const sent: TeacherReviewCommand[] = []
+    const lessons: Record<string, unknown>[] = []
     const memory = new Map<string, string>()
     jest
       .mocked(AsyncStorage.getItem)
@@ -96,6 +97,10 @@ test.each([
         : []
     const rpc = jest.fn((name, args) => ({
       abortSignal: async () => {
+        if (name === 'teacher_lesson_v1') {
+          lessons.push(args.p_stats)
+          return { data: true }
+        }
         if (name === 'teacher_review_v1') {
           const c = args.p_command
           sent.push(c)
@@ -269,6 +274,12 @@ test.each([
         await tap('Итоги')
         expect(await screen.findByText('Зачтено в Review · 1')).toBeVisible()
         expect(screen.getByText('Осталось в Review сегодня · 3')).toBeVisible()
+        expect(lessons.map(m => [m.platform, m.started, m.finished])).toEqual([
+          [platform, false, false],
+          [platform, true, false],
+          [platform, true, true],
+        ])
+        expect(new Set(lessons.map(m => m.lesson)).size).toBe(1)
         expect(sent).toHaveLength(2)
         expect(sent[1]).toMatchObject({
           event: sent[0].event,

@@ -1,3 +1,4 @@
+import type { LessonStats } from './measures'
 import { serialize, type Storage } from '../practice-storage'
 import { toLocalDateKey } from '../review-insights'
 import {
@@ -10,6 +11,11 @@ import {
 } from './facts'
 
 export interface TeacherTransport {
+  measure?(
+    owner: string,
+    stats: LessonStats,
+    signal: AbortSignal
+  ): Promise<void>
   save(
     owner: string,
     events: TeacherFact[],
@@ -46,6 +52,13 @@ export class TeacherStore {
     private transport: TeacherTransport
   ) {
     this.key = 'woordenaar:teacher:v1:' + owner
+  }
+  measure(stats: LessonStats) {
+    const send = this.transport.measure
+    if (send)
+      void request(signal => send(this.owner, stats, signal)).catch(
+        () => undefined
+      )
   }
   // Local to the device and calendar day, deliberately separate from learning history.
   async topics(day: string, change?: TeacherSkill | 'reset') {

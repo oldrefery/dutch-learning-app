@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261226090000_teacher_review.sql.
+// Generated from local migrations through 20261226190000_teacher_lessons.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -2214,6 +2214,10 @@ export type Database = {
           updated: boolean
           user_id: string
         }[]
+      }
+      teacher_lesson_v1: {
+        Args: { p_stats: Json; p_user_id: string }
+        Returns: boolean
       }
       teacher_memory_v1: {
         Args: { p_day: string; p_user_id: string; p_words: string[] }

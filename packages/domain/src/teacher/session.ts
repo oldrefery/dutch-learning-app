@@ -6,6 +6,7 @@ import {
 } from './context'
 import { LessonReview, type TeacherReviewOutbox } from './review'
 import type { SRSAssessmentType } from '../srs'
+import type { LessonMeasures } from './measures'
 import type { TeacherJournal } from './practice'
 import type { TeacherFact, TeacherSkill } from './facts'
 import { checkSpelling, orthographicVariant } from '../spelling-practice'
@@ -38,6 +39,7 @@ export class TeacherSession {
   private pending: { result: Result; attempt: number }[] = []
   private outcomes: Outcome[] = []
   private plan?: Plan
+  private measures?: LessonMeasures
   paused: TeacherSkill[] = []
   pauseFailed = false
   get gentle() {
@@ -211,6 +213,11 @@ export class TeacherSession {
       if (this.epoch === epoch) this.phase = 'unavailable'
     } finally {
       if (this.epoch === epoch) {
+        this.measures?.update(
+          this.phase,
+          this.count('skipped'),
+          this.drafts.size
+        )
         this.busy = false
         this.emit()
       }
@@ -222,6 +229,7 @@ export class TeacherSession {
     this.busy = false
     this.phase = 'loading'
     this.plan = undefined
+    this.measures = undefined
     this.outcomes = []
     this.reviewSlots.clear()
     this.remaining = undefined
@@ -273,6 +281,14 @@ export class TeacherSession {
           })
         }
         this.phase = 'setup'
+        this.measures = this.journal?.lesson(
+          this.request.day,
+          this.total,
+          this.mixed &&
+            !this.request.targets &&
+            !this.paused.length &&
+            (this.request.support ?? 'auto') === 'auto'
+        )
       }
     })
   }
@@ -348,7 +364,7 @@ export class TeacherSession {
           this.request,
           scene,
           task.writing,
-          this.writer,
+          this.measures?.writer(this.writer, this.index) ?? this.writer,
           this.step.fresh
         )
       this.input = this.writing.item.answer

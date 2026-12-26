@@ -75,9 +75,14 @@ function mount(
   const rpc = jest.fn(
     (
       name: string,
-      p: { p_events: TeacherFact[]; p_command: TeacherReviewCommand }
+      p: {
+        p_events: TeacherFact[]
+        p_command: TeacherReviewCommand
+        p_stats?: Record<string, unknown>
+      }
     ) => ({
       abortSignal: async () => {
+        if (name === 'teacher_lesson_v1') return { data: true }
         if (name === 'teacher_review_v1') return { data: review?.(p.p_command) }
         if (name === 'learning_scope_v1')
           return {
@@ -329,7 +334,7 @@ test('unavailable composition can be deferred and only resent manually with the 
   invoke
     .mockRejectedValueOnce(Error('offline'))
     .mockResolvedValueOnce({ data: { verdict: 'accept', note: null } })
-  await focus('compose')
+  const client = await focus('compose')
   expect(await screen.findByText('kat · кошка')).toBeVisible()
   await enter('De kat slaapt.')
   expect(await screen.findByText(/Онлайн-проверка недоступна/)).toBeVisible()
@@ -346,6 +351,17 @@ test('unavailable composition can be deferred and only resent manually with the 
   await tap('Итоги')
   expect(await screen.findByText('Самостоятельно · 1')).toBeVisible()
   expect(invoke).toHaveBeenCalledTimes(2)
+  const metrics = client.mock.calls.flatMap(([, args]) =>
+    args?.p_stats ? [args.p_stats] : []
+  )
+  expect(metrics.filter(m => m.finished)).toHaveLength(1)
+  expect(metrics.at(-1)).toMatchObject({
+    finished: true,
+    online: 1,
+    unresolved: 1,
+    tickets: [invoke.mock.calls[0][1].body.attemptId],
+  })
+  expect(JSON.stringify(metrics)).not.toContain('slaapt')
   expect(invoke.mock.calls[0][1].body).toEqual(invoke.mock.calls[1][1].body)
   expect(invoke.mock.calls[0][0]).toBe('sentence-evaluation')
   expect(JSON.stringify(invoke.mock.calls[0][1].body)).not.toContain(
@@ -463,4 +479,30 @@ test('revealing a sample after an outage is neutral and creates no mistake or ex
   expect(await screen.findByText('Без оценки · 1')).toBeVisible()
   expect(events.map(e => e.result)).toEqual(['seen'])
   expect(invoke).toHaveBeenCalledTimes(1)
+})
+
+test('a recommended lesson measures offer, start and completion once without learner text', async () => {
+  const client = mount(false, () => null, '2099-12-31')
+  await tap('Начать')
+  await enter('de kat')
+  await tap('Итоги')
+  await screen.findByText('Самостоятельно · 1')
+  const stats = client.mock.calls.flatMap(([, args]) =>
+    args?.p_stats ? [args.p_stats] : []
+  )
+  expect(stats.map(m => [m.started, m.finished])).toEqual([
+    [false, false],
+    [true, false],
+    [true, true],
+  ])
+  expect(new Set(stats.map(m => m.lesson)).size).toBe(1)
+  expect(stats.at(-1)).toMatchObject({
+    platform: 'web',
+    planned: 1,
+    suggested: true,
+    online: 0,
+    skipped: 0,
+    tickets: [],
+  })
+  expect(JSON.stringify(stats)).not.toMatch(/кошка|kat/)
 })

@@ -97,6 +97,11 @@ export function teacherJournal(owner: string) {
   if (!enableSpelling()) return
   if (Platform.OS !== 'ios' && Platform.OS !== 'android') return
   const store = new TeacherStore(owner, practiceStorage, {
+    async measure(user, stats, signal) {
+      await supabase
+        .rpc('teacher_lesson_v1', { p_user_id: user, p_stats: stats })
+        .abortSignal(signal)
+    },
     async save(user, events, signal) {
       const { data, error } = await supabase
         .rpc('sync_teacher_memory_v1', { p_user_id: user, p_events: events })

@@ -3,6 +3,7 @@ import type { Exercise, PersonalMaterial } from '../personal-history'
 import { toLocalDateKey } from '../review-insights'
 import { teacherMemory } from './memory'
 import { teacherId, type TeacherFact } from './facts'
+import { LessonMeasures } from './measures'
 import type { TeacherStore } from './store'
 
 type Digest = (s: string) => Promise<string>
@@ -53,6 +54,22 @@ export class TeacherJournal {
     private uuid: () => string,
     private digest: Digest
   ) {}
+  lesson(day: string, planned: number, suggested: boolean) {
+    try {
+      return new LessonMeasures(
+        {
+          day,
+          planned,
+          suggested,
+          platform: this.platform,
+          lesson: this.uuid(),
+        },
+        stats => this.store.measure(stats)
+      )
+    } catch {
+      return undefined
+    }
+  }
   target(q: SpellingQuestion) {
     return teacherTarget(this.store.owner, q, this.digest)
   }
