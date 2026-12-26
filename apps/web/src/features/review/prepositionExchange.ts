@@ -1,5 +1,6 @@
 import {
   teacherPlanner,
+  TeacherReviewOutbox,
   TeacherJournal,
   TeacherStore,
   MiniHistory,
@@ -45,6 +46,22 @@ const exchangeSpelling: SpellingExchange = async (owner, days, signal) => {
 }
 const enableSpelling = () =>
   spellingSyncEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)
+export function teacherReviews(owner: string, refresh: () => void) {
+  if (!enableSpelling()) return
+  return new TeacherReviewOutbox(
+    owner,
+    () => crypto.randomUUID(),
+    practiceStorage,
+    async (user, command, signal) => {
+      const { data, error } = await createClient()
+        .rpc('teacher_review_v1', { p_user_id: user, p_command: command })
+        .abortSignal(signal)
+      return error ? undefined : data
+    },
+    refresh
+  )
+}
+
 export function teacherJournal(owner: string) {
   if (!enableSpelling()) return
 
@@ -197,7 +214,8 @@ export function presentHistory(owner: string) {
     }
   )
 }
-export function flushPractice(owner: string) {
+export function flushPractice(owner: string, refresh: () => void = () => {}) {
+  void teacherReviews(owner, refresh)?.deliver()
   void teacherJournal(owner)?.store.flush()
   if (enableSpelling()) miniHistory(owner).flush()
   if (enableSpelling()) presentHistory(owner).flush()

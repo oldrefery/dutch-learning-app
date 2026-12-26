@@ -39,7 +39,7 @@ export default function Teacher() {
           headerTransparent: false,
         }}
       />
-      {profile.loading || loading ? (
+      {profile.loading || (loading && !words.length) ? (
         <TextThemed style={{ padding: 20 }}>Проверяем настройки…</TextThemed>
       ) : allowed && base ? (
         <TeacherLessonScreen

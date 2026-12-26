@@ -1,4 +1,6 @@
 import type { TeacherCard, TeacherLesson, TeacherRequest } from './lesson'
+import { LessonReview, type TeacherReviewOutbox } from './review'
+import type { SRSAssessmentType } from '../srs'
 import type { TeacherJournal } from './practice'
 import type { TeacherFact } from './facts'
 import { checkSpelling, orthographicVariant } from '../spelling-practice'
@@ -8,7 +10,8 @@ type Plan = Extract<TeacherLesson, { status: 'ready' }>
 type Task = NonNullable<Awaited<ReturnType<Plan['steps'][number]['open']>>>
 type Note = NonNullable<ReturnType<TeacherJournal['begin']>>
 type Result = TeacherFact['result']
-type Outcome = 'independent' | 'guided' | 'practice' | 'later' | 'skipped'
+type Outcome =
+  'review' | 'independent' | 'guided' | 'practice' | 'later' | 'skipped'
 type Mark =
   'right' | 'wrong' | 'typo' | 'revealed' | 'corrected' | 'skipped' | 'disputed'
 type Loader = (
@@ -38,6 +41,23 @@ export class TeacherSession {
   retry = false
   input = ''
   mark?: Mark
+  review?: LessonReview
+  remaining?: number
+  private reviewSlots = new Set<number>()
+  get reviewCount() {
+    return this.reviewSlots.size
+  }
+  get firstReview() {
+    return this.reviewSlots.has(0)
+  }
+  get studying() {
+    return (
+      !this.busy &&
+      (this.review
+        ? ['question', 'revealed'].includes(this.review.status)
+        : this.phase === 'answer' || this.phase === 'feedback')
+    )
+  }
   get step() {
     return this.plan?.steps[this.outcomes.length]
   }
@@ -66,7 +86,8 @@ export class TeacherSession {
     readonly request: TeacherRequest,
     private cards: readonly TeacherCard[],
     private loader: Loader,
-    private journal?: TeacherJournal
+    private journal?: TeacherJournal,
+    private box?: TeacherReviewOutbox
   ) {}
   updateCards(cards: readonly TeacherCard[]) {
     this.cards = cards
@@ -135,9 +156,17 @@ export class TeacherSession {
     this.phase = 'loading'
     this.plan = undefined
     this.outcomes = []
+    this.reviewSlots.clear()
+    this.remaining = undefined
     this.revisit.clear()
     this.clear()
     return this.run(async epoch => {
+      const pending = await this.box?.deliver()
+      if (!this.valid(epoch)) return
+      if (pending?.status === 'pending' || pending?.status === 'storage') {
+        this.phase = 'unavailable'
+        return
+      }
       const plan = await this.loader(this.cards, () =>
         this.valid(epoch) ? this.request : undefined
       )
@@ -146,6 +175,24 @@ export class TeacherSession {
       else if (plan.status === 'empty') this.phase = 'empty'
       else {
         this.plan = plan
+        // Reserve only full, unassisted due-card fronts in mixed lessons.
+        // Never reinterpret a requested typing, error or grammar exercise.
+        if (
+          this.box &&
+          (this.request.focus ?? 'mixed') === 'mixed' &&
+          this.request.support !== 'more'
+        ) {
+          plan.steps.forEach((s, i) => {
+            if (
+              this.reviewSlots.size < (this.request.minutes * 2) / 5 &&
+              s.reason === 'review' &&
+              s.reviewDue &&
+              s.skill === 'recall' &&
+              s.format === 'typed'
+            )
+              this.reviewSlots.add(i)
+          })
+        }
         this.phase = 'setup'
       }
     })
@@ -157,6 +204,7 @@ export class TeacherSession {
     this.pending = []
     this.task = undefined
     this.note = undefined
+    this.review = undefined
   }
   private async open(epoch: number) {
     this.clear()
@@ -170,6 +218,21 @@ export class TeacherSession {
       return
     }
     this.task = task
+    if (this.box && this.reviewSlots.has(this.index)) {
+      const card = this.cards.find(
+        c =>
+          c.word_id === task.target().wordId &&
+          c.user_id === this.request.owner &&
+          !c.deleted_at
+      )
+      if (!card || task.front.prompt !== '___' || task.front.choices) {
+        this.phase = 'unavailable'
+        return
+      }
+      this.review = new LessonReview(this.box, this.request, card)
+      this.phase = 'answer'
+      return
+    }
     this.note = this.journal?.begin(task.target(), task.spec)
     if (!this.note) {
       this.phase = 'unavailable'
@@ -181,8 +244,48 @@ export class TeacherSession {
     this.run(async e => {
       if (this.phase === 'setup') await this.open(e)
     })
+  revealReview = () =>
+    this.run(async () => {
+      if (this.review?.status !== 'question') return
+      this.review.reveal()
+      this.phase = 'feedback'
+    })
+  skipReview = () =>
+    this.run(async () => {
+      if (
+        !this.review ||
+        !['question', 'revealed'].includes(this.review.status)
+      )
+        return
+      this.review.status = 'skipped'
+      this.mark = 'skipped'
+      this.phase = 'feedback'
+    })
+  changeGrade = () =>
+    this.run(async () => {
+      if (this.review?.status === 'saved') this.review.status = 'edit'
+      else if (this.review?.status === 'edit') this.review.status = 'saved'
+    })
+  grade = (assessment?: SRSAssessmentType) =>
+    this.run(async epoch => {
+      const review = this.review
+      if (!review || this.phase !== 'feedback') return
+      await review.grade(assessment)
+      if (!this.valid(epoch)) {
+        this.phase = 'unavailable'
+        return
+      }
+      if (review.status === 'saved') this.remaining = review.receipt?.remaining
+      if (review.status === 'stale') this.remaining = undefined
+    })
   type = (value: string) => {
-    if (this.busy || this.phase !== 'answer' || this.error || this.choices)
+    if (
+      this.review ||
+      this.busy ||
+      this.phase !== 'answer' ||
+      this.error ||
+      this.choices
+    )
       return
     this.input = value
     this.emit()
@@ -203,6 +306,7 @@ export class TeacherSession {
   hint = () =>
     this.run(async () => {
       if (
+        this.review ||
         this.phase !== 'answer' ||
         this.error ||
         this.retry ||
@@ -215,7 +319,8 @@ export class TeacherSession {
     })
   answer = (value?: string) =>
     this.run(async () => {
-      if (!this.task || this.phase !== 'answer' || this.error) return
+      if (this.review || !this.task || this.phase !== 'answer' || this.error)
+        return
       const submitted = (value ?? this.input).trim()
       if (!submitted || (this.choices && !this.choices.includes(submitted)))
         return
@@ -248,6 +353,7 @@ export class TeacherSession {
   explain = (mark: 'revealed' | 'skipped' | 'disputed') =>
     this.run(async () => {
       if (
+        this.review ||
         this.error ||
         this.retry ||
         this.phase !== (mark === 'disputed' ? 'feedback' : 'answer')
@@ -289,7 +395,16 @@ export class TeacherSession {
       if (this.error) return
       if (this.phase === 'answer' && this.retry) this.phase = 'feedback'
       if (this.phase !== 'feedback') return
-      const result = this.outcome()
+      if (
+        this.review &&
+        !['skipped', 'saved', 'stale'].includes(this.review.status)
+      )
+        return
+      const result = this.review
+        ? this.review.receipt
+          ? 'review'
+          : 'skipped'
+        : this.outcome()
       if (result === 'later') this.revisit.add(this.solution)
       this.outcomes.push(result)
       await this.open(e)

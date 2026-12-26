@@ -49,6 +49,15 @@ export async function submitReviewAssessment(
   })
   const update = data?.[0]
 
+  if (
+    error?.code === 'PT409' &&
+    error.message === 'Review already credited by Teacher'
+  ) {
+    return {
+      status: 'error',
+      message: 'Already reviewed in Teacher. Refresh Review to continue.',
+    }
+  }
   if (error || !update) {
     const persistenceError = new Error(
       error?.message ?? 'record_review_assessment returned no update'

@@ -4,6 +4,10 @@ import {
   starterScope,
   planTeacherLesson,
   TeacherJournal,
+  TeacherReviewOutbox,
+  TeacherSession,
+  toLocalDateKey,
+  type TeacherReviewCommand,
   TeacherStore,
   prepareSpellingMaterial,
   type TeacherRequest,
@@ -554,4 +558,94 @@ test('inflected prompts and a changed dictionary edition cannot masquerade as a 
   }
   expect(await p.steps[0].open([stale])).toBeUndefined()
   expect(await f.plan([stale])).toEqual({ status: 'empty' })
+})
+
+test('five due cards become two real reviews and three exercises with independent evidence', async () => {
+  jest.useFakeTimers()
+  jest.setSystemTime(new Date(day + 'T11:00:00'))
+  try {
+    const f = fixture()
+    const sent: TeacherReviewCommand[] = []
+    const cards = words.slice(0, 5).map(w => ({ ...w, next_review_date: day }))
+    const box = new TeacherReviewOutbox(
+      owner,
+      randomUUID,
+      { read: async () => null, write: async () => {} },
+      async (_, c) => {
+        sent.push(c)
+        return {
+          status: 'saved',
+          word: c.word,
+          event: c.event,
+          next: '2027-01-01',
+          assessment: c.assessment,
+          revision: 0,
+          remaining: 5 - sent.length,
+        }
+      },
+      () => {}
+    )
+    const s = new TeacherSession(
+      defaults,
+      cards,
+      async rows => f.plan([...rows]),
+      f.source.journal,
+      box
+    )
+    await s.prepare()
+    expect(s.reviewCount).toBe(2)
+    expect(s.total).toBe(5)
+    await s.start()
+    for (let i = 0; i < 5; i++) {
+      expect(s.phase).toBe('answer')
+      if (i < 2) {
+        await s.grade('easy')
+        expect(sent).toHaveLength(i)
+        await s.revealReview()
+        await Promise.all([s.grade('good'), s.grade('again')])
+      } else await s.answer(s.task!.target().answer)
+      await s.next()
+    }
+    expect(s.phase).toBe('done')
+    expect(s.count('review')).toBe(2)
+    expect(s.remaining).toBe(3)
+    expect(s.count('independent')).toBe(3)
+    expect(sent.map(c => c.assessment)).toEqual(['good', 'good'])
+    expect(new Set(sent.map(c => c.word)).size).toBe(2)
+  } finally {
+    jest.useRealTimers()
+  }
+})
+test('midnight invalidates an open review before any command is queued', async () => {
+  jest.useFakeTimers()
+  jest.setSystemTime(new Date(day + 'T23:59:55'))
+  try {
+    const f = fixture()
+    const send = jest.fn()
+    const box = new TeacherReviewOutbox(
+      owner,
+      randomUUID,
+      { read: async () => null, write: async () => {} },
+      send,
+      () => {}
+    )
+    const s = new TeacherSession(
+      defaults,
+      [{ ...cat, next_review_date: day }],
+      async rows => f.plan([...rows]),
+      f.source.journal,
+      box
+    )
+    await s.prepare()
+    await s.start()
+    await s.revealReview()
+    expect(s.review?.status).toBe('revealed')
+    jest.setSystemTime(Date.now() + 10000)
+    expect(toLocalDateKey(new Date())).not.toBe(day)
+    await s.grade('good')
+    expect(send).not.toHaveBeenCalled()
+    expect(s.phase).toBe('unavailable')
+  } finally {
+    jest.useRealTimers()
+  }
 })
