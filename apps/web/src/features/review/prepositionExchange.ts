@@ -1,5 +1,6 @@
 import {
   teacherPlanner,
+  type TeacherWriter,
   TeacherReviewOutbox,
   TeacherJournal,
   TeacherStore,
@@ -46,6 +47,18 @@ const exchangeSpelling: SpellingExchange = async (owner, days, signal) => {
 }
 const enableSpelling = () =>
   spellingSyncEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL)
+export const teacherWriter: TeacherWriter = {
+  uuid: () => crypto.randomUUID(),
+  platform: 'web',
+  async invoke(body, signal) {
+    const { data, error } = await createClient().functions.invoke<unknown>(
+      'sentence-evaluation',
+      { body, signal }
+    )
+    return error ? null : data
+  },
+}
+
 export function teacherReviews(owner: string, refresh: () => void) {
   if (!enableSpelling()) return
   return new TeacherReviewOutbox(

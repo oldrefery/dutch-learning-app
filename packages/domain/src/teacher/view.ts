@@ -7,6 +7,9 @@ export const teacherFocus = [
   'fresh',
   'recall',
   'grammar',
+  'context',
+  'translate',
+  'compose',
 ] as const
 export const teacherSupport = ['auto', 'more', 'less'] as const
 export function teacherLabels(lang: TeacherRequest['scope']['language']) {
@@ -27,6 +30,9 @@ export function teacherLabels(lang: TeacherRequest['scope']['language']) {
           'Недавние слова',
           'Ввод по переводу',
           'Грамматика',
+          'Предлоги и выражения',
+          'Перевод предложений',
+          'Своё предложение',
         ]
       : [
           'Choose for me',
@@ -34,6 +40,9 @@ export function teacherLabels(lang: TeacherRequest['scope']['language']) {
           'Recent words',
           'Recall from translation',
           'Grammar',
+          'Prepositions and expressions',
+          'Translate sentences',
+          'Write your own sentence',
         ],
     supports: ru
       ? ['По уровню', 'Больше опоры', 'Меньше подсказок']
@@ -71,6 +80,10 @@ export function teacherView(s: TeacherSession) {
     rows: [] as string[],
     actions,
     showInput: false,
+    longAnswer: false,
+    label: '',
+    issue: undefined as
+      { before: string; focus: string; after: string } | undefined,
   }
   if (s.phase === 'loading')
     screen.heading = t('Подбираю задания…', 'Choosing exercises…')
@@ -86,10 +99,21 @@ export function teacherView(s: TeacherSession) {
       'Пока нет подходящих заданий',
       'No matching exercises yet'
     )
-    screen.body = t(
-      'Попробуйте другую коллекцию или тему. К уже показанным словам вернёмся в другой день.',
-      'Try another collection or focus. We’ll revisit words you saw today on another day.'
-    )
+    screen.body =
+      s.request.focus === 'translate' || s.request.focus === 'compose'
+        ? t(
+            'Для предложений нужны слова с проверенным значением и знакомой грамматикой. Выберите другую коллекцию или тему.',
+            'Sentence exercises need a verified meaning and familiar grammar. Try another collection or focus.'
+          )
+        : s.request.focus === 'context'
+          ? t(
+              'Попробуйте коллекцию с выражениями или глаголами с предлогом. Уже показанные слова вернутся в другой день.',
+              'Try a collection with phrases or verbs with prepositions. Words seen today can return another day.'
+            )
+          : t(
+              'Попробуйте другую коллекцию или тему. К уже показанным словам вернёмся в другой день.',
+              'Try another collection or focus. We’ll revisit words you saw today on another day.'
+            )
   }
   if (s.phase === 'setup') {
     screen.badge =
@@ -118,6 +142,22 @@ export function teacherView(s: TeacherSession) {
             'Сначала попробуйте по памяти. Подсказку можно открыть в любой момент.',
             'Start from memory. Ask for a hint whenever you need one.'
           )
+    if (s.writingCount) {
+      screen.rows.push(
+        t('Заданий с предложениями · ', 'Sentence tasks · ') + s.writingCount
+      )
+      if (s.step?.writing)
+        screen.body =
+          s.step.writing === 'compose'
+            ? t(
+                'Используйте слово из своей коллекции в короткой фразе.',
+                'Use a word from your collection in a short sentence.'
+              )
+            : t(
+                'Переводите целые предложения. Если слово не вспоминается, откройте подсказку.',
+                'Translate complete sentences. Ask for a hint if you need the word.'
+              )
+    }
     if (s.reviewCount) {
       screen.rows.push(
         t('Из очереди Review · ', 'From Review · ') + s.reviewCount
@@ -151,6 +191,25 @@ export function teacherView(s: TeacherSession) {
           s.remaining
       )
     screen.rows.push(...s.later)
+    if (s.deferred.length) {
+      screen.heading = t('Остались отложенные ответы', 'Answers to revisit')
+      screen.rows.push(
+        t(
+          'Черновики доступны до выхода из занятия, максимум 24 часа.',
+          'Drafts last until you leave the lesson, up to 24 hours.'
+        )
+      )
+      for (const i of s.deferred) {
+        add(
+          t('Вернуться к ответу', 'Resume answer') + ' · ' + (i + 1),
+          () => s.resume(i),
+          true
+        )
+        add(t('Удалить ответ', 'Delete answer') + ' · ' + (i + 1), () =>
+          s.remove(i)
+        )
+      }
+    }
     screen.body = s.count('later')
       ? t(
           'Ошибки стоит проверить ещё раз в другой день.',
@@ -166,6 +225,80 @@ export function teacherView(s: TeacherSession) {
     ' / ' +
     s.total +
     (s.retry ? t(' · Закрепление', ' · Practice') : '')
+  if (s.writing && !s.error) {
+    const { task: q, text: l } = s.writing.view
+    if (!q) return screen
+    screen.heading = q.title
+    screen.question = q.prompt
+    screen.label = q.label
+    screen.longAnswer = true
+    screen.showInput = q.editable
+    screen.issue = q.issue ?? undefined
+    screen.body = [q.advice, q.hint, q.status, q.note, q.rule, q.example]
+      .filter(Boolean)
+      .join(' ')
+    if (q.answer) {
+      const accepted =
+        s.writing.item.checked?.verdict === 'accept' &&
+        s.writing.item.done !== 'disputed'
+      screen.solution = accepted ? q.draft.trim() : q.answer
+      if (
+        accepted &&
+        !s.writing.round.tasks[0].sample.includes(screen.solution)
+      )
+        screen.rows.push(t('Образец · ', 'Sample · ') + q.answer)
+    }
+    if (!q.done) {
+      const local = s.request.localOnly
+      screen.rows.push(
+        local
+          ? t(
+              'Сверяем с образцом на устройстве. Для проверки других вариантов нужен полный доступ.',
+              'This device checks the sample answer. Full access is needed to evaluate other versions.'
+            )
+          : l.privacy
+      )
+      if (!q.editable && !s.busy && !q.issue) screen.rows.push(q.draft)
+      const retry =
+        s.writing.item.checked?.verdict === 'defer' &&
+        s.writing.item.checked.reason === 'unavailable'
+      if (local && retry)
+        screen.body = t(
+          'Ответ отличается от образца. Без оценки. Можно изменить ответ или посмотреть образец.',
+          'Your answer differs from the sample. No score. Edit your answer or see the sample.'
+        )
+      if (!local || !retry)
+        add(
+          s.busy
+            ? l.busy
+            : retry
+              ? t('Повторить проверку', 'Retry check')
+              : l.check,
+          () => s.write('check'),
+          true,
+          !q.canCheck && !retry
+        )
+      if (q.hintAvailable) add(l.hint, () => s.write('hint'))
+      add(l.reveal, () => s.write('revealed'))
+      add(l.skip, () => s.write('skipped'))
+      if (!local && !s.returning && !s.writing.item.attempt) {
+        if (q.later) add(l.later, s.defer)
+        screen.rows.push(l.retention)
+      }
+    } else {
+      add(
+        last || s.returning ? t('Итоги', 'Results') : t('Далее', 'Next'),
+        s.next,
+        true
+      )
+    }
+    if (q.showWhy)
+      add(q.why ? t('Скрыть объяснение', 'Hide explanation') : l.why, () =>
+        s.write('why')
+      )
+    if (q.canDispute) add(l.dispute, () => s.write('disputed'))
+    return screen
+  }
   if (s.review) {
     const r = s.review
     const receipt = r.receipt
@@ -248,7 +381,9 @@ export function teacherView(s: TeacherSession) {
     }
     return screen
   }
-  if (s.phase === 'answer') {
+  if (s.writing && s.error) {
+    screen.heading = t('Результат не сохранён', 'Result not saved')
+  } else if (s.phase === 'answer') {
     screen.heading =
       kind === 'prep'
         ? t('Вставьте предлог', 'Fill in the preposition')

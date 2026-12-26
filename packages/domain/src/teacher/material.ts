@@ -1,3 +1,4 @@
+import { admitsSentence } from '../learning-scope'
 import type { LearningScope, Topic } from '../learning-scope'
 import { grammarPractice } from '../grammar/bank'
 import type { DictionaryReference } from '../shared-dictionary'
@@ -31,17 +32,37 @@ export type TeacherRequest = {
   revision: number
   day: string
   minutes: 5 | 10
+  localOnly?: boolean
   collection?: string
-  focus?: 'mixed' | 'mistakes' | 'fresh' | 'recall' | 'grammar'
+  focus?:
+    | 'mixed'
+    | 'mistakes'
+    | 'fresh'
+    | 'recall'
+    | 'grammar'
+    | 'context'
+    | 'translate'
+    | 'compose'
   support?: 'auto' | 'more' | 'less'
 }
 
 export type Activity = {
   task: MiniTask
   skill: TeacherSkill
-  format: 'choice' | 'typed' | 'gap'
+  format: 'choice' | 'typed' | 'gap' | 'writing'
+  writing?: 'targeted' | 'translate' | 'compose'
   schedule?: string
   alternate?: boolean
+}
+
+export const writingSeconds = { translate: 100, targeted: 100, compose: 125 }
+
+export function activityCue({ task, writing, format }: Activity) {
+  return writing
+    ? [writing, task.grammar?.edition, task.grammar?.phase].join('|')
+    : format === 'typed'
+      ? ''
+      : task.prompt
 }
 
 export function tokens(s: string) {
@@ -64,7 +85,8 @@ function activities(
   w: TeacherCard,
   q: SpellingQuestion,
   active: readonly string[],
-  support: TeacherRequest['support']
+  support: TeacherRequest['support'],
+  focus: TeacherRequest['focus']
 ) {
   const result: Activity[] = []
   function add(
@@ -125,6 +147,25 @@ function activities(
   const literal = deck.find(
     t => t.prompt === '___' && t.answers[0][0] === q.answer
   )
+  // Reuse only the deck's approved phrase and its own masked forms.
+  // Never splice a learner's example into a guided exercise.
+  if (
+    literal?.kind === 'phrase' &&
+    (w.is_expression || w.part_of_speech === 'expression')
+  ) {
+    const gaps = deck.filter(
+      t =>
+        !t.grammar &&
+        (t.kind === 'word' || t.kind === 'pair') &&
+        t.prompt !== '___' &&
+        t.answers[0].reduce((s, v) => s.replace('___', v), t.prompt) ===
+          q.answer
+    )
+    const gap =
+      (support === 'less' && gaps.find(t => t.kind === 'pair')) ||
+      gaps.find(t => t.kind === 'word')
+    if (gap) add(gap, 'spelling', 'usage')
+  }
   // A single saved verb form (e.g. "liep") is not a reviewed infinitive.
   // For guided verb practice require an exact bank match.
   const verb = deck.find(t => t.kind === 'verb')
@@ -194,9 +235,40 @@ function activities(
                 task.answers[0][0]
               : undefined
         add(task, topic, skill, schedule, phase === 'independent')
+        const explicit = focus === 'translate' || focus === 'compose'
+        const mixed = (!focus || focus === 'mixed') && support !== 'more'
+        if ((explicit || mixed) && task.grammar) {
+          const entry = published.find(e => e.edition === task.grammar?.edition)
+          if (entry && admitsSentence(p, entry)) {
+            const writing =
+              focus === 'compose'
+                ? 'compose'
+                : support === 'more'
+                  ? 'targeted'
+                  : 'translate'
+            result.push({
+              task,
+              writing,
+              format: 'writing',
+              skill: 'usage',
+              alternate: phase === 'independent',
+            })
+          }
+        }
       }
     }
   }
+  if (focus === 'translate' || focus === 'compose')
+    return result.filter(a => a.writing)
+  if (focus === 'context')
+    return result.filter(
+      a =>
+        a.skill === 'preposition' ||
+        (a.skill === 'usage' &&
+          !a.task.grammar &&
+          a.format === 'gap' &&
+          (w.part_of_speech === 'expression' || w.is_expression))
+    )
   return result
 }
 
@@ -260,7 +332,7 @@ export function material(
         present: presentBank
           .filter(i => i.head === lemma || i.head + ' ' + i.answer === lemma)
           .map(i => i.id),
-        options: activities(r.scope, word, q, active, r.support),
+        options: activities(r.scope, word, q, active, r.support, r.focus),
       },
     ]
   })

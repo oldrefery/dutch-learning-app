@@ -649,3 +649,156 @@ test('midnight invalidates an open review before any command is queued', async (
     jest.useRealTimers()
   }
 })
+test('every writing task is a current owned sense, within A1.1 and never uses the transfer scene', async () => {
+  const allowed = new Set([
+    'be',
+    'possession',
+    'agreement',
+    'cat-article',
+    'article',
+    'spelling',
+    'listen',
+    'familiar',
+  ])
+  for (const focus of ['translate', 'compose'] as const) {
+    const seen = new Set<string>()
+    for (const entry of published) {
+      const f = fixture({ focus })
+      const row = pinned(entry.id)
+      const plan = await f.plan([row])
+      if (plan.status === 'empty') continue
+      if (plan.status !== 'ready') throw Error('Missing history')
+      const task = await plan.steps[0].open([row])
+      const stamp = task?.sentence()?.grammar
+      const offered = published.find(e => e.edition === stamp?.edition)!
+      expect(allowed.has(offered.id)).toBe(true)
+      expect(offered.pin.lemma).toBe(row.dutch_lemma)
+      expect(stamp?.phase).not.toBe('transfer')
+      expect(task?.writing).toBe(focus)
+      expect(task?.front.choices).toBeUndefined()
+      expect(
+        task?.current([{ ...row, translations: { ru: ['другое значение'] } }])
+      ).toBe(false)
+      seen.add(offered.id)
+    }
+    expect(seen).toEqual(allowed)
+  }
+  const card = pinned('cat-article')
+  const f = fixture({ focus: 'compose' })
+  const plan = await f.ready([card])
+  f.catalog.mockResolvedValue([])
+  expect(await plan.steps[0].open([card])).toBeUndefined()
+  expect(await f.plan([card])).toEqual({ status: 'empty' })
+  expect(
+    await fixture({ focus: 'compose' }).plan([
+      { ...card, user_id: randomUUID() },
+    ])
+  ).toEqual({ status: 'empty' })
+  expect(
+    await fixture({ focus: 'translate' }).plan([
+      { ...card, translations: { ru: ['котёнок'], en: ['kitten'] } },
+    ])
+  ).toEqual({ status: 'empty' })
+})
+test('context focus masks approved personal phrases and keeps prepositions within the teaching bank', async () => {
+  const phrase = noun('dank je wel', 'спасибо', {
+    part_of_speech: 'expression',
+    article: null,
+    is_expression: true,
+  })
+  const f = fixture({ focus: 'context' })
+  const p = await f.ready([phrase, wait])
+  expect(p.steps).toHaveLength(2)
+  const prompts = await Promise.all(
+    p.steps.map(async step => (await step.open([phrase, wait]))?.front.prompt)
+  )
+  expect(prompts).toContain('dank je ___')
+  expect(prompts).toContain('Ik wacht ___ de bus.')
+  const harder = await fixture({ focus: 'context', support: 'less' }).ready([
+    phrase,
+  ])
+  expect((await harder.steps[0].open([phrase]))?.front.prompt).toBe(
+    '___ je ___'
+  )
+  expect(
+    await f.plan([
+      {
+        ...phrase,
+        dutch_lemma: 'het zwarte schaap',
+        translations: { ru: ['белая ворона'] },
+      },
+    ])
+  ).toEqual({ status: 'empty' })
+  expect(await f.plan([{ ...phrase, dutch_lemma: 'ik had gewerkt' }])).toEqual({
+    status: 'empty',
+  })
+})
+test('mixed reserves a final sentence only for prior review, without replacing the real due card', async () => {
+  const familiar = {
+    ...pinned('cat-article'),
+    last_reviewed_at: '2026-12-24T11:00:00Z',
+  }
+  const due = { ...book, next_review_date: day }
+  const plan = await fixture().ready([familiar, due])
+  expect(plan.steps.map(s => s.format)).toEqual(['typed', 'writing'])
+  expect(plan.steps[0].reviewDue).toBe(true)
+  expect(plan.seconds).toBeLessThanOrEqual(300)
+  const guided = await fixture({ support: 'more' }).ready([familiar, due])
+  expect(guided.steps.some(s => s.writing)).toBe(false)
+})
+
+test('a late composition response cannot grade an edited meaning or charge twice on double tap', async () => {
+  jest.useFakeTimers()
+  jest.setSystemTime(new Date(day + 'T11:00:00'))
+  try {
+    const request = { ...defaults, focus: 'compose' as const }
+    const f = fixture(request)
+    const card = pinned('cat-article')
+    let finish!: (value: unknown) => void
+    const invoke = jest.fn(
+      () =>
+        new Promise(resolve => {
+          finish = resolve
+        })
+    )
+    const s = new TeacherSession(
+      request,
+      [card],
+      async rows => f.plan([...rows]),
+      f.source.journal,
+      undefined,
+      { uuid: randomUUID, platform: 'web', invoke }
+    )
+    await s.prepare()
+    await s.start()
+    s.type('De kat slaapt.')
+    const first = s.answer()
+    await s.answer()
+    expect(invoke).toHaveBeenCalledTimes(1)
+    s.updateCards([
+      { ...card, translations: { en: ['kitten'], ru: ['котёнок'] } },
+    ])
+    finish({ verdict: 'accept', note: null })
+    await first
+    expect(s.phase).toBe('unavailable')
+    expect(f.save).not.toHaveBeenCalled()
+    s.dispose()
+    expect(s.input).toBe('')
+  } finally {
+    jest.useRealTimers()
+  }
+})
+test('a due expression keeps its full Review front in mixed lessons', async () => {
+  const card = noun('dank je wel', 'спасибо', {
+    part_of_speech: 'expression',
+    article: null,
+    is_expression: true,
+    next_review_date: day,
+  })
+  const { steps } = await fixture().ready([card])
+  expect(steps[0]).toMatchObject({
+    reason: 'review',
+    format: 'typed',
+    skill: 'recall',
+  })
+})

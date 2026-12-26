@@ -11,7 +11,7 @@ export default async function TeacherPage({
 }: {
   searchParams: Promise<{ collection?: string }>
 }) {
-  const { userId, isGuest } = await requireAuthContext()
+  const { userId, isGuest, accessLevel } = await requireAuthContext()
   if (isGuest || !spellingSyncEnabled(process.env.NEXT_PUBLIC_SUPABASE_URL))
     redirect('/app/collections')
   const [words, collections, { collection }] = await Promise.all([
@@ -45,7 +45,8 @@ export default async function TeacherPage({
   }))
   return (
     <Teacher
-      key={userId + collection}
+      key={userId + collection + accessLevel}
+      localOnly={accessLevel !== 'full_access'}
       owner={userId}
       cards={cards}
       collections={collections}

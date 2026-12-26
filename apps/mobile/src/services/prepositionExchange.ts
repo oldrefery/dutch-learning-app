@@ -7,6 +7,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   teacherPlanner,
+  type TeacherWriter,
   TeacherReviewOutbox,
   TeacherJournal,
   TeacherStore,
@@ -60,6 +61,18 @@ const exchangeSpelling: SpellingExchange = async (owner, days, signal) => {
 }
 const enableSpelling = () =>
   spellingSyncEnabled(process.env.EXPO_PUBLIC_SUPABASE_URL)
+export const teacherWriter: TeacherWriter = {
+  uuid: randomUUID,
+  platform: Platform.OS === 'ios' ? 'ios' : 'android',
+  async invoke(body, signal) {
+    const { data, error } = await supabase.functions.invoke<unknown>(
+      'sentence-evaluation',
+      { body, signal }
+    )
+    return error ? null : data
+  },
+}
+
 export function teacherReviews(owner: string) {
   if (!enableSpelling()) return
   return new TeacherReviewOutbox(
