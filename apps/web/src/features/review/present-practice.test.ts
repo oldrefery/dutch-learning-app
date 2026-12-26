@@ -39,7 +39,9 @@ test('a week of simple present separates form, preposition and completely new re
   expect(first(7).stage).toBe('reserve')
   expect(first(7).prompt).toBe('Mijn moeder wacht ___ mij.')
   expect(presentAnswer(first(7), ' Op ')).toBe(true)
-  expect(presentAnswer(first(7), 'op!')).toBe(false)
+  expect(presentAnswer(first(7), 'op!')).toBe(true)
+  expect(presentAnswer(first(7), 'Mijn moeder WACHT  op mij!')).toBe(true)
+  expect(presentAnswer(first(7), 'om!')).toBe(false)
   for (const m of [
     empty,
     presentMaterial([{ ...mother, repetition_count: 0 }]),

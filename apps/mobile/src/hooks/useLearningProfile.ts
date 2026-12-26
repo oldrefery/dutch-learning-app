@@ -20,7 +20,7 @@ import {
 
 const exchange: ScopeExchange = async (owner, signal, write) => {
   const { data, error } = await supabase
-    .rpc('learning_scope_v1', {
+    .rpc('learning_scope_v2', {
       p_user_id: owner,
       ...(write && { p_expected: write.revision, p_profile: write.profile }),
     })

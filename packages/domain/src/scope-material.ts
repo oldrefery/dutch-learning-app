@@ -2,6 +2,7 @@ import {
   admits,
   materialVersion,
   type LearningScope,
+  type Knowledge,
   type Topic,
 } from './learning-scope'
 import {
@@ -18,7 +19,7 @@ import type { VocabularyPracticeQuestion } from './vocabulary-practice'
 
 // Exact, complete contexts only. A reserved line can never enter a lesson.
 // Unknown forms, punctuation changes and partial matches require a new review.
-type Line = { goal: string; nl: string; needs: Topic[]; weekly?: boolean }
+type Line = { goal: string; nl: string; needs: Knowledge[]; weekly?: boolean }
 const lines: Line[] = [
   { goal: 'wachten-op', nl: 'Ik wacht op de bus.', needs: ['present'] },
   {
@@ -40,7 +41,7 @@ const lines: Line[] = [
   {
     goal: 'wachten-op',
     nl: 'We moesten even wachten op de kelner.',
-    needs: ['past', 'modal', 'plural'],
+    needs: ['past', 'modal', 'plural', 'necessity'],
   },
   {
     goal: 'rekenen-op',
@@ -74,7 +75,7 @@ type Scope = LearningScope | undefined
 export function permits(
   scope: Scope,
   target: Topic,
-  requires: Topic[] = [],
+  requires: Knowledge[] = [],
   role: 'lesson' | 'independent' | 'transfer' = 'lesson'
 ) {
   return (
@@ -83,6 +84,8 @@ export function permits(
       target,
       requires,
       role,
+      support:
+        role !== 'lesson' ? 'none' : target === 'spelling' ? 'hint' : 'choice',
       reviewed: true,
       language: scope.language,
       version: materialVersion,
@@ -154,6 +157,8 @@ export function eligibleQuestion(
     return false
   if (q.mode === 'recall')
     return (
+      (material.scope?.mode !== 'guided' ||
+        !!material.familiar?.includes(g.id)) &&
       material.reserves[g.id]?.includes(q.prompt) &&
       acceptsLine(material.scope, g.id, q.prompt, 'transfer')
     )
@@ -249,7 +254,7 @@ function context(scope: LearningScope, head: string, nl: string) {
     ([term, s, , , needs]) =>
       term === lemma(head) &&
       s.toLowerCase() === nl.toLowerCase() &&
-      needs.every(t => scope.topics[t] === 2)
+      permits(scope, needs[0], needs.slice(1), 'independent')
   )
 }
 export function reviewExample<T extends { nl: string }>(

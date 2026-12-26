@@ -213,7 +213,7 @@ test('effective card and localized cue bind separately from context and SRS', as
   expect(
     updateSpelling(spellingRound([card]), { type: 'check', value: 'de Kat' })
       .feedback?.result
-  ).toBe('typo')
+  ).toBe('right')
 })
 
 function storage() {

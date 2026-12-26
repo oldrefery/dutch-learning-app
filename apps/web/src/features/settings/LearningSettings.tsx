@@ -1,16 +1,21 @@
 'use client'
 import { useState } from 'react'
 import {
-  starterScope,
+  resetTopics,
+  scopeSummary,
+  changeStep,
+  courseHelp,
+  courseFields,
+  stepOptions,
+  knowledgeGroups,
+  changeKnowledge,
+  type CourseField,
+  type CourseStep,
   openScope,
   scopeMessages,
   profileHelp,
   acceptsLine,
   stages,
-  topicKeys,
-  topicNames,
-  scopeKey,
-  changeTopic,
   type LearningScope,
   type TopicStage,
 } from '@woordenaar/domain'
@@ -24,11 +29,8 @@ export function LearningSettings({ owner }: { owner: string }) {
   const save = (next: LearningScope) => void store.save(next, revision)
   const open = profile.mode === 'open'
   const language = profile.language
-  const summary = open
-    ? 'Все материалы'
-    : scopeKey({ ...profile, language: 'ru' }) === scopeKey(starterScope)
-      ? 'Пока только настоящее'
-      : 'Свои темы'
+  const summary = scopeSummary(profile)
+  const fields: CourseField[] = ['completed', 'current']
   return (
     <section
       className="dw-surface grid gap-3 p-4"
@@ -48,7 +50,40 @@ export function LearningSettings({ owner }: { owner: string }) {
       </button>
       {expanded && (
         <>
-          <p className="dw-support">{profileHelp}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {fields.map(field => (
+              <label key={field} className="grid gap-1">
+                {courseFields[field]}
+                <select
+                  className="dw-input"
+                  disabled={busy}
+                  value={profile.course?.[field] ?? ''}
+                  onChange={e =>
+                    save(
+                      changeStep(
+                        profile,
+                        field,
+                        (e.target.value || null) as CourseStep | null
+                      )
+                    )
+                  }
+                >
+                  <option value="">Не указана</option>
+                  {stepOptions(profile, field).map(level => (
+                    <option key={level} value={level}>
+                      {level}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+          <p className="dw-support">
+            {courseHelp}{' '}
+            {open
+              ? 'Сейчас включены все материалы, включая сложные темы.'
+              : profileHelp}
+          </p>
           {acceptsLine(profile, 'wachten-op', 'Ik wacht ___ de bus.') && (
             <p className="font-medium" lang="nl">
               Ik wacht … de bus.
@@ -58,7 +93,7 @@ export function LearningSettings({ owner }: { owner: string }) {
             type="button"
             className="dw-button dw-button--secondary"
             disabled={busy}
-            onClick={() => save({ ...starterScope, language })}
+            onClick={() => save(resetTopics(profile))}
           >
             Пока только настоящее
           </button>
@@ -79,33 +114,44 @@ export function LearningSettings({ owner }: { owner: string }) {
               <option value="en">English</option>
             </select>
           </label>
-          {topicKeys.map(k => (
-            <label
-              key={k}
-              className="grid items-center gap-1 border-t border-neutral-300 py-2 sm:grid-cols-2 dark:border-neutral-700"
+          {knowledgeGroups(profile).map(({ name, topics }, i) => (
+            <details
+              key={name}
+              open={i === 0 || name === 'Другие темы'}
+              className="grid gap-2"
             >
-              <span>{topicNames[k]}</span>
-              <select
-                disabled={busy}
-                className="dw-input min-w-0"
-                value={profile.topics[k]}
-                onChange={e =>
-                  save(
-                    changeTopic(
-                      profile,
-                      k,
-                      Number(e.target.value) as TopicStage
-                    )
-                  )
-                }
-              >
-                {stages.map((s, i) => (
-                  <option value={i} key={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <summary className="cursor-pointer py-2 font-semibold">
+                {name}
+              </summary>
+              {topics.map(({ key, label, stage }) => (
+                <label
+                  key={key}
+                  className="grid items-center gap-1 border-t border-neutral-300 py-2 sm:grid-cols-2 dark:border-neutral-700"
+                >
+                  <span>{label}</span>
+                  <select
+                    disabled={busy}
+                    className="dw-input min-w-0"
+                    value={stage}
+                    onChange={e =>
+                      save(
+                        changeKnowledge(
+                          profile,
+                          key,
+                          Number(e.target.value) as TopicStage
+                        )
+                      )
+                    }
+                  >
+                    {stages.map((s, i) => (
+                      <option value={i} key={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </details>
           ))}
           <p className="dw-support">
             В полном режиме возможны любые времена и примеры без проверки
@@ -115,7 +161,13 @@ export function LearningSettings({ owner }: { owner: string }) {
             type="button"
             disabled={busy || open}
             className="dw-button dw-button--secondary"
-            onClick={() => save({ ...openScope, language })}
+            onClick={() =>
+              save({
+                ...openScope,
+                language,
+                ...(profile.course && { course: profile.course }),
+              })
+            }
           >
             Разрешить все материалы
           </button>

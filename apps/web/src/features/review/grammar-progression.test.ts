@@ -3,6 +3,7 @@ import {
   PracticeClock,
   automatic,
   grammarProgress,
+  grammarLibrary,
   starterScope,
   openScope,
   teacherProfile,
@@ -24,6 +25,22 @@ import { published } from '../../../../../packages/domain/src/grammar/release'
 type Row = GrammarProgress['events'][number]
 const active = workshopKeys.split(',')
 const id = (name: string) => published.find(e => e.id === name)!.edition
+const library = grammarLibrary(
+  [
+    {
+      word_id: 'a',
+      collection_id: 'mine',
+      part_of_speech: 'noun',
+      article: 'de',
+      preposition: null,
+      examples: [],
+      dutch_lemma: 'arts',
+      translations: { ru: ['врач'] },
+      repetition_count: 1,
+    },
+  ],
+  [{ id: 'mine', name: 'A' }]
+)
 const day = '2026-12-10'
 let counter = 0
 function row(patch: Partial<Row> = {}): Row {
@@ -111,8 +128,11 @@ test('different days AND different contexts, no promotion for duplicates, help, 
 })
 test('due days do not stack and an opened or previously encountered context is never reissued', () => {
   const snap = (n: number) => history([wrong], '2026-12-' + (10 + n))
+  expect(
+    workshop(starterScope, active, [], automatic, snap(7)).path.transfer
+  ).toBeUndefined()
   for (const n of [1, 3, 7]) {
-    const m = workshop(starterScope, active, [], automatic, snap(n))
+    const m = workshop(starterScope, active, library, automatic, snap(n))
     expect(m.deck[0].grammar).toMatchObject({
       edition: id('be'),
       phase: 'independent',
@@ -353,7 +373,7 @@ test('reinstall reads the same facts, stale clients, owners and concurrent trans
     b = await connect()
   expect(a.snapshot().history).toEqual(b.snapshot().history)
   await Promise.all(
-    [a, b].map(s => s.start(starterScope, [], before, 'weekly'))
+    [a, b].map(s => s.start(starterScope, library, before, 'weekly'))
   )
   const tasks = [a, b].flatMap(s => s.snapshot().deck ?? [])
   expect(tasks).toHaveLength(1)

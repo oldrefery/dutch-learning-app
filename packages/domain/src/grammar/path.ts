@@ -112,7 +112,8 @@ export function learningPath(
   active: string[],
   options: Option[],
   seen: string[],
-  history?: GrammarProgress
+  history?: GrammarProgress,
+  familiar: readonly string[] = []
 ) {
   const ru = p.language === 'ru'
   const t = (r: string, en: string) => (ru ? r : en)
@@ -135,7 +136,7 @@ export function learningPath(
     .slice(0, 4)
     .map(({ tasks, e }) => hideChoice(tasks[0], e, p))
   const mistakes = rows
-    .filter(r => r.g?.failed || r.routed)
+    .filter(r => p.topics[r.e.target] === 2 && (r.g?.failed || r.routed))
     .sort(
       (a, b) =>
         Number(!!b.g?.failed && b.g.skill === b.skill) -
@@ -157,7 +158,8 @@ export function learningPath(
   for (const n of [0, 1]) {
     for (const row of rows) {
       const q = row.tasks[n]
-      if (!q || diagnostic.length === 12) continue
+      if (!q || p.topics[row.e.target] !== 2 || diagnostic.length === 12)
+        continue
       if (
         n &&
         row.tasks[0].answers.some(a =>
@@ -177,6 +179,7 @@ export function learningPath(
       !seen.includes(e.edition) &&
       !!grammarTransfer(p, active, {
         edition: e.edition,
+        familiar,
         firstDay: g.firstDay,
         today: state.day,
         online: true,
@@ -185,7 +188,7 @@ export function learningPath(
       })
   )
   const transfer = weekly?.g
-    ? { edition: weekly.e.edition, firstDay: weekly.g.firstDay }
+    ? { edition: weekly.e.edition, firstDay: weekly.g.firstDay, familiar }
     : undefined
   const skill = focus?.g?.skill ?? focus?.skill
   const name = skill ? grammarSkillLabels[skill][ru ? 0 : 1] : ''

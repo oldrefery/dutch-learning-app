@@ -84,7 +84,7 @@ function mount(
       abortSignal: async () => {
         if (name === 'teacher_lesson_v1') return { data: true }
         if (name === 'teacher_review_v1') return { data: review?.(p.p_command) }
-        if (name === 'learning_scope_v1')
+        if (name === 'learning_scope_v2')
           return {
             data: {
               owner,

@@ -1,3 +1,5 @@
+import { familiarLemmas } from './grammar/support'
+import type { SpellingWord } from './spelling-practice'
 import type { LearningScope } from './learning-scope'
 import { acceptsLine } from './scope-material'
 import {
@@ -13,7 +15,11 @@ import {
 } from './preposition-catalog'
 import type { VocabularyPracticeWord } from './vocabulary-practice'
 
-type PracticeWord = Omit<VocabularyPracticeWord, 'article'>
+type PracticeWord = Omit<VocabularyPracticeWord, 'article'> &
+  Pick<
+    SpellingWord,
+    'repetition_count' | 'translations' | 'dictionary_content_conflict'
+  >
 // Identifies why the construction was offered, including during delayed recall.
 type Source = 'personal-example' | 'personal-expression' | 'theme'
 interface Context {
@@ -206,7 +212,14 @@ export function preparePrepositionMaterial(words: readonly PracticeWord[]) {
       )
     )
     .map(({ word_id, dutch_lemma }) => ({ word_id, dutch_lemma }))
-  return { personal: Object.fromEntries(byGoal), reserves, legacyWords }
+  const known = familiarLemmas(words)
+  const familiar = known.has('team') && known.has('steun') ? ['rekenen-op'] : []
+  return {
+    personal: Object.fromEntries(byGoal),
+    reserves,
+    legacyWords,
+    ...(familiar.length ? { familiar } : {}),
+  }
 }
 export type PrepositionMaterial = ReturnType<
   typeof preparePrepositionMaterial
@@ -227,8 +240,10 @@ export function scopePrepositions(
           p.sentence === p.prompt.replace('___', g.answer))
     )
     if (keep.length) personal[g.id] = keep
-    reserves[g.id] = (input.reserves[g.id] ?? []).filter(p =>
-      acceptsLine(scope, g.id, p, 'transfer')
+    reserves[g.id] = (input.reserves[g.id] ?? []).filter(
+      p =>
+        (scope.mode === 'open' || input.familiar?.includes(g.id)) &&
+        acceptsLine(scope, g.id, p, 'transfer')
     )
   }
   return { ...input, personal, reserves, scope, revision }

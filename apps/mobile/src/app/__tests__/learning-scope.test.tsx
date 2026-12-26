@@ -47,7 +47,7 @@ test.each(['ios', 'android'] as const)(
     let profile: LearningScope | null = null
     let revision = 0
     const call = jest.fn((name, args) => {
-      if (name !== 'learning_scope_v1') throw Error('Unexpected request')
+      if (name !== 'learning_scope_v2') throw Error('Unexpected request')
       if (args.p_profile) {
         profile = args.p_profile
         revision++
@@ -105,9 +105,23 @@ test.each(['ios', 'android'] as const)(
       expect(screen.queryByText(/moesten/)).toBeNull()
       await fireEvent.press(screen.getByText('Choose another practice'))
       await fireEvent.press(await screen.findByText(/Что я уже проходил/))
+      for (const [label, step] of [
+        ['Последняя завершённая ступень', 'A1.1'],
+        ['Сейчас изучаю', 'A1.2'],
+      ]) {
+        await fireEvent.press(screen.getByText(label + ' · Не указана'))
+        await fireEvent.press(screen.getByLabelText(label + ', ' + step))
+        await waitFor(() =>
+          expect(screen.getByText(label + ' · ' + step)).toBeEnabled()
+        )
+      }
+      const course = { completed: 'A1.1', current: 'A1.2', skills: {} } as const
+      expect(profile).toEqual({ ...starterScope, course })
       await fireEvent.press(screen.getByLabelText('Предлоги, Не проходил(а)'))
       await waitFor(() =>
-        expect(profile).toEqual(changeTopic(starterScope, 'prepositions', 0))
+        expect(profile).toEqual(
+          changeTopic({ ...starterScope, course }, 'prepositions', 0)
+        )
       )
       expect(await screen.findByText(practice)).toBeDisabled()
       await act(async () => {

@@ -136,7 +136,8 @@ export function Lesson({
         word,
         'web',
         () => crypto.randomUUID(),
-        catalog
+        catalog,
+        before
       )
   )
   const s = useSyncExternalStore(
@@ -173,10 +174,7 @@ export function Lesson({
     void dailyAction(owner, ended ? `${mode}_finished` : `${mode}_started`)
   }, [measure, ended, owner, s.deck.length])
   const disabled =
-    blocked ||
-    v.maxed ||
-    (v.blocks && !v.blocks.ready) ||
-    s.inputs.some(x => !x.trim())
+    blocked || v.maxed || (v.blocks && !v.blocks.ready) || !v.ready
   const step = String(s.index) + (s.done ?? '')
 
   return (
@@ -277,6 +275,7 @@ export function Lesson({
                     if (!disabled) submit()
                   }}
                 >
+                  {v.entryHelp && <p className="dw-support">{v.entryHelp}</p>}
                   {v.fields.map(({ label, mark }, i) => (
                     <label className="grid min-w-0 gap-1" key={label}>
                       <span>

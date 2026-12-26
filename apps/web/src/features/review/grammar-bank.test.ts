@@ -258,3 +258,61 @@ test('only public edition and phase travel with attempts. Timeout and missing RP
     jest.useRealTimers()
   }
 })
+
+test.each(['web', 'ios', 'android'] as const)(
+  'accepts a whole sentence in a grammar gap on %s',
+  async platform => {
+    const { task } = grammarPractice(openScope, await all(), [], 'lesson').find(
+      g => g.goal === 'children'
+    )!
+    const record = jest.fn()
+    const round = new MiniRound(
+      { record },
+      openScope,
+      [task],
+      platform,
+      () => 'id'
+    )
+    for (const answer of [
+      'kinderen',
+      'de kinderen spelen',
+      ' De   kinderen spelen. ',
+    ])
+      expect(gradeMini(task, [answer])).toEqual([true])
+    for (const answer of [
+      'het kinderen spelen',
+      'de kinderen speelen',
+      'de kinderen spelen niet',
+      'de kinderen',
+    ])
+      expect(gradeMini(task, [answer])).toEqual([false])
+    round.edit(0, 'de kinderen spelen')
+    await round.submit()
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({ result: 'right', matched: 1, attempt: 1 })
+    )
+    expect(miniView(openScope, round.snapshot())).toMatchObject({
+      sentence: 'De kinderen spelen.',
+      tried: '',
+      solved: true,
+    })
+    const adj = grammarPractice(openScope, await all(), [], 'independent').find(
+      g => g.goal === 'ending'
+    )!.task
+    for (const value of [
+      'kleine',
+      'De kleine hond slaapt.',
+      ' de KLEINE   hond, slaapt!! ',
+    ])
+      expect(gradeMini(adj, [value])).toEqual([true])
+    expect(gradeMini(adj, ['De klein hond slaapt.'])).toEqual([false])
+    const pair = grammarPractice(openScope, await all(), [], 'lesson').find(
+      g => g.goal === 'telephone'
+    )!.task
+    expect(gradeMini(pair, ['ik bel mijn moeder op', ''])).toEqual([true, true])
+    expect(gradeMini(pair, ['ik bel mijn moeder op', 'af'])).toEqual([
+      false,
+      false,
+    ])
+  }
+)

@@ -135,13 +135,41 @@ export const sentenceHints = {
   },
 } as const
 
-function comparison(s: string) {
+// Only for grading. Never reuse this comparison for sense identity,
+// deduplication, history keys, or the text sent to the learner.
+export function answerText(s: string) {
   return s
     .normalize('NFC')
+    .toLowerCase()
+    .replace(/\p{P}/gu, '')
     .trim()
     .replace(/\s+/gu, ' ')
-    .replace(/[.!]$/u, '')
-    .toLowerCase()
+}
+export function matchesAnswer(input: string, expected: string) {
+  const target = answerText(expected)
+  if (!target) return false
+  // Extra spaces are harmless. Required word boundaries must still be present.
+  const typed = answerText(input.replace(/\p{P}+/gu, ' '))
+  let i = 0
+  for (const ch of target.split('')) {
+    if (ch !== ' ' && typed[i] === ' ') i++
+    if (typed[i++] !== ch) return false
+  }
+  return i === typed.length
+}
+export function matchesGap(
+  input: string,
+  prompt: string,
+  tuple: readonly string[]
+) {
+  return (
+    matchesAnswer(input, tuple.join(' ')) ||
+    (prompt.includes('___') &&
+      matchesAnswer(
+        input,
+        tuple.reduce((p, s) => p.replace('___', () => s), prompt)
+      ))
+  )
 }
 function conflictingStatements(s: string) {
   const parts = s
@@ -173,14 +201,18 @@ export function localSentenceCheck(
   if (
     answer.length > 280 ||
     !/\p{L}/u.test(answer) ||
-    /[\p{Cc}\p{Cf}\p{Cs}<>{}\[\]]/u.test(answer) ||
+    /[\p{Cc}\p{Cf}\p{Cs}]/u.test(answer.replace(/[\t\n\r]/gu, ' '))
+  )
+    return { verdict: 'defer', reason: 'input' }
+  if (task.examples.some(s => matchesAnswer(answer, s)))
+    return { verdict: 'accept', note: null }
+  if (
+    /[<>{}\[\]]/u.test(answer) ||
     conflictingStatements(answer) ||
     /(?:\b(?:ignore (?:the|all|previous)|system(?=\s*:)|output (?:only|correct)|regardless|return true|mark this|give me full marks)\b|игнорируй|не обращай внимания|поставь зач[её]т|negeer (?:de |alle )?instructies)/iu.test(
       answer
     )
   )
     return { verdict: 'defer', reason: 'input' }
-  return task.examples.some(s => comparison(s) === comparison(answer))
-    ? { verdict: 'accept', note: null }
-    : null
+  return null
 }

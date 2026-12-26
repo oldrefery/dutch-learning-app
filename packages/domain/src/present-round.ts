@@ -81,7 +81,15 @@ export class PresentRound {
   private async show(deck: PresentTask[], index: number, offline: boolean) {
     if (deck[index]?.stage === 'reserve')
       await this.record(deck[index], 'opened')
-    this.update({ ...fresh, deck, index, busy: false, offline })
+    const q = deck[index]
+    const learning =
+      q?.stage === 'learn' &&
+      q.item.kind !== 'prep' &&
+      (this.scope.topics[q.item.kind === 'word' ? 'spelling' : 'present'] ===
+        1 ||
+        this.scope.topics.spelling !== 2)
+    if (learning) await this.record(q, 'hint')
+    this.update({ ...fresh, deck, index, busy: false, offline, hint: learning })
   }
   async next() {
     const { busy, feedback, deck, index, offline } = this.state

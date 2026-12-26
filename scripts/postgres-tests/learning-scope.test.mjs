@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { checkCourse } from './graded-scope.mjs'
 import { createCluster } from './cluster.mjs'
 import { owner, other, seedUsers, asUser, literal } from './fixtures.mjs'
 
@@ -17,6 +18,11 @@ test('learning profile is private, versioned and rejects stale or malformed chan
       .map(k => [k, 0])
   )
   const profile = { mode: 'guided', language: 'ru', topics }
+  await checkCourse(db, profile)
+  await db.sql(
+    "DELETE FROM auth.users WHERE id in ('" + owner + "','" + other + "')"
+  )
+  await seedUsers(db)
   const put = (version, value = profile) =>
     db
       .sql(

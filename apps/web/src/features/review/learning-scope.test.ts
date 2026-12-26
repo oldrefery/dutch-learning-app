@@ -5,6 +5,7 @@ import {
   materialVersion,
   availableExercises,
   changeTopic,
+  changeKnowledge,
   scopeArticles,
   openScope,
   starterScope,
@@ -92,6 +93,7 @@ test('checks the complete unmasked form, sense, role and prerequisites', () => {
     format: 'word',
     language: 'ru',
     version: materialVersion,
+    support: 'hint',
     reviewed: true,
   } as const
   const study = changeTopic(scope, 'prepositions', 1)
@@ -156,11 +158,15 @@ test('personal, thematic, D+1 and D+7 stay within the same profile', () => {
   expect(
     personalProgress(personal, [], [missed], today).items[0].question.cue
   ).toContain('ждать')
-  const advanced = changeTopic(
+  const broad = changeTopic(
     changeTopic(changeTopic(scope, 'past', 2), 'modal', 2),
     'plural',
     2
   )
+  expect(
+    scopePrepositions(all, broad).personal['wachten-op'].map(r => r.prompt)
+  ).not.toContain('We moesten even wachten ___ de kelner.')
+  const advanced = changeKnowledge(broad, 'necessity', 2)
   expect(
     scopePrepositions(all, advanced).personal['wachten-op'].map(r => r.prompt)
   ).toContain('We moesten even wachten ___ de kelner.')
@@ -177,15 +183,31 @@ test('the weekly reserve requires independent mastery and a distinct, unseen pro
     first: { ...missed, method: 'choice', material: 'theme' },
   }
   const enabled = changeTopic(scope, 'modal', 2)
-  const get = (profile: LearningScope) =>
+  const known = [
+    {
+      ...cat,
+      dutch_lemma: 'team',
+      translations: { ru: ['команда'] },
+      repetition_count: 1,
+    },
+    {
+      ...cat,
+      dutch_lemma: 'steun',
+      translations: { ru: ['поддержка'] },
+      repetition_count: 1,
+    },
+  ]
+  const get = (profile: LearningScope, pool = known) =>
     selectPrepositionDeck(
-      scopePrepositions(preparePrepositionMaterial([]), profile),
+      scopePrepositions(preparePrepositionMaterial(pool), profile),
       history,
       today,
       'work'
     ).questions.find(q => q.goalId === 'rekenen-op')
   expect(get(scope)).toBeUndefined()
   expect(get(changeTopic(enabled, 'prepositions', 1))?.mode).toBe('choice')
+  expect(get(enabled, [])?.mode).toBe('choice')
+  expect(get(enabled, known.slice(0, 1))?.mode).toBe('choice')
   expect(get(enabled)).toMatchObject({
     mode: 'recall',
     prompt: 'Mijn team rekent ___ mijn steun.',

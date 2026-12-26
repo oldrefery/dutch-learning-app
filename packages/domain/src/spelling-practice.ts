@@ -1,3 +1,4 @@
+import { answerText, matchesAnswer } from './sentence-check'
 import { scopeSpelling } from './scope-material'
 import type { LearningScope } from './learning-scope'
 import { additionalPreposition, formatDutchHeadword } from './dutch-headword'
@@ -217,7 +218,7 @@ function omittedWords(shorter: string, longer: string) {
     : null
 }
 
-// Only case and diacritics are safely distinguishable from a different word.
+// Only diacritics are safely distinguishable from a different word.
 // An orthographic mismatch never changes the existing exact spelling score.
 export function orthographicVariant(input: string, answer: string) {
   const strip = (value: string) =>
@@ -226,9 +227,9 @@ export function orthographicVariant(input: string, answer: string) {
 }
 
 export function checkSpelling(input: string, answer: string) {
-  const submitted = clean(input)
-  const target = clean(answer)
-  if (submitted === target) return null
+  if (matchesAnswer(input, answer)) return null
+  const submitted = answerText(input)
+  const target = answerText(answer)
   const missing = omittedWords(submitted, target)
   if (missing) return 'Missing “' + missing + '”.'
   const extra = omittedWords(target, submitted)
@@ -252,7 +253,7 @@ export function checkSpelling(input: string, answer: string) {
 }
 
 export const spellingInstructions =
-  'Type the Dutch form as saved on your card, including the article or fixed preposition. Capitals and accents count.'
+  'Type the Dutch form as saved on your card, including the article or fixed preposition. Accents count. Capitalization, extra spaces and punctuation are ignored.'
 export function nextSpellingLabel(count: number) {
   return count === 1 ? 'One more word' : 'Next ' + Math.min(5, count) + ' words'
 }

@@ -1,4 +1,5 @@
-import { admits, type LearningScope } from '../learning-scope'
+import { admits, materialVersion, type LearningScope } from '../learning-scope'
+import { helpersFor } from './support'
 import { calendarDay } from '../preposition-progress'
 import type { MiniTask } from '../mini-lesson'
 import { published } from './release'
@@ -58,17 +59,31 @@ export function grammarCandidates(w: GrammarWord) {
     .map(e => e.edition)
     .join(',')
 }
-function eligible(p: LearningScope, e: GrammarEntry, phase: Phase) {
+function eligible(
+  p: LearningScope,
+  e: GrammarEntry,
+  phase: Phase,
+  familiar?: readonly string[]
+) {
   if (e.openOnly && p.mode !== 'open') return false
   const choice = !!e.tasks[index[phase]].options
+  const helpers = helpersFor(
+    e.id,
+    index[phase],
+    phase === 'transfer' && familiar?.includes(e.edition)
+  )
+  if (!helpers) return false
   return admits(p, {
+    helpers,
+    allowedFormats: choice ? ['choice'] : ['word'],
     target: e.target,
     requires:
       choice || e.target === 'spelling' ? e.needs : [...e.needs, 'spelling'],
     language: p.language,
     role: phase,
     format: choice ? 'choice' : 'word',
-    version: '5.1.1',
+    version: materialVersion,
+    support: choice ? 'choice' : phase === 'lesson' ? 'hint' : 'none',
     reviewed: true,
   })
 }
@@ -83,6 +98,7 @@ function materialize(
   const pair = q.answers[0].length === 2
   return {
     grammar: { edition: e.edition, phase },
+    ...(!q.options && p.topics[e.target] === 1 ? { scaffold: true } : {}),
     kind: pair
       ? 'pair'
       : e.target === 'articles'
@@ -207,6 +223,7 @@ export function grammarTransfer(
     today: string
     online: boolean
     opened: boolean
+    familiar?: readonly string[]
     seen: readonly string[]
   }
 ) {
@@ -216,7 +233,7 @@ export function grammarTransfer(
     !active.includes(e.edition) ||
     !history.online ||
     history.opened ||
-    !eligible(p, e, 'transfer')
+    !eligible(p, e, 'transfer', history.familiar)
   )
     return
   try {

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import {
   published,
+  curriculum,
+  changeStep,
+  changeKnowledge,
   presentBank,
   prepositionCatalog,
   acceptsLine,
@@ -15,29 +18,15 @@ import {
 } from './domain.mjs'
 
 // Synthetic boundaries, never apply them to learners.
-const stages = {
-  'A1.1': 'plural negative modal question inversion',
-  'A1.2': 'perfect separable adjective subordinate',
-  'A2.1': 'future',
-  'A2.2': 'past reflexive',
-  'B1.1': '',
-  'B1.2': 'pluperfect',
-  'B1.3': 'conditional passive',
-  'B2.1': '',
-  'B2.2': '',
-  'B2.3': '',
-}
 export function profiles(language) {
-  const topics = { ...starterScope.topics }
-  const rows = { start: { ...starterScope, language } }
-  for (const [stage, keys] of Object.entries(stages)) {
-    for (const key of keys.split(' ').filter(Boolean)) {
-      assert.ok(key in topics)
-      topics[key] = 2
-    }
-    rows[stage] = { language, mode: 'guided', topics: { ...topics } }
+  let profile = { ...starterScope, language }
+  const rows = { start: profile }
+  for (const [stage, keys] of Object.entries(curriculum)) {
+    profile = changeStep(profile, 'current', stage)
+    for (const key of keys) profile = changeKnowledge(profile, key, 2)
+    rows[stage] = profile
   }
-  assert.deepEqual(topics, openScope.topics)
+  assert.deepEqual(profile.topics, openScope.topics)
   rows.open = { ...openScope, language }
   return rows
 }
@@ -129,6 +118,8 @@ export function banks(profile, active) {
       ...steps.map(s => s.has(g.id)),
       !!grammarTransfer(profile, active, {
         ...history,
+        // Structural coverage assumes the learner knows the reserve vocabulary.
+        familiar: active,
         edition: published[i].edition,
       }),
     ],

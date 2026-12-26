@@ -20,6 +20,8 @@ export const { published } = await domain('grammar/release')
 export const { grammarPractice, seenTransfers, grammarTransfer } =
   await domain('grammar/bank')
 export const { starterScope, openScope } = await domain('learning-scope')
+export const { curriculum, changeStep, changeKnowledge } =
+  await domain('curriculum')
 export const { presentBank } = await domain('present-bank')
 export const { eligiblePresentItem, presentMaterial } =
   await domain('present-practice')

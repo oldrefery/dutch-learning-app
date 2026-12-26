@@ -1,3 +1,4 @@
+import { matchesGap } from './sentence-check'
 import { prepositionCatalog } from './preposition-catalog'
 import type { PrepositionQuestion } from './preposition-practice'
 import type {
@@ -126,7 +127,7 @@ export function submitPrepositionAnswer(
     ...(active.opened ? { opened: active.opened, id: attemptId } : {}),
     day,
     material: question.source === 'theme' ? 'theme' : 'personal',
-    correct: value === question.answer,
+    correct: matchesGap(value, question.prompt, [question.answer]),
     method:
       question.mode === 'choice' ? 'choice' : active.hinted ? 'hint' : 'typed',
   }

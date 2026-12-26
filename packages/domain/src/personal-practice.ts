@@ -1,6 +1,6 @@
+import { matchesGap } from './sentence-check'
 import { adaptiveDeck } from './adaptive-practice'
 import { todaySkills } from './today-practice'
-import { normalize } from './preposition-progress'
 import { toLocalDateKey } from './review-insights'
 import { type PracticeDay, type PracticeDayHistory } from './spelling-history'
 import { checkSpelling, orthographicVariant } from './spelling-practice'
@@ -219,7 +219,7 @@ export class PersonalPractice {
         : null
     const correct =
       input !== null &&
-      (q.skill === 'spelling' ? !diff : normalize(input) === q.answer)
+      (q.skill === 'spelling' ? !diff : matchesGap(input, q.prompt, [q.answer]))
     const independent = correct && !r.hinted
     const note = r.hinted
       ? this.note

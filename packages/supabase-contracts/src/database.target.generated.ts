@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261226190000_teacher_lessons.sql.
+// Generated from local migrations through 20261226220000_graded_scope.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1786,6 +1786,10 @@ export type Database = {
         Returns: Json
       }
       learning_scope_v1: {
+        Args: { p_expected?: number; p_profile?: Json; p_user_id: string }
+        Returns: Json
+      }
+      learning_scope_v2: {
         Args: { p_expected?: number; p_profile?: Json; p_user_id: string }
         Returns: Json
       }

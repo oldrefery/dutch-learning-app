@@ -126,7 +126,7 @@ export function handler(config: Config, send: typeof fetch = fetch) {
         return unavailable(403)
       }
       const [saved, active] = await Promise.all([
-        api('/rest/v1/rpc/learning_scope_v1', { p_user_id: owner }),
+        api('/rest/v1/rpc/learning_scope_v2', { p_user_id: owner }),
         api('/rest/v1/rpc/grammar_catalog_v1', {}),
       ])
       if (
@@ -164,7 +164,22 @@ export function handler(config: Config, send: typeof fetch = fetch) {
       )
         return reply({ verdict: 'defer', reason: reservation })
       if (reservation !== 'reserved') return unavailable()
-      return reply((await judge(config.gemini, task, answer, send)).result)
+      // Keep the calibrated prompt. Offsets in feedback must address the
+      // original UTF-16 input even if there are extra spaces inside a span.
+      const compact = answer.trim().replace(/\s+/gu, ' ')
+      const { result } = await judge(config.gemini, task, compact, send)
+      if (result.verdict !== 'retry' || compact === answer) return reply(result)
+      const leading = answer.length - answer.trimStart().length
+      // One match per UTF-16 code unit or collapsed run of whitespace.
+      const offsets = Array.from(
+        answer.trim().matchAll(/\s+|\S/g),
+        m => leading + m.index
+      )
+      return reply({
+        ...result,
+        start: offsets[result.start],
+        end: offsets[result.end - 1] + 1,
+      })
     } catch {
       return unavailable()
     }
