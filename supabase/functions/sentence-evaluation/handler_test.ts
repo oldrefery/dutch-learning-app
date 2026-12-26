@@ -336,3 +336,20 @@ Deno.test(
     }
   }
 )
+
+Deno.test(
+  'the judge receives single spaces and returns spans in the original input',
+  async () => {
+    const answer = '  Ik  \t bent   thuis.   '
+    const w = worker({
+      provider: () => response({ ...fault, evidence: 'bent thuis' }),
+    })
+    const result = await w.submit({ answer })
+    assertEquals(result.verdict, 'retry')
+    assertEquals(answer.slice(result.start, result.end), 'bent   thuis')
+    const data = JSON.parse(
+      JSON.parse(w.callsToProvider[0]).contents[0].parts[0].text
+    )
+    assertEquals(data.answer, 'Ik bent thuis.')
+  }
+)
