@@ -950,3 +950,127 @@ test('explains a shortened lesson and a fresh word without exposing either answe
     jest.useRealTimers()
   }
 })
+
+test('recognition is shared but independent recall belongs to the prompt language and format', async () => {
+  const card = { ...cat, translations: { ru: ['кошка'], en: ['cat'] } }
+  const f = fixture()
+  f.recognize(card, '2026-12-19', '2026-12-20')
+  await f.fact(card, '2026-12-21', { result: 'right', language: 'en' })
+  await f.fact(card, '2026-12-22', { result: 'right', format: 'writing' })
+  await f.fact(card, '2026-12-23', { result: 'right', source: 'personal' })
+  const report = (request: TeacherRequest) =>
+    teacherReport(request, reportPool(request, [card]), f.source.journal)
+  expect((await report(defaults))?.targets).toEqual([card.word_id])
+  expect((await f.ready([card])).steps[0].reason).toBe('recall')
+  const english = await report({
+    ...defaults,
+    scope: { ...defaults.scope, language: 'en' },
+  })
+  expect(english?.groups[0].id).toBe('recall')
+  expect(english?.groups[0].items[0].details).toContain(
+    'Unaided recall days · 1'
+  )
+  await f.fact(card, day, { result: 'right', language: 'en' })
+  expect((await report(defaults))?.targets).toEqual([])
+  expect((await f.plan([card])).status).toBe('empty')
+})
+
+test('one recovery day after two misses still warrants a check, two release it', async () => {
+  const f = fixture()
+  f.recognize(cat, '2026-12-18', '2026-12-19')
+  await f.fact(cat, '2026-12-20')
+  await f.fact(cat, '2026-12-21')
+  await f.fact(cat, '2026-12-22', { result: 'right' })
+  const group = async () =>
+    (
+      await teacherReport(
+        defaults,
+        reportPool(defaults, [cat]),
+        f.source.journal
+      )
+    )?.groups[0].id
+  expect(await group()).toBe('check')
+  await f.fact(cat, '2026-12-23', { result: 'right' })
+  expect(await group()).toBe('recall')
+})
+
+const synonym = noun('poes', 'кошечка', {
+  translations: { ru: ['кошечка', 'Кошка!'] },
+})
+test('a secondary translation can make another card ambiguous even in a targeted lesson', async () => {
+  const f = fixture({ focus: 'recall', targets: [cat.word_id] })
+  expect((await f.plan([cat, synonym])).status).toBe('empty')
+  expect(reportPool(defaults, [synonym, cat]).map(x => x.label)).toEqual([
+    'кошечка',
+  ])
+  expect(
+    (await f.plan([cat, { ...synonym, user_id: randomUUID() }])).status
+  ).toBe('ready')
+})
+
+test.each(['answer', 'reveal', 'grade', 'hint'] as const)(
+  'a card changed under an open %s is never graded',
+  async action => {
+    jest.useFakeTimers()
+    jest.setSystemTime(new Date(day + 'T11:00:00'))
+    try {
+      const f = fixture()
+      const c = { ...cat, next_review_date: day }
+      const send = jest.fn()
+      const box = new TeacherReviewOutbox(
+        owner,
+        randomUUID,
+        { read: async () => null, write: async () => {} },
+        send,
+        () => {}
+      )
+      const s = new TeacherSession(
+        defaults,
+        [c],
+        async cards => f.plan([...cards]),
+        f.source.journal,
+        action === 'grade' || action === 'reveal' ? box : undefined
+      )
+      await s.prepare()
+      await s.start()
+      expect(s.phase).toBe('answer')
+      if (action === 'grade') await s.revealReview()
+      s.updateCards(
+        action === 'hint' ? [{ ...c, deleted_at: day }] : [c, synonym]
+      )
+      if (action === 'grade') await s.grade('good')
+      else if (action === 'reveal') await s.revealReview()
+      else if (action === 'hint') await s.hint()
+      else await s.answer('de poes')
+      expect(s.phase).toBe('unavailable')
+      expect(send).not.toHaveBeenCalled()
+      if (action !== 'grade') expect(f.save).not.toHaveBeenCalled()
+    } finally {
+      jest.useRealTimers()
+    }
+  }
+)
+
+test('a completed weekly sentence never appears in another bank as a lesson, retry or sample', () => {
+  const weekly = new Set<string>(),
+    practice = new Set<string>()
+  const store = (index: number, prompt: string, answers: string[]) => {
+    const whole = answers.reduce((s, t) => s.replace('___', t), prompt)
+    expect(whole).not.toContain('___')
+    const key = whole
+      .normalize('NFC')
+      .trim()
+      .toLowerCase()
+      .replace(/[.!?]+$/u, '')
+    ;(index === 2 ? weekly : practice).add(key)
+  }
+  for (const entry of published)
+    entry.tasks.forEach((q, i) =>
+      q.answers.forEach(answer => store(i, q.prompt, answer))
+    )
+  for (const entry of presentBank) {
+    const scenes = [entry.learn, entry.repeat, entry.reserve]
+    scenes.forEach(([prompt], i) => store(i, prompt, [entry.answer]))
+  }
+  expect([...practice].filter(q => weekly.has(q))).toEqual([])
+})

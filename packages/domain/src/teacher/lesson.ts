@@ -177,7 +177,8 @@ export async function planTeacherLesson(
           .map(group =>
             journal.memories(
               group.map(x => x.q),
-              r.day
+              r.day,
+              r.scope.language
             )
           )
       )
@@ -219,28 +220,31 @@ export async function planTeacherLesson(
             const currentActive = edition
               ? await activeGrammar(edition, source.catalog)
               : []
-            const row = material(
-              r,
-              currentCards,
-              currentActive,
-              x.q.wordId
-            ).find(v => v.q.wordId === x.q.wordId)
-            if (
-              !row ||
-              row.collection !== x.collection ||
-              row.created !== x.created ||
-              row.due !== x.due ||
-              JSON.stringify(row.q) !== JSON.stringify(x.q) ||
-              !row.options.some(
-                o =>
-                  o.format === a.format &&
-                  o.writing === a.writing &&
-                  JSON.stringify(o.task) === JSON.stringify(a.task)
+            const match = (cards: readonly TeacherCard[]) => {
+              const row = material(r, cards, currentActive, x.q.wordId).find(
+                v => v.q.wordId === x.q.wordId
               )
-            )
-              return
+              if (
+                !row ||
+                row.collection !== x.collection ||
+                row.created !== x.created ||
+                row.due !== x.due ||
+                row.reviewed !== x.reviewed ||
+                JSON.stringify(row.q) !== JSON.stringify(x.q) ||
+                !row.options.some(
+                  o =>
+                    o.format === a.format &&
+                    o.writing === a.writing &&
+                    JSON.stringify(o.task) === JSON.stringify(a.task)
+                )
+              )
+                return
+              return row
+            }
+            const row = match(currentCards)
+            if (!row) return
             const [confirmed, refreshed] = await Promise.all([
-              journal.memories([row.q], r.day),
+              journal.memories([row.q], r.day, r.scope.language),
               source.history(),
             ])
             if (
@@ -259,20 +263,7 @@ export async function planTeacherLesson(
               target: () => row.q,
               sentence: () => (a.writing ? a.task : undefined),
               current(cards: readonly TeacherCard[]) {
-                if (!valid()) return false
-                const now = material(r, cards, currentActive, x.q.wordId).find(
-                  c => c.q.wordId === x.q.wordId
-                )
-                return (
-                  !!now &&
-                  now.collection === row.collection &&
-                  JSON.stringify(now.q) === JSON.stringify(row.q) &&
-                  now.options.some(
-                    o =>
-                      o.writing === a.writing &&
-                      JSON.stringify(o.task) === JSON.stringify(a.task)
-                  )
-                )
+                return valid() && !!match(cards)
               },
             }
           } catch {

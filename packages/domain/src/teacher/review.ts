@@ -9,6 +9,7 @@ import {
 import type { ReviewFlowState } from '../review-flow.types'
 import type { SRSAssessmentType as Grade } from '../srs'
 import type { TeacherCard, TeacherRequest } from './lesson'
+import { calendarDay } from '../preposition-progress'
 import { teacherId } from './facts'
 
 export type TeacherReviewCommand = {
@@ -43,7 +44,64 @@ type Exchange = (
 ) => Promise<unknown>
 
 const grades: Grade[] = ['again', 'hard', 'good', 'easy']
+const fields = new Set([
+  'event',
+  'word',
+  'day',
+  'at',
+  'ms',
+  'assessment',
+  'due',
+  'collection',
+  'last',
+  'opened',
+  'profile',
+  'correction',
+  'revision',
+])
+function instant(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:?\d\d)?$/u.test(
+      value
+    ) &&
+    Number.isFinite(Date.parse(value))
+  )
+}
+function date(value: unknown): value is string {
+  try {
+    return typeof value === 'string' && Number.isInteger(calendarDay(value))
+  } catch {
+    return false
+  }
+}
+// Validate before both local persistence and network replay. In particular
+// never forward a text field from a damaged or incompatible stored command.
+function validCommand(c: TeacherReviewCommand) {
+  return (
+    Object.keys(c).every(k => fields.has(k)) &&
+    teacherId(c.event) &&
+    teacherId(c.word) &&
+    (c.collection === null || teacherId(c.collection)) &&
+    (c.last === null || instant(c.last)) &&
+    instant(c.at) &&
+    instant(c.opened) &&
+    date(c.day) &&
+    date(c.due) &&
+    grades.includes(c.assessment) &&
+    Number.isSafeInteger(c.ms) &&
+    c.ms >= 0 &&
+    c.ms <= 3600000 &&
+    Number.isSafeInteger(c.profile) &&
+    c.profile >= 0 &&
+    ((c.correction === undefined && c.revision === undefined) ||
+      (teacherId(c.correction) &&
+        Number.isSafeInteger(c.revision) &&
+        c.revision! >= 0))
+  )
+}
 function accepted(value: unknown, c: TeacherReviewCommand): Result {
+  const expected = c.revision === undefined ? 0 : c.revision + 1
   const r = value as Partial<Receipt> | undefined
   if ((value as { status?: string })?.status === 'stale')
     return { status: 'stale' }
@@ -53,11 +111,11 @@ function accepted(value: unknown, c: TeacherReviewCommand): Result {
     r.word === c.word &&
     grades.includes(r.assessment!) &&
     Number.isSafeInteger(r.revision) &&
-    r.revision! >= (c.revision === undefined ? 0 : c.revision + 1) &&
+    r.revision! >= expected &&
+    (r.revision! > expected || r.assessment === c.assessment) &&
     Number.isSafeInteger(r.remaining) &&
     r.remaining! >= 0 &&
-    typeof r.next === 'string' &&
-    /^\d{4}-\d{2}-\d{2}$/u.test(r.next)
+    date(r.next)
   )
     return r as Receipt
   return { status: 'pending' }
@@ -86,7 +144,7 @@ export class TeacherReviewOutbox {
         throw Error('Previous review pending')
       const c = previous ?? command
       if (!c) return
-      if (!teacherId(this.owner) || !teacherId(c.event) || !teacherId(c.word))
+      if (!teacherId(this.owner) || !validCommand(c))
         throw Error('Invalid review identity')
       if (!previous) await this.storage.write(this.key, JSON.stringify(c))
       result = { status: 'pending' }

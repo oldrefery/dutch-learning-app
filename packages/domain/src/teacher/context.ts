@@ -1,4 +1,4 @@
-import type { SentenceRequest } from '../sentence-check'
+import { localSentenceCheck, type SentenceRequest } from '../sentence-check'
 import type { TeacherFact } from './facts'
 import type { TeacherRequest } from './lesson'
 import type { MiniTask } from '../mini-lesson'
@@ -51,7 +51,30 @@ export class TeacherWriting {
                   event.result === 'skipped' || event.result === 'revealed'
                 )
             )
-            if (this.first && this.fresh)
+            // A successful paraphrase is a valid sentence but not evidence
+            // that the learner used the specific dictionary word.
+            const q = this.round.tasks[0]
+            if (
+              (event.result === 'right' &&
+                mode === 'translate' &&
+                !localSentenceCheck(q.task, this.item.answer) &&
+                !this.item.answer
+                  .normalize('NFC')
+                  .toLowerCase()
+                  .split(/[^\p{L}\p{M}'-]+/u)
+                  .includes(q.word.normalize('NFC').toLowerCase())) ||
+              (event.result === 'revealed' &&
+                this.item.checked?.verdict === 'defer')
+            ) {
+              this.events.push({ result: 'seen', attempt })
+              this.first = false
+              return
+            }
+            if (
+              this.first &&
+              (this.fresh ||
+                (event.result === 'skipped' && (event.help || q.task.required)))
+            )
               this.events.push({ result: 'seen', attempt: 1 })
             this.first = false
             const result =
@@ -71,7 +94,13 @@ export class TeacherWriting {
   get item() {
     return this.round.snapshot().items[0]
   }
+  // This is a conservative input guard, not a guarantee of anonymisation.
+  get privateInput() {
+    const text = this.item.answer.normalize('NFKC')
+    return /@|(?:https?:\/\/|www\.)|(?:\d[\s()+.-]*){7}/iu.test(text)
+  }
   async perform(action: WritingAction) {
+    if (action === 'check' && this.privateInput) return []
     if (action === 'check') {
       if (
         this.item.checked?.verdict === 'defer' &&
@@ -94,9 +123,12 @@ export class TeacherWriting {
       case 'helped':
         return 'guided'
       case 'revealed':
-        return this.item.checked?.verdict === 'defer' ? 'skipped' : 'later'
+        return this.item.metTargetLater ||
+          this.item.checked?.verdict === 'defer'
+          ? 'skipped'
+          : 'later'
       case 'corrected':
-        return 'later'
+        return this.item.metTargetLater ? 'guided' : 'later'
       default:
         return 'skipped'
     }

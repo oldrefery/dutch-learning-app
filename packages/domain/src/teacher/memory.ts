@@ -113,7 +113,10 @@ function evidence(data: TeacherSnapshot, target: TeacherTarget) {
         r.source !== e.source
     )
     const seen = exposures.get(e.day)?.id !== e.id
-    const result = conflict ? 'neutral' : verdict(batch, seen)
+    const result =
+      conflict || batch.every(r => r.result === 'seen')
+        ? 'neutral'
+        : verdict(batch, seen)
     rows.push({
       at: e.at,
       task: e.task,
@@ -186,19 +189,32 @@ function skillMemory(
 export function teacherMemory(
   data: TeacherSnapshot,
   owner: string,
-  target: TeacherTarget
+  target: TeacherTarget,
+  recallLanguage?: 'ru' | 'en'
 ) {
   if (data.owner !== owner || !data.words.includes(target.word)) return
   const facts = evidence(data, target)
   if (!facts) return
   const today = calendarDay(data.day)
+  // Exposure and recognition are shared. Only a typed Teacher prompt in
+  // the current language can establish (or disprove) recall from that cue.
+  const rows = recallLanguage
+    ? facts.rows.filter(
+        e =>
+          e.skill !== 'recall' ||
+          (e.source === 'teacher' &&
+            e.format === 'typed' &&
+            e.language === recallLanguage)
+      )
+    : facts.rows
   const skills = teacherSkills.map(s =>
-    skillMemory(facts.rows, s, today, facts.recognitionDays[1])
+    skillMemory(rows, s, today, facts.recognitionDays[1])
   )
   const recall = skills.find(s => s.skill === 'recall')!
   return {
     ...target,
     ...facts,
+    rows,
     skills,
     suggestRecall:
       !facts.seenToday &&

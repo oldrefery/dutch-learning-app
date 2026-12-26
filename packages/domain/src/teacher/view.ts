@@ -276,6 +276,11 @@ export function teacherView(s: TeacherSession) {
           'Ответ отличается от образца. Без оценки. Можно изменить ответ или посмотреть образец.',
           'Your answer differs from the sample. No score. Edit your answer or see the sample.'
         )
+      if (s.writing.privateInput)
+        screen.body = t(
+          'Уберите контактные данные, ссылку или длинный номер. Ответ не отправлен.',
+          'Remove contact details, links or long numbers. Nothing was sent.'
+        )
       if (!local || !retry)
         add(
           s.busy
@@ -285,13 +290,13 @@ export function teacherView(s: TeacherSession) {
               : l.check,
           () => s.write('check'),
           true,
-          !q.canCheck && !retry
+          s.writing.privateInput || (!q.canCheck && !retry)
         )
       if (q.hintAvailable) add(l.hint, () => s.write('hint'))
       add(l.reveal, () => s.write('revealed'))
       add(l.skip, () => s.write('skipped'))
       if (!local && !s.returning && !s.writing.item.attempt) {
-        if (q.later) add(l.later, s.defer)
+        if (q.later && !s.writing.privateInput) add(l.later, s.defer)
         screen.rows.push(l.retention)
       }
     } else {
@@ -308,7 +313,7 @@ export function teacherView(s: TeacherSession) {
     if (q.canDispute) add(l.dispute, () => s.write('disputed'))
     return screen
   }
-  if (s.review) {
+  if (s.review && !s.error) {
     const r = s.review
     const receipt = r.receipt
     const labels = {
@@ -390,7 +395,7 @@ export function teacherView(s: TeacherSession) {
     }
     return screen
   }
-  if (s.writing && s.error) {
+  if ((s.writing || s.review) && s.error) {
     screen.heading = t('Результат не сохранён', 'Result not saved')
   } else if (s.phase === 'answer') {
     screen.heading =
