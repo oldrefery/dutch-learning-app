@@ -2,7 +2,12 @@ import { PracticeClock } from './grammar/activity'
 import { gapEvidence } from './grammar/evidence'
 import type { LearningScope } from './learning-scope'
 import type { MiniHistory, MiniEvent } from './mini-history'
-import { gradeMini, miniDeck, type MiniTask } from './mini-lesson'
+import {
+  acceptsWholeLine,
+  gradeMini,
+  miniDeck,
+  type MiniTask,
+} from './mini-lesson'
 import type { GrammarWord } from './grammar/word'
 import { toLocalDateKey } from './review-insights'
 
@@ -25,6 +30,16 @@ type State = ReturnType<typeof fresh> & {
   index: number
   results: Result[]
 }
+function ready(q: MiniTask, inputs: string[]) {
+  return (
+    inputs.every(v => v.trim()) ||
+    Boolean(
+      acceptsWholeLine(q) &&
+      /\S\s+\S/u.test(inputs[0]?.trim()) &&
+      inputs.slice(1).every(v => !v.trim())
+    )
+  )
+}
 export class MiniRound {
   readonly clock = new PracticeClock()
   private readonly session: string
@@ -36,7 +51,8 @@ export class MiniRound {
     w: GrammarWord | MiniTask[],
     private platform: MiniEvent['platform'],
     private uuid: () => string,
-    active: readonly string[] = []
+    active: readonly string[] = [],
+    private beforeGrade?: (run: () => void) => Promise<void>
   ) {
     this.clock.touch()
     this.session = uuid()
@@ -113,7 +129,7 @@ export class MiniRound {
     const inputs = choice === undefined ? s.inputs : [choice]
     const check = action === 'check'
     if (check && q.blocks && s.order.length !== q.blocks.length) return
-    if (check && (s.attempt >= 3 || inputs.some(x => !x.trim()))) return
+    if (check && (s.attempt >= 3 || !ready(q, inputs))) return
     const marks = check ? gradeMini(q, inputs) : s.marks
     const attempt = s.attempt + Number(check)
     const result = !check
@@ -128,6 +144,16 @@ export class MiniRound {
     this.clock.wait(true)
     this.update({ busy: true, inputs, error: false })
     try {
+      if (q.grammar && check && this.beforeGrade) {
+        let current = false
+        await this.beforeGrade(() => {
+          current = true
+        })
+        if (!current) {
+          this.update({ busy: false })
+          return
+        }
+      }
       const event: MiniEvent = {
         id: this.uuid(),
         version: 1,
@@ -257,6 +283,15 @@ export function miniView(p: LearningScope, s: State) {
                     )
               )
             : '',
+    entryHelp:
+      q && acceptsWholeLine(q)
+        ? s.inputs.length === 1
+          ? t('Слово или всё предложение', 'Word or full sentence')
+          : t(
+              'По слову в поле или вся фраза в первом',
+              'One word per gap or the full sentence in the first'
+            )
+        : undefined,
     fields: s.inputs.map((_, i) => ({
       label: gap(i),
       mark:
@@ -270,7 +305,10 @@ export function miniView(p: LearningScope, s: State) {
     show,
     solved,
     maxed,
-    tried: s.attempt > 0 && !solved ? s.inputs.join(' · ') : '',
+    ready: !!q && ready(q, s.inputs),
+    tried: s.marks.some(mark => !mark)
+      ? s.inputs.filter(Boolean).join(' · ')
+      : '',
     blocks: q?.blocks
       ? {
           selected: s.order.map((id, i) => ({

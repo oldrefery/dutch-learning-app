@@ -1,3 +1,4 @@
+import { matchesGap } from './sentence-check'
 import { presentBank, type PresentItem } from './present-bank'
 import { calendarDay } from './preposition-progress'
 import {
@@ -140,6 +141,7 @@ export function eligiblePresentItem(
         ? 'present'
         : 'spelling'
   const needs: Topic[] = target === 'present' ? [] : ['present']
+  if (stage !== 'learn' && target !== 'spelling') needs.push('spelling')
   if (item.kind === 'word' || /\b(de|het|een)\b/i.test(sentence))
     needs.push('articles')
   if (target !== 'prepositions' && /\b(in|op|aan|met|bij)\b/i.test(sentence))
@@ -156,6 +158,7 @@ export function eligiblePresentItem(
     language: p.language,
     version: materialVersion,
     format: 'word',
+    support: stage === 'learn' ? 'hint' : 'none',
     reviewed: true,
   })
 }
@@ -259,7 +262,7 @@ export function presentDeck(
   return chosen
 }
 export function presentAnswer(task: PresentTask, value: string) {
-  return value.trim().normalize('NFC').toLowerCase() === task.item.answer
+  return matchesGap(value, task.item[task.stage][0], [task.item.answer])
 }
 export const presentTitle = (p: LearningScope) =>
   p.language === 'ru' ? 'Настоящее время' : 'Present tense'

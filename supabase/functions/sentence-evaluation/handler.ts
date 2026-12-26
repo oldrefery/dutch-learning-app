@@ -126,7 +126,7 @@ export function handler(config: Config, send: typeof fetch = fetch) {
         return unavailable(403)
       }
       const [saved, active] = await Promise.all([
-        api('/rest/v1/rpc/learning_scope_v1', { p_user_id: owner }),
+        api('/rest/v1/rpc/learning_scope_v2', { p_user_id: owner }),
         api('/rest/v1/rpc/grammar_catalog_v1', {}),
       ])
       if (

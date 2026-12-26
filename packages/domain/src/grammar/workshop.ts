@@ -7,6 +7,7 @@ import type { MiniTask } from '../mini-lesson'
 import { learningPath } from './path'
 import type { GrammarProgress } from './progression'
 import { grammarCandidates, grammarPractice, seenTransfers } from './bank'
+import { familiarLemmas, helpersFor } from './support'
 import { published } from './release'
 import type { GrammarWord } from './word'
 import { adapt, formats as gaps, fullLine } from './formats'
@@ -67,6 +68,7 @@ export type GrammarLibrary = {
   name: string
   editions: string[]
   seen?: string[]
+  familiar?: string[]
 }[]
 // Minimise what crosses the server / browser boundary. Keep only the public
 // editions that match each collection, never the learner's examples.
@@ -85,7 +87,15 @@ export function grammarLibrary(
     map.set(id, items)
   }
   const seen = seenTransfers(words)
-  return collections.map(({ id, name }) => ({
+  const known = familiarLemmas(words)
+  const familiar = published
+    .filter(e => {
+      const helpers = helpersFor(e.id, 2)
+      return helpers?.length && helpers.every(w => known.has(w.lemma))
+    })
+    .map(e => e.edition)
+  return collections.map(({ id, name }, i) => ({
+    ...(i === 0 && familiar.length ? { familiar } : {}),
     id,
     name,
     ...(seen.length ? { seen } : {}),
@@ -286,7 +296,8 @@ export function workshop(
       (a, b) => Number(b.owned) - Number(a.owned)
     ),
     library[0]?.seen ?? [],
-    history
+    history,
+    library[0]?.familiar
   )
   if (choice.format === 'mix' && path.automatic)
     deck.splice(0, deck.length, ...path.adaptive)

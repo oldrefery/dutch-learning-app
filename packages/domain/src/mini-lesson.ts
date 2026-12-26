@@ -1,3 +1,4 @@
+import { matchesAnswer } from './sentence-check'
 import type { LearningScope, Topic } from './learning-scope'
 import { permits, scopeArticles, scopeSpelling } from './scope-material'
 import { presentBank } from './present-bank'
@@ -79,7 +80,17 @@ export function miniDeck(
   w: GrammarWord,
   active: readonly string[] = []
 ): MiniTask[] {
-  const original = cardDeck(p, w)
+  const original = cardDeck(p, w).map(q => {
+    const target =
+      q.kind === 'verb'
+        ? 'present'
+        : q.kind === 'prep'
+          ? 'prepositions'
+          : 'spelling'
+    return !q.choices && (p.topics[target] === 1 || p.topics.spelling === 1)
+      ? { ...q, scaffold: true }
+      : q
+  })
   if (!active.length) return original
   const grammar = grammarLesson(p, w, active)
   if (!grammar.length) return original
@@ -262,10 +273,26 @@ function cardDeck(p: LearningScope, w: SpellingWord): MiniTask[] {
 }
 
 // Match a single permitted tuple, never the Cartesian product of slot variants.
-export function gradeMini(q: MiniTask, inputs: string[]) {
-  const attempts = q.answers.map(a =>
-    a.map((s, i) => normalize(s) === normalize(inputs[i] ?? ''))
+export function acceptsWholeLine(q: MiniTask) {
+  return (
+    !q.blocks && !q.choices && q.prompt.includes('___') && q.prompt !== '___'
   )
+}
+export function gradeMini(q: MiniTask, inputs: string[]) {
+  const complete =
+    acceptsWholeLine(q) &&
+    inputs.length === q.answers[0].length &&
+    inputs.slice(1).every(v => !v.trim())
+  const attempts = q.answers.map(a => {
+    if (complete) {
+      const line = a.reduce(
+        (text, word) => text.replace('___', () => word),
+        q.prompt
+      )
+      if (matchesAnswer(inputs[0], line)) return a.map(() => true)
+    }
+    return a.map((s, i) => matchesAnswer(inputs[i] ?? '', s))
+  })
   return attempts.reduce((a, b) =>
     a.filter(Boolean).length >= b.filter(Boolean).length ? a : b
   )

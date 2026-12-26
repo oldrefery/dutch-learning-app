@@ -116,7 +116,7 @@ test.each([
             },
           }
         }
-        if (name === 'learning_scope_v1')
+        if (name === 'learning_scope_v2')
           return {
             data: {
               owner,

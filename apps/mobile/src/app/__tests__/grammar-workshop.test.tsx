@@ -1,5 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { starterScope, workshopKeys } from '@woordenaar/domain'
+import { Lesson } from '@/components/ReviewFlow/MiniLesson'
+import { Platform } from 'react-native'
+import {
+  openScope,
+  grammarPractice,
+  starterScope,
+  workshopKeys,
+} from '@woordenaar/domain'
 import { supabase } from '@/lib/supabaseClient'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { useApplicationStore } from '@/stores/useApplicationStore'
@@ -36,7 +43,7 @@ test('Grammar from Dutch practice with no cards, closed topics and first try in 
           data:
             name === 'grammar_catalog_v1'
               ? workshopKeys.split(',')
-              : name === 'learning_scope_v1'
+              : name === 'learning_scope_v2'
                 ? {
                     owner,
                     profile: starterScope,
@@ -104,3 +111,46 @@ test('Grammar from Dutch practice with no cards, closed topics and first try in 
     else process.env.EXPO_PUBLIC_SUPABASE_URL = url
   }
 })
+
+test.each(['ios', 'android'] as const)(
+  'full sentences earn first-try credit on %s',
+  async platform => {
+    const old = Platform.OS
+    Platform.OS = platform
+    try {
+      const id = workshopKeys.split(',')
+      const tasks = [
+        grammarPractice(openScope, id, [], 'lesson').find(
+          g => g.goal === 'children'
+        )!.task,
+        grammarPractice(openScope, id, [], 'independent').find(
+          g => g.goal === 'ending'
+        )!.task,
+      ]
+
+      await render(
+        <Lesson
+          owner={'gaps-' + platform}
+          word={tasks}
+          scope={openScope}
+          catalog={id}
+          before={async run => run()}
+          back={() => {}}
+        />
+      )
+      for (const value of ['de kinderen spelen', 'De kleine hond slaapt.']) {
+        await fireEvent.changeText(
+          await screen.findByLabelText('Пропуск 1'),
+          value
+        )
+        await fireEvent.press(screen.getByText('Проверить'))
+        expect(await screen.findByText('Сразу без подсказки')).toBeVisible()
+        expect(screen.queryByText('Разобрали ответ')).toBeNull()
+        if (value === 'de kinderen spelen')
+          await fireEvent.press(screen.getByText('Дальше'))
+      }
+    } finally {
+      Platform.OS = old
+    }
+  }
+)

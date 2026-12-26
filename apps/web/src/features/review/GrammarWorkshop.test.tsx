@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import {
+  grammarPractice,
   automatic,
   starterScope,
   openScope,
@@ -15,6 +16,7 @@ import {
   type MiniEvent,
 } from '@woordenaar/domain'
 import { published } from '../../../../../packages/domain/src/grammar/release'
+import { Lesson } from './MiniLesson'
 import { ScopedPractice } from './ScopedPractice'
 const mockRpc = jest.fn()
 jest.mock('@/lib/supabase/client', () => ({
@@ -182,7 +184,7 @@ test('open Grammar, retry a failed catalog, select topic, reorder by keyboard an
         data:
           name === 'grammar_catalog_v1'
             ? ids
-            : name === 'learning_scope_v1'
+            : name === 'learning_scope_v2'
               ? {
                   owner: args.p_user_id,
                   revision: 1,
@@ -253,4 +255,36 @@ test('themes use only currently available starter prompts, including the follow-
     workshop(starterScope, ids, [], { ...automatic, collection: 'empty' })
       .themes
   ).toEqual([])
+})
+
+test('full sentences earn first-try credit in both gap exercises', async () => {
+  const platform = 'web'
+  const id = workshopKeys.split(',')
+  const tasks = [
+    grammarPractice(openScope, id, [], 'lesson').find(
+      g => g.goal === 'children'
+    )!.task,
+    grammarPractice(openScope, id, [], 'independent').find(
+      g => g.goal === 'ending'
+    )!.task,
+  ]
+
+  render(
+    <Lesson
+      owner={'gaps-' + platform}
+      word={tasks}
+      scope={openScope}
+      catalog={id}
+      before={async run => run()}
+      back={() => {}}
+    />
+  )
+  for (const value of ['de kinderen spelen', 'De kleine hond slaapt.']) {
+    fireEvent.change(await screen.findByRole('textbox'), { target: { value } })
+    fireEvent.click(screen.getByText('Проверить'))
+    expect(await screen.findByText('Сразу без подсказки')).toBeVisible()
+    expect(document.querySelector('s')).toBeNull()
+    if (value === 'de kinderen spelen')
+      fireEvent.click(screen.getByText('Дальше'))
+  }
 })

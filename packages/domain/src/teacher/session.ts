@@ -1,3 +1,4 @@
+import { matchesGap } from '../sentence-check'
 import type { TeacherCard, TeacherLesson, TeacherRequest } from './lesson'
 import {
   TeacherWriting,
@@ -9,7 +10,7 @@ import type { SRSAssessmentType } from '../srs'
 import type { LessonMeasures } from './measures'
 import type { TeacherJournal } from './practice'
 import type { TeacherFact, TeacherSkill } from './facts'
-import { checkSpelling, orthographicVariant } from '../spelling-practice'
+import { orthographicVariant } from '../spelling-practice'
 import { toLocalDateKey } from '../review-insights'
 
 type Plan = Extract<TeacherLesson, { status: 'ready' }>
@@ -528,9 +529,10 @@ export class TeacherSession {
             return
           if (!this.current()) return
           this.input = submitted
+          const prompt = this.task.front.prompt
           const { answers } = this.task.reveal()
-          const exact = answers.some(
-            parts => !checkSpelling(submitted, parts.join(' '))
+          const exact = answers.some(parts =>
+            matchesGap(submitted, prompt, parts)
           )
           const typo =
             !exact &&

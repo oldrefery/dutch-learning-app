@@ -4,7 +4,10 @@ import {
   localSentenceCheck,
   sentenceTask,
 } from '../../../packages/domain/src/sentence-check.ts'
-import { openScope } from '../../../packages/domain/src/learning-scope.ts'
+import {
+  starterScope,
+  openScope,
+} from '../../../packages/domain/src/learning-scope.ts'
 import { handler } from './handler.ts'
 import { assess } from './judge.ts'
 
@@ -119,7 +122,7 @@ function worker(o: Overrides = {}) {
     if (path === '/auth/v1/user') {
       return Promise.resolve(Response.json(o.identity ?? { id: owner }))
     }
-    if (path.endsWith('/learning_scope_v1')) {
+    if (path.endsWith('/learning_scope_v2')) {
       return Promise.resolve(
         Response.json(
           o.saved ?? { owner, revision: 0, profile: null, conflict: false }
@@ -302,6 +305,34 @@ Deno.test(
       assertEquals(r.verdict, 'defer')
       assertEquals(Object.keys(r).sort(), ['reason', 'status', 'verdict'])
       assertEquals(w.callsToProvider.length, 1)
+    }
+  }
+)
+
+Deno.test(
+  'course placement alone never unlocks a sentence, exact answers skip Gemini',
+  async () => {
+    const course = { completed: 'A1.1', current: 'A1.2', skills: {} }
+    for (const [id, scene, target, answer] of [
+      ['children', 0, 'plural', 'de kinderen spelen'],
+      ['ending', 1, 'adjective', ' De kleine  hond, SLAAPT!! '],
+    ] as const) {
+      const edition = published.find(e => e.id === id)!.edition
+      for (const value of [0, 1, 2]) {
+        const profile = {
+          ...starterScope,
+          course,
+          topics: { ...starterScope.topics, [target]: value },
+        }
+        const w = worker({
+          editions: [edition],
+          saved: { owner, profile, revision: 1, conflict: false },
+        })
+        const result = await w.submit({ edition, scene, answer, revision: 1 })
+        assertEquals(result.verdict, value === 2 ? 'accept' : 'defer')
+        assertEquals(w.callsToProvider.length, 0)
+        assert(!w.calls.some(s => s.includes('reserve_sentence')))
+      }
     }
   }
 )

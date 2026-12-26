@@ -143,6 +143,7 @@ export function adapt(
   if (format === 'repair') {
     const wrong = corrections[e.id]?.[Number(second)]
     if (
+      p.topics[e.target] !== 2 ||
       !wrong ||
       q.answers.some(a => a[0] === wrong) ||
       p.topics.spelling !== 2

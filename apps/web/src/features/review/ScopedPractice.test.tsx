@@ -41,7 +41,7 @@ test('strict default, explicit edits and a remote restriction before the next ex
   let profile: LearningScope | null = null
   let revision = 0
   mockRpc.mockImplementation((name, args) => {
-    if (name !== 'learning_scope_v1') throw Error('offline')
+    if (name !== 'learning_scope_v2') throw Error('offline')
     return {
       abortSignal: async () => {
         if (args.p_profile) {
@@ -79,6 +79,16 @@ test('strict default, explicit edits and a remote restriction before the next ex
   expect(screen.getByText('ждать кого-то или чего-то')).toBeVisible()
   fireEvent.click(screen.getByText('Choose another practice'))
   fireEvent.click(screen.getByText('Что я уже проходил'))
+  for (const [name, value] of [
+    ['Последняя завершённая ступень', 'A1.1'],
+    ['Сейчас изучаю', 'A1.2'],
+  ]) {
+    fireEvent.change(screen.getByLabelText(name), { target: { value } })
+    await waitFor(() => expect(screen.getByLabelText(name)).toBeEnabled())
+    expect(screen.getByLabelText(name)).toHaveValue(value)
+  }
+  const course = { completed: 'A1.1', current: 'A1.2', skills: {} } as const
+  expect(profile).toEqual({ ...starterScope, course })
   fireEvent.change(screen.getByLabelText('Предлоги'), {
     target: { value: '0' },
   })
@@ -86,10 +96,12 @@ test('strict default, explicit edits and a remote restriction before the next ex
     expect(screen.getByRole('button', { name: preps })).toBeDisabled()
   )
   await waitFor(() =>
-    expect(profile).toEqual(changeTopic(starterScope, 'prepositions', 0))
+    expect(profile).toEqual(
+      changeTopic({ ...starterScope, course }, 'prepositions', 0)
+    )
   )
   fireEvent.click(screen.getByText('Разрешить все материалы'))
-  await waitFor(() => expect(profile).toEqual(openScope))
+  await waitFor(() => expect(profile).toEqual({ ...openScope, course }))
   await waitFor(() =>
     expect(screen.getByRole('button', { name: preps })).toBeEnabled()
   )
