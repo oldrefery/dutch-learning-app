@@ -1773,6 +1773,44 @@ export class SyncManager {
     }
   }
 
+  private async reconcileReviewCollision(
+    error: { code: string; message: string; details: string },
+    pendingEvents: LocalReviewEvent[],
+    userId: string,
+    assertOwner: () => void,
+    onConfirmed: (ids: readonly string[]) => void
+  ) {
+    // A multi-row upsert is rolled back as a whole. Reconcile only the
+    // rejected ID, then rebuild the batch from the remaining commands.
+    const stale =
+      error.code === 'PT409' &&
+      error.message === 'Review already credited by Teacher' &&
+      pendingEvents.find(
+        e => e.event_id === error.details && e.user_id === userId
+      )
+    if (stale) {
+      const canonical = await supabase
+        .from('words')
+        .select(
+          'interval_days,repetition_count,easiness_factor,next_review_date,last_reviewed_at'
+        )
+        .eq('word_id', stale.word_id)
+        .eq('user_id', userId)
+        .is('deleted_at', null)
+        .single()
+      assertOwner()
+      if (canonical.error || !canonical.data)
+        throw Error('Review conflict requires canonical progress')
+      await reviewEventRepository.reconcileTeacherConflict(
+        stale,
+        canonical.data
+      )
+      onConfirmed(['review:' + stale.event_id])
+      return
+    }
+    throw new Error(`Failed to push review events: ${error.message}`)
+  }
+
   private async pushReviewEventsToSupabase(
     userId: string,
     correctionsAvailable: boolean,
@@ -1844,7 +1882,14 @@ export class SyncManager {
 
       assertOwner()
       if (error) {
-        throw new Error(`Failed to push review events: ${error.message}`)
+        await this.reconcileReviewCollision(
+          error,
+          pendingEvents,
+          userId,
+          assertOwner,
+          onConfirmed
+        )
+        continue
       }
 
       const acknowledgements = this.requireReviewEventAcknowledgements(

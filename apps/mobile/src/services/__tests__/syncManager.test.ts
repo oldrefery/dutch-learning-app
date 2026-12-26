@@ -155,6 +155,7 @@ jest.mock('@/db/reviewEventRepository', () => ({
     getPendingSyncEvents: jest.fn().mockResolvedValue([]),
     saveRemoteEvents: jest.fn().mockResolvedValue(undefined),
     reconcilePushedEvents: jest.fn().mockResolvedValue(undefined),
+    reconcileTeacherConflict: jest.fn().mockResolvedValue(undefined),
   },
 }))
 jest.mock('@/db/collectionRepository', () => ({
@@ -2836,6 +2837,51 @@ describe('SyncManager', () => {
           delete process.env.EXPO_PUBLIC_DICTIONARY_CONTENT_ENABLED
         else process.env.EXPO_PUBLIC_DICTIONARY_CONTENT_ENABLED = previous
       }
+    })
+
+    it('reconciles an exact Teacher collision and retries the rest of the rolled back batch', async () => {
+      const canonical = {
+        interval_days: 4,
+        repetition_count: 2,
+        easiness_factor: 2.5,
+        next_review_date: '2026-09-11',
+        last_reviewed_at: createdAt,
+      }
+      const pending = ['stale', 'valid'].map((event_id, i) => ({
+        ...createRemoteReviewEvent({ event_id, local_sequence: i + 1 }),
+        created_at: null,
+        sync_status: 'pending',
+        last_sync_attempt_at: null,
+        synced_at: null,
+      }))
+      const upsert = createUpsertMock({
+        data: null,
+        error: {
+          code: 'PT409',
+          message: 'Review already credited by Teacher',
+          details: 'stale',
+        },
+      })
+      const query = Object.assign(createWordsPullQuery(), {
+        single: jest.fn().mockResolvedValue({ data: canonical, error: null }),
+      })
+      installReviewEventTable(
+        createReviewEventTable(createWordsPullQuery(), upsert),
+        query
+      )
+      ;(reviewEventRepository.getPendingSyncEvents as jest.Mock)
+        .mockResolvedValueOnce(pending)
+        .mockResolvedValueOnce(pending.slice(1))
+      const result = await syncManager.performSync(userId)
+      expect(result.success).toBe(true)
+      expect(
+        reviewEventRepository.reconcileTeacherConflict
+      ).toHaveBeenCalledWith(pending[0], canonical)
+      expect(upsert).toHaveBeenNthCalledWith(
+        2,
+        [expect.objectContaining({ event_id: 'valid' })],
+        { onConflict: 'event_id' }
+      )
     })
 
     it('retries an offline event with an idempotent upsert', async () => {

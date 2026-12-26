@@ -23,6 +23,7 @@ import {
 import {
   loadTeacherLesson,
   teacherJournal,
+  teacherReviews,
 } from '@/services/prepositionExchange'
 import { useStudyTime } from './useStudyTime'
 import { reviewFlowStyles as styles } from './styles'
@@ -145,7 +146,8 @@ function Panel({
         request,
         cards,
         loadTeacherLesson,
-        teacherJournal(request.owner)
+        teacherJournal(request.owner),
+        teacherReviews(request.owner)
       )
   )
   useEffect(() => s.updateCards(cards), [cards, s])
@@ -155,7 +157,7 @@ function Panel({
     return s.dispose
   }, [s])
   const active = s.phase === 'answer' || s.phase === 'feedback'
-  const clock = useStudyTime(request.owner, active && !s.busy)
+  const clock = useStudyTime(request.owner, s.studying)
   const l = teacherLabels(request.scope.language)
   const v = teacherView(s)
   const color = useThemeColor({}, 'text')

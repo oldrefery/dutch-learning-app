@@ -7,6 +7,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   teacherPlanner,
+  TeacherReviewOutbox,
   TeacherJournal,
   TeacherStore,
   MiniHistory,
@@ -59,6 +60,26 @@ const exchangeSpelling: SpellingExchange = async (owner, days, signal) => {
 }
 const enableSpelling = () =>
   spellingSyncEnabled(process.env.EXPO_PUBLIC_SUPABASE_URL)
+export function teacherReviews(owner: string) {
+  if (!enableSpelling()) return
+  return new TeacherReviewOutbox(
+    owner,
+    randomUUID,
+    practiceStorage,
+    async (user, command, signal) => {
+      const { data, error } = await supabase
+        .rpc('teacher_review_v1', { p_user_id: user, p_command: command })
+        .abortSignal(signal)
+      return error ? undefined : data
+    },
+    () => {
+      void import('./teacherReviewSync')
+        .then(m => m.refreshTeacherReviews(owner))
+        .catch(() => {})
+    }
+  )
+}
+
 export function teacherJournal(owner: string) {
   if (!enableSpelling()) return
   if (Platform.OS !== 'ios' && Platform.OS !== 'android') return
@@ -201,6 +222,7 @@ export function presentHistory(owner: string) {
   )
 }
 export function flushPractice(owner: string) {
+  void teacherReviews(owner)?.deliver()
   void teacherJournal(owner)?.store.flush()
   if (enableSpelling()) miniHistory(owner).flush()
   if (enableSpelling()) presentHistory(owner).flush()

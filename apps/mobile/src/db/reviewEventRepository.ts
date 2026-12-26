@@ -188,6 +188,40 @@ export class ReviewEventRepository {
     return rows.map(row => this.parseEventRow(row))
   }
 
+  // Only for the exact provisional event rejected by the locked server guard.
+  // Never delete an acknowledged assessment or overwrite later local work.
+  async reconcileTeacherConflict(
+    event: LocalReviewEvent,
+    progress: SRSResult & { last_reviewed_at: string | null }
+  ) {
+    const db = await getDatabase()
+    await db.withExclusiveTransactionAsync(async tx => {
+      const removed = await tx.runAsync(
+        `DELETE FROM review_events WHERE user_id=? AND word_id=? AND event_id=?
+         AND sync_status='pending' AND NOT EXISTS (
+           SELECT 1 FROM review_corrections WHERE event_id=? AND status='synced')`,
+        event.user_id,
+        event.word_id,
+        event.event_id,
+        event.event_id
+      )
+      if (removed.changes !== 1)
+        throw Error('Review conflict changed during reconciliation')
+      await tx.runAsync(
+        `UPDATE words SET interval_days=?,repetition_count=?,easiness_factor=?,next_review_date=?,last_reviewed_at=?
+          WHERE user_id=? AND word_id=? AND deleted_at IS NULL
+          AND NOT EXISTS(SELECT 1 FROM learning_commands WHERE word_id=words.word_id AND user_id=words.user_id)`,
+        progress.interval_days,
+        progress.repetition_count,
+        progress.easiness_factor,
+        progress.next_review_date,
+        progress.last_reviewed_at,
+        event.user_id,
+        event.word_id
+      )
+    })
+  }
+
   async reconcilePushedEvents(
     userId: string,
     acknowledgements: ReviewEventSyncAcknowledgement[]

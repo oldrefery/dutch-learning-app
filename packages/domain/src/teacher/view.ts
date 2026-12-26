@@ -118,6 +118,16 @@ export function teacherView(s: TeacherSession) {
             'Сначала попробуйте по памяти. Подсказку можно открыть в любой момент.',
             'Start from memory. Ask for a hint whenever you need one.'
           )
+    if (s.reviewCount) {
+      screen.rows.push(
+        t('Из очереди Review · ', 'From Review · ') + s.reviewCount
+      )
+      if (s.firstReview)
+        screen.body = t(
+          'Вспомните слово по переводу и оцените ответ. Оценка изменит интервал в Review.',
+          'Recall the word from its translation and rate it. Your rating sets its Review interval.'
+        )
+    }
     add(t('Начать', 'Start lesson'), s.start, true)
   }
   if (s.phase === 'done') {
@@ -128,7 +138,18 @@ export function teacherView(s: TeacherSession) {
       [t('Закрепили сегодня', 'New words practised'), s.count('practice')],
       [t('Вернёмся позже', 'Revisit later'), s.count('later')],
       [t('Без оценки', 'Unscored'), s.count('skipped')],
-    ].map(([label, n]) => label + ' · ' + n)
+    ]
+      .filter(([, n]) => !s.reviewCount || n !== 0)
+      .map(([label, n]) => label + ' · ' + n)
+    if (s.reviewCount)
+      screen.rows.unshift(
+        t('Зачтено в Review · ', 'Credited to Review · ') + s.count('review')
+      )
+    if (s.remaining !== undefined)
+      screen.rows.push(
+        t('Осталось в Review сегодня · ', 'Still due today in Review · ') +
+          s.remaining
+      )
     screen.rows.push(...s.later)
     screen.body = s.count('later')
       ? t(
@@ -145,6 +166,88 @@ export function teacherView(s: TeacherSession) {
     ' / ' +
     s.total +
     (s.retry ? t(' · Закрепление', ' · Practice') : '')
+  if (s.review) {
+    const r = s.review
+    const receipt = r.receipt
+    const labels = {
+      again: t('Ещё раз', 'Again'),
+      hard: t('Трудно', 'Hard'),
+      good: t('Хорошо', 'Good'),
+      easy: t('Легко', 'Easy'),
+    }
+    const next = () =>
+      add(last ? t('Итоги', 'Results') : t('Далее', 'Next'), s.next, true)
+    screen.badge += ' · Review'
+    if (r.status === 'question') {
+      screen.heading = t('Вспомните по-нидерландски', 'Recall in Dutch')
+      screen.question = cue
+      screen.body = t(
+        'Назовите слово целиком, с артиклем или предлогом, если они есть.',
+        'Recall the full answer, including any article or preposition.'
+      )
+      add(t('Показать ответ', 'Show answer'), s.revealReview, true)
+      add(t('Пропустить', 'Skip'), s.skipReview)
+    } else if (r.status === 'stale' || r.status === 'skipped') {
+      screen.heading =
+        r.status === 'stale'
+          ? t('Карточка изменилась', 'Card changed')
+          : t('Без оценки', 'Unscored')
+      screen.body = t(
+        'Расписание повторений оставлено без изменений.',
+        'Your review schedule is unchanged.'
+      )
+      next()
+    } else {
+      screen.solution = s.solution
+      screen.question = cue
+      if (r.status === 'revealed' || r.status === 'edit') {
+        screen.heading =
+          r.status === 'edit'
+            ? t('Изменить оценку', 'Change rating')
+            : t('Как вспомнилось?', 'How did you do?')
+        screen.body = t(
+          'Оценка повлияет на следующее повторение.',
+          'Your rating sets the next review.'
+        )
+        for (const grade of r.choices) add(labels[grade], () => s.grade(grade))
+        if (r.status === 'edit') add(t('Отмена', 'Cancel'), s.changeGrade)
+        else add(t('Без оценки', 'Leave unrated'), s.skipReview)
+      } else if (r.status === 'saved' && receipt) {
+        screen.heading = t('Зачтено в Review', 'Credited to Review')
+        screen.rows.push(
+          labels[receipt.assessment],
+          t('Осталось в Review сегодня · ', 'Still due today in Review · ') +
+            receipt.remaining
+        )
+        screen.body =
+          receipt.next <= s.request.day
+            ? t(
+                'Карточка осталась в очереди на сегодня.',
+                'This card stays in today’s queue.'
+              )
+            : t('Следующее повторение · ', 'Next review · ') + receipt.next
+        next()
+        add(t('Изменить оценку', 'Change rating'), s.changeGrade)
+      } else {
+        screen.heading = t(
+          'Сохранение не подтверждено',
+          'Waiting for confirmation'
+        )
+        screen.body =
+          r.status === 'storage'
+            ? t(
+                'Проверьте доступ к памяти устройства и повторите сохранение.',
+                'Check device storage and retry saving.'
+              )
+            : t(
+                'Оценка сохранена на устройстве. После подключения отправим её повторно.',
+                'Rating saved on this device. We’ll retry when connected.'
+              )
+        add(t('Повторить сохранение', 'Retry saving'), () => s.grade(), true)
+      }
+    }
+    return screen
+  }
   if (s.phase === 'answer') {
     screen.heading =
       kind === 'prep'

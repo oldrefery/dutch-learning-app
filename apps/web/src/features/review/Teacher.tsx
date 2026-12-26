@@ -1,4 +1,5 @@
 'use client'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
@@ -12,7 +13,11 @@ import {
   type TeacherRequest,
 } from '@woordenaar/domain'
 import { useLearningProfile } from '@/features/settings/useLearningProfile'
-import { loadTeacherLesson, teacherJournal } from './prepositionExchange'
+import {
+  loadTeacherLesson,
+  teacherJournal,
+  teacherReviews,
+} from './prepositionExchange'
 import { useStudyTime } from './useStudyTime'
 
 type Props = {
@@ -144,13 +149,15 @@ function Panel({
   picker: React.ReactNode
   reset: () => void
 }) {
+  const router = useRouter()
   const [s] = useState(
     () =>
       new TeacherSession(
         request,
         cards,
         loadTeacherLesson,
-        teacherJournal(request.owner)
+        teacherJournal(request.owner),
+        teacherReviews(request.owner, () => router.refresh())
       )
   )
   useEffect(() => s.updateCards(cards), [cards, s])
@@ -160,7 +167,7 @@ function Panel({
     return s.dispose
   }, [s])
   const active = s.phase === 'answer' || s.phase === 'feedback'
-  const clock = useStudyTime(request.owner, active && !s.busy)
+  const clock = useStudyTime(request.owner, s.studying)
   const l = teacherLabels(request.scope.language)
   const v = teacherView(s)
   const heading = useRef<HTMLHeadingElement>(null)

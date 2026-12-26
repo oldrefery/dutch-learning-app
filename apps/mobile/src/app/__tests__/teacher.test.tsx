@@ -13,6 +13,7 @@ import { useApplicationStore } from '@/stores/useApplicationStore'
 import {
   starterScope,
   type TeacherFact,
+  type TeacherReviewCommand,
   toLocalDateKey,
 } from '@woordenaar/domain'
 import Teacher from '../teacher'
@@ -49,9 +50,17 @@ jest.mock('@/components/ReviewFlow/useStudyTime', () => ({
   useStudyTime: () => ({}),
 }))
 
-test.each(['ios', 'android'] as const)(
-  'the %s Teacher route keeps a correction with the first answer',
-  async platform => {
+jest.mock('@/services/teacherReviewSync', () => ({
+  refreshTeacherReviews: jest.fn(),
+}))
+test.each([
+  ['ios', false],
+  ['android', false],
+  ['ios', true],
+  ['android', true],
+] as const)(
+  'the %s Teacher route keeps one corrected answer, Review=%s',
+  async (platform, review) => {
     const original = Platform.OS
     const url = process.env.EXPO_PUBLIC_SUPABASE_URL
     const previous = useApplicationStore.getState()
@@ -59,6 +68,7 @@ test.each(['ios', 'android'] as const)(
       day = toLocalDateKey(new Date()),
       id = randomUUID()
     const events: TeacherFact[] = []
+    const sent: TeacherReviewCommand[] = []
     const memory = new Map<string, string>()
     jest
       .mocked(AsyncStorage.getItem)
@@ -68,6 +78,21 @@ test.each(['ios', 'android'] as const)(
     })
     const rpc = jest.fn((name, args) => ({
       abortSignal: async () => {
+        if (name === 'teacher_review_v1') {
+          const c = args.p_command
+          sent.push(c)
+          return {
+            data: {
+              status: 'saved',
+              word: c.word,
+              event: c.event,
+              assessment: c.assessment,
+              revision: c.correction ? 1 : 0,
+              next: c.correction ? '2099-01-01' : day,
+              remaining: c.correction ? 3 : 4,
+            },
+          }
+        }
         if (name === 'learning_scope_v1')
           return {
             data: {
@@ -130,6 +155,14 @@ test.each(['ios', 'android'] as const)(
           created_at: '2026-01-01',
           last_reviewed_at: null,
           translations: { ru: ['ждать'], en: ['wait'] },
+          ...(review && {
+            dutch_lemma: 'kat',
+            part_of_speech: 'noun' as const,
+            article: 'de' as const,
+            preposition: null,
+            translations: { ru: ['кошка'], en: ['cat'] },
+            next_review_date: day,
+          }),
         }),
       ],
     })
@@ -138,6 +171,29 @@ test.each(['ios', 'android'] as const)(
       const tap = async (s: string) =>
         fireEvent.press(await screen.findByText(s))
       await tap('Начать')
+      if (review) {
+        expect(await screen.findByText('кошка')).toBeVisible()
+        expect(screen.queryByText('de kat')).toBeNull()
+        await tap('Показать ответ')
+        expect(await screen.findByText('de kat')).toBeVisible()
+        await tap('Ещё раз')
+        expect(
+          await screen.findByText('Осталось в Review сегодня · 4')
+        ).toBeVisible()
+        await tap('Изменить оценку')
+        await tap('Хорошо')
+        await tap('Итоги')
+        expect(await screen.findByText('Зачтено в Review · 1')).toBeVisible()
+        expect(screen.getByText('Осталось в Review сегодня · 3')).toBeVisible()
+        expect(sent).toHaveLength(2)
+        expect(sent[1]).toMatchObject({
+          event: sent[0].event,
+          revision: 0,
+          assessment: 'good',
+        })
+        expect(events).toHaveLength(0)
+        return
+      }
       expect(await screen.findByText('Ik wacht ___ de bus.')).toBeVisible()
       expect(screen.queryByText('op')).toBeNull()
       await tap('Подсказка')

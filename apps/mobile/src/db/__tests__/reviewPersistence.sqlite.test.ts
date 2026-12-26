@@ -28,6 +28,43 @@ describe('atomic review progress in real SQLite', () => {
   })
   afterEach(() => database.close())
 
+  it('replaces only an unconfirmed duplicate with the winning Teacher progress', async () => {
+    await assess('good', 'race', { review_date: '2026-09-05' })
+    const [loser] = await reviewEventRepository.getPendingSyncEvents('qa-user')
+    const winner = {
+      interval_days: 5,
+      repetition_count: 3,
+      easiness_factor: 2.4,
+      next_review_date: '2026-09-10',
+      last_reviewed_at: timestamp,
+    }
+    await expect(
+      reviewEventRepository.reconcileTeacherConflict(
+        { ...loser, user_id: 'another' },
+        winner
+      )
+    ).rejects.toThrow()
+    await reviewEventRepository.reconcileTeacherConflict(loser, winner)
+    expect(database.prepare('select * from words').get()).toMatchObject({
+      ...winner,
+      dutch_lemma: 'huis',
+    })
+    expect(await reviewEventRepository.getPendingSyncEvents('qa-user')).toEqual(
+      []
+    )
+    await assess('easy', 'accepted')
+    const [accepted] =
+      await reviewEventRepository.getPendingSyncEvents('qa-user')
+    await reviewEventRepository.reconcilePushedEvents('qa-user', [
+      { event_id: 'accepted', created_at: timestamp },
+    ])
+    await expect(
+      reviewEventRepository.reconcileTeacherConflict(accepted, winner)
+    ).rejects.toThrow()
+    expect(
+      database.prepare('select event_id from review_events').all()
+    ).toEqual([{ event_id: 'accepted' }])
+  })
   it('remembers the first native review durably and ignores pulled reviews', async () => {
     const firstReviewDate = '2026-09-05'
     const first = () =>
