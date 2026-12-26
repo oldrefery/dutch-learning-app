@@ -1,0 +1,10 @@
+A1.1|be possession agreement cat-article article spelling listen familiar children fronting ask absence ability|wachten#op|denken#aan|houden#van|voornaam#de|bos#het|klok#de|achternaam#de
+A1.2|ending telephone motion reason|lezen#perfect|werken#perfect|kopen#perfect|ontvangen#perfect|aanbellen#separable|opeten#separable|kwaad#ending|goed#comparison
+A2.1|promise|hond#diminutive|kind#diminutive|goed#superlative|klein#superlative|gaan#future|blijven#infinitive|inloggen#imperative|komen#want-omdat|meegaan#separable
+A2.2|feeling read-past|zien#past|zijn#past|hebben#past|verhuizen#past|vergeten#te|zich aankleden#reflexive|zich scheren#reflexive|eerste#ordinal
+B1.1|count|tevreden#met|denken#aan-vs-over|luisteren#naar-vs-horen|weten#kennen|doorgaan#imperative
+B1.2|before|komen#toen-als|aanbellen#terwijl|leuk#iets-leuks|stijgen#trend
+B1.3|would passive|wachten#erop|verhaal#relative|ontvangen#passive
+B2.1||zich bezighouden#met|zich kenmerken#door|beslissen#formal|bedrag#formal
+B2.2||werken#tense-contrast|verhuizen#past-contrast|wachten#erop-tense|houden#ervan
+B2.3||het zwarte schaap#idiom|kennen#nuance|op zijn tandvlees lopen#idiom|dromen#over-van
