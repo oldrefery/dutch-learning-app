@@ -17,10 +17,12 @@ import {
   loadTeacherLesson,
   teacherJournal,
   teacherReviews,
+  teacherWriter,
 } from './prepositionExchange'
 import { useStudyTime } from './useStudyTime'
 
 type Props = {
+  localOnly: boolean
   owner: string
   cards: TeacherCard[]
   collections: { id: string; name: string }[]
@@ -30,7 +32,13 @@ type Options = Pick<
   TeacherRequest,
   'minutes' | 'collection' | 'focus' | 'support'
 >
-export function Teacher({ owner, cards, collections, collection }: Props) {
+export function Teacher({
+  localOnly,
+  owner,
+  cards,
+  collections,
+  collection,
+}: Props) {
   const p = useLearningProfile(owner, true)
   const [options, set] = useState<Options>({
     minutes: 5,
@@ -44,6 +52,7 @@ export function Teacher({ owner, cards, collections, collection }: Props) {
   const l = teacherLabels(p.scope.language)
   const request = {
     ...options,
+    localOnly,
     owner,
     scope: p.scope,
     revision: p.revision,
@@ -104,7 +113,10 @@ export function Teacher({ owner, cards, collections, collection }: Props) {
                 value={options[k]}
                 onChange={e => set({ ...options, [k]: e.target.value })}
               >
-                {(k === 'focus' ? teacherFocus : teacherSupport).map((v, i) => (
+                {(k === 'focus'
+                  ? teacherFocus.filter(f => !localOnly || f !== 'compose')
+                  : teacherSupport
+                ).map((v, i) => (
                   <option key={v} value={v}>
                     {(k === 'focus' ? l.focuses : l.supports)[i]}
                   </option>
@@ -157,7 +169,8 @@ function Panel({
         cards,
         loadTeacherLesson,
         teacherJournal(request.owner),
-        teacherReviews(request.owner, () => router.refresh())
+        teacherReviews(request.owner, () => router.refresh()),
+        teacherWriter
       )
   )
   useEffect(() => s.updateCards(cards), [cards, s])
@@ -176,7 +189,7 @@ function Panel({
     if (active || phase === 'done') heading.current?.focus()
   }, [active, phase])
   return (
-    <div {...clock} className="space-y-4">
+    <div {...clock} className="space-y-4" data-sentry-block="">
       {!active && s.phase !== 'done' && picker}
       <div className="dw-surface grid gap-4 p-5 sm:p-7" aria-busy={s.busy}>
         {v.badge && <div className="dw-label">{v.badge}</div>}
@@ -199,7 +212,9 @@ function Panel({
         {v.question && (
           <p
             lang={
-              s.task?.front.prompt === '___' ? request.scope.language : 'nl'
+              s.task?.writing !== 'compose' && s.task?.front.prompt === '___'
+                ? request.scope.language
+                : 'nl'
             }
             className="break-words text-2xl font-semibold"
           >
@@ -221,7 +236,36 @@ function Panel({
             {v.body}
           </p>
         )}
-        {v.showInput && (
+        {v.issue && (
+          <p lang="nl" className="break-words">
+            {v.issue.before}
+            <mark>{v.issue.focus}</mark>
+            {v.issue.after}
+          </p>
+        )}
+        {v.showInput && v.longAnswer && (
+          <textarea
+            className="dw-surface w-full min-w-0 p-3 text-lg"
+            rows={3}
+            aria-label={v.label}
+            placeholder={v.label}
+            lang="nl"
+            maxLength={280}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={s.input}
+            onChange={e => s.type(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                e.preventDefault()
+                void s.answer()
+              }
+            }}
+          />
+        )}
+        {v.showInput && !v.longAnswer && (
           <input
             className="dw-surface w-full min-w-0 p-3 text-lg"
             aria-label={l.answer}

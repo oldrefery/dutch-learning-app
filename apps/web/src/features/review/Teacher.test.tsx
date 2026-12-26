@@ -8,6 +8,7 @@ import {
   type TeacherFact,
   type TeacherReviewCommand,
   starterScope,
+  grammarCandidates,
   toLocalDateKey,
 } from '@woordenaar/domain'
 
@@ -62,10 +63,14 @@ const dueNoun = {
   preposition: null,
   translations: { ru: ['кошка'] },
 }
+const pinnedCat = { ...dueNoun, translations: { ru: ['кошка'], en: ['cat'] } }
+const invoke = jest.fn()
 function mount(
   fresh = false,
   review?: (c: TeacherReviewCommand) => unknown,
-  due = day
+  due = day,
+  writing = false,
+  localOnly = false
 ) {
   const rpc = jest.fn(
     (
@@ -95,6 +100,8 @@ function mount(
               opened: [],
             },
           }
+        if (name === 'grammar_catalog_v1' && writing)
+          return { data: grammarCandidates(pinnedCat).split(',') }
         if (name === 'teacher_memory_v1')
           return {
             data: {
@@ -121,15 +128,18 @@ function mount(
       },
     })
   )
-  ;(createClient as jest.Mock).mockReturnValue({ rpc })
+  ;(createClient as jest.Mock).mockReturnValue({ rpc, functions: { invoke } })
   render(
     <Teacher
+      localOnly={localOnly}
       cards={[
-        review
-          ? { ...dueNoun, next_review_date: due }
-          : fresh
-            ? { ...word, created_at: day }
-            : word,
+        writing
+          ? pinnedCat
+          : review
+            ? { ...dueNoun, next_review_date: due }
+            : fresh
+              ? { ...word, created_at: day }
+              : word,
       ]}
       collection={collection}
       owner={owner}
@@ -139,6 +149,7 @@ function mount(
   return rpc
 }
 beforeEach(() => {
+  invoke.mockReset()
   events.length = 0
   localStorage.clear()
 })
@@ -282,4 +293,98 @@ test('a future card remains typing practice', async () => {
   await tap('Итоги')
   expect(await screen.findByText('Самостоятельно · 1')).toBeVisible()
   expect(save).not.toHaveBeenCalled()
+})
+async function focus(mode: string, localOnly = false) {
+  const client = mount(false, undefined, day, true, localOnly)
+  await tap('Другое занятие +')
+  fireEvent.change(
+    await screen.findByRole('combobox', { name: 'Что потренировать' }),
+    { target: { value: mode } }
+  )
+  await tap('Начать')
+  return client
+}
+test('exact personal translation checks locally and only credits Teacher usage', async () => {
+  const client = await focus('translate')
+  expect(await screen.findByText('Я вижу эту кошку.')).toBeVisible()
+  expect(screen.queryByText(/Ik zie|\bkat\b/)).toBeNull()
+  await enter('Ik zie de kat.')
+  await tap('Итоги')
+  expect(await screen.findByText('Самостоятельно · 1')).toBeVisible()
+  expect(invoke).not.toHaveBeenCalled()
+  expect(client.mock.calls.map(([n]) => n)).not.toContain('teacher_review_v1')
+  await waitFor(() => expect(events).toHaveLength(1))
+  expect(events[0]).toMatchObject({
+    result: 'right',
+    format: 'writing',
+    skill: 'usage',
+    word: word.word_id,
+  })
+  expect(JSON.stringify(events)).not.toContain('Ik zie')
+})
+test('unavailable composition can be deferred and only resent manually with the same ticket', async () => {
+  invoke
+    .mockRejectedValueOnce(Error('offline'))
+    .mockResolvedValueOnce({ data: { verdict: 'accept', note: null } })
+  await focus('compose')
+  expect(await screen.findByText('kat · кошка')).toBeVisible()
+  await enter('De kat slaapt.')
+  expect(await screen.findByText(/Онлайн-проверка недоступна/)).toBeVisible()
+  expect(events).toHaveLength(0)
+  await tap('Проверить позже')
+  expect(await screen.findByText('Остались отложенные ответы')).toBeVisible()
+  expect(JSON.stringify(localStorage)).not.toContain('slaapt')
+  await tap('Вернуться к ответу · 1')
+  expect(await screen.findByRole('textbox')).toHaveValue('De kat slaapt.')
+  expect(invoke).toHaveBeenCalledTimes(1)
+  await tap('Проверить')
+  expect(await screen.findByText('De kat slaapt.')).toBeVisible()
+  expect(await screen.findByText('Образец · Ik zie de kat.')).toBeVisible()
+  await tap('Итоги')
+  expect(await screen.findByText('Самостоятельно · 1')).toBeVisible()
+  expect(invoke).toHaveBeenCalledTimes(2)
+  expect(invoke.mock.calls[0][1].body).toEqual(invoke.mock.calls[1][1].body)
+  expect(invoke.mock.calls[0][0]).toBe('sentence-evaluation')
+  expect(JSON.stringify(invoke.mock.calls[0][1].body)).not.toContain(
+    word.word_id
+  )
+  expect(JSON.stringify(localStorage)).not.toContain('slaapt')
+})
+test('a disputed suggestion is unscored and the server never receives the next answer without a click', async () => {
+  invoke.mockResolvedValueOnce({
+    data: { verdict: 'retry', skill: 'article', start: 7, end: 10 },
+  })
+  await focus('translate')
+  await enter('Ik zie het kat.')
+  expect(await screen.findByText('het')).toBeVisible()
+  await tap('Оспорить проверку')
+  await tap('Итоги')
+  expect(await screen.findByText('Без оценки · 1')).toBeVisible()
+  await waitFor(() =>
+    expect(events.map(e => e.result)).toEqual(['wrong', 'disputed'])
+  )
+  expect(invoke).toHaveBeenCalledTimes(1)
+})
+
+test('a read-only learner can practise locally without sending variants or retrying a forbidden request', async () => {
+  await focus('translate', true)
+  await enter('Ik zie een kat.')
+  expect(await screen.findByText(/Ответ отличается от образца/)).toBeVisible()
+  expect(screen.queryByText('Повторить проверку')).toBeNull()
+  expect(events).toHaveLength(0)
+  await enter('Ik zie de kat.')
+  await tap('Итоги')
+  expect(await screen.findByText('Самостоятельно · 1')).toBeVisible()
+  expect(invoke).not.toHaveBeenCalled()
+})
+
+test('a sentence translated with a hint only counts as guided usage', async () => {
+  await focus('translate')
+  await tap('Подсказка')
+  expect(await screen.findByText(/kat · кошка/)).toBeVisible()
+  await enter('Ik zie de kat.')
+  await tap('Итоги')
+  expect(await screen.findByText('С опорой или выбором · 1')).toBeVisible()
+  expect(events.map(e => e.result)).toEqual(['helped'])
+  expect(invoke).not.toHaveBeenCalled()
 })

@@ -1,3 +1,4 @@
+import { published } from '../grammar/release'
 import { calendarDay } from '../preposition-progress'
 import { spellingProgress, type PracticeDay } from '../spelling-history'
 import type { grammarProgress } from '../grammar/progression'
@@ -9,6 +10,8 @@ import {
   type Activity,
   type Material,
   type TeacherRequest,
+  activityCue,
+  writingSeconds,
 } from './material'
 
 type Memory = NonNullable<ReturnType<typeof teacherMemory>>
@@ -171,6 +174,17 @@ async function rank(
   const spelling = memory.skills.find(s => s.skill === 'spelling')!
   const typo = needsSpelling(memory)
   for (const a of material.options) {
+    // Mixed lessons may finish with one sentence about a previously
+    // reviewed card. Preserve the Review queue and recall diagnostics.
+    if (
+      a.writing &&
+      (r.focus ?? 'mixed') === 'mixed' &&
+      (!material.reviewed ||
+        material.due ||
+        memory.suggestRecall ||
+        pending.active.has(material.q.wordId))
+    )
+      continue
     const spellingDue =
       a.format === 'typed' &&
       (pending.active.has(material.q.wordId) ||
@@ -192,7 +206,7 @@ async function rank(
         .at(-1)
       if (
         previous &&
-        (await journal.context(material.q, previous.format, task.prompt)) ===
+        (await journal.context(material.q, format, activityCue(activity))) ===
           previous.context
       )
         weight += 5
@@ -200,9 +214,18 @@ async function rank(
     if (task.grammar && !goal?.due) weight++
     if (skill === 'preposition') weight -= 2
     if (skill === 'article') weight += 2
+    // Do not crowd out full recall of a due expression with a new gap.
+    if (
+      format === 'gap' &&
+      skill === 'usage' &&
+      !task.grammar &&
+      material.q.answer.includes(' ')
+    )
+      weight++
     if (r.support === 'more' && format === 'choice') weight -= 6
-    const seconds =
-      format === 'choice'
+    const seconds = activity.writing
+      ? writingSeconds[activity.writing]
+      : format === 'choice'
         ? 25
         : task.answers[0].length > 1
           ? 60
@@ -224,6 +247,18 @@ async function rank(
 // cannot depend on which hints were actually opened on the previous one.
 function exposed(a: Activity) {
   const t = a.task
+  if (a.writing) {
+    const entry = published.find(e => e.edition === t.grammar?.edition)
+    if (entry)
+      return [
+        entry.pin.lemma,
+        entry.rule.ru,
+        entry.rule.en,
+        ...entry.tasks
+          .slice(0, 2)
+          .flatMap(q => [q.prompt, ...q.answers.flat()]),
+      ].flatMap(tokens)
+  }
   return [
     t.prompt,
     t.cue,
@@ -308,17 +343,49 @@ export function select(
   const gentle = !!recent && calendarDay(r.day) - calendarDay(recent) >= 7
   const budget = r.minutes * (gentle ? 39 : 60)
   const picked: Candidate[] = []
+  const mixed = (r.focus ?? 'mixed') === 'mixed'
+  const urgent = new Set(
+    candidates
+      .filter(c =>
+        ['priority', 'correction', 'retry', 'grammar'].includes(c.reason)
+      )
+      .map(c => c.material)
+  )
+  const finish =
+    mixed && !gentle
+      ? candidates.find(c => c.activity.writing && !urgent.has(c.material))
+      : undefined
   const shown = new Set<string>()
   const used = new Set<string>()
   let seconds = 30
-  for (const c of candidates) {
+  const available = mixed
+    ? candidates.filter(c => !c.activity.writing)
+    : candidates
+  const reserve =
+    finish &&
+    available.some(
+      c =>
+        c.material !== finish.material &&
+        c.seconds + seconds + finish.seconds <= budget
+    )
+      ? finish
+      : undefined
+  // Put the optional production task last so its sample cannot give away a
+  // later recall answer. A selected task still has to fit the time budget.
+  for (const c of [...available, ...(reserve ? [reserve] : [])]) {
     const key = head(c.material.q)
     const goal = c.activity.schedule
     if (
+      (reserve &&
+        c !== reserve &&
+        (key === head(reserve.material.q) ||
+          seconds + c.seconds + reserve.seconds > budget)) ||
       used.has(key) ||
       (goal && used.has(goal)) ||
       seconds + c.seconds > budget ||
-      leaks(c.activity, shown)
+      (c.activity.writing
+        ? tokens(key).some(t => shown.has(t))
+        : leaks(c.activity, shown))
     )
       continue
     picked.push(c)

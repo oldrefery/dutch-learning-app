@@ -16,6 +16,8 @@ import {
   type TeacherCard,
   type TeacherRequest,
   type Activity,
+  activityCue,
+  writingSeconds,
 } from './material'
 import { rankWindow, select, shortlist } from './selection'
 
@@ -37,9 +39,16 @@ function requestKey(r?: TeacherRequest) {
     !isScope(r.scope) ||
     !teacherId(r.owner) ||
     (r.minutes !== 5 && r.minutes !== 10) ||
-    !['mixed', 'mistakes', 'fresh', 'grammar', 'recall'].includes(
-      r.focus ?? 'mixed'
-    ) ||
+    ![
+      'mixed',
+      'mistakes',
+      'fresh',
+      'grammar',
+      'recall',
+      'context',
+      'translate',
+      'compose',
+    ].includes(r.focus ?? 'mixed') ||
     !['auto', 'less', 'more'].includes(r.support ?? 'auto') ||
     !Number.isSafeInteger(r.revision) ||
     r.revision < 0 ||
@@ -56,6 +65,7 @@ function requestKey(r?: TeacherRequest) {
     r.collection,
     r.focus,
     r.support,
+    r.localOnly,
   ])
 }
 
@@ -63,18 +73,24 @@ function exercise(
   activity: Activity,
   language: TeacherRequest['scope']['language']
 ) {
-  const { task, format, skill } = activity
+  const { task, format, skill, writing } = activity
   const { kind, cue, prompt, choices, answers, why } = task
   // Only front is renderable before the first attempt. In particular, never
   // render bank titles, dictionary metadata, unmasked examples or debug IDs.
   return {
-    front: { kind, cue, prompt, ...(format === 'choice' && { choices }) },
+    writing,
+    front: {
+      kind,
+      cue,
+      prompt: writing ? '___' : prompt,
+      ...(format === 'choice' && { choices }),
+    },
     spec: {
       source: 'teacher' as const,
       language,
       skill,
       format,
-      cue: format === 'typed' ? '' : prompt,
+      cue: activityCue(activity),
     },
     hint: () =>
       format !== 'choice' && choices
@@ -124,12 +140,15 @@ export async function planTeacherLesson(
     const grammar = progress && grammarProgress(progress)
     const pool = material(r, cards, active)
     const { rows, pending } = shortlist(r, pool, days, grammar)
-    if (!rows.length) return empty
+    if (!rows.length || (r.localOnly && r.focus === 'compose')) return empty
     const candidates: Awaited<ReturnType<typeof rankWindow>> = []
     const visits: string[] = []
-    const minimum = rows.some(x => x.options.some(a => a.format === 'choice'))
-      ? 25
-      : 35
+    const minimum =
+      r.focus === 'translate' || r.focus === 'compose'
+        ? writingSeconds[r.focus]
+        : rows.some(x => x.options.some(a => a.format === 'choice'))
+          ? 25
+          : 35
     // Two batches cover a typical lesson. Continue past removed or already
     // exposed cards if the first window cannot supply the requested practice.
     let count = 0
@@ -178,6 +197,7 @@ export async function planTeacherLesson(
         skill: a.skill,
         format: a.format,
         reviewDue: !!x.due,
+        writing: a.writing,
         fresh: x.created === r.day,
         async open(currentCards: readonly TeacherCard[]) {
           try {
@@ -201,6 +221,7 @@ export async function planTeacherLesson(
               !row.options.some(
                 o =>
                   o.format === a.format &&
+                  o.writing === a.writing &&
                   JSON.stringify(o.task) === JSON.stringify(a.task)
               )
             )
@@ -220,7 +241,27 @@ export async function planTeacherLesson(
             const latest =
               refreshed.progress && grammarProgress(refreshed.progress)
             if (!shortlist(r, [row], refreshed.days, latest).rows.length) return
-            return { ...exercise(a, r.scope.language), target: () => row.q }
+            return {
+              ...exercise(a, r.scope.language),
+              target: () => row.q,
+              sentence: () => (a.writing ? a.task : undefined),
+              current(cards: readonly TeacherCard[]) {
+                if (!valid()) return false
+                const now = material(r, cards, currentActive, x.q.wordId).find(
+                  c => c.q.wordId === x.q.wordId
+                )
+                return (
+                  !!now &&
+                  now.collection === row.collection &&
+                  JSON.stringify(now.q) === JSON.stringify(row.q) &&
+                  now.options.some(
+                    o =>
+                      o.writing === a.writing &&
+                      JSON.stringify(o.task) === JSON.stringify(a.task)
+                  )
+                )
+              },
+            }
           } catch {
             return
           }

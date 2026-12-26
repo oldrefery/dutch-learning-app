@@ -24,6 +24,7 @@ import {
   loadTeacherLesson,
   teacherJournal,
   teacherReviews,
+  teacherWriter,
 } from '@/services/prepositionExchange'
 import { useStudyTime } from './useStudyTime'
 import { reviewFlowStyles as styles } from './styles'
@@ -32,7 +33,10 @@ import { ReviewFlowButton as Button } from './ReviewFlowButton'
 type Props = {
   cards: TeacherCard[]
   collections: { id: string; name: string }[]
-  base: Pick<TeacherRequest, 'owner' | 'scope' | 'revision' | 'collection'>
+  base: Pick<
+    TeacherRequest,
+    'localOnly' | 'owner' | 'scope' | 'revision' | 'collection'
+  >
   back: () => void
 }
 type Options = Pick<
@@ -76,7 +80,10 @@ export function TeacherLessonScreen({ cards, collections, base, back }: Props) {
             <View key={k} style={{ gap: 6 }}>
               <TextThemed style={styles.label}>{l[k]}</TextThemed>
               <View style={styles.row}>
-                {(k === 'focus' ? teacherFocus : teacherSupport).map((v, i) => (
+                {(k === 'focus'
+                  ? teacherFocus.filter(f => !base.localOnly || f !== 'compose')
+                  : teacherSupport
+                ).map((v, i) => (
                   <Button
                     key={v}
                     label={
@@ -147,7 +154,8 @@ function Panel({
         cards,
         loadTeacherLesson,
         teacherJournal(request.owner),
-        teacherReviews(request.owner)
+        teacherReviews(request.owner),
+        teacherWriter
       )
   )
   useEffect(() => s.updateCards(cards), [cards, s])
@@ -222,15 +230,33 @@ function Panel({
               {v.body}
             </TextThemed>
           )}
+          {v.issue && (
+            <TextThemed>
+              {v.issue.before}
+              <TextThemed
+                style={{ fontWeight: 'bold', textDecorationLine: 'underline' }}
+              >
+                {v.issue.focus}
+              </TextThemed>
+              {v.issue.after}
+            </TextThemed>
+          )}
           {v.showInput && (
             <TextInput
-              accessibilityLabel={l.answer}
-              placeholder={l.answer}
+              multiline={v.longAnswer}
+              maxLength={v.longAnswer ? 280 : undefined}
+              submitBehavior="blurAndSubmit"
+              accessibilityLabel={v.label || l.answer}
+              placeholder={v.label || l.answer}
               autoCorrect={false}
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
-              style={[styles.button, { color, borderColor, fontSize: 18 }]}
+              style={[
+                styles.button,
+                { color, borderColor, fontSize: 18 },
+                v.longAnswer && { minHeight: 96, textAlignVertical: 'top' },
+              ]}
               value={s.input}
               onChangeText={s.type}
               returnKeyType="done"

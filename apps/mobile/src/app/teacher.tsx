@@ -9,6 +9,9 @@ import { ROUTES } from '@/constants/Routes'
 
 export default function Teacher() {
   const owner = useApplicationStore(s => s.currentUserId)
+  const localOnly = useApplicationStore(
+    s => s.userAccessLevel !== 'full_access'
+  )
   const profile = useLearningProfile(owner ?? '', true)
   const { collection } = useLocalSearchParams<{ collection?: string }>()
   const router = useRouter()
@@ -28,7 +31,13 @@ export default function Teacher() {
     (collection === undefined || collections.some(c => c.id === collection))
   const base =
     owner && profile.scope
-      ? { owner, scope: profile.scope, revision: profile.revision, collection }
+      ? {
+          localOnly,
+          owner,
+          scope: profile.scope,
+          revision: profile.revision,
+          collection,
+        }
       : undefined
   return (
     <ViewThemed style={{ flex: 1 }}>
@@ -43,7 +52,7 @@ export default function Teacher() {
         <TextThemed style={{ padding: 20 }}>Проверяем настройки…</TextThemed>
       ) : allowed && base ? (
         <TeacherLessonScreen
-          key={profile.key + collection}
+          key={profile.key + collection + localOnly}
           base={base}
           cards={words}
           collections={collections}

@@ -12,6 +12,7 @@ import { createMockWord } from '@/__tests__/helpers/factories'
 import { useApplicationStore } from '@/stores/useApplicationStore'
 import {
   starterScope,
+  grammarCandidates,
   type TeacherFact,
   type TeacherReviewCommand,
   toLocalDateKey,
@@ -58,6 +59,8 @@ test.each([
   ['android', false],
   ['ios', true],
   ['android', true],
+  ['ios', 'writing'],
+  ['android', 'writing'],
 ] as const)(
   'the %s Teacher route keeps one corrected answer, Review=%s',
   async (platform, review) => {
@@ -114,6 +117,12 @@ test.each([
               opened: [],
             },
           }
+        if (name === 'grammar_catalog_v1' && review === 'writing')
+          return {
+            data: grammarCandidates(
+              useApplicationStore.getState().words[0]
+            ).split(','),
+          }
         if (name === 'teacher_memory_v1')
           return {
             data: { owner, day, words: [id], events: [...events], reviews: [] },
@@ -157,6 +166,8 @@ test.each([
           translations: { ru: ['ждать'], en: ['wait'] },
           ...(review && {
             dutch_lemma: 'kat',
+            plural: 'katten',
+            is_expression: false,
             part_of_speech: 'noun' as const,
             article: 'de' as const,
             preposition: null,
@@ -170,6 +181,30 @@ test.each([
       await render(<Teacher />)
       const tap = async (s: string) =>
         fireEvent.press(await screen.findByText(s))
+      if (review === 'writing') {
+        await tap('Другое занятие')
+        await tap('Перевод предложений')
+        await tap('Начать')
+        expect(await screen.findByText('Я вижу эту кошку.')).toBeVisible()
+        expect(screen.queryByText('Ik zie de kat.')).toBeNull()
+        await fireEvent.changeText(
+          await screen.findByLabelText('Ваш ответ на нидерландском'),
+          'Ik zie de kat.'
+        )
+        await tap('Проверить')
+        await tap('Итоги')
+        expect(await screen.findByText('Самостоятельно · 1')).toBeVisible()
+        await waitFor(() =>
+          expect(events[0]).toMatchObject({
+            result: 'right',
+            format: 'writing',
+            platform,
+            skill: 'usage',
+          })
+        )
+        expect(sent).toHaveLength(0)
+        return
+      }
       await tap('Начать')
       if (review) {
         expect(await screen.findByText('кошка')).toBeVisible()
