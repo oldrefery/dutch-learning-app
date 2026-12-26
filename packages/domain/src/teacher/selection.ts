@@ -70,6 +70,9 @@ export function shortlist(
   const rows = pool
     .filter(
       x =>
+        ((r.focus ?? 'mixed') !== 'mixed' ||
+          !r.paused?.length ||
+          x.options.some(a => !r.paused?.includes(a.skill))) &&
         !(x.reviewed && x.reviewed >= r.day) &&
         !keys(x).some(k => pending.today.has(k)) &&
         !x.present.some(id => grammar?.recent[id] === r.day) &&
@@ -194,6 +197,8 @@ async function rank(
             spelling.last === 'typo')) ||
         typo)
     const activity: Activity = spellingDue ? { ...a, skill: 'spelling' } : a
+    if ((r.focus ?? 'mixed') === 'mixed' && r.paused?.includes(activity.skill))
+      continue
     const reason = reasonFor(material, activity, memory, r, pending, grammar)
     if (!reason) continue
     const { task, format, skill } = activity

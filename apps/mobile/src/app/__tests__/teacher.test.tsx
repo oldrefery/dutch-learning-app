@@ -59,6 +59,8 @@ test.each([
   ['android', false],
   ['ios', true],
   ['android', true],
+  ['ios', 'insights'],
+  ['android', 'insights'],
   ['ios', 'writing'],
   ['android', 'writing'],
 ] as const)(
@@ -79,6 +81,19 @@ test.each([
     jest.mocked(AsyncStorage.setItem).mockImplementation(async (key, value) => {
       memory.set(key, value)
     })
+    const reviews =
+      review === 'insights'
+        ? [2, 3].map(n => {
+            const at = Date.now() - n * 86400000
+            return {
+              id: randomUUID(),
+              word: id,
+              recognized: true,
+              at,
+              day: toLocalDateKey(new Date(at)),
+            }
+          })
+        : []
     const rpc = jest.fn((name, args) => ({
       abortSignal: async () => {
         if (name === 'teacher_review_v1') {
@@ -125,7 +140,13 @@ test.each([
           }
         if (name === 'teacher_memory_v1')
           return {
-            data: { owner, day, words: [id], events: [...events], reviews: [] },
+            data: {
+              owner,
+              day,
+              words: [id],
+              events: [...events],
+              reviews,
+            },
           }
         if (name === 'sync_teacher_memory_v1') {
           events.push(...args.p_events)
@@ -181,6 +202,27 @@ test.each([
       await render(<Teacher />)
       const tap = async (s: string) =>
         fireEvent.press(await screen.findByText(s))
+      if (review === 'insights') {
+        await tap('Узнавание и самостоятельный ответ')
+        expect(await screen.findByText('кошка')).toBeVisible()
+        expect(screen.queryByText('de kat')).toBeNull()
+        await tap('Проверить по памяти')
+        await tap('Начать')
+        expect(await screen.findByText('кошка')).toBeVisible()
+        await fireEvent.changeText(
+          await screen.findByLabelText('Ответ по-нидерландски'),
+          'de kat'
+        )
+        await tap('Проверить')
+        await tap('Итоги')
+        expect(await screen.findByText('Самостоятельно · 1')).toBeVisible()
+        await tap('Узнавание и самостоятельный ответ')
+        expect(
+          await screen.findByText(/Вспомнили самостоятельно/)
+        ).toBeVisible()
+        expect(sent).toHaveLength(0)
+        return
+      }
       if (review === 'writing') {
         await tap('Другое занятие')
         await tap('Перевод предложений')

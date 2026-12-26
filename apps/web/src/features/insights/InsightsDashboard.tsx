@@ -231,6 +231,21 @@ export function InsightsDashboard({
           due={insights.forecast.today + insights.forecast.overdue}
         />
       )}
+      {owner && (
+        <section className={styles.panel}>
+          <h2>Recognition and recall</h2>
+          <p className="dw-support my-2">
+            See which translations you recognized and which words you typed
+            without help.
+          </p>
+          <Link
+            href="/app/teacher?view=insights"
+            className="dw-button dw-button--secondary"
+          >
+            Check my recall with Teacher
+          </Link>
+        </section>
+      )}
       <dl className={styles.metrics}>
         {[
           ['Due today', insights.forecast.today],

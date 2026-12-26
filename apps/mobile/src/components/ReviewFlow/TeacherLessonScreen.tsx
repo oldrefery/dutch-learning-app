@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { TextThemed, useThemeColor } from '@/components/Themed'
 import {
   teacherFocus,
+  insightLabels,
   teacherLabels,
   teacherSupport,
   teacherView,
@@ -26,11 +27,13 @@ import {
   teacherReviews,
   teacherWriter,
 } from '@/services/prepositionExchange'
+import { TeacherInsights } from './TeacherInsights'
 import { useStudyTime } from './useStudyTime'
 import { reviewFlowStyles as styles } from './styles'
 import { ReviewFlowButton as Button } from './ReviewFlowButton'
 
 type Props = {
+  insights?: boolean
   cards: TeacherCard[]
   collections: { id: string; name: string }[]
   base: Pick<
@@ -41,19 +44,47 @@ type Props = {
 }
 type Options = Pick<
   TeacherRequest,
-  'minutes' | 'collection' | 'focus' | 'support'
+  'minutes' | 'collection' | 'focus' | 'support' | 'targets'
 >
-export function TeacherLessonScreen({ cards, collections, base, back }: Props) {
+export function TeacherLessonScreen({
+  insights,
+  cards,
+  collections,
+  base,
+  back,
+}: Props) {
   const [options, set] = useState<Options>({
     minutes: 5,
     collection: base.collection,
     focus: 'mixed',
     support: 'auto',
   })
+  const [report, show] = useState(!!insights)
+  const choose = (focus: 'mixed' | 'fresh' | 'recall', targets?: string[]) => {
+    set({
+      minutes: 5,
+      collection: options.collection,
+      focus,
+      targets,
+      support: 'auto',
+    })
+    toggle(false)
+    show(false)
+  }
   const [more, toggle] = useState(false)
   const [reset, restart] = useState(0)
   const l = teacherLabels(base.scope.language)
   const request = { ...base, ...options, day: toLocalDateKey(new Date()) }
+  const copy = insightLabels(request.scope.language)
+  if (report)
+    return (
+      <TeacherInsights
+        key={request.owner + request.day + request.revision}
+        request={request}
+        cards={cards}
+        choose={choose}
+      />
+    )
   const picker = (
     <View style={{ gap: 12 }}>
       <TextThemed accessibilityRole="header" style={styles.title}>
@@ -90,7 +121,13 @@ export function TeacherLessonScreen({ cards, collections, base, back }: Props) {
                       (options[k] === v ? '✓ ' : '') +
                       (k === 'focus' ? l.focuses : l.supports)[i]
                     }
-                    onPress={() => set({ ...options, [k]: v })}
+                    onPress={() =>
+                      set({
+                        ...options,
+                        targets: k === 'focus' ? undefined : options.targets,
+                        [k]: v,
+                      })
+                    }
                   />
                 ))}
               </View>
@@ -107,13 +144,16 @@ export function TeacherLessonScreen({ cards, collections, base, back }: Props) {
                 key={c.id ?? 'all'}
                 label={(options.collection === c.id ? '✓ ' : '') + c.name}
                 onPress={() => {
-                  set({ ...options, collection: c.id })
+                  set({ ...options, targets: undefined, collection: c.id })
                   toggle(false)
                 }}
               />
             ))}
           </ScrollView>
         </>
+      )}
+      {options.targets && (
+        <TextThemed style={styles.label}>{copy.targeted}</TextThemed>
       )}
       {!more && options.collection && (
         <TextThemed>
@@ -128,6 +168,8 @@ export function TeacherLessonScreen({ cards, collections, base, back }: Props) {
       request={request}
       cards={cards}
       picker={picker}
+      changeFocus={choose}
+      report={() => show(true)}
       reset={() => restart(reset + 1)}
       back={back}
     />
@@ -138,12 +180,16 @@ function Panel({
   request,
   cards,
   picker,
+  changeFocus,
+  report,
   reset,
   back,
 }: {
   request: TeacherRequest
   cards: TeacherCard[]
   picker: React.ReactNode
+  changeFocus: (focus: 'fresh' | 'mixed') => void
+  report: () => void
   reset: () => void
   back: () => void
 }) {
@@ -168,6 +214,7 @@ function Panel({
   const clock = useStudyTime(request.owner, s.studying)
   const l = teacherLabels(request.scope.language)
   const v = teacherView(s)
+  const copy = insightLabels(request.scope.language)
   const color = useThemeColor({}, 'text')
   const borderColor = useThemeColor({}, 'border')
   const scroll = useRef<React.ElementRef<typeof ScrollView>>(null)
@@ -291,6 +338,17 @@ function Panel({
                 onPress={a.run}
               />
             )
+          )}
+          {s.phase === 'setup' && s.mixed && s.freshCount > 0 && (
+            <Button label={copy.fresh} onPress={() => changeFocus('fresh')} />
+          )}
+          {request.targets && !active && (
+            <Button label={copy.mixed} onPress={() => changeFocus('mixed')} />
+          )}
+          {(phase === 'setup' ||
+            phase === 'empty' ||
+            (phase === 'done' && !s.deferred.length)) && (
+            <Button label={copy.title} onPress={report} />
           )}
           {['done', 'empty', 'unavailable'].includes(s.phase) && (
             <Button

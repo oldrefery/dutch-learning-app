@@ -1,3 +1,4 @@
+import { recommendation } from './recommendation'
 import type { TeacherSession } from './session'
 import type { TeacherRequest } from './lesson'
 
@@ -132,7 +133,9 @@ export function teacherView(s: TeacherSession) {
           )
         : reason === 'correction' || reason === 'priority' || reason === 'retry'
           ? t('Начнём с трудного места', 'Let’s revisit a tricky point')
-          : reason === 'fresh'
+          : reason === 'fresh' ||
+              s.request.focus === 'fresh' ||
+              (s.step?.fresh && !s.firstReview)
             ? t('Закрепим новые слова', 'Practise your new words')
             : t('Потренируем ваши слова', 'Practise your words')
     screen.body =
@@ -169,6 +172,12 @@ export function teacherView(s: TeacherSession) {
         )
     }
     add(t('Начать', 'Start lesson'), s.start, true)
+  }
+  if (s.phase === 'setup' || s.phase === 'empty') {
+    const why = recommendation(s, t)
+    screen.rows.push(...why.lines)
+    if (why.pause) add(why.pause.label, why.pause.run)
+    if (why.undo) add(why.undo.label, why.undo.run)
   }
   if (s.phase === 'done') {
     screen.heading = t('Занятие завершено', 'Lesson complete')

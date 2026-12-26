@@ -1,6 +1,9 @@
 import { createHash, randomUUID } from 'node:crypto'
 import {
   changeTopic,
+  reportPool,
+  teacherReport,
+  teacherView,
   starterScope,
   planTeacherLesson,
   TeacherJournal,
@@ -801,4 +804,149 @@ test('a due expression keeps its full Review front in mixed lessons', async () =
     format: 'typed',
     skill: 'recall',
   })
+})
+
+test('the 30-day report distinguishes recognition, typed recall, assistance, exposure and other skills without revealing answers', async () => {
+  const f = fixture()
+  const cards = [cat, book, ...words.slice(0, 6)]
+  f.recognize(cat, '2026-12-21', '2026-12-22')
+  f.recognize(book, '2026-12-20', '2026-12-20')
+  await f.fact(words[0], '2026-12-22', { result: 'right' })
+  await f.fact(words[1], '2026-12-22', { result: 'helped' })
+  await f.fact(words[2], '2026-12-22', {
+    result: 'right',
+    skill: 'usage',
+    format: 'writing',
+  })
+  await f.fact(words[3], '2026-11-25', { result: 'right' })
+  f.recognize(words[4], '2026-12-22', day)
+  await f.fact(words[5], day, { result: 'disputed' })
+  const report = await teacherReport(
+    defaults,
+    reportPool(defaults, cards),
+    f.source.journal
+  )
+  const labels = (group: string) =>
+    report?.groups
+      .find(x => x.id === group)
+      ?.items.map(x => x.label)
+      .sort()
+  expect(labels('check')).toEqual(['кошка', 'предмет 1', 'предмет 4'])
+  expect(labels('recall')).toEqual(['предмет 0'])
+  expect(labels('recognized')).toEqual(['книга'])
+  expect(labels('other')).toEqual(['предмет 2', 'предмет 3', 'предмет 5'])
+  expect(report?.targets.sort()).toEqual([cat.word_id, words[1].word_id].sort())
+  expect(JSON.stringify(report)).not.toMatch(/kat|boek|stoel|tafel/)
+  expect(f.save).not.toHaveBeenCalled()
+})
+test('insights stay within one owner, one collection and 25 words per page and fail closed', async () => {
+  const f = fixture()
+  const cards = Array.from({ length: 29 }, (_, i) =>
+    noun(
+      [
+        ...words.map(x => x.dutch_lemma),
+        'glas',
+        'soep',
+        'roos',
+        'boom',
+        'aap',
+        'kaas',
+        'dorp',
+        'melk',
+        'peer',
+      ][i],
+      'слово ' + i
+    )
+  )
+  const pool = reportPool(defaults, [
+    ...cards,
+    { ...book, user_id: randomUUID() },
+    { ...cat, collection_id: randomUUID() },
+    { ...wait, deleted_at: day },
+  ])
+  expect(pool).toHaveLength(29)
+  const next = await teacherReport(defaults, pool, f.source.journal, 1)
+  expect(next?.range).toBe('26–29 / 29')
+  expect(f.read.mock.calls[0][1]).toHaveLength(4)
+  const filtered = await teacherReport(
+    defaults,
+    pool,
+    f.source.journal,
+    0,
+    ' СЛОВО 22 '
+  )
+  expect(filtered?.range).toBe('1–1 / 1')
+  expect(f.read.mock.calls[1][1]).toEqual([cards[22].word_id])
+  f.read.mockRejectedValueOnce(Error('offline'))
+  expect(await teacherReport(defaults, pool, f.source.journal)).toBeUndefined()
+  expect(
+    await teacherReport(
+      { ...defaults, owner: randomUUID() },
+      pool,
+      f.source.journal
+    )
+  ).toBeUndefined()
+})
+test('a report check cannot add another word or bypass ambiguity, same-day or scope gates', async () => {
+  const f = fixture({ focus: 'recall', targets: [cat.word_id] })
+  const lesson = await f.ready([cat, book])
+  expect(lesson.steps).toHaveLength(1)
+  expect((await lesson.steps[0].open([cat, book]))?.target().wordId).toBe(
+    cat.word_id
+  )
+  expect(await f.plan([cat, noun('poes', 'кошка')])).toEqual({
+    status: 'empty',
+  })
+  f.recognize(cat, day)
+  expect(await f.plan([cat, book])).toEqual({ status: 'empty' })
+})
+test('topic pause is reversible, local to the account and day and never changes review', async () => {
+  const storage = new Map<string, string>()
+  const store = (id: string) =>
+    new TeacherStore(
+      id,
+      {
+        read: async k => storage.get(k) ?? null,
+        write: async (k, v) => {
+          storage.set(k, v)
+        },
+      },
+      { read: jest.fn(), save: jest.fn() }
+    )
+  const a = store(owner)
+  await a.topics(day, 'article')
+  await a.topics(day, 'preposition')
+  expect(await store(owner).topics(day)).toEqual(['article', 'preposition'])
+  expect(await store(randomUUID()).topics(day)).toEqual([])
+  expect(await a.topics('2026-12-26')).toEqual([])
+  const paused = await a.topics(day, 'recall')
+  expect(await fixture({ paused }).plan([cat])).toEqual({ status: 'empty' })
+  expect(
+    (await fixture({ paused, focus: 'recall' }).ready([cat])).steps[0].skill
+  ).toBe('recall')
+  expect(await a.topics(day, 'reset')).toEqual([])
+})
+test('explains a shortened lesson and a fresh word without exposing either answer', async () => {
+  jest.useFakeTimers()
+  jest.setSystemTime(new Date(day + 'T11:00:00'))
+  try {
+    const f = fixture()
+    f.recognize(cat, '2026-12-16')
+    const cards = [cat, { ...book, created_at: day }, ...words]
+    const session = new TeacherSession(
+      defaults,
+      cards,
+      async rows => f.plan([...rows]),
+      f.source.journal
+    )
+    await session.prepare()
+    const view = teacherView(session)
+    expect(view.rows.join(' ')).toContain('После перерыва')
+    expect(view.rows.join(' ')).toContain('добавленные сегодня')
+    expect(view.rows.join(' ')).not.toMatch(/kat|boek/)
+    expect(session.seconds).toBeLessThan(200)
+    session.dispose()
+  } finally {
+    jest.useRealTimers()
+  }
 })

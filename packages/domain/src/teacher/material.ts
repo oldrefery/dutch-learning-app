@@ -33,6 +33,8 @@ export type TeacherRequest = {
   day: string
   minutes: 5 | 10
   localOnly?: boolean
+  paused?: TeacherSkill[]
+  targets?: string[]
   collection?: string
   focus?:
     | 'mixed'
