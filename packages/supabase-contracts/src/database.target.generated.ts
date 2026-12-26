@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261226190000_teacher_lessons.sql.
+// Generated from local migrations through 20261226220000_graded_scope.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
