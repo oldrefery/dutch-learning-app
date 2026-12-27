@@ -7,7 +7,7 @@ import {
   report as original,
 } from '../graded-batch/report.mjs'
 import { ledger, checkSources, examples } from '../graded-batch/ledger.mjs'
-import { plan, isFresh } from '../graded-batch/batch.mjs'
+import { plan, isFresh, isDiversity } from '../graded-batch/batch.mjs'
 import { overlap } from '../graded-batch/overlap.mjs'
 import { read } from '../graded-eval/references.mjs'
 import { evaluated, compiled, jobsFor } from './wave.mjs'
@@ -21,7 +21,8 @@ const counts = values =>
     ])
   )
 const hit = (r, lang) => !!r[lang] && classify(r.i, r[lang].best) === 'accepted'
-export function report(history, sourceExamples) {
+export function report(all, sourceExamples) {
+  const history = all.filter(r => !isDiversity(r))
   const legacy = JSON.parse(read('../graded-batch/trial.json'))
   const prior = original(history, sourceExamples)
   assert.deepEqual(

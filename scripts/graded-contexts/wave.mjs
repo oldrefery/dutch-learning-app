@@ -82,7 +82,7 @@ function reviews(rows, archive) {
     ...assessments(rows, false),
   ]
 }
-function label(value) {
+export function label(value) {
   return ['valid', 'invalid'].includes(value?.label) &&
     typeof value.reason === 'string' &&
     value.reason.trim() &&
@@ -119,7 +119,7 @@ function reviewed(history) {
   }
   return { rows, result }
 }
-function escalate(r) {
+export function escalate(r) {
   return (
     ready(r) &&
     !r.checks.length &&
