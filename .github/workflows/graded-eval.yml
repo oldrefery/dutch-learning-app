@@ -1,0 +1,41 @@
+name: Graded exercise evaluation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '37 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  graded-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version: '24.20.0'
+          package-manager-cache: false
+      - name: Compare with the released baseline offline
+        run: |
+          mkdir -p reports/graded-eval
+          node --experimental-transform-types scripts/graded-eval/compare.mjs > reports/graded-eval/comparison.json
+      - name: Check scoring, profile boundaries and probe fixtures
+        if: success() || failure()
+        run: node --experimental-transform-types --test scripts/graded-eval/*.test.mjs
+      - name: Save aggregate comparison
+        if: success() || failure()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: graded-comparison-${{ github.sha }}-${{ github.run_attempt }}
+          path: reports/graded-eval/comparison.json
+          retention-days: 90
+          if-no-files-found: error
