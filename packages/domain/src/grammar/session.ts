@@ -1,4 +1,6 @@
 import type { LearningScope } from '../learning-scope'
+import type { ExerciseCatalog } from './catalog-store'
+import type { CatalogTask } from './catalog'
 import type { MiniTask } from '../mini-lesson'
 import {
   readProgress,
@@ -33,6 +35,8 @@ type State = {
   expanded: string
   choice: WorkshopChoice
   deck?: MiniTask[]
+  catalogAvailable?: boolean
+  catalogItems?: CatalogTask[]
 }
 export class WorkshopSession {
   private state: State = {
@@ -44,7 +48,9 @@ export class WorkshopSession {
   private generation = 0
   constructor(
     private read: Read,
-    private progress?: ProgressConnection
+    private progress?: ProgressConnection,
+    private catalog?: ExerciseCatalog,
+    private scope?: LearningScope
   ) {}
   snapshot = () => this.state
   subscribe = (listener: () => void) => {
@@ -62,9 +68,15 @@ export class WorkshopSession {
     this.update({
       busy: true,
       active: undefined,
+      catalogAvailable: false,
       history: undefined,
       error: false,
     })
+    if (this.catalog && this.scope)
+      void this.catalog.deck(this.scope).then(items => {
+        if (this.generation === request && items.length)
+          this.update({ catalogAvailable: true })
+      })
     void Promise.all([
       activeGrammar(workshopKeys, this.read),
       readProgress(this.progress),
@@ -91,17 +103,53 @@ export class WorkshopSession {
   menu = () => {
     this.update({
       deck: undefined,
+      catalogItems: undefined,
       choice: { ...this.state.choice, offset: this.state.choice.offset + 1 },
     })
     this.load()
+  }
+  recorder() {
+    const items = this.state.catalogItems
+    return items ? this.catalog?.recorder(items) : undefined
+  }
+  async startCatalog(before: (fn: () => void) => Promise<void>) {
+    if (!this.catalog || !this.scope || this.state.busy || this.state.deck)
+      return
+    const id = ++this.generation
+    this.update({ busy: true })
+    try {
+      const items = await this.catalog.deck(this.scope)
+      if (id !== this.generation) return
+      if (!items.length) {
+        this.update({ catalogAvailable: false })
+        return
+      }
+      await before(() => {
+        if (id === this.generation)
+          this.update({
+            deck: items.map(x => x.task),
+            catalogItems: items,
+            route: 'normal',
+          })
+      })
+    } finally {
+      if (id === this.generation) this.update({ busy: false })
+    }
   }
   async advance(action: () => void, before: (fn: () => void) => Promise<void>) {
     const deck = this.state.deck,
       id = this.generation
     if (!deck) return
-    const active = await activeGrammar(workshopKeys, this.read)
+    const items = this.state.catalogItems
+    const active = items
+      ? await this.catalog?.current(items)
+      : await activeGrammar(workshopKeys, this.read)
     if (this.generation !== id) return
-    if (deck.some(q => !q.grammar || !active.includes(q.grammar.edition))) {
+    if (
+      Array.isArray(active)
+        ? deck.some(q => !q.grammar || !active.includes(q.grammar.edition))
+        : !active
+    ) {
       this.menu()
       return
     }

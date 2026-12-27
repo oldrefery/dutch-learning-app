@@ -1,7 +1,11 @@
 'use client'
 import { Button } from '@/components/ui/Button'
 import { PracticeGate } from '@/features/settings/useLearningProfile'
-import { readGrammar, readProgression } from './prepositionExchange'
+import {
+  exerciseCatalog,
+  readGrammar,
+  readProgression,
+} from './prepositionExchange'
 import {
   useContext,
   useEffect,
@@ -11,6 +15,7 @@ import {
 } from 'react'
 import {
   WorkshopSession,
+  scopeKey,
   changeTopic,
   type PracticeRoute,
   writingFormat,
@@ -20,13 +25,12 @@ import {
 import { WritingLesson } from './WritingLesson'
 import { Lesson } from './MiniLesson'
 import { PracticeHeading } from './PracticeFeedback'
-export function GrammarWorkshop({
-  owner,
-  quick,
-  scope,
-  library,
-  back,
-}: WorkshopProps) {
+export function GrammarWorkshop(props: WorkshopProps) {
+  return (
+    <OwnerWorkshop key={props.owner + ':' + scopeKey(props.scope)} {...props} />
+  )
+}
+function OwnerWorkshop({ owner, quick, scope, library, back }: WorkshopProps) {
   const gate = useContext(PracticeGate)
   const [session] = useState(
     () =>
@@ -47,7 +51,9 @@ export function GrammarWorkshop({
                     )
                   : Promise.resolve(null),
             }
-          : undefined
+          : undefined,
+        exerciseCatalog(owner, scope.language),
+        scope
       )
   )
   const s = useSyncExternalStore(
@@ -72,7 +78,7 @@ export function GrammarWorkshop({
     void session.start(scope, library, gate.before)
   }, [active, busy, deck.length, gate, library, scope, session])
   if (!gate) return null
-  if (s.deck && writingFormat(choice.format))
+  if (s.deck && !s.catalogItems && writingFormat(choice.format))
     return (
       <WritingLesson
         owner={owner}
@@ -87,6 +93,7 @@ export function GrammarWorkshop({
     return (
       <Lesson
         word={s.deck}
+        recorder={session.recorder()}
         scope={scope}
         owner={owner}
         back={session.menu}
@@ -122,17 +129,28 @@ export function GrammarWorkshop({
           {text.back}
         </Button>
       </div>
+      {s.catalogAvailable && (
+        <Button
+          variant="secondary"
+          disabled={busy}
+          onClick={() => void session.startCatalog(gate.before)}
+        >
+          {scope.language === 'ru' ? 'Ещё упражнения' : 'More practice'}
+        </Button>
+      )}
       {!active?.length ? (
-        <div role="status">
-          {busy ? (
-            text.loading
-          ) : (
-            <>
-              {text.offline}{' '}
-              <Button onClick={session.load}>{text.retry}</Button>
-            </>
-          )}
-        </div>
+        s.catalogAvailable ? null : (
+          <div role="status">
+            {busy ? (
+              text.loading
+            ) : (
+              <>
+                {text.offline}{' '}
+                <Button onClick={session.load}>{text.retry}</Button>
+              </>
+            )}
+          </div>
+        )
       ) : (
         <>
           <p>{text.intro}</p>
