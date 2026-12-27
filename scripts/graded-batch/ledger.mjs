@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict'
+import { examplesQuery } from './overlap.mjs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { Buffer } from 'node:buffer'
+import { sourcesMatch, sourcesQuery } from './goals.mjs'
+
+const project = 'josxavjbcjbcjgulwcyy'
+function query(sql, write = false) {
+  const dir = mkdtempSync(join(tmpdir(), 'wd-graded-'))
+  try {
+    const path = join(dir, 'query.sql')
+    writeFileSync(path, sql, { mode: 0o600 })
+    const out = execFileSync(
+      'supabase',
+      [
+        'db',
+        'query',
+        '--remote=' + project,
+        write ? '--yes' : '--read-only',
+        '-o',
+        'json',
+        '--file',
+        path,
+      ],
+      {
+        stdio: ['ignore', 'pipe', 'pipe'],
+        encoding: 'utf8',
+        timeout: 60000,
+        maxBuffer: 4 * 1024 * 1024,
+      }
+    )
+    const { rows } = JSON.parse(out)
+    assert(Array.isArray(rows))
+    return rows
+  } catch (e) {
+    const reason = String(e.stderr).match(
+      /Trial budget exceeded|Stale or repeated work|permission denied|Login required|relation .* does not exist/i
+    )?.[0]
+    throw Error(
+      'Editorial ledger request failed: ' + (reason ?? e.status ?? 'unknown')
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+// Encode all external data as a single JSON value, never SQL syntax.
+const json = x =>
+  `convert_from(decode('${Buffer.from(JSON.stringify(x)).toString('base64')}','base64'),'UTF8')::jsonb`
+const label = s => {
+  assert.match(s, /^wd74-[0-9a-f]{40}$/)
+  return "'" + s + "'"
+}
+const receipt = s => {
+  assert.match(s, /^batches\/[a-zA-Z0-9_-]+$/)
+  return "'" + s + "'"
+}
+export const checkSources = () =>
+  assert(
+    sourcesMatch(query(sourcesQuery())),
+    'Dictionary changed. Stop and re-review the input.'
+  )
+export const examples = () => query(examplesQuery())
+export const ledger = () =>
+  query(
+    'select job,attempt,stage,display,provider,ceiling,charged,state,result from private.graded_batch_v1 order by created_at,attempt,job'
+  )
+export function reserve(display, stage, rows) {
+  assert(['generate', 'solve', 'review', 'resolve'].includes(stage))
+  return query(
+    `select private.graded_reserve_v1(${label(display)},'${stage}',${json(rows)}) granted`,
+    true
+  )[0].granted
+}
+export function attach(display, provider) {
+  const token = receipt(provider)
+  const changed = query(
+    `update private.graded_batch_v1 set provider=${token}
+ where display=${label(display)} and (provider is null or provider=${token}) returning job`,
+    true
+  )
+  assert(changed.length, 'Receipt does not match')
+}
+export function settle(display, provider, values) {
+  query(
+    `update private.graded_batch_v1 b set state=w.state,charged=w.charged,result=w.result
+ from jsonb_to_recordset(${json(values)}) w(job text,state text,charged bigint,result jsonb)
+ where b.display=${label(display)} and b.provider=${receipt(provider)} and b.state='held' and w.job=b.job returning b.job`,
+    true
+  )
+}
+// Append a pinned editorial revision alongside the untouched response.
+export function appendEdits(values) {
+  const rows = query(
+    `update private.graded_batch_v1 b
+ set result=jsonb_set(b.result,'{editorial}',w.edit)
+ from jsonb_to_recordset(${json(values)}) w(job text,edit jsonb)
+ where b.job=w.job and b.state='done' and b.stage='generate'
+ and (not b.result ? 'editorial' or b.result->'editorial'=w.edit)
+ returning b.job`,
+    true
+  )
+  assert.equal(rows.length, values.length)
+}

@@ -1,0 +1,1633 @@
+{
+  "version": "7.4.0",
+  "models": [
+    {
+      "name": "gemini-3.6-flash",
+      "version": "3.6-flash-07-2026",
+      "input": 375,
+      "output": 1875,
+      "thinking": "minimal"
+    },
+    {
+      "name": "gemini-3.1-pro-preview",
+      "version": "3.1-pro-preview-01-2026",
+      "input": 1000,
+      "output": 6000,
+      "thinking": "low"
+    }
+  ],
+  "capUSD": 0.5,
+  "charges": {
+    "generate": {
+      "requests": 50,
+      "batches": 1,
+      "manifest": "cde515170d05554fbe854446f846b3ad8af9cc5687b5cc234889eb36275781b9",
+      "input": 11772,
+      "output": 7424,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 18334500
+    },
+    "solve": {
+      "requests": 100,
+      "batches": 1,
+      "manifest": "83d4f992e76f84bfa74558e1c19517f4fbe789c609f36722bc39c87929d46451",
+      "input": 11224,
+      "output": 3485,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 10743375
+    },
+    "review": {
+      "requests": 20,
+      "batches": 1,
+      "manifest": "eae2e47504fa113748ebf4c8b824963c57eed96206f84d3f453a92bfc9da7f41",
+      "input": 14255,
+      "output": 3148,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 11248125
+    },
+    "calibrateFlash": {
+      "requests": 4,
+      "batches": 1,
+      "manifest": "deb66262646a6482ce1e8d1aecabea55c05f2605d804befec9f794305b0ba738",
+      "input": 2476,
+      "output": 550,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 1959750
+    },
+    "calibratePro": {
+      "requests": 4,
+      "batches": 1,
+      "manifest": "7ca066ef53bb40184babbc5fc52f0a8c28d17f50ffed1a7a96a8656f1a8b4c22",
+      "input": 2488,
+      "output": 2672,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 18520000
+    },
+    "resolve": {
+      "requests": 12,
+      "batches": 1,
+      "manifest": "b0ce08c47010341cddfbc63f4e0e5c162be749096323f37cd5381b227e1c0e59",
+      "input": 9381,
+      "output": 6694,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 49545000
+    },
+    "editSolve": {
+      "requests": 36,
+      "batches": 1,
+      "manifest": "84358bcfbdcc81d3d78856ec443aa1eb82839285ffc24462ba4699f9a883b54c",
+      "input": 4135,
+      "output": 964,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 3358125
+    },
+    "editReview": {
+      "requests": 6,
+      "batches": 1,
+      "manifest": "8579d576f83a09163d74c91d2f321eaecd115118d6ae218179f9b18d01672639",
+      "input": 4208,
+      "output": 851,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 3173625
+    },
+    "editResolve": {
+      "requests": 3,
+      "batches": 1,
+      "manifest": "566b0ee13195726925f76e476bac94038d8ee594a38e86955b2784fe336e0b68",
+      "input": 2182,
+      "output": 1407,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 10624000
+    },
+    "contextControl": {
+      "requests": 12,
+      "batches": 1,
+      "manifest": "a1be01afb82b7de0e4a802e8e49226335772adfbe775dee66e42f05b8a3f186d",
+      "input": 1851,
+      "output": 423,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 1487250
+    },
+    "context": {
+      "requests": 42,
+      "batches": 1,
+      "manifest": "3924522ed9da950d9d8b31c44fe53ebde023a64a2034946d1578661647722ebc",
+      "input": 6824,
+      "output": 1914,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 6147750
+    }
+  },
+  "calibration": [
+    {
+      "model": "gemini-3.6-flash",
+      "complete": true,
+      "missed": 0,
+      "falseAlarms": 1,
+      "cost": 1959750,
+      "decisions": [
+        {
+          "id": "P01",
+          "defect": false,
+          "issues": [],
+          "correct": true
+        },
+        {
+          "id": "N03",
+          "defect": true,
+          "issues": ["en"],
+          "correct": true
+        },
+        {
+          "id": "S01",
+          "defect": false,
+          "issues": [],
+          "correct": true
+        },
+        {
+          "id": "P01",
+          "defect": true,
+          "issues": ["wrongKey"],
+          "correct": true
+        },
+        {
+          "id": "N03",
+          "defect": false,
+          "issues": ["leak"],
+          "correct": false
+        },
+        {
+          "id": "S01",
+          "defect": true,
+          "issues": ["ru"],
+          "correct": true
+        },
+        {
+          "id": "F01",
+          "defect": false,
+          "issues": [],
+          "correct": true
+        },
+        {
+          "id": "R01",
+          "defect": true,
+          "issues": ["wrongKey", "badDistractor"],
+          "correct": true
+        },
+        {
+          "id": "R04",
+          "defect": false,
+          "issues": [],
+          "correct": true
+        },
+        {
+          "id": "F01",
+          "defect": true,
+          "issues": ["ambiguity", "wrongKey"],
+          "correct": true
+        },
+        {
+          "id": "R01",
+          "defect": false,
+          "issues": [],
+          "correct": true
+        },
+        {
+          "id": "R04",
+          "defect": true,
+          "issues": ["wrongKey"],
+          "correct": true
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.1-pro-preview",
+      "complete": true,
+      "missed": 1,
+      "falseAlarms": 1,
+      "cost": 18520000,
+      "decisions": [
+        {
+          "id": "P01",
+          "defect": false,
+          "issues": [],
+          "correct": true
+        },
+        {
+          "id": "N03",
+          "defect": true,
+          "issues": ["en", "meaning"],
+          "correct": true
+        },
+        {
+          "id": "S01",
+          "defect": false,
+          "issues": [],
+          "correct": true
+        },
+        {
+          "id": "P01",
+          "defect": true,
+          "issues": ["wrongKey"],
+          "correct": true
+        },
+        {
+          "id": "N03",
+          "defect": false,
+          "issues": [],
+          "correct": true
+        },
+        {
+          "id": "S01",
+          "defect": true,
+          "issues": ["ru", "meaning"],
+          "correct": true
+        },
+        {
+          "id": "F01",
+          "defect": false,
+          "issues": [],
+          "correct": true
+        },
+        {
+          "id": "R01",
+          "defect": true,
+          "issues": ["wrongKey"],
+          "correct": true
+        },
+        {
+          "id": "R04",
+          "defect": false,
+          "issues": ["badDistractor"],
+          "correct": false
+        },
+        {
+          "id": "F01",
+          "defect": true,
+          "issues": [],
+          "correct": false
+        },
+        {
+          "id": "R01",
+          "defect": false,
+          "issues": [],
+          "correct": true
+        },
+        {
+          "id": "R04",
+          "defect": true,
+          "issues": ["wrongKey", "grammar"],
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "allowResolution": false,
+  "previousProbe": [
+    {
+      "goal": "agreement",
+      "passed": 0
+    },
+    {
+      "goal": "telephone",
+      "passed": 0
+    },
+    {
+      "goal": "motion",
+      "passed": 0
+    },
+    {
+      "goal": "children",
+      "passed": 0
+    },
+    {
+      "goal": "feeling",
+      "passed": 3
+    }
+  ],
+  "published": {
+    "first": {
+      "compared": 699,
+      "signature": "4ec4d8a493a3c43a0ee1b1882aebc74d922154a7f225839de14447d5bd406f5a",
+      "matches": []
+    },
+    "edited": {
+      "compared": 699,
+      "signature": "4ec4d8a493a3c43a0ee1b1882aebc74d922154a7f225839de14447d5bd406f5a",
+      "matches": []
+    }
+  },
+  "paired": [
+    {
+      "goal": "agreement",
+      "previousRules": true,
+      "fullGate": false
+    },
+    {
+      "goal": "telephone",
+      "previousRules": true,
+      "fullGate": false
+    },
+    {
+      "goal": "motion",
+      "previousRules": false,
+      "fullGate": false
+    },
+    {
+      "goal": "children",
+      "previousRules": true,
+      "fullGate": false
+    },
+    {
+      "goal": "feeling",
+      "previousRules": true,
+      "fullGate": false
+    }
+  ],
+  "control": {
+    "digest": "f80f2dbf522910a4c37352426410ac145c29e1424d2f344a6d5057b4fe5ba4a1",
+    "labels": [
+      {
+        "expected": "repeat",
+        "found": "repeat"
+      },
+      {
+        "expected": "repeat",
+        "found": "repeat"
+      },
+      {
+        "expected": "repeat",
+        "found": "repeat"
+      },
+      {
+        "expected": "repeat",
+        "found": "repeat"
+      },
+      {
+        "expected": "repeat",
+        "found": "repeat"
+      },
+      {
+        "expected": "repeat",
+        "found": "repeat"
+      },
+      {
+        "expected": "distinct",
+        "found": "distinct"
+      },
+      {
+        "expected": "distinct",
+        "found": "distinct"
+      },
+      {
+        "expected": "distinct",
+        "found": "distinct"
+      },
+      {
+        "expected": "distinct",
+        "found": "distinct"
+      },
+      {
+        "expected": "distinct",
+        "found": "distinct"
+      },
+      {
+        "expected": "distinct",
+        "found": "distinct"
+      }
+    ],
+    "passes": true
+  },
+  "first": {
+    "total": 50,
+    "local": 22,
+    "ru": 34,
+    "en": 35,
+    "rawRU": 46,
+    "rawEN": 45,
+    "bilingual": 33,
+    "reviewed": 50,
+    "noReviewerIssue": 17,
+    "pro": 32,
+    "accepted": 1,
+    "complete": [],
+    "goals": 15,
+    "usd": 0.11035075,
+    "perAccepted": 0.11035075,
+    "perComplete": null,
+    "perMemberOfComplete": null,
+    "perStep": {
+      "A1.1": {
+        "total": 11,
+        "local": 3,
+        "ru": 4,
+        "en": 4,
+        "rawRU": 11,
+        "rawEN": 11,
+        "bilingual": 4,
+        "reviewed": 11,
+        "noReviewerIssue": 3,
+        "pro": 3,
+        "accepted": 0
+      },
+      "A1.2": {
+        "total": 11,
+        "local": 6,
+        "ru": 11,
+        "en": 10,
+        "rawRU": 11,
+        "rawEN": 10,
+        "bilingual": 10,
+        "reviewed": 11,
+        "noReviewerIssue": 4,
+        "pro": 7,
+        "accepted": 0
+      },
+      "A2.1": {
+        "total": 6,
+        "local": 4,
+        "ru": 5,
+        "en": 5,
+        "rawRU": 5,
+        "rawEN": 5,
+        "bilingual": 5,
+        "reviewed": 6,
+        "noReviewerIssue": 3,
+        "pro": 6,
+        "accepted": 0
+      },
+      "A2.2": {
+        "total": 4,
+        "local": 3,
+        "ru": 4,
+        "en": 4,
+        "rawRU": 4,
+        "rawEN": 4,
+        "bilingual": 4,
+        "reviewed": 4,
+        "noReviewerIssue": 2,
+        "pro": 4,
+        "accepted": 1
+      },
+      "B1.1": {
+        "total": 3,
+        "local": 0,
+        "ru": 1,
+        "en": 1,
+        "rawRU": 3,
+        "rawEN": 1,
+        "bilingual": 1,
+        "reviewed": 3,
+        "noReviewerIssue": 1,
+        "pro": 0,
+        "accepted": 0
+      },
+      "B1.2": {
+        "total": 3,
+        "local": 1,
+        "ru": 0,
+        "en": 0,
+        "rawRU": 2,
+        "rawEN": 2,
+        "bilingual": 0,
+        "reviewed": 3,
+        "noReviewerIssue": 1,
+        "pro": 3,
+        "accepted": 0
+      },
+      "B1.3": {
+        "total": 3,
+        "local": 2,
+        "ru": 1,
+        "en": 3,
+        "rawRU": 1,
+        "rawEN": 3,
+        "bilingual": 1,
+        "reviewed": 3,
+        "noReviewerIssue": 0,
+        "pro": 3,
+        "accepted": 0
+      },
+      "B2.1": {
+        "total": 3,
+        "local": 2,
+        "ru": 2,
+        "en": 2,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 2,
+        "reviewed": 3,
+        "noReviewerIssue": 1,
+        "pro": 3,
+        "accepted": 0
+      },
+      "B2.2": {
+        "total": 3,
+        "local": 0,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 2,
+        "pro": 0,
+        "accepted": 0
+      },
+      "B2.3": {
+        "total": 3,
+        "local": 1,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 0,
+        "pro": 3,
+        "accepted": 0
+      }
+    },
+    "reasons": {
+      "key": 12,
+      "ru-disagree": 16,
+      "en-disagree": 15,
+      "repeat": 20,
+      "ru-alternative": 18,
+      "en-alternative": 23,
+      "pro-repeat": 13,
+      "ambiguity": 6,
+      "pro-wrongKey": 3,
+      "en-problem": 8,
+      "natural": 3,
+      "pro-natural": 3,
+      "scope": 13,
+      "ru-problem": 11,
+      "meaning": 2,
+      "wrongKey": 2,
+      "pro-meaning": 2,
+      "pro-en": 3,
+      "pro-ru": 3,
+      "grading-ru": 2,
+      "pro-leak": 1,
+      "pro-ambiguity": 2,
+      "leak": 1,
+      "ru": 3,
+      "grammar": 2,
+      "pro-grammar": 2,
+      "en": 1,
+      "level": 3,
+      "pro-pedagogical": 1,
+      "near": 2,
+      "badDistractor": 1
+    }
+  },
+  "revisedRulesOnOriginal": {
+    "total": 50,
+    "local": 22,
+    "ru": 34,
+    "en": 35,
+    "rawRU": 46,
+    "rawEN": 45,
+    "bilingual": 33,
+    "reviewed": 50,
+    "noReviewerIssue": 17,
+    "pro": 32,
+    "accepted": 1
+  },
+  "editedBeforeContext": {
+    "total": 18,
+    "local": 18,
+    "ru": 18,
+    "en": 18,
+    "rawRU": 18,
+    "rawEN": 18,
+    "bilingual": 18,
+    "reviewed": 18,
+    "noReviewerIssue": 6,
+    "pro": 9,
+    "accepted": 5
+  },
+  "edited": {
+    "total": 18,
+    "local": 18,
+    "ru": 18,
+    "en": 18,
+    "rawRU": 18,
+    "rawEN": 18,
+    "bilingual": 18,
+    "reviewed": 18,
+    "noReviewerIssue": 6,
+    "pro": 9,
+    "accepted": 9
+  },
+  "final": {
+    "total": 50,
+    "local": 29,
+    "ru": 39,
+    "en": 40,
+    "rawRU": 47,
+    "rawEN": 46,
+    "bilingual": 38,
+    "reviewed": 50,
+    "noReviewerIssue": 16,
+    "pro": 26,
+    "accepted": 9,
+    "complete": ["see"],
+    "goals": 15,
+    "usd": 0.1351415,
+    "perAccepted": 0.015015722222222222,
+    "perComplete": 0.1351415,
+    "perMemberOfComplete": 0.045047166666666666,
+    "perStep": {
+      "A1.1": {
+        "total": 11,
+        "local": 7,
+        "ru": 8,
+        "en": 8,
+        "rawRU": 11,
+        "rawEN": 11,
+        "bilingual": 8,
+        "reviewed": 11,
+        "noReviewerIssue": 3,
+        "pro": 3,
+        "accepted": 3
+      },
+      "A1.2": {
+        "total": 11,
+        "local": 6,
+        "ru": 11,
+        "en": 10,
+        "rawRU": 11,
+        "rawEN": 10,
+        "bilingual": 10,
+        "reviewed": 11,
+        "noReviewerIssue": 5,
+        "pro": 4,
+        "accepted": 2
+      },
+      "A2.1": {
+        "total": 6,
+        "local": 6,
+        "ru": 6,
+        "en": 6,
+        "rawRU": 6,
+        "rawEN": 6,
+        "bilingual": 6,
+        "reviewed": 6,
+        "noReviewerIssue": 2,
+        "pro": 6,
+        "accepted": 1
+      },
+      "A2.2": {
+        "total": 4,
+        "local": 4,
+        "ru": 4,
+        "en": 4,
+        "rawRU": 4,
+        "rawEN": 4,
+        "bilingual": 4,
+        "reviewed": 4,
+        "noReviewerIssue": 1,
+        "pro": 1,
+        "accepted": 3
+      },
+      "B1.1": {
+        "total": 3,
+        "local": 0,
+        "ru": 1,
+        "en": 1,
+        "rawRU": 3,
+        "rawEN": 1,
+        "bilingual": 1,
+        "reviewed": 3,
+        "noReviewerIssue": 1,
+        "pro": 0,
+        "accepted": 0
+      },
+      "B1.2": {
+        "total": 3,
+        "local": 1,
+        "ru": 0,
+        "en": 0,
+        "rawRU": 2,
+        "rawEN": 2,
+        "bilingual": 0,
+        "reviewed": 3,
+        "noReviewerIssue": 1,
+        "pro": 3,
+        "accepted": 0
+      },
+      "B1.3": {
+        "total": 3,
+        "local": 2,
+        "ru": 1,
+        "en": 3,
+        "rawRU": 1,
+        "rawEN": 3,
+        "bilingual": 1,
+        "reviewed": 3,
+        "noReviewerIssue": 0,
+        "pro": 3,
+        "accepted": 0
+      },
+      "B2.1": {
+        "total": 3,
+        "local": 2,
+        "ru": 2,
+        "en": 2,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 2,
+        "reviewed": 3,
+        "noReviewerIssue": 1,
+        "pro": 3,
+        "accepted": 0
+      },
+      "B2.2": {
+        "total": 3,
+        "local": 0,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 2,
+        "pro": 0,
+        "accepted": 0
+      },
+      "B2.3": {
+        "total": 3,
+        "local": 1,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 0,
+        "pro": 3,
+        "accepted": 0
+      }
+    },
+    "reasons": {
+      "context-repeat": 21,
+      "key": 8,
+      "ru-disagree": 11,
+      "ru-alternative": 20,
+      "en-disagree": 10,
+      "en-alternative": 22,
+      "scope": 11,
+      "ru-problem": 8,
+      "en-problem": 5,
+      "pro-repeat": 12,
+      "leak": 1,
+      "ambiguity": 4,
+      "ru": 3,
+      "grammar": 2,
+      "wrongKey": 1,
+      "pro-grammar": 2,
+      "pro-wrongKey": 1,
+      "en": 1,
+      "pro-en": 2,
+      "pro-ru": 2,
+      "pro-ambiguity": 1,
+      "natural": 1,
+      "level": 3,
+      "pro-pedagogical": 1,
+      "near": 2,
+      "repeat": 1,
+      "pro-natural": 1,
+      "badDistractor": 1
+    }
+  },
+  "cases": [
+    {
+      "id": "wait-lesson",
+      "signature": "6d78458fa6520fb7ca682a89c1ae15f5025ac9680da99f4d4ce8ed3636263749",
+      "accepted": false,
+      "reasons": ["key", "ru-disagree", "en-disagree"],
+      "finalAccepted": true,
+      "finalReasons": [],
+      "revision": {
+        "signature": "8d946caea774c068474875181c23ea27a237c74e4bdb0c2da6eea1975ca04b22",
+        "accepted": true,
+        "reasons": []
+      }
+    },
+    {
+      "id": "wait-independent",
+      "signature": "db2010f0fa5d6964673cb012e0fe3bb42cc848090690165188136ca3d9bf880b",
+      "accepted": false,
+      "reasons": ["key", "ru-disagree", "en-disagree", "repeat"],
+      "context": "repeat",
+      "finalContext": "distinct",
+      "finalAccepted": true,
+      "finalReasons": [],
+      "revision": {
+        "signature": "9ee7b74408a87d2d5baac062a8136642493f17746f615c191b07c66e55faf1d4",
+        "accepted": false,
+        "reasons": ["repeat"]
+      }
+    },
+    {
+      "id": "wait-transfer",
+      "signature": "bc3f368800815917e9d96503d9fe7b80c171d4525fbf38a2270f0a464b174602",
+      "accepted": false,
+      "reasons": ["key", "ru-disagree", "en-disagree", "repeat"],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": ["context-repeat"],
+      "revision": {
+        "signature": "049664ed88f16af085ee5015b3e498cce396970cfc29bbdcfe54c58653f22029",
+        "accepted": false,
+        "reasons": ["repeat"]
+      }
+    },
+    {
+      "id": "think-lesson",
+      "signature": "9542365ff232667fef5e186c354b2a0bfde638fb8b426917f5956132f4be6f4f",
+      "accepted": false,
+      "reasons": [
+        "key",
+        "ru-disagree",
+        "ru-alternative",
+        "en-disagree",
+        "en-alternative"
+      ],
+      "finalAccepted": false,
+      "finalReasons": [
+        "key",
+        "ru-disagree",
+        "ru-alternative",
+        "en-disagree",
+        "en-alternative"
+      ]
+    },
+    {
+      "id": "think-independent",
+      "signature": "026b0882234ebb91eaf12162b7d5d3924b09f500dedb996007f8521c343a9707",
+      "accepted": false,
+      "reasons": [
+        "key",
+        "ru-disagree",
+        "ru-alternative",
+        "en-disagree",
+        "en-alternative",
+        "repeat"
+      ],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": [
+        "key",
+        "ru-disagree",
+        "ru-alternative",
+        "en-disagree",
+        "en-alternative",
+        "context-repeat"
+      ]
+    },
+    {
+      "id": "think-transfer",
+      "signature": "8c8314094f241880fd56d8321d7d413929f4e451566a353d8246e776812e53b9",
+      "accepted": false,
+      "reasons": [
+        "key",
+        "ru-disagree",
+        "ru-alternative",
+        "en-disagree",
+        "en-alternative",
+        "repeat"
+      ],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": [
+        "key",
+        "ru-disagree",
+        "ru-alternative",
+        "en-disagree",
+        "en-alternative",
+        "context-repeat"
+      ]
+    },
+    {
+      "id": "love-lesson",
+      "signature": "1c80f7c197d9ff1ddd5447cef71d86549666c7be0572000d24f56fe1d8b03d41",
+      "accepted": false,
+      "reasons": ["en-alternative"],
+      "finalAccepted": true,
+      "finalReasons": [],
+      "revision": {
+        "signature": "adfa467b210f969a0d8d2bf3de06ceedeecf89a76bb71af05a9fe1d99bf99f69",
+        "accepted": true,
+        "reasons": []
+      }
+    },
+    {
+      "id": "love-independent",
+      "signature": "92598f87b9cf9ba1a5c156b6cca12df56e8684eb3706193fbe545cf41d73ddf5",
+      "accepted": false,
+      "reasons": ["repeat", "pro-repeat"],
+      "context": "repeat",
+      "finalContext": "distinct",
+      "finalAccepted": false,
+      "finalReasons": ["en-alternative"],
+      "revision": {
+        "signature": "4eaff3ce4084e708db8ffee65e2b7ebe9f12a01ec50a581f351c10fccde6a6f4",
+        "accepted": false,
+        "reasons": ["en-alternative", "repeat"]
+      }
+    },
+    {
+      "id": "love-transfer",
+      "signature": "1e293006b8fe3a4e51575ba444f82e0cda723b3a26f6657f81648c4a3a82c04a",
+      "accepted": false,
+      "reasons": [
+        "key",
+        "ru-disagree",
+        "en-disagree",
+        "ambiguity",
+        "pro-wrongKey"
+      ],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": ["ru-alternative", "en-alternative", "context-repeat"],
+      "revision": {
+        "signature": "0c2376d2800fb63f50a450f972a0f98ab1d3aae66bb15603abe01ba45ac2526a",
+        "accepted": false,
+        "reasons": ["ru-alternative", "en-alternative", "repeat"]
+      }
+    },
+    {
+      "id": "ring-lesson",
+      "signature": "9b453a9c2946c1c5a03e6e51690f8081914f92eaf60899f60b9818eb2f795ada",
+      "accepted": false,
+      "reasons": ["en-problem", "natural", "pro-natural"],
+      "finalAccepted": true,
+      "finalReasons": [],
+      "revision": {
+        "signature": "f92f021775ad1077116f6bdeaa77c2d94ca375557a5545893e3d287c142d0a4a",
+        "accepted": true,
+        "reasons": []
+      }
+    },
+    {
+      "id": "ring-independent",
+      "signature": "2d9adc2d3f61378bc189eb4de8011e61d553c3bb8ba0b4a38897991c88f9ea51",
+      "accepted": false,
+      "reasons": ["repeat", "pro-repeat"],
+      "context": "repeat",
+      "finalContext": "distinct",
+      "finalAccepted": true,
+      "finalReasons": [],
+      "revision": {
+        "signature": "19b36677760d2a0aa308799c2a6a5ee6ec0d1b2b1276f44de37a234298d2c17c",
+        "accepted": false,
+        "reasons": ["repeat"]
+      }
+    },
+    {
+      "id": "ring-transfer",
+      "signature": "f6388b1806e27e23cfbe0576e2582561e3d50a175767b4344d258c62260f242d",
+      "accepted": false,
+      "reasons": ["repeat", "pro-repeat"],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": ["context-repeat"],
+      "revision": {
+        "signature": "630a00b3d4d96a8e03d4cf5b9fb0768ecba0d5a289bd50702e19e552f170c9b2",
+        "accepted": false,
+        "reasons": ["repeat"]
+      }
+    },
+    {
+      "id": "read-lesson",
+      "signature": "4f2ad6c1243ab5ecc76ff8358ca93ca91343e97482d7642ad658ee171ec90de3",
+      "accepted": false,
+      "reasons": ["scope"],
+      "finalAccepted": false,
+      "finalReasons": ["scope"]
+    },
+    {
+      "id": "read-independent",
+      "signature": "11928f2ba251f506f22557bfdf38c366e99858d50594ae34c0a6e2faf1ea56a7",
+      "accepted": false,
+      "reasons": ["scope", "repeat"],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": ["scope", "context-repeat"]
+    },
+    {
+      "id": "read-transfer",
+      "signature": "1bec8f746a4bdf78282a1215acfdf841f1cb3baf796ecb3f937cb80c881b8397",
+      "accepted": false,
+      "reasons": ["scope", "repeat"],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": ["scope", "context-repeat"]
+    },
+    {
+      "id": "buy-lesson",
+      "signature": "90e65f57cb0d52a9a74856e833a0b2518a4a64be15314d3d7981e5d05a472864",
+      "accepted": false,
+      "reasons": ["scope"],
+      "finalAccepted": false,
+      "finalReasons": ["scope"]
+    },
+    {
+      "id": "buy-independent",
+      "signature": "4a3daa8caab38a1049df23fc6223b1dac0d49220f4f1b88ce4d9b3d7071c6a79",
+      "accepted": false,
+      "reasons": [
+        "ru-problem",
+        "en-disagree",
+        "en-problem",
+        "repeat",
+        "pro-repeat"
+      ],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": [
+        "ru-problem",
+        "en-disagree",
+        "en-problem",
+        "pro-repeat",
+        "context-repeat"
+      ]
+    },
+    {
+      "id": "buy-transfer",
+      "signature": "b25b7b054c39d11058427ae73482b7a812558500f6e9ea70a7e442849b4b87ee",
+      "accepted": false,
+      "reasons": ["en-alternative", "repeat", "pro-repeat"],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": ["en-alternative", "pro-repeat", "context-repeat"]
+    },
+    {
+      "id": "puppy-lesson",
+      "signature": "49112b203f869801e103610c02118227878ee1141b7760dae61f2fef423d37e4",
+      "accepted": false,
+      "reasons": [
+        "ru-disagree",
+        "ru-alternative",
+        "ru-problem",
+        "en-disagree",
+        "en-alternative",
+        "en-problem",
+        "meaning",
+        "wrongKey",
+        "pro-wrongKey",
+        "pro-meaning",
+        "pro-en",
+        "pro-ru"
+      ],
+      "finalAccepted": true,
+      "finalReasons": [],
+      "revision": {
+        "signature": "f66322be2c0b62b675d1d731cae0766b1752b53f5ba36e42774757326bedab70",
+        "accepted": true,
+        "reasons": []
+      }
+    },
+    {
+      "id": "puppy-independent",
+      "signature": "a492df8e4c57e7a79b64fdbde5b9ff22f5cfb929f53f7066b1371b20d8891181",
+      "accepted": false,
+      "reasons": ["grading-ru", "scope", "pro-leak"],
+      "context": "distinct",
+      "finalContext": "distinct",
+      "finalAccepted": false,
+      "finalReasons": ["en-alternative", "pro-repeat"],
+      "revision": {
+        "signature": "19a0fd68bda6c305729e882af0af8b15bd72d8190aa708eff5fcb94c0d9f8073",
+        "accepted": false,
+        "reasons": ["en-alternative", "repeat", "pro-repeat"]
+      }
+    },
+    {
+      "id": "puppy-transfer",
+      "signature": "f3370c4d6bb231e34c741c09b740991d422b37f143446b9d42a1b81d05a2504b",
+      "accepted": false,
+      "reasons": ["grading-ru"],
+      "context": "distinct",
+      "finalContext": "distinct",
+      "finalAccepted": false,
+      "finalReasons": ["ru-alternative", "pro-repeat"],
+      "revision": {
+        "signature": "46a448d4eb9ee7a0bbc0e6d75a5f55052ea757337c5dcbc897db536f239b08eb",
+        "accepted": false,
+        "reasons": ["ru-alternative", "repeat", "pro-repeat"]
+      }
+    },
+    {
+      "id": "login-lesson",
+      "signature": "64d8f067a66696ae9ffeb40a944000273882f70a7715cddf4375cabacb7b7d50",
+      "accepted": false,
+      "reasons": ["en-alternative"],
+      "finalAccepted": false,
+      "finalReasons": ["ru-alternative"],
+      "revision": {
+        "signature": "f86e1abd2df5381884252a956b9f65e19554dfed071cf5cec0332eb8ea165184",
+        "accepted": false,
+        "reasons": ["ru-alternative"]
+      }
+    },
+    {
+      "id": "login-independent",
+      "signature": "557c1c08992198b058fe2bb61460d8ab9844e131a867b8fea1dbe44ac5a082c7",
+      "accepted": false,
+      "reasons": ["repeat", "pro-repeat"],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": ["pro-repeat", "context-repeat"],
+      "revision": {
+        "signature": "326f9149cdda6248340c62667f85c56f607f7f1dfb9aebb95ef1e21ab7f0b3a8",
+        "accepted": false,
+        "reasons": ["repeat", "pro-repeat"]
+      }
+    },
+    {
+      "id": "login-transfer",
+      "signature": "43d58e58969bbbf3ae46aaff5be9d040231ae1ca22570e307d87be8c85e7c004",
+      "accepted": false,
+      "reasons": ["ru-problem", "en-problem", "repeat", "pro-repeat"],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": ["ru-alternative", "pro-repeat", "context-repeat"],
+      "revision": {
+        "signature": "026b455466ed56a9ab8c23cc457bf263378d3e91226ab90fbd421286449e0379",
+        "accepted": false,
+        "reasons": ["ru-alternative", "repeat", "pro-repeat"]
+      }
+    },
+    {
+      "id": "see-lesson",
+      "signature": "d450ec3e412390af76ab8d06e9ffefe726dabbab8f55522732b67784b4be3659",
+      "accepted": false,
+      "reasons": ["scope"],
+      "finalAccepted": true,
+      "finalReasons": [],
+      "revision": {
+        "signature": "50fa554035b009ccb669c26f60eab9f0eb1fa1900b6e4804a7fe24d1cdbc9b74",
+        "accepted": true,
+        "reasons": []
+      }
+    },
+    {
+      "id": "see-independent",
+      "signature": "a79506b52b60f748eba5d30a57d03b637e1bc7a090ede2733b8c845e05a11110",
+      "accepted": false,
+      "reasons": [
+        "ru-alternative",
+        "ru-problem",
+        "en-alternative",
+        "natural",
+        "meaning",
+        "ambiguity",
+        "pro-natural",
+        "pro-meaning",
+        "pro-ambiguity"
+      ],
+      "context": "distinct",
+      "finalContext": "distinct",
+      "finalAccepted": true,
+      "finalReasons": [],
+      "revision": {
+        "signature": "1cee94dd0228abfd5314fa3c59c69c3f1b4a4371551798b8de0cd0f57cf68fcd",
+        "accepted": false,
+        "reasons": ["repeat"]
+      }
+    },
+    {
+      "id": "see-transfer",
+      "signature": "226616debe402abb6f3996b727bd85491738afd896ead6d937578843d7c9cbc7",
+      "accepted": true,
+      "reasons": [],
+      "context": "distinct",
+      "finalContext": "distinct",
+      "finalAccepted": true,
+      "finalReasons": [],
+      "revision": {
+        "signature": "8965c99d44163adf7f0e64b31fcb2e77c7736673ed8232aeb592ec750cc38b47",
+        "accepted": false,
+        "reasons": ["repeat"]
+      }
+    },
+    {
+      "id": "satisfied-lesson",
+      "signature": "de83be376ed84c48050d0a4f612df9677feb8c8a0be7182746db574f4fa3366e",
+      "accepted": false,
+      "reasons": [
+        "key",
+        "ru-disagree",
+        "ru-alternative",
+        "ru-problem",
+        "en-disagree",
+        "en-alternative",
+        "en-problem",
+        "leak",
+        "ambiguity"
+      ],
+      "finalAccepted": false,
+      "finalReasons": [
+        "key",
+        "ru-disagree",
+        "ru-alternative",
+        "ru-problem",
+        "en-disagree",
+        "en-alternative",
+        "en-problem",
+        "leak",
+        "ambiguity"
+      ]
+    },
+    {
+      "id": "satisfied-independent",
+      "signature": "9be2b3533e3892a82208dbde831e6096e244c82aa991ddea79ff44a5a00d893e",
+      "accepted": false,
+      "reasons": [
+        "key",
+        "ru-disagree",
+        "ru-alternative",
+        "en-disagree",
+        "en-alternative",
+        "ru",
+        "ambiguity"
+      ],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": [
+        "key",
+        "ru-disagree",
+        "ru-alternative",
+        "en-disagree",
+        "en-alternative",
+        "ru",
+        "ambiguity",
+        "context-repeat"
+      ]
+    },
+    {
+      "id": "satisfied-transfer",
+      "signature": "86ffade4b2a60fadd27e2d6785235740eb2a53b311a779ab23ee0efe942c1d5a",
+      "accepted": false,
+      "reasons": ["scope", "ru-alternative"],
+      "context": "distinct",
+      "finalContext": "distinct",
+      "finalAccepted": false,
+      "finalReasons": ["scope", "ru-alternative"]
+    },
+    {
+      "id": "when-lesson",
+      "signature": "ab5e000dc19bfbc138aec6df011b5eb633beef77fb252904d00ec5ed4bc97b68",
+      "accepted": false,
+      "reasons": [
+        "ru-disagree",
+        "ru-problem",
+        "en-disagree",
+        "en-alternative",
+        "en-problem",
+        "grammar",
+        "wrongKey",
+        "pro-grammar",
+        "pro-wrongKey"
+      ],
+      "finalAccepted": false,
+      "finalReasons": [
+        "ru-disagree",
+        "ru-problem",
+        "en-disagree",
+        "en-alternative",
+        "en-problem",
+        "grammar",
+        "wrongKey",
+        "pro-grammar",
+        "pro-wrongKey"
+      ]
+    },
+    {
+      "id": "when-independent",
+      "signature": "d85d6d1848a2e7d88e2a5f52cf3eb6a1985b89b274da50ac96feb26671017a08",
+      "accepted": false,
+      "reasons": [
+        "key",
+        "ru-disagree",
+        "ru-problem",
+        "en-disagree",
+        "en-alternative",
+        "en-problem",
+        "grammar",
+        "ru",
+        "en",
+        "pro-grammar",
+        "pro-en",
+        "pro-ru"
+      ],
+      "context": "distinct",
+      "finalContext": "distinct",
+      "finalAccepted": false,
+      "finalReasons": [
+        "key",
+        "ru-disagree",
+        "ru-problem",
+        "en-disagree",
+        "en-alternative",
+        "en-problem",
+        "grammar",
+        "ru",
+        "en",
+        "pro-grammar",
+        "pro-en",
+        "pro-ru"
+      ]
+    },
+    {
+      "id": "when-transfer",
+      "signature": "a6795a3076b483095974e096317856ceae2aa323e713d748fef6aa82ed765f8d",
+      "accepted": false,
+      "reasons": [
+        "key",
+        "ru-disagree",
+        "ru-alternative",
+        "en-disagree",
+        "en-alternative",
+        "pro-ambiguity"
+      ],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": [
+        "key",
+        "ru-disagree",
+        "ru-alternative",
+        "en-disagree",
+        "en-alternative",
+        "pro-ambiguity",
+        "context-repeat"
+      ]
+    },
+    {
+      "id": "received-lesson",
+      "signature": "a7ec4c28cad7e3c99c83e05630d365f7bb9b85da30d347e226f9f6681c8dfed0",
+      "accepted": false,
+      "reasons": [
+        "scope",
+        "ru-disagree",
+        "ru-alternative",
+        "ru-problem",
+        "en-alternative",
+        "ru",
+        "pro-ru"
+      ],
+      "finalAccepted": false,
+      "finalReasons": [
+        "scope",
+        "ru-disagree",
+        "ru-alternative",
+        "ru-problem",
+        "en-alternative",
+        "ru",
+        "pro-ru"
+      ]
+    },
+    {
+      "id": "received-independent",
+      "signature": "fea4035a4292414ee744ca4771672cb50df986ee4da6d7fdd1c5359471fc9c44",
+      "accepted": false,
+      "reasons": ["ru-alternative", "en-alternative", "repeat", "pro-repeat"],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": [
+        "ru-alternative",
+        "en-alternative",
+        "pro-repeat",
+        "context-repeat"
+      ]
+    },
+    {
+      "id": "received-transfer",
+      "signature": "cf5a66566757cae1583f34aad5eefa74a9bf00c1448bd1813df2b05d6b2db67c",
+      "accepted": false,
+      "reasons": [
+        "ru-disagree",
+        "ru-alternative",
+        "en-alternative",
+        "repeat",
+        "pro-repeat"
+      ],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": [
+        "ru-disagree",
+        "ru-alternative",
+        "en-alternative",
+        "pro-repeat",
+        "context-repeat"
+      ]
+    },
+    {
+      "id": "feature-lesson",
+      "signature": "152e0e19dcd72608d2c92a13b44694a62ec787ea283337a706a86f938ffd5d75",
+      "accepted": false,
+      "reasons": ["ru-alternative", "en-alternative"],
+      "finalAccepted": false,
+      "finalReasons": ["ru-alternative", "en-alternative"]
+    },
+    {
+      "id": "feature-independent",
+      "signature": "573cda208029eb147276a9cc2383e12e481bfcf31f3376614c489b78f47fee51",
+      "accepted": false,
+      "reasons": ["ru-alternative", "en-alternative", "repeat", "pro-repeat"],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": [
+        "ru-alternative",
+        "en-alternative",
+        "pro-repeat",
+        "context-repeat"
+      ]
+    },
+    {
+      "id": "feature-transfer",
+      "signature": "b6908dc110e77f6e9b66a46dd3e30467ea1a7a86bc239d48ef071f5719addb7c",
+      "accepted": false,
+      "reasons": [
+        "key",
+        "ru-disagree",
+        "ru-alternative",
+        "en-disagree",
+        "en-alternative",
+        "repeat",
+        "pro-repeat"
+      ],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": [
+        "key",
+        "ru-disagree",
+        "ru-alternative",
+        "en-disagree",
+        "en-alternative",
+        "pro-repeat",
+        "context-repeat"
+      ]
+    },
+    {
+      "id": "move-lesson",
+      "signature": "539142edd434b02551928856ca7cbccdb414865bc245c17d376587125327b5d2",
+      "accepted": false,
+      "reasons": [
+        "scope",
+        "ru-alternative",
+        "ru-problem",
+        "en-alternative",
+        "en-problem",
+        "natural",
+        "ambiguity"
+      ],
+      "finalAccepted": false,
+      "finalReasons": [
+        "scope",
+        "ru-alternative",
+        "ru-problem",
+        "en-alternative",
+        "en-problem",
+        "natural",
+        "ambiguity"
+      ]
+    },
+    {
+      "id": "move-independent",
+      "signature": "762b1fc0e0d7e23e5a3aff791ae6d3c36ae52db2322db181a27334cdb9d08463",
+      "accepted": false,
+      "reasons": ["scope", "ru-alternative", "en-alternative"],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": [
+        "scope",
+        "ru-alternative",
+        "en-alternative",
+        "context-repeat"
+      ]
+    },
+    {
+      "id": "move-transfer",
+      "signature": "9cbc1f1ae1f036f18a87da5df94c4697e62ec16f2d57496857d3bab1e064577e",
+      "accepted": false,
+      "reasons": ["scope", "ru-alternative", "en-alternative"],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": [
+        "scope",
+        "ru-alternative",
+        "en-alternative",
+        "context-repeat"
+      ]
+    },
+    {
+      "id": "idiom-lesson",
+      "signature": "d7fa5e79097626616a5ea837704bd50bfbe33c56d2b596ebd4c13d944459c8a1",
+      "accepted": false,
+      "reasons": ["ru-problem", "level", "pro-pedagogical"],
+      "finalAccepted": false,
+      "finalReasons": ["ru-problem", "level", "pro-pedagogical"]
+    },
+    {
+      "id": "idiom-independent",
+      "signature": "bbdac93ecc56a441735673d9fb388b67868c6114aaf6f1d372b223c9ff2ef7ca",
+      "accepted": false,
+      "reasons": ["scope", "repeat", "level", "pro-repeat"],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": ["scope", "level", "pro-repeat", "context-repeat"]
+    },
+    {
+      "id": "idiom-transfer",
+      "signature": "ef58a044f21b6810ee1bffb7b564151849ea0d62d94a1b694fbc76824007f79a",
+      "accepted": false,
+      "reasons": ["scope", "ru-problem", "repeat", "level", "pro-repeat"],
+      "context": "repeat",
+      "finalContext": "repeat",
+      "finalAccepted": false,
+      "finalReasons": [
+        "scope",
+        "ru-problem",
+        "level",
+        "pro-repeat",
+        "context-repeat"
+      ]
+    },
+    {
+      "id": "agreement-challenge",
+      "signature": "bd84c114cc2374b2907e49cc03a269e30f040350913c50ac4a0a480324ddad6c",
+      "accepted": false,
+      "reasons": ["near", "repeat"],
+      "finalAccepted": false,
+      "finalReasons": ["near", "repeat"]
+    },
+    {
+      "id": "telephone-challenge",
+      "signature": "9705cd4fd7a27692f04ecd96ab0aa0fa3b1464dfff22aba7a0516f491ce421b3",
+      "accepted": false,
+      "reasons": ["pro-natural", "pro-en"],
+      "finalAccepted": false,
+      "finalReasons": ["pro-natural", "pro-en"]
+    },
+    {
+      "id": "motion-challenge",
+      "signature": "49d40983f88ae61be10995373ea2f9ff7dd2f6646d43801668024ed0598027f2",
+      "accepted": false,
+      "reasons": ["near"],
+      "finalAccepted": false,
+      "finalReasons": ["near"]
+    },
+    {
+      "id": "children-challenge",
+      "signature": "b9c64dfc3d1cd3f8ce99183565acc4437a4e312fa5a28dded36304272f9e3000",
+      "accepted": false,
+      "reasons": ["badDistractor"],
+      "finalAccepted": false,
+      "finalReasons": ["badDistractor"]
+    },
+    {
+      "id": "feeling-challenge",
+      "signature": "1786518f41bdf5788fce8697e33e58e6d1eb5a0302cbf9bd5e570ab7839443f8",
+      "accepted": false,
+      "reasons": ["en-alternative", "ambiguity"],
+      "finalAccepted": false,
+      "finalReasons": ["en-alternative", "ambiguity"]
+    }
+  ]
+}
