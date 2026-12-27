@@ -1,0 +1,122 @@
+[
+  {
+    "lemma": "aanbellen",
+    "ru": "звонить в дверь",
+    "en": "to ring the doorbell",
+    "pin": "da6385c305cadc09f923b2bd99a3c9699e744ef11b5d6760b8e67671a806d0b8"
+  },
+  {
+    "lemma": "denken",
+    "ru": "думать",
+    "en": "to think",
+    "pin": "9e265400d280ad9e908675cd73c894587d0b2381a2d09118b4a469ed03901a7a"
+  },
+  {
+    "lemma": "fietsen",
+    "ru": "ехать на велосипеде",
+    "en": "to cycle",
+    "pin": "bb5a6e556dcd5605024054edd97b0e36f39c41ad2c326d31f7121a0709bd734a"
+  },
+  {
+    "lemma": "het zwarte schaap",
+    "ru": "белая ворона",
+    "en": "black sheep",
+    "pin": "9270f262771c6f74e15567b011d2030be7a5a3a590030a2f0a9c79d06a48a62f"
+  },
+  {
+    "lemma": "hond",
+    "ru": "собака",
+    "en": "dog",
+    "pin": "684a71e30e588c128a2f5f416e2471266545d8fdaea9d1a463d2e584f96dbe95"
+  },
+  {
+    "lemma": "houden",
+    "ru": "любить",
+    "en": "to love",
+    "pin": "effb945e585b6ece8cee2c7f92c140a95c86960962c9f767a1c5800fa50e0659"
+  },
+  {
+    "lemma": "inloggen",
+    "ru": "входить в систему",
+    "en": "to log in",
+    "pin": "8f9075c9d81cf8885366f113a34142d6cd163fce58502ab0db6a201217fc9e24"
+  },
+  {
+    "lemma": "kind",
+    "ru": "ребёнок",
+    "en": "child",
+    "pin": "4e165b219b7b1d709aa201f913101494adb9bf6fffde30ea3770e45523a48b91"
+  },
+  {
+    "lemma": "komen",
+    "ru": "приходить",
+    "en": "to come",
+    "pin": "488bd4b7c4b72e92ff565f12336a3b7bf3f71342228561a79bfd29a56672fb88"
+  },
+  {
+    "lemma": "kopen",
+    "ru": "покупать",
+    "en": "to buy",
+    "pin": "eadbc3d7e9ee83cf04d1eb6e11e95e57014a1a8b0f35673ebb625219e1677e64"
+  },
+  {
+    "lemma": "lezen",
+    "ru": "читать",
+    "en": "to read",
+    "pin": "fa7305152587e9b461a06578b99b9bc75cd553bf8427cfa9c071917382492ff7"
+  },
+  {
+    "lemma": "ontvangen",
+    "ru": "получать",
+    "en": "to receive",
+    "pin": "cfe69dc9ce0a805ecf9914880f9e5c7d4fdc661338e40a73843d0fdd2bfb3ec5"
+  },
+  {
+    "lemma": "opbellen",
+    "ru": "позвонить",
+    "en": "to call",
+    "pin": "1cdd182c46aed33c2b50a4852a7982f74d85b808a4b2f731599f2a476390fb3c"
+  },
+  {
+    "lemma": "tevreden",
+    "ru": "довольный",
+    "en": "satisfied",
+    "pin": "9af315a6f0e97ea42af785c5f95477e5c51a127272e41c7736f2350987cff5cb"
+  },
+  {
+    "lemma": "verhuizen",
+    "ru": "переезжать",
+    "en": "to move (house)",
+    "pin": "0ac0e0b9395e17b04131a3c297c2f5c766c0ef58ec7541c8e81d093801682384"
+  },
+  {
+    "lemma": "wachten",
+    "ru": "ждать",
+    "en": "to wait",
+    "pin": "f992469a8544e4d0ce6834df6e7d9be6337a06156292ed680506a7baa0ac6e66"
+  },
+  {
+    "lemma": "werken",
+    "ru": "работать",
+    "en": "to work",
+    "pin": "bbfbbd8ea1d4da08d9f400928d731bcbaff56a9f12f8330f9bba2c12d446fafc"
+  },
+  {
+    "lemma": "zich kenmerken",
+    "ru": "характеризоваться",
+    "en": "to be characterized by",
+    "pin": "4327e2c757517840f61144b2e390ef7723b69431a5f508fd4bfc696b9aeb7d0a"
+  },
+  {
+    "lemma": "zich voelen",
+    "ru": "чувствовать себя",
+    "en": "to feel (oneself)",
+    "pin": "fd28e14ba2774687b2f9e8006cfb443d32bfd7ddc36637867ba0f1067fe93a8a"
+  },
+  {
+    "lemma": "zien",
+    "ru": "видеть",
+    "en": "to see",
+    "pin": "4e8be412ccda5260b6120412e8f45f581482088a5441aa0e39c7a3fa2798e74b"
+  }
+]
