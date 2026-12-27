@@ -3,8 +3,10 @@ import { hash } from './goals.mjs'
 import { ledger, attach, settle, checkSources, reserve } from './ledger.mjs'
 
 // Preserve the original receipts and the single shared SQL reservation cap.
-const freshPrefix = 'wd74-741a'
-export const isFresh = row => row.display.startsWith(freshPrefix)
+const namespaces = { '7.4.1': 'wd74-741a', '7.4.2': 'wd74-742a' }
+export const isDiversity = row => row.display.startsWith(namespaces['7.4.2'])
+export const isFresh = row =>
+  row.display.startsWith(namespaces['7.4.1']) || isDiversity(row)
 const cap = 500000000
 const validReceipt = /^batches\/[a-zA-Z0-9_-]+$/
 export function plan(jobs, history) {
@@ -23,10 +25,12 @@ export function plan(jobs, history) {
     ceiling,
   }))
   const reserved = rows.reduce((s, r) => s + r.ceiling, 0)
-  const fresh = work[0]?.wave === '7.4.1'
-  assert(work.every(j => (j.wave === '7.4.1') === fresh))
-  const display = ((fresh ? freshPrefix : 'wd74-') + hash(rows)).slice(0, 45)
-  if (!fresh) assert(!isFresh({ display }), 'Batch namespace collision')
+  const wave = work[0]?.wave
+  assert(work.every(j => j.wave === wave))
+  const prefix = namespaces[wave] ?? 'wd74-'
+  const display = (prefix + hash(rows)).slice(0, 45)
+  if (prefix === 'wd74-')
+    assert(!isFresh({ display }), 'Batch namespace collision')
   const held = jobs.map(j => latest.get(j.job)).filter(r => r?.state === 'held')
   const budget = { used, reserved, cap, within: used + reserved <= cap }
   assert.equal(new Set(jobs.map(j => j.job)).size, jobs.length)

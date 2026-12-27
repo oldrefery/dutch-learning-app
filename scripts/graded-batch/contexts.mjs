@@ -4,7 +4,7 @@ import { outcomes, drafts } from './pipeline.mjs'
 import { amendments } from './editorial.mjs'
 import { hash } from './goals.mjs'
 
-const controls = [
+export const controls = [
   ['Jij werkt in een hotel.', 'Hij werkt in een bakkerij.', 'repeat'],
   ['Ik heb een uur gefietst.', 'Ik heb twee uur gefietst.', 'repeat'],
   ['Ik wacht op de bus.', 'Ik wacht op de trein.', 'repeat'],

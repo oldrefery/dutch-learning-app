@@ -65,8 +65,18 @@ export const checkSources = () =>
 export const examples = () => query(examplesQuery())
 export const ledger = () =>
   query(
-    'select job,attempt,stage,display,provider,ceiling,charged,state,result from private.graded_batch_v1 order by created_at,attempt,job'
-  )
+    // One snapshot even when the CLI limits the number of result rows.
+    `with ordered as (
+      select job,attempt,stage,display,provider,ceiling,charged,state,result,
+        row_number() over(order by created_at,attempt,job) as seq
+      from private.graded_batch_v1
+    )
+    select jsonb_agg(to_jsonb(o)-'seq' order by seq) as entries
+    from ordered o group by (seq-1)/100 order by (seq-1)/100`
+  ).flatMap(page => {
+    assert(Array.isArray(page.entries))
+    return page.entries
+  })
 export function reserve(display, stage, rows) {
   assert(['generate', 'solve', 'review', 'resolve'].includes(stage))
   return query(
