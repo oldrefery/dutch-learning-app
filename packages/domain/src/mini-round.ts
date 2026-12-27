@@ -302,6 +302,7 @@ export function miniView(p: LearningScope, s: State) {
             : t('проверьте', 'check'),
     })),
     feedback,
+    positive: done === 'right' || done === 'corrected' || done === 'helped',
     show,
     solved,
     maxed,

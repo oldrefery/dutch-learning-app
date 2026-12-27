@@ -188,6 +188,7 @@ test('keeps new words, due Review and recognized but untested senses distinct', 
     kind: 'phrase',
     cue: 'кошка',
     prompt: '___',
+    answerFormat: 'Впишите слово с артиклем · Слов в ответе — 2',
   })
   const fresh = await fixture({ focus: 'fresh' }).ready(rows)
   expect(fresh.steps).toHaveLength(1)

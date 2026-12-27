@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/Button'
 import { useLearningProfile } from '@/features/settings/useLearningProfile'
 import { miniHistory, readGrammar } from './prepositionExchange'
 import { GrammarBlocks } from './GrammarBlocks'
-import { PracticeHeading } from './PracticeFeedback'
+import { PracticeHeading, ResultNotice } from './PracticeFeedback'
 
 export function MiniLesson({
   owner,
@@ -178,6 +178,7 @@ export function Lesson({
   }, [measure, ended, owner, s.deck.length])
   const disabled =
     blocked || v.maxed || (v.blocks && !v.blocks.ready) || !v.ready
+  const field = useRef<HTMLInputElement>(null)
   const step = String(s.index) + (s.done ?? '')
 
   return (
@@ -204,13 +205,16 @@ export function Lesson({
       ) : (
         <>
           {q.cue && <p className="text-lg">{q.cue}</p>}
-          <PracticeHeading step={step} lang="nl">
+          <PracticeHeading
+            field={field}
+            onContinue={s.done && !blocked ? next : undefined}
+            step={step}
+            lang="nl"
+          >
             {v.sentence}
           </PracticeHeading>
           {v.error && <p role="alert">{v.error}</p>}
-          <p role="status" className="font-semibold">
-            {v.feedback}
-          </p>
+          <ResultNotice correct={v.positive}>{v.feedback}</ResultNotice>
           {s.done ? (
             <>
               {v.tried && (
@@ -287,6 +291,7 @@ export function Lesson({
                       <input
                         lang="nl"
                         className="dw-field min-w-0"
+                        ref={i === 0 ? field : undefined}
                         value={s.inputs[i]}
                         disabled={blocked || v.maxed}
                         aria-invalid={s.marks[i] === false}

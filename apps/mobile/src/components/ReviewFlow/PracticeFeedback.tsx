@@ -1,6 +1,10 @@
 import { useEffect, useRef, type ReactNode, type ComponentRef } from 'react'
 import { AccessibilityInfo, type Text } from 'react-native'
-import { practiceProblems } from '@woordenaar/domain'
+import {
+  practiceProblems,
+  practiceLabels,
+  type PracticeLanguage,
+} from '@woordenaar/domain'
 import { TextThemed, ViewThemed } from '@/components/Themed'
 import { Colors } from '@/constants/Colors'
 import { ReviewFlowButton } from './ReviewFlowButton'
@@ -43,15 +47,18 @@ export function PracticeHeading({
 }
 
 export function PracticeFeedback({
+  language,
   correct,
   sentence,
   method,
 }: {
+  language?: PracticeLanguage
   correct: boolean
   sentence: string
   method?: string
 }) {
-  const feedback = (correct ? 'Correct. ' : 'Incorrect. ') + sentence
+  const copy = practiceLabels(language)
+  const feedback = (correct ? copy.correct : copy.incorrect) + ' ' + sentence
   return (
     <ViewThemed
       style={[

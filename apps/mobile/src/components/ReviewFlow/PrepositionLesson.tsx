@@ -20,16 +20,13 @@ import {
 } from 'react-native'
 import {
   PrepositionSession,
-  hintHelp,
-  hintNotice,
+  prepositionLabels,
   practiceMethod,
-  practiceSyncPending,
   recallBreakdown,
   type PrepositionExchange,
   prepositionExpression,
   prepositionCatalog,
   prepositionResults,
-  prepositionThemeLabels,
   type PrepositionMaterial,
   type PrepositionPracticeState,
 } from '@woordenaar/domain'
@@ -73,6 +70,8 @@ export function PrepositionLesson({
   onListen: (text: string) => void
   stopAudio: () => void
 }) {
+  const language = material.scope?.language
+  const copy = prepositionLabels(language)
   const session = useMemo(
     () =>
       new PrepositionSession(
@@ -131,10 +130,11 @@ export function PrepositionLesson({
         onRetry={() => void session.retry()}
       />
     )
-  else if (!lesson) content = <TextThemed>Loading your practice…</TextThemed>
+  else if (!lesson) content = <TextThemed>{copy.loading}</TextThemed>
   else if (!run)
     content = (
       <LessonSetup
+        copy={copy}
         count={Object.keys(material.personal).length}
         session={session}
         busy={busy}
@@ -145,9 +145,9 @@ export function PrepositionLesson({
     content = (
       <>
         <PracticeHeading step="results">
-          {summary.correct} of {summary.total} correct
+          {copy.score(summary.correct, summary.total)}
         </PracticeHeading>
-        {recallBreakdown(summary).map(line => (
+        {recallBreakdown(summary, language).map(line => (
           <TextThemed key={line}>{line}</TextThemed>
         ))}
         {canAdd &&
@@ -156,20 +156,16 @@ export function PrepositionLesson({
             .map(x => (
               <Button
                 key={x.goalId}
-                label={
-                  'Add “' +
-                  prepositionExpression(x.goalId) +
-                  '” to a collection'
-                }
+                label={copy.add(prepositionExpression(x.goalId))}
                 onPress={() => add(x.goalId)}
               />
             ))}
         <Button
-          label="Practise again"
+          label={copy.again}
           disabled={busy}
           onPress={() => void session.finish()}
         />
-        <Button label="Back to collections" onPress={onCollections} />
+        <Button label={copy.collections} onPress={onCollections} />
       </>
     )
   } else if (active)
@@ -181,6 +177,7 @@ export function PrepositionLesson({
         busy={busy}
         number={run.index + 1}
         total={run.questions.length}
+        language={language}
         lang={lang}
         onToggleLanguage={() => setLang(lang === 'en' ? 'ru' : 'en')}
         onListen={onListen}
@@ -200,19 +197,17 @@ export function PrepositionLesson({
       {offline && !error && (
         <>
           <TextThemed accessibilityLiveRegion="polite">
-            {practiceSyncPending}
+            {copy.pending}
           </TextThemed>
           <Button
-            label="Retry sync"
+            label={copy.retry}
             disabled={busy}
             onPress={() => void session.sync()}
           />
         </>
       )}
       <Button
-        label={
-          error === 'write' ? 'Leave without saving' : 'Choose another practice'
-        }
+        label={error === 'write' ? copy.leave : copy.back}
         disabled={busy}
         onPress={onBack}
       />
@@ -229,10 +224,12 @@ export function PrepositionLesson({
 }
 
 function LessonSetup({
+  copy,
   count,
   session,
   busy,
 }: {
+  copy: ReturnType<typeof prepositionLabels>
   count: number
   session: PrepositionSession
   busy: boolean
@@ -240,31 +237,27 @@ function LessonSetup({
   const before = useBeforePractice()
   return (
     <>
-      <PracticeHeading step="setup">My expressions</PracticeHeading>
+      <PracticeHeading step="setup">{copy.mine}</PracticeHeading>
       {!count && !session.themes.length && (
-        <TextThemed>Для текущих тем пока нет подходящих заданий.</TextThemed>
+        <TextThemed>{copy.noTasks}</TextThemed>
       )}
-      <TextThemed>
-        {count
-          ? `${count} personal ${count === 1 ? 'expression' : 'expressions'} available.`
-          : 'No matching expressions in your collections yet. Try a topic.'}
-      </TextThemed>
+      {(count > 0 || session.themes.length > 0) && (
+        <TextThemed>{copy.count(count)}</TextThemed>
+      )}
       {count > 0 && (
         <Button
-          label={'Practise my expressions · ' + Math.min(5, count)}
+          label={copy.practise + ' · ' + Math.min(5, count)}
           disabled={busy}
           onPress={() => before(() => void session.start())}
         />
       )}
       {count < 5 && session.themes.length > 0 && (
         <>
-          <TextThemed>
-            {count ? 'Add examples by topic' : 'Choose a topic'}
-          </TextThemed>
+          <TextThemed>{count ? copy.more : copy.chooseTopic}</TextThemed>
           {session.themes.map(t => (
             <Button
               key={t}
-              label={prepositionThemeLabels[t]}
+              label={copy.themes[t]}
               disabled={busy}
               onPress={() => before(() => void session.start(t))}
             />
@@ -281,6 +274,7 @@ function LessonQuestion({
   busy,
   number,
   total,
+  language,
   lang,
   onToggleLanguage,
   onListen,
@@ -291,12 +285,14 @@ function LessonQuestion({
   busy: boolean
   number: number
   total: number
+  language?: 'en' | 'ru'
   lang: 'en' | 'ru'
   onToggleLanguage: () => void
   onListen: (text: string) => void
   stopAudio: () => void
 }) {
   const before = useBeforePractice()
+  const copy = prepositionLabels(language)
   const q = active.question
   const field = useRef<React.ComponentRef<typeof TextInput>>(null)
   const [input, setInput] = useState('')
@@ -310,15 +306,16 @@ function LessonQuestion({
   return (
     <>
       <TextThemed>
-        Question {number} of {total} ·{' '}
-        {q.source === 'theme' ? 'Topic example' : 'My expressions'}
-        {q.mode === 'recall' ? ' · New context' : ''}
+        {copy.question(number, total)} ·{' '}
+        {q.source === 'theme' ? copy.topic : copy.mine}
+        {q.mode === 'recall' ? ' · ' + copy.context : ''}
       </TextThemed>
       {active.result ? (
         <PracticeFeedback
+          language={language}
           correct={active.result.correct}
           sentence={q.sentence}
-          method={practiceMethod(active.result.method)}
+          method={practiceMethod(active.result.method, language)}
         />
       ) : (
         <PracticeHeading
@@ -338,7 +335,7 @@ function LessonQuestion({
         <>
           <TextThemed accessibilityLanguage={lang}>{explanation}</TextThemed>
           <Button
-            label={number === total ? 'See results' : 'Next question'}
+            label={number === total ? copy.results : copy.next}
             disabled={busy}
             onPress={() => {
               stopAudio()
@@ -346,10 +343,7 @@ function LessonQuestion({
             }}
           />
           {q.contextSource !== 'saved-example' && (
-            <Button
-              label="Listen to sentence"
-              onPress={() => onListen(q.sentence)}
-            />
+            <Button label={copy.listen} onPress={() => onListen(q.sentence)} />
           )}
         </>
       ) : q.mode === 'recall' && !active.hinted ? (
@@ -359,12 +353,12 @@ function LessonQuestion({
             importantForAccessibility="no"
             onPress={() => field.current?.focus()}
           >
-            Your preposition
+            {copy.type}
           </TextThemed>
           <TextInput
             ref={field}
             testID="preposition-input"
-            accessibilityLabel="Your preposition"
+            accessibilityLabel={copy.type}
             style={[styles.button, { color, borderColor, fontSize: 18 }]}
             autoCapitalize="none"
             autoCorrect={false}
@@ -378,14 +372,14 @@ function LessonQuestion({
             }
           />
           <Button
-            label="Check answer"
+            label={copy.check}
             disabled={busy || !input.trim()}
             onPress={() => void session.answer(input)}
           />
-          <TextThemed>{hintHelp}</TextThemed>
+          <TextThemed>{copy.hintHelp}</TextThemed>
           <Button
-            label="Show options"
-            hint={hintHelp}
+            label={copy.options}
+            hint={copy.hintHelp}
             disabled={busy}
             onPress={() => {
               Keyboard.dismiss()
@@ -395,9 +389,12 @@ function LessonQuestion({
         </>
       ) : (
         <>
+          {!active.hinted && (
+            <TextThemed>{copy.choose.prepositions}</TextThemed>
+          )}
           {active.hinted && (
             <PracticeHeading step="hint" compact>
-              {hintNotice}
+              {copy.hintNotice}
             </PracticeHeading>
           )}
           <ViewThemed style={styles.row}>

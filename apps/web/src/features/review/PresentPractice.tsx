@@ -1,6 +1,6 @@
 'use client'
 import { useStudyTime } from './useStudyTime'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useRef, useId, useSyncExternalStore } from 'react'
 import {
   PresentRound,
   presentView,
@@ -9,7 +9,7 @@ import {
 } from '@woordenaar/domain'
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 import { presentHistory } from './prepositionExchange'
-import { PracticeHeading } from './PracticeFeedback'
+import { PracticeHeading, ResultNotice } from './PracticeFeedback'
 import { Button } from '@/components/ui/Button'
 export function PresentPractice({
   owner,
@@ -40,6 +40,9 @@ export function PresentPractice({
   const [input, setInput] = useState('')
   const v = presentView(scope, s)
   const { q } = v
+  const field = useRef<HTMLInputElement>(null)
+  const promptId = useId()
+  const [start, end] = q?.prompt.split('___') ?? []
   const studyEvents = useStudyTime(owner, !!q && !s.busy)
   const submit = (answer: string | null) => {
     if (s.busy) return
@@ -74,17 +77,36 @@ export function PresentPractice({
         q && (
           <>
             <p>{q.cue}</p>
-            <PracticeHeading step={step} label={v.spoken} lang="nl">
-              {v.sentence}
+            <PracticeHeading
+              id={promptId}
+              field={field}
+              step={step}
+              label={v.spoken}
+              lang="nl"
+              onContinue={s.feedback && !s.busy ? next : undefined}
+            >
+              {v.positive ? (
+                <>
+                  {start}
+                  <span className="dw-practice-answer">{q.item.answer}</span>
+                  {end}
+                </>
+              ) : (
+                v.sentence
+              )}
             </PracticeHeading>
-            <p role="status" className="font-semibold">
-              {v.feedback}
-            </p>
+            <ResultNotice correct={v.positive}>{v.feedback}</ResultNotice>
             {s.feedback ? (
               <>
                 <p>{q.why}</p>
                 <Button disabled={s.busy} onClick={next}>
                   {v.next}
+                  <kbd
+                    aria-hidden="true"
+                    className="ml-2 hidden rounded border border-current px-1 text-xs [@media(hover:hover)]:inline"
+                  >
+                    Enter ↵
+                  </kbd>
                 </Button>
               </>
             ) : v.choice ? (
@@ -115,6 +137,8 @@ export function PresentPractice({
                 <label>
                   {v.instruction}
                   <input
+                    ref={field}
+                    aria-describedby={promptId}
                     className="dw-field mt-2 w-full"
                     lang="nl"
                     autoComplete="off"

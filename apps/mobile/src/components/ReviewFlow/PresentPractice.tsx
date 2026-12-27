@@ -63,6 +63,7 @@ export function PresentPractice({
   const next = () => before(() => void round.next())
   const step = String(s.index) + s.feedback + v.status
 
+  const success = useThemeColor({}, 'success')
   const color = useThemeColor({}, 'text')
   const borderColor = useThemeColor({}, 'border')
   return (
@@ -107,7 +108,17 @@ export function PresentPractice({
               {!!v.feedback && (
                 <Text
                   accessibilityLiveRegion="polite"
-                  style={{ fontWeight: '600' }}
+                  style={
+                    v.positive
+                      ? {
+                          fontWeight: '700',
+                          borderLeftWidth: 4,
+                          borderColor: success,
+                          color: success,
+                          padding: 10,
+                        }
+                      : { fontWeight: '600' }
+                  }
                 >
                   {v.feedback}
                 </Text>

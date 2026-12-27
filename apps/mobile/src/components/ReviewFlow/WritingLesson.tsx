@@ -3,6 +3,7 @@ import { useBeforePractice } from '@/hooks/useLearningProfile'
 import { usePracticeClock } from './usePracticeClock'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
+  practiceLabels,
   WritingRound,
   writingView,
   type WritingProps,
@@ -95,7 +96,10 @@ export function WritingLesson(props: WritingProps) {
             { justifyContent: 'space-between', flexWrap: 'wrap' },
           ]}
         >
-          <Text>Grammar · {q?.progress ?? t.summary}</Text>
+          <Text>
+            {practiceLabels(props.scope.language).grammar} ·{' '}
+            {q?.progress ?? t.summary}
+          </Text>
           <Button label={t.back} onPress={back} />
         </View>
         {!!t.error && <Text accessibilityRole="alert">{t.error}</Text>}

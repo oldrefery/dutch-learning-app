@@ -20,7 +20,8 @@ import {
   type LearningScope,
   permits,
   skillDay,
-  spellingLabel,
+  practiceLabels,
+  type PracticeLanguage,
   type SpellingQuestion,
   type PersonalMaterial,
   buildVocabularyPracticeQuestions,
@@ -71,13 +72,15 @@ export default function VocabularyPracticeScreen() {
   const adaptive = !today && params?.adaptive === '1' && goalsAvailable()
   const userId = useApplicationStore(state => state.currentUserId)
   const profile = useLearningProfile(userId ?? '', true)
+  const copy = practiceLabels(profile.scope?.language)
   const [editing, setEditing] = useState<string | null>(null)
   return (
     <ViewThemed style={styles.root}>
       <Stack.Screen
         options={{
-          title: today ? "Today's practice" : 'Dutch practice',
-          headerBackTitle: 'Review',
+          title: today ? copy.today : copy.title,
+          headerBackTitle:
+            profile.scope?.language === 'ru' ? 'Повторение' : 'Review',
         }}
       />
       {userId ? (
@@ -333,6 +336,7 @@ function Practice({
         back={() => setGrammar(undefined)}
       />
     )
+  const copy = practiceLabels(scope?.language)
   if (simple && scope)
     return (
       <PresentPractice
@@ -347,6 +351,7 @@ function Practice({
       <SpellingPractice
         key={userId}
         userId={userId}
+        language={scope?.language}
         questions={spelling}
         onBack={() => setSpelling(null)}
       />
@@ -370,8 +375,8 @@ function Practice({
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.scroll}
       >
-        <PracticeHeading step="chooser">Dutch practice</PracticeHeading>
-        <TextThemed>Practise with words from your collections.</TextThemed>
+        <PracticeHeading step="chooser">{copy.title}</PracticeHeading>
+        <TextThemed>{copy.intro}</TextThemed>
         <LearningSettings
           owner={userId}
           expanded={editing}
@@ -386,17 +391,17 @@ function Practice({
         )}
         {hasGrammar(scope) && (
           <ReviewFlowButton
-            label="Grammar"
+            label={copy.grammar}
             onPress={() => before(() => setGrammar(scope))}
           />
         )}
         <ReviewFlowButton
-          label="Practise de and het"
+          label={copy.articles}
           disabled={loading || wordsLoading || !permits(scope, 'articles')}
           onPress={() => before(() => void start('articles'))}
         />
         <ReviewFlowButton
-          label="Practise prepositions"
+          label={copy.prepositions}
           disabled={
             loading ||
             wordsLoading ||
@@ -409,7 +414,7 @@ function Practice({
           }
         />
         <ReviewFlowButton
-          label={spellingLabel}
+          label={copy.spelling}
           disabled={unavailable || !permits(scope, 'spelling')}
           onPress={() =>
             before(() =>
@@ -426,13 +431,13 @@ function Practice({
         />
         {goalsAvailable() && (
           <ReviewFlowButton
-            label="I have 5 minutes"
+            label={copy.quick}
             disabled={unavailable}
             onPress={() => before(() => setAdaptive(true))}
           />
         )}
         <ReviewFlowButton
-          label="My mistakes"
+          label={copy.mistakes}
           disabled={unavailable}
           onPress={() => before(() => setPersonal(true))}
         />
@@ -450,8 +455,9 @@ function Practice({
       {question ? (
         <>
           <TextThemed accessibilityLiveRegion="polite">
-            Question {index + 1} of {deck.length}
+            {copy.question(index + 1, deck.length)}
           </TextThemed>
+          {answer === null && <TextThemed>{copy.choose[kind]}</TextThemed>}
           <PracticeHeading
             step={question.id}
             label={question.prompt.replace(
@@ -477,14 +483,13 @@ function Practice({
           {answer !== null && (
             <>
               <PracticeFeedback
+                language={scope?.language}
                 correct={answer === question.answer}
                 sentence={question.explanation}
               />
               <ReviewFlowButton
                 disabled={loading}
-                label={
-                  index + 1 === deck.length ? 'See results' : 'Next question'
-                }
+                label={index + 1 === deck.length ? copy.results : copy.next}
                 onPress={() => {
                   before(() => {
                     setAnswer(null)
@@ -497,6 +502,7 @@ function Practice({
         </>
       ) : (
         <PracticeSummary
+          language={scope?.language}
           correct={correct}
           total={deck.length}
           progress={progress}
@@ -505,7 +511,7 @@ function Practice({
         />
       )}
       <ReviewFlowButton
-        label="Choose another practice"
+        label={copy.back}
         disabled={loading}
         onPress={() => setKind(null)}
       />
@@ -539,34 +545,30 @@ function ExpressionLoadStatus({ wordsLoading }: { wordsLoading: boolean }) {
 }
 
 function PracticeSummary({
+  language,
   correct,
   total,
   progress,
   loading,
   onStart,
 }: {
+  language?: PracticeLanguage
   correct: number
   total: number
   progress: ReturnType<typeof summarizeVocabularyPractice>
   loading: boolean
   onStart: () => void
 }) {
+  const copy = practiceLabels(language)
   return (
     <>
       <PracticeHeading step="results">
-        {total
-          ? `${correct} of ${total} correct`
-          : 'No saved words match this practice yet.'}
+        {total ? copy.score(correct, total) : copy.emptyPractice}
       </PracticeHeading>
-      {progress.total > 0 && (
-        <TextThemed>
-          On the same words after a week · {progress.first}/{progress.total} at
-          first, {progress.afterWeek}/{progress.total} after a week
-        </TextThemed>
-      )}
+      {progress.total > 0 && <TextThemed>{copy.week(progress)}</TextThemed>}
       {total > 0 && (
         <ReviewFlowButton
-          label="Start another practice"
+          label={copy.restart}
           disabled={loading}
           onPress={onStart}
         />

@@ -337,7 +337,9 @@ export function lessonHeader(
           ? ru
             ? 'Проверка через неделю'
             : 'One-week check'
-          : 'Grammar'
+          : ru
+            ? 'Грамматика'
+            : 'Grammar'
   const excludeLabel = topic
     ? ru
       ? 'Не проходили · ' + topicNames[topic]

@@ -13,7 +13,9 @@ import {
 import { WritingLesson } from './WritingLesson'
 
 const mockInvoke = jest.fn()
-const mockRecord = jest.fn(async (_event: MiniEvent) => {})
+const mockRecord = jest
+  .fn<Promise<void>, [MiniEvent]>()
+  .mockResolvedValue(undefined)
 jest.mock('@/lib/supabase/client', () => ({
   createClient: () => ({ functions: { invoke: mockInvoke } }),
 }))
@@ -191,7 +193,8 @@ test('reverse translation, hint and keyboard check on web', async () => {
   fireEvent.keyDown(box, { key: 'Enter' })
   expect(await screen.findByText('С подсказкой')).toBeVisible()
   expect(mockInvoke).not.toHaveBeenCalled()
-  fireEvent.click(screen.getByText('Дальше'))
+  expect(screen.getByRole('heading')).toHaveFocus()
+  fireEvent.keyDown(screen.getByRole('heading'), { key: 'Enter' })
   expect(screen.getByText(/zijn.*С подсказкой/)).toBeVisible()
 })
 test('web highlights a single issue then accepts a free correction', async () => {

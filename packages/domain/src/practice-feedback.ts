@@ -33,23 +33,37 @@ export const hintNotice =
   'Choose an option. This answer will count as assisted.'
 export const hintHelp = 'Showing options counts as using a hint.'
 
-export function practiceMethod(method: NonNullable<Result>['method']) {
+export function practiceMethod(
+  method: NonNullable<Result>['method'],
+  language: 'en' | 'ru' = 'en'
+) {
+  if (language === 'ru')
+    return method === 'typed'
+      ? 'Без подсказки.'
+      : method === 'hint'
+        ? 'С подсказкой.'
+        : ''
   if (method === 'typed') return 'Answered without a hint.'
   if (method === 'hint') return 'Answered with a hint.'
   return ''
 }
 
 export function recallBreakdown(
-  summary: ReturnType<typeof prepositionResults>
+  summary: ReturnType<typeof prepositionResults>,
+  language: 'en' | 'ru' = 'en'
 ) {
   const lines = []
   if (summary.typedTotal)
     lines.push(
-      `Without hints · ${summary.typed} of ${summary.typedTotal} correct`
+      language === 'ru'
+        ? `Без подсказок · ${summary.typed} из ${summary.typedTotal} верно`
+        : `Without hints · ${summary.typed} of ${summary.typedTotal} correct`
     )
   if (summary.hinted)
     lines.push(
-      `With hints · ${summary.hintedCorrect} of ${summary.hinted} correct`
+      language === 'ru'
+        ? `С подсказкой · ${summary.hintedCorrect} из ${summary.hinted} верно`
+        : `With hints · ${summary.hintedCorrect} of ${summary.hinted} correct`
     )
   return lines
 }

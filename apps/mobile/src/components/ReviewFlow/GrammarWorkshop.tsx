@@ -18,6 +18,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import {
+  practiceLabels,
   WorkshopSession,
   scopeKey,
   changeTopic,
@@ -160,7 +161,9 @@ function OwnerWorkshop({ owner, quick, scope, library, back }: WorkshopProps) {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={[styles.scroll, { paddingBottom: 26 }]}
       >
-        <PracticeHeading step="grammar">Grammar</PracticeHeading>
+        <PracticeHeading step="grammar">
+          {practiceLabels(scope.language).grammar}
+        </PracticeHeading>
         <Button label={text.back} onPress={back} />
         {s.catalogAvailable && (
           <Button

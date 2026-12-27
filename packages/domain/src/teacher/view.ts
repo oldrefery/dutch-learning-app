@@ -414,10 +414,11 @@ export function teacherView(s: TeacherSession) {
     screen.question = prompt === '___' ? cue : prompt
     screen.body =
       prompt === '___'
-        ? t(
+        ? (task.front.answerFormat ??
+          t(
             'Как в карточке, включая артикль или предлог.',
             'Use the form on your card, including any article or preposition.'
-          )
+          ))
         : cue
     if (s.hinted && task.hint().initial)
       screen.body +=

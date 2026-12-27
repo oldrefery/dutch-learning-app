@@ -243,14 +243,7 @@ export function Lesson({
               {v.sentence}
             </PracticeHeading>
             {!!v.error && <Text accessibilityRole="alert">{v.error}</Text>}
-            {!!v.feedback && (
-              <Text
-                style={{ fontWeight: '600' }}
-                accessibilityLiveRegion="polite"
-              >
-                {v.feedback}
-              </Text>
-            )}
+            <MiniResult text={v.feedback} positive={v.positive} />
             {s.done ? (
               <>
                 {!!v.tried && (
@@ -389,5 +382,28 @@ export function Lesson({
         <Text style={styles.note}>{v.offline}</Text>
       </ScrollView>
     </KeyboardAvoidingView>
+  )
+}
+
+function MiniResult({ text, positive }: { text?: string; positive: boolean }) {
+  const success = useThemeColor({}, 'success')
+  if (!text) return null
+  return (
+    <Text
+      accessibilityLiveRegion="polite"
+      style={
+        positive
+          ? {
+              fontWeight: '700',
+              borderLeftWidth: 4,
+              borderColor: success,
+              color: success,
+              padding: 10,
+            }
+          : { fontWeight: '600' }
+      }
+    >
+      {text}
+    </Text>
   )
 }

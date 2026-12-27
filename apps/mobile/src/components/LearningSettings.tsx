@@ -47,7 +47,13 @@ export function LearningSettings({
     <View style={styles.group}>
       <ReviewFlowButton
         expanded={expanded}
-        label={'Что я уже проходил · ' + summary + (expanded ? ' −' : ' +')}
+        label={
+          (language === 'ru'
+            ? 'Что я уже проходил · '
+            : 'What I’ve studied · ') +
+          summary +
+          (expanded ? ' −' : ' +')
+        }
         onPress={() => setExpanded(!expanded)}
       />
       {expanded && (

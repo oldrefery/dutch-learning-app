@@ -40,7 +40,9 @@ test('only starts on request, preserves both values and returns to the same card
     fireEvent.change(screen.getByLabelText('Пропуск ' + n, { exact: false }), {
       target: { value: v },
     })
-  await screen.findByText('По одному слову в каждый пропуск')
+  await screen.findByText(
+    'В первом пропуске — форма для ik, во втором — предлог'
+  )
   change(1, 'wacht')
   change(2, 'private')
   await click('Проверить')

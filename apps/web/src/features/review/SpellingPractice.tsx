@@ -12,12 +12,15 @@ import {
 import { spellingHistory } from './prepositionExchange'
 import {
   spellingProgress,
-  spellingSchedule,
   type SpellingHistory,
   nextSpellingLabel,
   spellingOptions,
   spellingRound,
-  spellingInstructions,
+  spellingHelp,
+  spellingLabels,
+  type PracticeLanguage,
+  type SpellingRound,
+  type SpellingAction,
   updateSpelling,
   type SpellingQuestion,
 } from '@woordenaar/domain'
@@ -26,14 +29,17 @@ import { PracticeHeading } from './PracticeFeedback'
 
 export function SpellingPractice({
   questions,
+  language = 'en',
   userId,
   onBack,
 }: {
   userId: string
+  language?: PracticeLanguage
   questions: SpellingQuestion[]
   onBack: () => void
 }) {
   const before = useBeforePractice()
+  const copy = spellingLabels(language)
   const [history] = useState(() => spellingHistory(userId))
   const { rows, error } = useSyncExternalStore(
     history.subscribe,
@@ -51,7 +57,7 @@ export function SpellingPractice({
       window.removeEventListener('focus', refresh)
     }
   }, [history])
-  const progress = spellingProgress(questions, rows)
+  const progress = spellingProgress(questions, rows, undefined, language)
   const [pool, setPool] = useState<SpellingQuestion[] | null>(null)
   useEffect(() => {
     if (!pool && limit)
@@ -62,27 +68,28 @@ export function SpellingPractice({
     <section className="dw-surface mt-4 grid min-w-0 gap-4 break-words p-5">
       {error && (
         <>
-          <p>
-            {error === 'save'
-              ? 'Couldn’t save spelling history on this device.'
-              : 'Spelling history hasn’t synced yet.'}
-          </p>
+          <p>{error === 'save' ? copy.saveError : copy.syncError}</p>
           <Button
             type="button"
             variant="secondary"
             onClick={() => void history.sync()}
           >
-            {'Retry saving history'}
+            {copy.retrySave}
           </Button>
         </>
       )}
       {pool ? (
-        <Lesson userId={userId} pool={pool} history={history} />
+        <Lesson
+          language={language}
+          userId={userId}
+          pool={pool}
+          history={history}
+        />
       ) : limit ? (
         <>
-          <PracticeHeading step="history">My mistakes</PracticeHeading>
+          <PracticeHeading step="history">{copy.mistakes}</PracticeHeading>
           <p>{progress.summary}</p>
-          <p>{spellingSchedule}</p>
+          <p>{copy.schedule}</p>
           {!!progress.active.length && (
             <Button
               type="button"
@@ -94,8 +101,8 @@ export function SpellingPractice({
               }
             >
               {progress.due.length
-                ? 'Practise due · ' + progress.due.length
-                : 'Practise early · ' + progress.active.length}
+                ? copy.due + ' · ' + progress.due.length
+                : copy.early + ' · ' + progress.active.length}
             </Button>
           )}
           <ul>
@@ -105,10 +112,7 @@ export function SpellingPractice({
                   <strong lang="nl">{m.question.answer}</strong> ·{' '}
                   {m.question.prompt}
                 </p>
-                <p className="dw-support">
-                  {m.status} · {m.passed}/3 · {m.missed}{' '}
-                  {m.missed === 1 ? 'miss' : 'misses'} · Last miss {m.lastMiss}
-                </p>
+                <p className="dw-support">{copy.detail(m)}</p>
               </li>
             ))}
           </ul>
@@ -118,25 +122,21 @@ export function SpellingPractice({
               variant="secondary"
               onClick={() => setLimit(limit + 10)}
             >
-              {'Show more'}
+              {copy.more}
             </Button>
           )}
         </>
       ) : (
         <>
-          <PracticeHeading step="topics">Spelling</PracticeHeading>
-          <p>
-            {questions.length
-              ? 'Write up to five words or expressions. This won’t change your review schedule.'
-              : 'Add a word with a translation to start practising.'}
-          </p>
+          <PracticeHeading step="topics">{copy.heading}</PracticeHeading>
+          <p>{questions.length ? copy.intro : copy.empty}</p>
           {!!progress.due.length && (
             <Button
               type="button"
               variant="secondary"
               onClick={() => before(() => setPool(progress.due))}
             >
-              {'Practise due · ' + progress.due.length}
+              {copy.due + ' · ' + progress.due.length}
             </Button>
           )}
           <Button
@@ -144,9 +144,9 @@ export function SpellingPractice({
             variant="secondary"
             onClick={() => setLimit(10)}
           >
-            {'My mistakes · ' + progress.items.length}
+            {copy.mistakes + ' · ' + progress.items.length}
           </Button>
-          {spellingOptions(questions).map(option => (
+          {spellingOptions(questions, language).map(option => (
             <Button
               type="button"
               key={option.label}
@@ -169,7 +169,7 @@ export function SpellingPractice({
             : onBack
         }
       >
-        {pool || limit ? 'Choose a topic' : 'Choose another practice'}
+        {pool || limit ? copy.topic : copy.back}
       </Button>
     </section>
   )
@@ -178,16 +178,26 @@ export function SpellingPractice({
 function Lesson({
   userId,
   pool,
+  language,
   history,
 }: {
+  language: PracticeLanguage
   userId: string
   pool: SpellingQuestion[]
   history: SpellingHistory
 }) {
   const before = useBeforePractice()
-  const [round, send] = useReducer(updateSpelling, pool, spellingRound)
+  const copy = spellingLabels(language)
+  const [round, send] = useReducer(
+    (state: SpellingRound, action: SpellingAction) =>
+      updateSpelling(state, action, language),
+    pool,
+    spellingRound
+  )
   const { deck, index, input, feedback, missed, remaining } = round
   const q = deck[index]
+  const field = useRef<HTMLTextAreaElement>(null)
+  const advance = () => before(() => send({ type: 'advance' }))
   const studyEvents = useStudyTime(userId, !!q)
   const last = useRef<typeof feedback>(null)
   useEffect(() => {
@@ -201,11 +211,11 @@ function Lesson({
     return (
       <>
         <PracticeHeading step="done">
-          {deck.length - missed.length} of {deck.length} correct
+          {copy.score(deck.length - missed.length, deck.length)}
         </PracticeHeading>
         {!!missed.length && (
           <Button onClick={() => before(() => send({ type: 'repeat' }))}>
-            Practise mistakes · {missed.length}
+            {copy.again} · {missed.length}
           </Button>
         )}
         {!!remaining.length && (
@@ -213,7 +223,9 @@ function Lesson({
             variant="secondary"
             onClick={() => before(() => send({ type: 'more' }))}
           >
-            {nextSpellingLabel(remaining.length)}
+            {language === 'ru'
+              ? 'Ещё · ' + Math.min(5, remaining.length)
+              : nextSpellingLabel(remaining.length)}
           </Button>
         )}
       </>
@@ -221,10 +233,12 @@ function Lesson({
   return (
     <div {...studyEvents} className="grid gap-4">
       <p className="dw-label">
-        Spelling · {index + 1} of {deck.length}
+        {copy.heading} · {index + 1} / {deck.length}
         {q.level && ' · ≈ ' + q.level}
       </p>
-      <PracticeHeading step={String(index)}>{q.prompt}</PracticeHeading>
+      <PracticeHeading field={field} step={String(index)}>
+        {q.prompt}
+      </PracticeHeading>
       {q.context && (
         <p lang="nl" className="text-lg">
           {q.context}
@@ -234,23 +248,24 @@ function Lesson({
         <>
           <div
             role="status"
-            className="grid gap-2 border-l-4 p-3"
+            className={
+              feedback.correct
+                ? 'dw-practice-correct grid gap-2'
+                : 'grid gap-2 border-l-4 p-3'
+            }
             style={{
               borderColor: feedback.correct
                 ? 'var(--success)'
                 : 'var(--destructive)',
             }}
           >
-            <PracticeHeading step="answer" lang="nl">
+            <PracticeHeading step="answer" lang="nl" onContinue={advance}>
               {q.answer}
             </PracticeHeading>
             <p>{feedback.message}</p>
           </div>
-          <Button
-            type="button"
-            onClick={() => before(() => send({ type: 'advance' }))}
-          >
-            {index + 1 === deck.length ? 'See results' : 'Next word'}
+          <Button type="button" onClick={advance}>
+            {index + 1 === deck.length ? copy.results : copy.nextWord}
           </Button>
         </>
       ) : (
@@ -262,11 +277,15 @@ function Lesson({
           }}
         >
           <p id="spelling-help" className="dw-support">
-            {spellingInstructions}
+            <strong className="block text-base text-[var(--text-primary)]">
+              {spellingHelp(q, language)}
+            </strong>
+            {copy.accents}
           </p>
           <label>
-            Your Dutch answer
+            {copy.answer}
             <textarea
+              ref={field}
               rows={2}
               onKeyDown={event => {
                 if (
@@ -292,14 +311,14 @@ function Lesson({
             />
           </label>
           <Button type="submit" disabled={!input.trim()}>
-            Check answer
+            {copy.check}
           </Button>
           <Button
             type="button"
             variant="secondary"
             onClick={() => send({ type: 'reveal' })}
           >
-            Show answer
+            {copy.show}
           </Button>
         </form>
       )}

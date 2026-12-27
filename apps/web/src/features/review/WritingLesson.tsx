@@ -2,8 +2,9 @@
 import { dailyAction } from '@/features/goals/dailyAction'
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 import { usePracticeClock } from './usePracticeClock'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useRef, useSyncExternalStore } from 'react'
 import {
+  practiceLabels,
   WritingRound,
   writingView,
   type WritingProps,
@@ -15,6 +16,7 @@ import { createClient } from '@/lib/supabase/client'
 import { miniHistory } from './prepositionExchange'
 export function WritingLesson(props: WritingProps) {
   const before = useBeforePractice()
+  const field = useRef<HTMLTextAreaElement>(null)
   const [round] = useState(
     () =>
       new WritingRound(props, {
@@ -69,7 +71,10 @@ export function WritingLesson(props: WritingProps) {
       data-sentry-block=""
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="dw-support">Grammar · {q?.progress ?? t.summary}</span>
+        <span className="dw-support">
+          {practiceLabels(props.scope.language).grammar} ·{' '}
+          {q?.progress ?? t.summary}
+        </span>
         <Button variant="ghost" onClick={back}>
           {t.back}
         </Button>
@@ -100,13 +105,21 @@ export function WritingLesson(props: WritingProps) {
       ) : (
         <div key={q.index} className="grid min-w-0 gap-4">
           <p>{q.title}</p>
-          <PracticeHeading step={String(q.index)} lang={q.sourceLang}>
+          <PracticeHeading
+            step={String(q.index) + String(q.done)}
+            field={q.done ? undefined : field}
+            onContinue={
+              q.done && !q.busy ? () => advance(round.next) : undefined
+            }
+            lang={q.sourceLang}
+          >
             {q.prompt}
           </PracticeHeading>
           {q.advice && <p>{q.advice}</p>}
           <label className="grid min-w-0 gap-1">
             {q.label}
             <textarea
+              ref={field}
               className="dw-field min-h-24 w-full resize-y text-base"
               lang={q.lang}
               rows={3}
