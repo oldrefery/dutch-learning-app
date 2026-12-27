@@ -3,8 +3,14 @@ import { hash } from './goals.mjs'
 import { ledger, attach, settle, checkSources, reserve } from './ledger.mjs'
 
 // Preserve the original receipts and the single shared SQL reservation cap.
-const namespaces = { '7.4.1': 'wd74-741a', '7.4.2': 'wd74-742a' }
-export const isDiversity = row => row.display.startsWith(namespaces['7.4.2'])
+const namespaces = {
+  '7.4.1': 'wd74-741a',
+  '7.4.2': 'wd74-742a',
+  '7.4.3': 'wd74-743a',
+}
+export const isLanguage = row => row.display.startsWith(namespaces['7.4.3'])
+export const isDiversity = row =>
+  row.display.startsWith(namespaces['7.4.2']) || isLanguage(row)
 export const isFresh = row =>
   row.display.startsWith(namespaces['7.4.1']) || isDiversity(row)
 const cap = 500000000
