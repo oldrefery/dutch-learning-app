@@ -233,10 +233,10 @@ const generic = {
   idiom: 'outsiders',
 }
 export const rulesHash = hash({ fields, generic })
-export function event(goal, line) {
+export function event(goal, line, additions = {}) {
   if (typeof line !== 'string' || !Object.hasOwn(fields, goal)) return null
   const words = new Set(canonical(line).split(' '))
-  const hits = Object.entries(fields[goal])
+  const hits = Object.entries({ ...fields[goal], ...additions[goal] })
     .filter(([, terms]) =>
       terms.split(' ').some(term => term.split('+').every(w => words.has(w)))
     )
@@ -248,9 +248,9 @@ export function event(goal, line) {
 
 // Compare against *every* prior member. A known collision wins even when
 // another reference is vague. Never infer novelty from absence of a match.
-export function compare(goal, earlier, line) {
-  const key = event(goal, line)
-  const history = earlier.map(s => event(goal, s))
+export function compare(goal, earlier, line, additions) {
+  const key = event(goal, line, additions)
+  const history = earlier.map(s => event(goal, s, additions))
   const nearest = key ? history.indexOf(key) : -1
   const label =
     nearest >= 0

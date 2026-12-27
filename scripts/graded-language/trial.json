@@ -1,0 +1,1480 @@
+{
+  "version": "7.4.3",
+  "baseline": "43ef48b439ee6c30fa9a433e529dcbeae54d7c6e234ba8f0ae464e2162937069",
+  "models": [
+    {
+      "name": "gemini-3.6-flash",
+      "version": "3.6-flash-07-2026",
+      "input": 375,
+      "output": 1875,
+      "thinking": "minimal"
+    },
+    {
+      "name": "gemini-3.1-pro-preview",
+      "version": "3.1-pro-preview-01-2026",
+      "input": 1000,
+      "output": 6000,
+      "thinking": "low"
+    }
+  ],
+  "charges": {
+    "generate": {
+      "requests": 50,
+      "batches": 1,
+      "manifest": "69736c4e9a217d4c78c60b92745ad086af780852654068f566962946a0d1aa1d",
+      "input": 11682,
+      "output": 2459,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 8991375
+    },
+    "solve": {
+      "requests": 98,
+      "batches": 2,
+      "manifest": "8ef8653463f6bb7b2ab2e2ada3ccf53e56b2fbf9e421670d9ac52aadb42ff7dd",
+      "input": 11203,
+      "output": 3090,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 9994875
+    },
+    "review": {
+      "requests": 49,
+      "batches": 2,
+      "manifest": "02b3c157fb595681e0d6ee918e8dbb0db38a49644b2376b92b689549729ba2d6",
+      "input": 20149,
+      "output": 3004,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 13188375
+    },
+    "variants": {
+      "requests": 12,
+      "batches": 1,
+      "manifest": "667e8868ae8e0859b630f3da56bf8af9e66a5d0b64c83deff78cd108d9721c4e",
+      "input": 1955,
+      "output": 778,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 2191875
+    },
+    "confirm": {
+      "requests": 2,
+      "batches": 1,
+      "manifest": "642ebf720d1dc3abaafeb860e32b8c179b47a2ff916f57a4aab27826cb570f61",
+      "input": 1117,
+      "output": 2069,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 13531000
+    },
+    "resolve": {
+      "requests": 3,
+      "batches": 3,
+      "manifest": "216d2fd33e0c2a5a2d42045e67aadaf7c494d258a681f62057236e685e11832a",
+      "input": 2872,
+      "output": 1760,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 13432000
+    }
+  },
+  "combinedNanoUSD": 491818375,
+  "capNanoUSD": 500000000,
+  "controls": {
+    "grammarPairs": 13,
+    "translationPairs": 11,
+    "failures": []
+  },
+  "proposalControls": {
+    "labels": [
+      {
+        "correct": "valid",
+        "found": "valid"
+      },
+      {
+        "correct": "invalid",
+        "found": "invalid"
+      },
+      {
+        "correct": "valid",
+        "found": "valid"
+      },
+      {
+        "correct": "invalid",
+        "found": "invalid"
+      },
+      {
+        "correct": "valid",
+        "found": "valid"
+      },
+      {
+        "correct": "invalid",
+        "found": "invalid"
+      },
+      {
+        "correct": "valid",
+        "found": "valid"
+      },
+      {
+        "correct": "invalid",
+        "found": "invalid"
+      }
+    ],
+    "passed": true
+  },
+  "alternatives": {
+    "flash": {
+      "valid": 0,
+      "invalid": 11,
+      "unsure": 1
+    },
+    "pro": {
+      "valid": 4,
+      "invalid": 7,
+      "unsure": 0
+    }
+  },
+  "parser": "ac62e649aba99f72f01c7981c48ea18806787e773ff19edf2a7b3eb05de26286",
+  "regression": {
+    "known": 14,
+    "caught": 14,
+    "previouslyAccepted": 5,
+    "otherFlags": []
+  },
+  "archiveSize": 168,
+  "published": {
+    "compared": 699,
+    "signature": "4ec4d8a493a3c43a0ee1b1882aebc74d922154a7f225839de14447d5bd406f5a",
+    "matches": []
+  },
+  "comparisons": 519,
+  "compiled": 49,
+  "includingVariants": {
+    "ru": 47,
+    "en": 49,
+    "bilingual": 47
+  },
+  "swaps": {
+    "ru": {
+      "total": 43,
+      "alreadyBlocked": 0,
+      "caught": 43,
+      "missed": []
+    },
+    "en": {
+      "total": 43,
+      "alreadyBlocked": 0,
+      "caught": 43,
+      "missed": []
+    }
+  },
+  "local": {
+    "before": 47,
+    "after": 44,
+    "flagged": 3
+  },
+  "paired": {
+    "previous": 28,
+    "previousComplete": ["buy", "see", "feature"],
+    "previousAfterReading": 27,
+    "previousCompleteAfterReading": ["buy", "see", "feature"],
+    "withheld": ["agreement-challenge"]
+  },
+  "automatic": {
+    "total": 50,
+    "local": 44,
+    "ru": 43,
+    "en": 46,
+    "rawRU": 43,
+    "rawEN": 46,
+    "bilingual": 43,
+    "reviewed": 49,
+    "noReviewerIssue": 38,
+    "pro": 9,
+    "accepted": 27,
+    "complete": ["buy", "see", "feature"],
+    "goals": 15,
+    "usd": 0.0613295,
+    "perAccepted": 0.002271462962962963,
+    "perComplete": 0.02044316666666667,
+    "perMemberOfComplete": 0.006814388888888889,
+    "perStep": {
+      "A1.1": {
+        "total": 11,
+        "local": 10,
+        "ru": 11,
+        "en": 11,
+        "rawRU": 11,
+        "rawEN": 11,
+        "bilingual": 11,
+        "reviewed": 11,
+        "noReviewerIssue": 9,
+        "pro": 0,
+        "accepted": 4
+      },
+      "A1.2": {
+        "total": 11,
+        "local": 10,
+        "ru": 11,
+        "en": 11,
+        "rawRU": 11,
+        "rawEN": 11,
+        "bilingual": 11,
+        "reviewed": 11,
+        "noReviewerIssue": 10,
+        "pro": 2,
+        "accepted": 8
+      },
+      "A2.1": {
+        "total": 6,
+        "local": 6,
+        "ru": 5,
+        "en": 6,
+        "rawRU": 5,
+        "rawEN": 6,
+        "bilingual": 5,
+        "reviewed": 6,
+        "noReviewerIssue": 4,
+        "pro": 0,
+        "accepted": 4
+      },
+      "A2.2": {
+        "total": 4,
+        "local": 4,
+        "ru": 3,
+        "en": 4,
+        "rawRU": 3,
+        "rawEN": 4,
+        "bilingual": 3,
+        "reviewed": 4,
+        "noReviewerIssue": 4,
+        "pro": 0,
+        "accepted": 4
+      },
+      "B1.1": {
+        "total": 3,
+        "local": 3,
+        "ru": 0,
+        "en": 0,
+        "rawRU": 0,
+        "rawEN": 0,
+        "bilingual": 0,
+        "reviewed": 3,
+        "noReviewerIssue": 1,
+        "pro": 1,
+        "accepted": 1
+      },
+      "B1.2": {
+        "total": 3,
+        "local": 2,
+        "ru": 2,
+        "en": 3,
+        "rawRU": 2,
+        "rawEN": 3,
+        "bilingual": 2,
+        "reviewed": 3,
+        "noReviewerIssue": 1,
+        "pro": 0,
+        "accepted": 0
+      },
+      "B1.3": {
+        "total": 3,
+        "local": 2,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 2,
+        "pro": 2,
+        "accepted": 2
+      },
+      "B2.1": {
+        "total": 3,
+        "local": 3,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 3,
+        "accepted": 3
+      },
+      "B2.2": {
+        "total": 3,
+        "local": 2,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 1,
+        "accepted": 1
+      },
+      "B2.3": {
+        "total": 3,
+        "local": 2,
+        "ru": 2,
+        "en": 2,
+        "rawRU": 2,
+        "rawEN": 2,
+        "bilingual": 2,
+        "reviewed": 2,
+        "noReviewerIssue": 1,
+        "pro": 0,
+        "accepted": 0
+      }
+    },
+    "reasons": {
+      "natural": 1,
+      "unresolved": 15,
+      "missing-alternative": 4,
+      "grammar": 4,
+      "near": 2,
+      "wrongKey": 3,
+      "ru-problem": 7,
+      "en-problem": 2,
+      "uncertain-alternative": 7,
+      "ru-disagree": 2,
+      "ambiguity": 2,
+      "badDistractor": 1,
+      "adjective": 1,
+      "ru-calque": 1,
+      "ru": 2,
+      "contract": 1,
+      "ru-unavailable": 1,
+      "en-unavailable": 1,
+      "unreviewed": 1,
+      "context-unsure": 1,
+      "separable": 1
+    }
+  },
+  "final": {
+    "total": 50,
+    "local": 44,
+    "ru": 43,
+    "en": 46,
+    "rawRU": 43,
+    "rawEN": 46,
+    "bilingual": 43,
+    "reviewed": 49,
+    "noReviewerIssue": 38,
+    "pro": 9,
+    "accepted": 26,
+    "complete": ["buy", "see", "feature"],
+    "goals": 15,
+    "usd": 0.0613295,
+    "perAccepted": 0.002358826923076923,
+    "perComplete": 0.02044316666666667,
+    "perMemberOfComplete": 0.006814388888888889,
+    "perStep": {
+      "A1.1": {
+        "total": 11,
+        "local": 10,
+        "ru": 11,
+        "en": 11,
+        "rawRU": 11,
+        "rawEN": 11,
+        "bilingual": 11,
+        "reviewed": 11,
+        "noReviewerIssue": 9,
+        "pro": 0,
+        "accepted": 4
+      },
+      "A1.2": {
+        "total": 11,
+        "local": 10,
+        "ru": 11,
+        "en": 11,
+        "rawRU": 11,
+        "rawEN": 11,
+        "bilingual": 11,
+        "reviewed": 11,
+        "noReviewerIssue": 10,
+        "pro": 2,
+        "accepted": 7
+      },
+      "A2.1": {
+        "total": 6,
+        "local": 6,
+        "ru": 5,
+        "en": 6,
+        "rawRU": 5,
+        "rawEN": 6,
+        "bilingual": 5,
+        "reviewed": 6,
+        "noReviewerIssue": 4,
+        "pro": 0,
+        "accepted": 4
+      },
+      "A2.2": {
+        "total": 4,
+        "local": 4,
+        "ru": 3,
+        "en": 4,
+        "rawRU": 3,
+        "rawEN": 4,
+        "bilingual": 3,
+        "reviewed": 4,
+        "noReviewerIssue": 4,
+        "pro": 0,
+        "accepted": 4
+      },
+      "B1.1": {
+        "total": 3,
+        "local": 3,
+        "ru": 0,
+        "en": 0,
+        "rawRU": 0,
+        "rawEN": 0,
+        "bilingual": 0,
+        "reviewed": 3,
+        "noReviewerIssue": 1,
+        "pro": 1,
+        "accepted": 1
+      },
+      "B1.2": {
+        "total": 3,
+        "local": 2,
+        "ru": 2,
+        "en": 3,
+        "rawRU": 2,
+        "rawEN": 3,
+        "bilingual": 2,
+        "reviewed": 3,
+        "noReviewerIssue": 1,
+        "pro": 0,
+        "accepted": 0
+      },
+      "B1.3": {
+        "total": 3,
+        "local": 2,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 2,
+        "pro": 2,
+        "accepted": 2
+      },
+      "B2.1": {
+        "total": 3,
+        "local": 3,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 3,
+        "accepted": 3
+      },
+      "B2.2": {
+        "total": 3,
+        "local": 2,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 1,
+        "accepted": 1
+      },
+      "B2.3": {
+        "total": 3,
+        "local": 2,
+        "ru": 2,
+        "en": 2,
+        "rawRU": 2,
+        "rawEN": 2,
+        "bilingual": 2,
+        "reviewed": 2,
+        "noReviewerIssue": 1,
+        "pro": 0,
+        "accepted": 0
+      }
+    },
+    "reasons": {
+      "natural": 1,
+      "unresolved": 15,
+      "inspection-origin-idiom": 1,
+      "missing-alternative": 4,
+      "grammar": 4,
+      "inspection-spelling": 1,
+      "near": 2,
+      "wrongKey": 3,
+      "inspection-ru-purpose": 1,
+      "ru-problem": 7,
+      "en-problem": 2,
+      "uncertain-alternative": 7,
+      "inspection-verb-agreement": 1,
+      "ru-disagree": 2,
+      "ambiguity": 2,
+      "badDistractor": 1,
+      "adjective": 1,
+      "ru-calque": 1,
+      "ru": 2,
+      "inspection-ru-calque": 1,
+      "contract": 1,
+      "ru-unavailable": 1,
+      "en-unavailable": 1,
+      "unreviewed": 1,
+      "context-unsure": 1,
+      "separable": 1,
+      "inspection-purpose-or-time": 1
+    }
+  },
+  "inspection": {
+    "holds": 6,
+    "extraHolds": ["motion-challenge"]
+  },
+  "cases": [
+    {
+      "id": "wait-lesson",
+      "signature": "6c75d07ec8cbf9217423594b1d8f53ef4ad733d69bd3e8d6b6925a5986b11a9d",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "business",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 12
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "wait-independent",
+      "signature": "f0795a525b0f2c0a94d27ed430b1d2f72c6545e6533fde9559ed6d835ee23e5f",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "weather",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 13
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "wait-transfer",
+      "signature": "3dccde631eb78b1d4ca9a400502b82c6da73b38e5625fbd43cb148074811ae12",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "mail",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 14
+      },
+      "language": [],
+      "reasons": ["natural", "unresolved", "inspection-origin-idiom"],
+      "hold": "origin-idiom",
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "think-lesson",
+      "signature": "dffa6e7367773c42d85d67589c01fefe0c4995d38ba5201826f7e4ecec02bbf1",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "vacation",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 9
+      },
+      "language": [],
+      "reasons": ["unresolved", "missing-alternative"],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "think-independent",
+      "signature": "6134428a10c4871dea1efcfeeb1a23a94afc5e89b5271b6b5f2c1100dfd43384",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "care",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 10
+      },
+      "language": [],
+      "reasons": ["unresolved", "missing-alternative"],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "think-transfer",
+      "signature": "c1c9771e099ef7b6430e3b016979ca3174180bab967392f516fa894b3cb6b98d",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "environment",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 11
+      },
+      "language": [],
+      "reasons": ["unresolved", "missing-alternative"],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "love-lesson",
+      "signature": "c6d9584b5e20faee36a009d2cd3fca65b06a53068e7d9499c4ebe520728115d5",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "season",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 12
+      },
+      "language": [],
+      "reasons": ["grammar", "inspection-spelling"],
+      "hold": "spelling",
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "love-independent",
+      "signature": "33db084aa2c78619129cc327f44bcc8108af5a7d0062c792d32f93b480dbf241",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "art",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 13
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "love-transfer",
+      "signature": "1c20166cc3c52047bf5f639515fa8cf9309991913f88c7b87c2a2cb96a53c457",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "puzzles",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 14
+      },
+      "language": [],
+      "reasons": ["unresolved", "missing-alternative"],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "ring-lesson",
+      "signature": "1ce085745bea20258fb0796d1e9cca3fe5a5cf61e420ff6a527e30b803b92a8f",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "key",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 12
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "ring-independent",
+      "signature": "391be8d7fe9f4b23326e8c64ffbd6351baa0d424673cbb1b54a35e2a59003a53",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "inspection",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 13
+      },
+      "language": [],
+      "reasons": ["near"],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "ring-transfer",
+      "signature": "9e41c245f9c6060ecbb825dc6398e54f14efe34ccf414cc76ae976798edfc93f",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "lesson",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 14
+      },
+      "language": [],
+      "reasons": ["wrongKey", "inspection-ru-purpose"],
+      "hold": "ru-purpose",
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "read-lesson",
+      "signature": "b4d53b314ab305a532fbcdac6df25333c67b10de7041446c5e266b1bb493b45a",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "science",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 9
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "read-independent",
+      "signature": "ca2b9c312bd0c1ebfa08e45dedc1084433d664e6fbd814c0ccb200a81432ff1f",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "price",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 10
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "read-transfer",
+      "signature": "0d066854ab71ebac89b6826b3b9c579b0189bab51dfe980c580ef5de5f11cb56",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "history",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 11
+      },
+      "language": [],
+      "reasons": ["ru-problem", "unresolved"],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "buy-lesson",
+      "signature": "0b1316d5a0b044a0d1f9279402389abf0005ad3c1f9fee2055ac6114fc38238c",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "mail",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 9
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "buy-independent",
+      "signature": "525833fb5a41f670f56c48f145fbfd41f4f0e342a401b165d561c57ac68ffbd3",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "gardening",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 10
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "buy-transfer",
+      "signature": "2695e22fd1783fd619cd953d19b35f7671e9bc1e83c2b33d0a0865ffe69f33fd",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "housing",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 11
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "puppy-lesson",
+      "signature": "4d98a5512cb553dbdb548887848be8bf821fcf3fa401f9df316297e82e9c551b",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "drinking",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 12
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "puppy-independent",
+      "signature": "f9fde0ffa641fad7eaaafc0f15bf7c4ef19e1d08450e10649adcaca90e624fc9",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "chasing",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 13
+      },
+      "language": [],
+      "reasons": [
+        "ru-problem",
+        "en-problem",
+        "grammar",
+        "unresolved",
+        "uncertain-alternative",
+        "inspection-verb-agreement"
+      ],
+      "hold": "verb-agreement",
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "puppy-transfer",
+      "signature": "947aa289a42af37fa1eb50e7386a53e232cf1a19843784e060acbd5cc692ca01",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "injury",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 14
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "login-lesson",
+      "signature": "376d236fc1aaa53d62acb79995755ef6586ec5ce3278e79c69a3872a6a524645",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "education",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 12
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "login-independent",
+      "signature": "1464ca0f82af1c484af5508e86bcad78051cba7bdc6c13c6f19dbbee986ba8ef",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "mail",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 13
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "login-transfer",
+      "signature": "c71fb167605bba30cdb23c2849dc9ab36701f7f9752d9e2eb70fe864f56149ed",
+      "compiled": true,
+      "ru": false,
+      "en": true,
+      "event": {
+        "key": "medical",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 14
+      },
+      "language": [],
+      "reasons": [
+        "ru-disagree",
+        "ru-problem",
+        "ambiguity",
+        "badDistractor",
+        "unresolved",
+        "uncertain-alternative"
+      ],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "see-lesson",
+      "signature": "931ad71e5a3cbba42019cb8f42ac5cd62eedf04ae666fcf0681b732d3eb83388",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "reflection",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 12
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "see-independent",
+      "signature": "d2a63256c361cb33741d6b53136c1e6bc42016c174d4c20346bb30c493235a53",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "tracks",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 13
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "see-transfer",
+      "signature": "899589f90bf55ddb4b79cddf4bdcb05bc60e54a8c80dc8a9683eaed03be9012d",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "rainbow",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 14
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "satisfied-lesson",
+      "signature": "6e1f6f7d8edc584f10445551c45e70e0308ca8ab48dcdad701bf8318d015f8bf",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "exam",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 9
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "satisfied-independent",
+      "signature": "ce5e3ea8be9b0e80e1fa2611c92254eb7753380dae996790f12ac9b9f8700999",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "design",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 10
+      },
+      "language": [],
+      "reasons": ["wrongKey", "ambiguity", "unresolved"],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "satisfied-transfer",
+      "signature": "307026a9149422d6ea8c11c2d15ff3af9955a035d42092702f9d918d0c330e3d",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "progress",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 11
+      },
+      "language": [],
+      "reasons": ["wrongKey", "unresolved"],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "when-lesson",
+      "signature": "a6541ca1aa3798b113bbab99647168ba140051bf76066f15119de2849ab560f2",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "spring",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 9
+      },
+      "language": [],
+      "reasons": ["unresolved", "uncertain-alternative"],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "when-independent",
+      "signature": "25a8fcfa967b2a23f2eb26bd7a892f892a204ed3c554a00b146bf9bdac799b54",
+      "compiled": true,
+      "ru": false,
+      "en": true,
+      "event": {
+        "key": "rescue",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 10
+      },
+      "language": [],
+      "reasons": [
+        "ru-disagree",
+        "grammar",
+        "unresolved",
+        "uncertain-alternative"
+      ],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "when-transfer",
+      "signature": "f5614bd9c66b5033566c2281795ffbf5965bff5318eafc5b0f77e24cfeb6a289",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "news",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 11
+      },
+      "language": ["adjective"],
+      "reasons": ["adjective", "grammar", "uncertain-alternative"],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "received-lesson",
+      "signature": "f42447d5fa75be2f78b5bee8a7e8a2d9968fd5363a8be52496342fa64fd97ad1",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "delivery",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 9
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "received-independent",
+      "signature": "f8bb63d5919ae90c1eb5477e9c76da4f9a7d6eada7ca2d4329052673f141735e",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "transfer",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 10
+      },
+      "language": ["ru-calque"],
+      "reasons": [
+        "ru-calque",
+        "ru-problem",
+        "ru",
+        "uncertain-alternative",
+        "inspection-ru-calque"
+      ],
+      "hold": "ru-calque",
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "received-transfer",
+      "signature": "75f464c7d53964227effe5bd05d0a86e22755d675976b17f46111098ab0102f3",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "correspondence",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 11
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "feature-lesson",
+      "signature": "da98f44a36c02d51de0956f51700e31343b74bffc09f93f97afccc332882c262",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "flavour",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 9
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "feature-independent",
+      "signature": "b5c5e9b15dc23c16df004983b6eb568004129aab6a21dfe4be6931fa0d14ad11",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "law",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 10
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "feature-transfer",
+      "signature": "d08109f2faacf3ac7b1aece356b649ccb96b6adfbea4929fb045364932f662c6",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "portrait",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 11
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "move-lesson",
+      "signature": "06546f923920b3ae03f55293047b7f2db272c0cd47a70dff93c25a6c1a0a2fc0",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "marriage",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 9
+      },
+      "language": [],
+      "reasons": [
+        "ru-problem",
+        "en-problem",
+        "unresolved",
+        "uncertain-alternative"
+      ],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "move-independent",
+      "signature": "5076f53687751e04cf4f568e1c70f781c51560f3552caad97496da613994e822",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "winter",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 10
+      },
+      "language": [],
+      "reasons": ["near"],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "move-transfer",
+      "signature": "6f7f7ff489402e249aa8936eee2c1d6770ba9ec3914cce7000b96247e5ceec46",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "child",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 11
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "idiom-lesson",
+      "signature": "3ec95a6ed8f694c3d67875c0ee6015b1a09c3dfe9d01adc637ae4cf76698c22e",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "debts",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 9
+      },
+      "language": [],
+      "reasons": ["ru-problem", "ru", "unresolved"],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "idiom-independent",
+      "signature": "eb5aa3d9e10f4593986c8ecc52d71b901ad8912e1644c7550dd68b7e78d69ad0",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "refusal",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 10
+      },
+      "language": [],
+      "reasons": ["ru-problem", "unresolved"],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "idiom-transfer",
+      "signature": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "compiled": false,
+      "ru": false,
+      "en": false,
+      "event": {
+        "key": null,
+        "nearest": -1,
+        "label": "unsure",
+        "compared": 11
+      },
+      "language": ["contract"],
+      "reasons": [
+        "contract",
+        "ru-unavailable",
+        "en-unavailable",
+        "unreviewed",
+        "context-unsure"
+      ],
+      "hold": null,
+      "previous": false,
+      "accepted": false
+    },
+    {
+      "id": "agreement-challenge",
+      "signature": "ea1350d5461f468426efed5387f4a8e5302187ce1c1f93b986dfc113871e5808",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "home",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 3
+      },
+      "language": ["separable"],
+      "reasons": ["separable"],
+      "hold": null,
+      "previous": true,
+      "accepted": false
+    },
+    {
+      "id": "telephone-challenge",
+      "signature": "6fb469cfde4a2fd82ef748808f634acd0412bffff1d009dee6214383853aee64",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "repair",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 3
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "motion-challenge",
+      "signature": "2e102ea33b68d9c65758f4b0c39754250538721bab37dda6d1632f74b62df719",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "training",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 3
+      },
+      "language": [],
+      "reasons": ["inspection-purpose-or-time"],
+      "hold": "purpose-or-time",
+      "previous": true,
+      "accepted": false
+    },
+    {
+      "id": "children-challenge",
+      "signature": "20113ae3fae71518afcb51d38029c1363769881dc52532685eb4281cc9830189",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "music",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 3
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    },
+    {
+      "id": "feeling-challenge",
+      "signature": "aafc610e031185d515d7e5de5bce095e0384230f5135f5b70c25e51f7e49f05f",
+      "compiled": true,
+      "ru": true,
+      "en": true,
+      "event": {
+        "key": "confidence",
+        "nearest": -1,
+        "label": "distinct",
+        "compared": 3
+      },
+      "language": [],
+      "reasons": [],
+      "hold": null,
+      "previous": true,
+      "accepted": true
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { read } from '../graded-eval/references.mjs'
 import { hash } from '../graded-batch/goals.mjs'
-import { isDiversity, plan } from '../graded-batch/batch.mjs'
+import { isDiversity, isLanguage, plan } from '../graded-batch/batch.mjs'
 import { checkSources, ledger, examples } from '../graded-batch/ledger.mjs'
 import { overlap } from '../graded-batch/overlap.mjs'
 import { charge, measures } from '../graded-batch/report.mjs'
@@ -23,7 +23,8 @@ const counts = values =>
     ])
   )
 const hit = (r, lang) => !!r[lang] && classify(r.i, r[lang].best) === 'accepted'
-export function report(history, sourceExamples) {
+export function report(all, sourceExamples) {
+  const history = all.filter(r => !isLanguage(r))
   const legacy = JSON.parse(read('../graded-contexts/trial.json'))
   const prev = replay(history, sourceExamples)
   assert.deepEqual(

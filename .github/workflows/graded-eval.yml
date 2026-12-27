@@ -30,7 +30,7 @@ jobs:
           node --experimental-transform-types scripts/graded-eval/compare.mjs > reports/graded-eval/comparison.json
       - name: Check scoring, profile boundaries and probe fixtures
         if: success() || failure()
-        run: node --experimental-transform-types --test scripts/graded-eval/*.test.mjs scripts/graded-batch/*.test.mjs scripts/graded-contexts/*.test.mjs scripts/graded-diversity/*.test.mjs
+        run: node --experimental-transform-types --test scripts/graded-eval/*.test.mjs scripts/graded-batch/*.test.mjs scripts/graded-contexts/*.test.mjs scripts/graded-diversity/*.test.mjs scripts/graded-language/*.test.mjs
       - name: Save aggregate comparison
         if: success() || failure()
         uses: actions/upload-artifact@v7.0.1

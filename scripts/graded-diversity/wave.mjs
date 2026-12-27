@@ -46,7 +46,7 @@ export function archive(history) {
   assert(rows.length === 118 && rows.every(r => r.v))
   return rows.map(({ i, v }, n) => ({ i: { ...i, id: 'archive-' + n }, v }))
 }
-function verifyChecks(history) {
+export function verifyChecks(history) {
   assert(calibrate().passed, 'Situation controls failed')
   if (!history.length) return
   // Reuse only identical, version-pinned calibration prompts from 7.4.1.
@@ -60,7 +60,7 @@ function verifyChecks(history) {
   )
   assert(calibration(outcomes(controlJobs(true), history)).passed)
 }
-export function diversity(rows, earlier) {
+export function diversity(rows, earlier, additions) {
   const seen = new Map()
   function record({ i, v }) {
     if (!v) return
@@ -70,7 +70,12 @@ export function diversity(rows, earlier) {
   earlier.forEach(record)
   return rows.map(r => {
     const candidates = seen.get(r.i.goal) ?? []
-    const result = compare(r.i.goal, candidates, r.v ? plain(r.v) : '')
+    const result = compare(
+      r.i.goal,
+      candidates,
+      r.v ? plain(r.v) : '',
+      additions
+    )
     const compared = candidates.length
     record(r)
     return { ...result, compared }
@@ -80,8 +85,7 @@ export function compiled(history) {
   const values = outcomes(generation, history)
   return scenes.map(i => ({ i, v: compile(i, values.get(i.id)) }))
 }
-function solved(history) {
-  const rows = compiled(history)
+export function solved(history, rows = compiled(history)) {
   const answers = outcomes(solving(rows), history)
   for (const r of rows)
     for (const lang of ['ru', 'en']) {
@@ -101,8 +105,11 @@ function reviewed(history) {
   const rows = solved(history),
     earlier = archive(history)
   const results = outcomes(reviews(rows, earlier), history)
+  return reviewRows(rows, earlier, results)
+}
+export function reviewRows(rows, earlier, results, additions) {
   const pool = [...earlier, ...rows],
-    events = diversity(rows, earlier)
+    events = diversity(rows, earlier, additions)
   return rows.map((r, n) => {
     const event = events[n]
     const checks = local(r.i, r.v, pool)
@@ -130,7 +137,7 @@ export function viable(r) {
     [...r.ruIssues, ...r.enIssues].every(k => k === 'alternative')
   )
 }
-function variants(rows, strong) {
+export function variants(rows, strong) {
   return rows.filter(viable).flatMap(({ i, v, ru, en }) =>
     suggestions({ i, v, ru, en }).flatMap(({ kind, text }, n) => {
       if (kind !== 'unknown') return []
@@ -145,7 +152,7 @@ function variants(rows, strong) {
     })
   )
 }
-function second(rows) {
+export function second(rows) {
   return [
     ...variants(rows, true),
     ...rows.filter(r => viable(r) && escalate(r)).map(r => review(r, true)),
@@ -175,6 +182,9 @@ export function evaluate(history, published) {
   const rows = reviewed(history)
   const flash = outcomes(variants(rows, false), history),
     pro = outcomes(second(rows), history)
+  return scoring(rows, published, flash, pro)
+}
+export function scoring(rows, published, flash, pro) {
   return rows.map(r => {
     const id = r.i.id
     r.second = decision([r], pro.get(id + '-audit'), id)
