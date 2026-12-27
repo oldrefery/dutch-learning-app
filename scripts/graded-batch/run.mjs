@@ -4,6 +4,11 @@ import { ledger } from './ledger.mjs'
 import { plan, submit, reconcile, summary } from './batch.mjs'
 
 async function jobsFor(stage, history) {
+  if (stage.startsWith('fresh-'))
+    return (await import('../graded-contexts/wave.mjs')).jobsFor(
+      stage.slice(6),
+      history
+    )
   if (stage === 'generate') return generation
   if (stage === 'context-control')
     return (await import('./contexts.mjs')).controlJobs
@@ -21,7 +26,8 @@ async function jobsFor(stage, history) {
 }
 const [command = 'plan', stage = 'generate'] = process.argv.slice(2)
 assert(['plan', 'status', 'submit', 'poll', 'reconcile'].includes(command))
-const offline = command === 'plan' && stage === 'generate'
+const offline =
+  command === 'plan' && ['generate', 'fresh-generate'].includes(stage)
 const history = offline ? [] : ledger()
 const jobs = await jobsFor(stage, history)
 const { budget, held, work } = plan(jobs, history)

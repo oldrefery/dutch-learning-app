@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { hash } from './goals.mjs'
 import { ledger, attach, settle, checkSources, reserve } from './ledger.mjs'
 
+// Preserve the original receipts and the single shared SQL reservation cap.
+const freshPrefix = 'wd74-741a'
+export const isFresh = row => row.display.startsWith(freshPrefix)
 const cap = 500000000
 const validReceipt = /^batches\/[a-zA-Z0-9_-]+$/
 export function plan(jobs, history) {
@@ -20,7 +23,10 @@ export function plan(jobs, history) {
     ceiling,
   }))
   const reserved = rows.reduce((s, r) => s + r.ceiling, 0)
-  const display = 'wd74-' + hash(rows).slice(0, 40)
+  const fresh = work[0]?.wave === '7.4.1'
+  assert(work.every(j => (j.wave === '7.4.1') === fresh))
+  const display = ((fresh ? freshPrefix : 'wd74-') + hash(rows)).slice(0, 45)
+  if (!fresh) assert(!isFresh({ display }), 'Batch namespace collision')
   const held = jobs.map(j => latest.get(j.job)).filter(r => r?.state === 'held')
   const budget = { used, reserved, cap, within: used + reserved <= cap }
   assert.equal(new Set(jobs.map(j => j.job)).size, jobs.length)
@@ -168,6 +174,7 @@ export async function submit(jobs, history) {
   const { work, rows, display, held, budget } = plan(jobs, history)
   if (held.length) return reconcile(jobs, held)
   if (!work.length) return
+  assert(rows.length <= 100, 'Use a page of at most 100 requests')
   assert(budget.within, 'Trial budget exceeded')
   assert(
     Date.now() < Date.parse('2026-12-30T00:00:00Z'),

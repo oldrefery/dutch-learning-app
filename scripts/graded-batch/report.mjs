@@ -8,7 +8,7 @@ import { calibration, scores } from './calibrate.mjs'
 import { disputes, resolved } from './resolve.mjs'
 import { tasks } from './pipeline.mjs'
 import { editTasks, revised } from './editorial.mjs'
-import { plan } from './batch.mjs'
+import { plan, isFresh } from './batch.mjs'
 import { contextJobs, controlJobs, validation, reassess } from './contexts.mjs'
 import { evaluate } from '../graded-eval/baseline.mjs'
 
@@ -76,7 +76,7 @@ export function measures(rows, cost) {
     ),
   }
 }
-function charge(jobs, history, seen) {
+export function charge(jobs, history, seen) {
   const { held, work } = plan(jobs, history)
   assert(!held.length && !work.length, 'Unfinished work')
   const keys = new Set(jobs.map(j => j.job))
@@ -93,7 +93,8 @@ function charge(jobs, history, seen) {
     nanoUSD: sum(rows, r => Number(r.charged)),
   }
 }
-export function report(history, sourceExamples) {
+export function report(all, sourceExamples) {
+  const history = all.filter(r => !isFresh(r))
   assert(sourceExamples.length > 0, 'Missing published examples')
   const baseline = evaluate()
   assert(!baseline.missed && !baseline.referenceFailures.length)
