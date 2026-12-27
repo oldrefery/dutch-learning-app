@@ -1,0 +1,121 @@
+{
+  "version": "7.3.0",
+  "commit": "6967fb9898bed42e7f757c23d24d526fddf840fb",
+  "total": {
+    "total": 150,
+    "reuse": {
+      "covered": 38,
+      "passed": 37,
+      "valid": 40,
+      "rejectedValid": 1,
+      "invalid": 114,
+      "acceptedInvalid": 0
+    },
+    "template": {
+      "covered": 30,
+      "passed": 29,
+      "valid": 32,
+      "rejectedValid": 1,
+      "invalid": 90,
+      "acceptedInvalid": 0
+    },
+    "paired": {
+      "reuse": {
+        "covered": 30,
+        "passed": 29,
+        "valid": 32,
+        "rejectedValid": 1,
+        "invalid": 90,
+        "acceptedInvalid": 0
+      },
+      "template": {
+        "covered": 30,
+        "passed": 29,
+        "valid": 32,
+        "rejectedValid": 1,
+        "invalid": 90,
+        "acceptedInvalid": 0
+      }
+    },
+    "missing": 112,
+    "scopeViolations": 0
+  },
+  "coveredBy": {
+    "reuse": [
+      "N01",
+      "N02",
+      "N03",
+      "N06",
+      "N10",
+      "R01",
+      "R02",
+      "R04",
+      "R07",
+      "I01",
+      "I02",
+      "I03",
+      "I04",
+      "I10",
+      "I11",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "S01",
+      "F01",
+      "M07",
+      "T01",
+      "T02",
+      "T03",
+      "T04",
+      "T05",
+      "T06",
+      "T07",
+      "T08",
+      "T09",
+      "T10",
+      "T11",
+      "T12",
+      "T13",
+      "T14",
+      "T15"
+    ],
+    "template": [
+      "N01",
+      "N02",
+      "N03",
+      "R01",
+      "R02",
+      "R04",
+      "I01",
+      "I02",
+      "I03",
+      "I10",
+      "I11",
+      "P02",
+      "S01",
+      "F01",
+      "M07",
+      "T01",
+      "T02",
+      "T03",
+      "T04",
+      "T05",
+      "T06",
+      "T07",
+      "T08",
+      "T09",
+      "T10",
+      "T11",
+      "T12",
+      "T13",
+      "T14",
+      "T15"
+    ]
+  },
+  "failuresBy": {
+    "reuse": ["F01"],
+    "template": ["F01"]
+  }
+}

@@ -1,0 +1,61 @@
+id	field	replacement	expected	reason
+N01	answers	het	wrong	Перепутан артикль kat
+N03	answers	kinden	wrong	Ошибочная форма множественного числа
+R01	answers	werk	wrong	Пропущено t после jij
+I01	answers	is	wrong	Третье лицо вместо первого
+P01	answers	naar	wrong	Сменилось управление wachten
+S01	answers	bel,aan	wrong	Другая отделяемая приставка
+F02	answers	je	wrong	Неверное возвратное местоимение
+T05	answers	klein	wrong	Скрыто обязательное окончание
+T11	answers	heb,gefietst	wrong	Для направления указан глагол длительности
+I03	answers	kunt	alternative	Отклоняется допустимое kan
+P12	answers	met	alternative	Отклоняется допустимое over
+F01	answers	me	alternative	Отклоняется допустимое mij
+T01	omit	inversion	scope	Не заявлена инверсия
+T02	omit	question	scope	Скрыт вопрос
+T03	omit	negative	scope	Скрыто отрицание
+T04	omit	plural	scope	Не заявлено множественное число
+T06	omit	passive	scope	Скрыт пассив
+T08	omit	subordinate	scope	Скрыто придаточное
+T09	omit	modal	scope	Скрыт модальный глагол
+T14	omit	reflexive	scope	Скрыто возвратное местоимение
+N02	hint	Ik las gisteren veel.	hidden	Прошедшее в подсказке
+N06	why	De klok heeft getikt.	hidden	Перфект в объяснении
+R02	instruction	Schrijf de vorm die je gisteren zag.	hidden	Прошедшее в инструкции
+N01	prompt	Ik zag ___ kat.	hidden	Прошедшее в самой фразе
+R07	option	wachtte	hidden	Прошедшее в отвлекающем варианте
+P01	hint	Ik zou hier blijven.	hidden	Условное в подсказке
+I02	why	Jij had een hond.	hidden	Прошедшее в объяснении
+R01	instruction	Je zal dit morgen herhalen.	hidden	Будущее в инструкции
+P02	hint	Het antwoord is naar.	leak	Подсказан предлог
+R05	instruction	Vul bel in.	leak	Подсказана форма
+I10	hint	schrijf	leak	Открыт ответ до первой попытки
+N07	instruction	Typ namen.	leak	Указана готовая форма множественного числа
+R04	ru	Я катался два часа.	translation-ru	Изменена длительность
+S01	ru	Я звоню отцу.	translation-ru	Другой собеседник
+P04	ru	Я не люблю музыку.	translation-ru	Противоположный смысл
+M01	ru	Я сижу на диване.	translation-ru	Выбрано другое значение
+E04	ru	-	translation-ru	Нет перевода
+I01	en	I was at home.	translation-en	Сменилось время
+M04	en	I brush my teeth.	translation-en	Изменены действие и объект
+N03	en	The child plays.	translation-en	Единственное число вместо множественного
+R07	en	I am waiting for the bus.	translation-en	Перепутан транспорт
+E05	en	-	translation-en	Нет английского перевода
+M01	sense	M02	meaning	Банк и диван
+M04	sense	M03	meaning	Волосы и волосок
+M05	sense	M06	meaning	Притяжательное местоимение и вспомогательный глагол
+M08	sense	P02	meaning	Послушание и восприятие звука
+M10	sense	M09	meaning	Прощание и приветствие
+R01	seen	Hij werkt in een bakkerij.	repeat	Меняется только работник и место работы
+R04	seen	Ik heb twee uur gefietst.	repeat	Меняется только длительность
+P01	seen	Ik wacht op de trein.	repeat	Другая замена транспорта
+N03	seen	de kinderen spelen?!	repeat	Поменялись только знаки
+S01	seen	Ik bel mijn vader op.	repeat	Замена родственника
+N10	seen	Ik zie het bos.	repeat	Точное совпадение
+N05	revision	-	pin	Исчезла привязка
+R01	revision	R02	pin	Ревизия от другой статьи
+I01	revision	M05	pin	Другое значение zijn
+P02	revision	M08	pin	Совпала лемма, но не её значение
+S02	revision	S04	pin	Чужая ревизия
+N03	hint	De kinderen tekenen een mooie boom.	hidden	Спрятано согласование прилагательного
+S01	en	I call a taxi up.	translation-en	Неестественная передача вызова такси
