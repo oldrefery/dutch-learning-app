@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261226220000_graded_scope.sql.
+// Generated from local migrations through 20261227090000_graded_catalog.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1544,6 +1544,16 @@ export type Database = {
       get_web_review_snapshot_v3: { Args: never; Returns: Json }
       get_web_search_candidates_v1: { Args: { p_query: string }; Returns: Json }
       grammar_catalog_v1: { Args: never; Returns: string[] }
+      grammar_catalog_v2: {
+        Args: {
+          p_events: Json
+          p_known: string[]
+          p_language: string
+          p_user_id: string
+          p_version: number
+        }
+        Returns: Json
+      }
       grammar_progress_v1: {
         Args: {
           p_claim?: string

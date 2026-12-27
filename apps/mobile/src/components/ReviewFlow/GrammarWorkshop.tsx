@@ -3,7 +3,11 @@ import { ScrollView, View } from 'react-native'
 import { PracticeGate } from '@/hooks/useLearningProfile'
 import { LearningSettings } from '@/components/LearningSettings'
 import { TextThemed as Text } from '@/components/Themed'
-import { readGrammar, readProgression } from '@/services/prepositionExchange'
+import {
+  exerciseCatalog,
+  readGrammar,
+  readProgression,
+} from '@/services/prepositionExchange'
 import { ReviewFlowButton as Button } from './ReviewFlowButton'
 import { reviewFlowStyles as styles } from './styles'
 import {
@@ -15,6 +19,7 @@ import {
 } from 'react'
 import {
   WorkshopSession,
+  scopeKey,
   changeTopic,
   type PracticeRoute,
   writingFormat,
@@ -24,13 +29,12 @@ import {
 import { WritingLesson } from './WritingLesson'
 import { Lesson } from './MiniLesson'
 import { PracticeHeading } from './PracticeFeedback'
-export function GrammarWorkshop({
-  owner,
-  quick,
-  scope,
-  library,
-  back,
-}: WorkshopProps) {
+export function GrammarWorkshop(props: WorkshopProps) {
+  return (
+    <OwnerWorkshop key={props.owner + ':' + scopeKey(props.scope)} {...props} />
+  )
+}
+function OwnerWorkshop({ owner, quick, scope, library, back }: WorkshopProps) {
   const insets = useSafeAreaInsets()
   const gate = useContext(PracticeGate)
   const [session] = useState(
@@ -52,7 +56,9 @@ export function GrammarWorkshop({
                     )
                   : Promise.resolve(null),
             }
-          : undefined
+          : undefined,
+        exerciseCatalog(owner, scope.language),
+        scope
       )
   )
   const s = useSyncExternalStore(
@@ -77,7 +83,7 @@ export function GrammarWorkshop({
     void session.start(scope, library, gate.before)
   }, [active, busy, deck.length, gate, library, scope, session])
   if (!gate) return null
-  if (s.deck && writingFormat(choice.format))
+  if (s.deck && !s.catalogItems && writingFormat(choice.format))
     return (
       <WritingLesson
         owner={owner}
@@ -92,6 +98,7 @@ export function GrammarWorkshop({
     return (
       <Lesson
         word={s.deck}
+        recorder={session.recorder()}
         scope={scope}
         owner={owner}
         back={session.menu}
@@ -155,13 +162,22 @@ export function GrammarWorkshop({
       >
         <PracticeHeading step="grammar">Grammar</PracticeHeading>
         <Button label={text.back} onPress={back} />
+        {s.catalogAvailable && (
+          <Button
+            label={scope.language === 'ru' ? 'Ещё упражнения' : 'More practice'}
+            onPress={() => void session.startCatalog(gate.before)}
+            disabled={busy}
+          />
+        )}
         {!active?.length ? (
-          <>
-            <Text accessibilityLiveRegion="polite">
-              {busy ? text.loading : text.offline}
-            </Text>
-            {!busy && <Button label={text.retry} onPress={session.load} />}
-          </>
+          s.catalogAvailable ? null : (
+            <>
+              <Text accessibilityLiveRegion="polite">
+                {busy ? text.loading : text.offline}
+              </Text>
+              {!busy && <Button label={text.retry} onPress={session.load} />}
+            </>
+          )
         ) : (
           <>
             <Text>{text.intro}</Text>

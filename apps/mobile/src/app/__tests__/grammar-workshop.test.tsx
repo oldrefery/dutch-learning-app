@@ -1,3 +1,11 @@
+import { LearningProfile, type CatalogExchange } from '@woordenaar/domain'
+import {
+  catalogReply,
+  id,
+  other,
+} from '../../../../../packages/domain/test/graded-catalog'
+import { PracticeGate } from '@/hooks/useLearningProfile'
+import { GrammarWorkshop } from '@/components/ReviewFlow/GrammarWorkshop'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Lesson } from '@/components/ReviewFlow/MiniLesson'
 import { Platform } from 'react-native'
@@ -11,6 +19,7 @@ import { supabase } from '@/lib/supabaseClient'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { useApplicationStore } from '@/stores/useApplicationStore'
 import VocabularyPracticeScreen from '../vocabulary-practice'
+const firstTry = 'Сразу без подсказки'
 jest.mock('@/utils/network', () => ({
   ...jest.requireActual('@/utils/network'),
   subscribeToNetworkChanges: () => () => {},
@@ -144,13 +153,94 @@ test.each(['ios', 'android'] as const)(
           value
         )
         await fireEvent.press(screen.getByText('Проверить'))
-        expect(await screen.findByText('Сразу без подсказки')).toBeVisible()
+        expect(await screen.findByText(firstTry)).toBeVisible()
         expect(screen.queryByText('Разобрали ответ')).toBeNull()
         if (value === 'de kinderen spelen')
           await fireEvent.press(screen.getByText('Дальше'))
       }
     } finally {
       Platform.OS = old
+    }
+  }
+)
+
+test.each(['ios', 'android'] as const)(
+  'signed-in catalog exercise and owner reset on %s',
+  async platform => {
+    const old = Platform.OS
+    Platform.OS = platform
+    const url = process.env.EXPO_PUBLIC_SUPABASE_URL
+    process.env.EXPO_PUBLIC_SUPABASE_URL = 'http://127.0.0.1:54321'
+    const gate = new LearningProfile(
+      id,
+      { read: async () => null, write: async () => {} },
+      async () => ({
+        owner: id,
+        revision: 1,
+        profile: starterScope,
+        conflict: false,
+      })
+    )
+    await gate.refresh()
+    const sent: Parameters<CatalogExchange>[0][] = []
+    const memory = new Map<string, string>()
+    jest
+      .mocked(AsyncStorage.getItem)
+      .mockImplementation(async key => memory.get(key) ?? null)
+    jest.mocked(AsyncStorage.setItem).mockImplementation(async (key, value) => {
+      memory.set(key, value)
+    })
+    const rpc = jest.spyOn(supabase, 'rpc').mockImplementation(
+      (name, args) =>
+        ({
+          abortSignal: async () => {
+            if (name === 'grammar_catalog_v2') {
+              const a = args as Parameters<CatalogExchange>[0]
+              sent.push(a)
+              return {
+                data: a.p_user_id === id ? catalogReply(a) : null,
+                error: null,
+              }
+            }
+            return {
+              data: name === 'grammar_catalog_v1' ? [] : null,
+              error: null,
+            }
+          },
+        }) as unknown as ReturnType<typeof supabase.rpc>
+    )
+    const view = (owner: string) => (
+      <PracticeGate.Provider value={gate}>
+        <GrammarWorkshop
+          scope={starterScope}
+          owner={owner}
+          back={() => {}}
+          library={[]}
+        />
+      </PracticeGate.Provider>
+    )
+    try {
+      const { rerender } = await render(view(id))
+      await fireEvent.press(await screen.findByText('Ещё упражнения'))
+      await fireEvent.changeText(
+        await screen.findByLabelText('Пропуск 1'),
+        'ik BEN thuis'
+      )
+      await fireEvent.press(screen.getByText('Проверить'))
+      expect(await screen.findByText(firstTry)).toBeVisible()
+      expect(sent.flatMap(a => a.p_events)).toEqual([
+        expect.objectContaining({ platform, scene: 'home', result: 'right' }),
+      ])
+      await rerender(view(other))
+      expect(screen.queryByText(firstTry)).toBeNull()
+      expect(screen.queryByText('Ik ben thuis.')).toBeNull()
+    } finally {
+      Platform.OS = old
+      rpc.mockRestore()
+      jest.mocked(AsyncStorage.getItem).mockReset()
+      jest.mocked(AsyncStorage.setItem).mockReset()
+      if (url === undefined) delete process.env.EXPO_PUBLIC_SUPABASE_URL
+      else process.env.EXPO_PUBLIC_SUPABASE_URL = url
     }
   }
 )

@@ -16,6 +16,7 @@ import { randomUUID } from 'expo-crypto'
 import {
   isLegacyPracticePilot,
   MiniRound,
+  type MiniHistory,
   type PracticeRoute,
   type Topic,
   lessonHeader,
@@ -128,6 +129,7 @@ function Start({ owner, word, back }: Data & { back: () => void }) {
   )
 }
 export function Lesson({
+  recorder,
   owner,
   word,
   scope,
@@ -139,6 +141,7 @@ export function Lesson({
   back,
 }: {
   owner: string
+  recorder?: Pick<MiniHistory, 'record'>
   word: GrammarWord | MiniTask[]
   catalog: string[]
   scope: LearningScope
@@ -151,7 +154,7 @@ export function Lesson({
   const [round] = useState(
     () =>
       new MiniRound(
-        miniHistory(owner),
+        recorder ?? miniHistory(owner),
         scope,
         word,
         Platform.OS === 'ios' ? 'ios' : 'android',

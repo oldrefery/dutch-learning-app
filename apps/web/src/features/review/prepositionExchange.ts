@@ -1,5 +1,6 @@
 import {
   teacherPlanner,
+  ExerciseCatalog,
   type TeacherWriter,
   TeacherReviewOutbox,
   TeacherJournal,
@@ -199,6 +200,22 @@ export async function readProgression(
     .abortSignal(signal)
   return error ? null : data
 }
+export function exerciseCatalog(owner: string, language: 'ru' | 'en') {
+  if (!enableSpelling() || process.env.NEXT_PUBLIC_GRAMMAR_BANK === 'off')
+    return
+  return new ExerciseCatalog(
+    owner,
+    language,
+    practiceStorage,
+    async (args, signal) => {
+      const { data, error, status } = await createClient()
+        .rpc('grammar_catalog_v2', args)
+        .abortSignal(signal)
+      if (error && status === 0) throw Error('Offline')
+      return error ? null : data
+    }
+  )
+}
 export async function readGrammar(signal: AbortSignal) {
   if (!enableSpelling()) return []
   const { data, error } = await createClient()
@@ -235,6 +252,8 @@ export function presentHistory(owner: string) {
 export function flushPractice(owner: string, refresh: () => void = () => {}) {
   void teacherReviews(owner, refresh)?.deliver()
   void teacherJournal(owner)?.store.flush()
+  exerciseCatalog(owner, 'ru')?.flush()
+  exerciseCatalog(owner, 'en')?.flush()
   if (enableSpelling()) miniHistory(owner).flush()
   if (enableSpelling()) presentHistory(owner).flush()
   void personalSessions(owner)?.flush()
