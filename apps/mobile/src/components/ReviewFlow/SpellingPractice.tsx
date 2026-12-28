@@ -34,7 +34,7 @@ import {
 } from '@woordenaar/domain'
 import { TextThemed, useThemeColor } from '@/components/Themed'
 import { ReviewFlowButton as Button } from './ReviewFlowButton'
-import { PracticeHeading } from './PracticeFeedback'
+import { CorrectedAnswer, PracticeHeading } from './PracticeFeedback'
 import { reviewFlowStyles as styles } from './styles'
 
 export function SpellingPractice({
@@ -252,8 +252,8 @@ function Lesson({
       )}
       {feedback ? (
         <>
-          <PracticeHeading step="answer" language="nl-NL">
-            {q.answer}
+          <PracticeHeading label={q.answer} step="answer" language="nl-NL">
+            <CorrectedAnswer answer={q.answer} marks={feedback.marks} />
           </PracticeHeading>
           <TextThemed
             style={

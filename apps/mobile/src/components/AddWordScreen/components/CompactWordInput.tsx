@@ -20,6 +20,9 @@ interface CompactWordInputProps {
   setInputWord: (word: string) => void
   onAnalyze: () => void
   isAnalyzing: boolean
+  saving?: boolean
+  lookingUp?: boolean
+  selectedMeaning?: string
   isCheckingDuplicate: boolean
   selectedCollection: Collection | null
   collections: Collection[]
@@ -95,6 +98,9 @@ export function CompactWordInput({
   setInputWord,
   onAnalyze,
   isAnalyzing,
+  saving,
+  lookingUp,
+  selectedMeaning,
   isCheckingDuplicate,
   selectedCollection,
   collections,
@@ -135,7 +141,9 @@ export function CompactWordInput({
     <ViewThemed style={styles.container}>
       <CollectionSelector
         selectedCollection={selectedCollection}
-        onPress={handleCollectionPress}
+        onPress={() => {
+          if (!saving) handleCollectionPress()
+        }}
         colorScheme={colorScheme}
       />
 
@@ -154,6 +162,7 @@ export function CompactWordInput({
 
           <TextInput
             testID="word-input"
+            editable={!saving}
             style={{
               flex: 1,
               paddingVertical: 12,
@@ -180,7 +189,7 @@ export function CompactWordInput({
           />
         </ViewThemed>
         <AnalyzeButton
-          isAnalyzing={isAnalyzing}
+          isAnalyzing={isAnalyzing || !!saving}
           isCheckingDuplicate={isCheckingDuplicate}
           onPress={onAnalyze}
           size="medium"
@@ -191,7 +200,10 @@ export function CompactWordInput({
         <ViewThemed style={styles.loadingContainer}>
           <ActivityIndicator size="small" color={Colors.primary.DEFAULT} />
           <TextThemed
+            accessibilityLiveRegion="polite"
+            accessibilityRole="progressbar"
             style={{
+              flex: 1,
               marginLeft: 8,
               fontSize: 14,
               color:
@@ -201,8 +213,11 @@ export function CompactWordInput({
             }}
           >
             {isCheckingDuplicate
-              ? 'Checking for duplicates...'
-              : 'Analyzing word with AI...'}
+              ? 'Checking for duplicates…'
+              : lookingUp
+                ? 'Looking up this word…'
+                : 'Analyzing…'}
+            {selectedMeaning ? ' ' + selectedMeaning : ''}
           </TextThemed>
         </ViewThemed>
       )}

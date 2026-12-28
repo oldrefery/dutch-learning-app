@@ -22,7 +22,11 @@ import { Button } from '@/components/ui/Button'
 import { useLearningProfile } from '@/features/settings/useLearningProfile'
 import { miniHistory, readGrammar } from './prepositionExchange'
 import { GrammarBlocks } from './GrammarBlocks'
-import { PracticeHeading, ResultNotice } from './PracticeFeedback'
+import {
+  CorrectedAnswer,
+  PracticeHeading,
+  ResultNotice,
+} from './PracticeFeedback'
 
 export function MiniLesson({
   owner,
@@ -211,15 +215,15 @@ export function Lesson({
             step={step}
             lang="nl"
           >
-            {v.sentence}
+            <CorrectedAnswer answer={v.sentence} marks={v.marks} />
           </PracticeHeading>
           {v.error && <p role="alert">{v.error}</p>}
           <ResultNotice correct={v.positive}>{v.feedback}</ResultNotice>
           {s.done ? (
             <>
               {v.tried && (
-                <p lang="nl">
-                  <s>{v.tried}</s>
+                <p>
+                  {v.yourAnswer} · <span lang="nl">{v.tried}</span>
                 </p>
               )}
               {v.show && (
@@ -311,8 +315,8 @@ export function Lesson({
                 </form>
               )}
               {v.tried && q.choices && (
-                <p lang="nl">
-                  <s>{v.tried}</s>
+                <p>
+                  {v.yourAnswer} · <span lang="nl">{v.tried}</span>
                 </p>
               )}
               <div aria-live="polite">{v.clue}</div>

@@ -394,6 +394,7 @@ export function VocabularyPractice({
                 correct={answer === question.answer}
                 language={language}
                 onContinue={advance}
+                prompt={question.prompt}
                 sentence={question.explanation}
               />
               <Button className="mt-3" type="button" onClick={advance}>

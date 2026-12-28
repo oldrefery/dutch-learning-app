@@ -3,7 +3,13 @@ import { PublishedMeaningAddWord } from './PublishedMeaningAddWord'
 import { AddWordWorkflow } from './AddWordWorkflow'
 import GlobalAddWordPage from '@/app/app/add/page'
 import { analyzeWordVariant } from './analysis-client'
-import { findOwnedPhrase, saveWordToCollection } from './actions'
+import { parseWordAnalysis } from './analysis-contract'
+import {
+  findOwnedPhrase,
+  saveWordToCollection,
+  findOwnedSemanticDuplicate,
+  saveAnalyzedWord,
+} from './actions'
 import AddWordPage from '@/app/app/collections/[collectionId]/words/new/page'
 import { DictionaryFollowingTransferPanel } from '@/features/sharing/DictionaryFollowingTransferPanel'
 import { lookupPublishedMeanings } from './dictionary-meaning-lookup'
@@ -503,4 +509,75 @@ it('keeps the input after discovery fails and asks for confirmation on a cached 
     false,
     choice
   )
+})
+
+it('reports real pending work and puts a single save action between translations and examples', async () => {
+  jest
+    .mocked(saveAnalyzedWord)
+    .mockResolvedValueOnce({ status: 'idle', message: null })
+  const update = jest.fn()
+  jest.mocked(useWebSettings).mockReturnValue({ settings: {}, update } as never)
+  let finish!: () => void, checked!: () => void
+  jest.mocked(analyzeWordVariant).mockImplementationOnce(
+    () =>
+      new Promise(resolve => {
+        finish = () =>
+          resolve({
+            kind: 'analysis',
+            metadata: {
+              cacheHit: true,
+              forceRefresh: false,
+              source: 'cache',
+              usageCount: 1,
+            },
+            analysis: parseWordAnalysis({
+              dutch_lemma: 'huis',
+              translations: { en: ['house'], ru: ['дом'] },
+              examples: [{ nl: 'Het huis is groot.', en: 'The house is big.' }],
+            }),
+          })
+      })
+  )
+  jest.mocked(findOwnedSemanticDuplicate).mockImplementationOnce(
+    () =>
+      new Promise(resolve => {
+        checked = () => resolve(null)
+      })
+  )
+  render(
+    <AddWordWorkflow
+      userId={TRANSFER_OWNER}
+      initialCollectionId={TRANSFER_OTHER}
+      initialWord="huis"
+      collections={[...collections, { id: TRANSFER_OWNER, name: 'Other' }]}
+      canAnalyze
+    />
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Analyze' }))
+  expect(await screen.findByRole('status')).toHaveTextContent('Analyzing…')
+  expect(screen.queryByText(/Checked for duplicates|58%/)).toBeNull()
+  await act(async () => finish())
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Checking for duplicates…'
+  )
+  const save = screen.getByRole('button', { name: 'Save word' })
+  expect(save).toBeDisabled()
+  await act(async () => checked())
+  expect(save).toBeEnabled()
+  expect(screen.queryByText(/Checking for duplicates/)).toBeNull()
+  expect(
+    screen.getByText('дом').compareDocumentPosition(save) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy()
+  expect(
+    save.compareDocumentPosition(screen.getByText('Het huis is groot.')) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy()
+  const target = screen.getByRole('combobox', { name: 'Save to collection' })
+  fireEvent.change(target, { target: { value: TRANSFER_OWNER } })
+  fireEvent.click(save)
+  await waitFor(() => expect(saveAnalyzedWord).toHaveBeenCalledTimes(1))
+  expect(
+    jest.mocked(saveAnalyzedWord).mock.calls[0][1].get('collectionId')
+  ).toBe(TRANSFER_OWNER)
 })

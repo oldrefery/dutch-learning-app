@@ -1,10 +1,13 @@
 import {
   additionalPreposition,
+  prepositionTip,
   formatDutchHeadword,
   getHeadwordArticle,
   phraseAudioUrl,
 } from '@woordenaar/domain'
 import React from 'react'
+import { useLearningProfile } from '@/hooks/useLearningProfile'
+import { useApplicationStore } from '@/stores/useApplicationStore'
 import { TextThemed, ViewThemed } from '@/components/Themed'
 import { CopyButton } from '@/components/CopyButton'
 import { GlassIconButton } from '@/components/glass/buttons/GlassIconButton'
@@ -44,6 +47,16 @@ function AudioButton({ ttsUrl, isPlayingAudio, onPress }: AudioButtonProps) {
   )
 }
 
+function PrepositionTip({ prep }: { prep: string }) {
+  const owner = useApplicationStore(s => s.currentUserId)
+  const { scope } = useLearningProfile(owner ?? '')
+  return (
+    <TextThemed style={styles.grammarTagText} selectable>
+      {prepositionTip(prep, scope?.language)}
+    </TextThemed>
+  )
+}
+
 export function HeaderSection({
   word,
   config,
@@ -72,6 +85,7 @@ export function HeaderSection({
           selectable
         >
           {formatDutchHeadword(word.dutch_lemma, word.article)}
+          {preposition ? ' ' + preposition : ''}
         </TextThemed>
       )}
       {isWordFromDB(word) && (
@@ -201,11 +215,9 @@ export function HeaderSection({
             </ViewThemed>
           )}
 
-          {preposition && (
+          {!!word.preposition?.trim() && (
             <ViewThemed style={styles.grammarTag}>
-              <TextThemed style={styles.grammarTagText} selectable>
-                + {preposition}
-              </TextThemed>
+              <PrepositionTip prep={word.preposition} />
             </ViewThemed>
           )}
         </ViewThemed>

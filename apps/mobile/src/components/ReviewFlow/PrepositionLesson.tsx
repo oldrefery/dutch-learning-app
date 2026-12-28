@@ -314,6 +314,7 @@ function LessonQuestion({
         <PracticeFeedback
           language={language}
           correct={active.result.correct}
+          prompt={q.prompt}
           sentence={q.sentence}
           method={practiceMethod(active.result.method, language)}
         />

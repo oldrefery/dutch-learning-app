@@ -18,7 +18,7 @@ import { ViewThemed, TextThemed } from '@/components/Themed'
 import { PlatformBlurView } from '@/components/PlatformBlurView'
 import { usePreferReducedTransparency } from '@/hooks/usePreferReducedTransparency'
 import ImageSelector from '@/components/ImageSelector'
-import { FloatingActionButton } from '@/components/FloatingActionButton'
+import { SaveWordButton } from './components/SaveWordButton'
 import { CompactWordInput } from './components/CompactWordInput'
 import { OwnedPhraseCard } from './components/OwnedPhraseCard'
 import { DuplicateBanner } from './components/DuplicateBanner'
@@ -43,7 +43,7 @@ import { isSqliteLock } from '@/db/retrySqliteRead'
 import { wordRepository } from '@/db/wordRepository'
 import { isNetworkAvailable } from '@/utils/network'
 import type { AnalysisResult } from './types/AddWordTypes'
-import type { Word } from '@/types/database'
+import type { Word, Collection } from '@/types/database'
 import { ROUTES } from '@/constants/Routes'
 import { useBatchCaptureStore } from '@/stores/useBatchCaptureStore'
 
@@ -265,6 +265,150 @@ const handleRemoteDuplicate = ({
   })
 }
 
+function WordDestination(props: {
+  pending: boolean
+  saved: Word | null
+  duplicate: boolean
+  info: DuplicateWordData | null
+  collections: Collection[]
+  selected: Collection | null
+  busy: boolean
+  onSave: () => void
+  onAdd: () => void
+  onNavigate: () => void
+  batch: boolean
+}) {
+  const {
+    pending,
+    saved,
+    duplicate,
+    info,
+    collections,
+    selected,
+    busy,
+    onSave,
+    onAdd,
+    onNavigate,
+    batch,
+  } = props
+  if (pending) return null
+  if (!saved && !duplicate)
+    return (
+      <SaveWordButton
+        collection={
+          selected?.name ?? (collections.length ? undefined : 'My Words')
+        }
+        busy={busy}
+        onSave={onSave}
+      />
+    )
+  return (
+    <>
+      {info ? (
+        <DuplicateBanner
+          duplicateWord={info}
+          collections={collections}
+          saved={!!saved}
+          onNavigateToCollection={onNavigate}
+        />
+      ) : (
+        <TextThemed accessibilityLiveRegion="polite">
+          Already in your vocabulary. Sync your collections to see this word.
+        </TextThemed>
+      )}
+      {saved && !batch && (
+        <MiniLesson
+          key={saved.user_id + saved.word_id}
+          owner={saved.user_id}
+          word={saved}
+          add={onAdd}
+        />
+      )}
+    </>
+  )
+}
+
+function MeaningChoices({
+  inputWord,
+  selectedChoice,
+  isAnalyzing,
+  choices,
+  analysisError,
+  changeMeaning,
+  analyzeWord,
+}: Pick<
+  ReturnType<typeof useWordAnalysis>,
+  | 'selectedChoice'
+  | 'isAnalyzing'
+  | 'choices'
+  | 'analysisError'
+  | 'changeMeaning'
+  | 'analyzeWord'
+> & { inputWord: string }) {
+  if (isAnalyzing) return null
+  return selectedChoice ? (
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={variantStyles.list}
+    >
+      <TextThemed accessibilityLiveRegion="polite" accessibilityRole="header">
+        {'Selected meaning · '}
+        {wordVariantChoiceLabel(selectedChoice, 'en')}
+      </TextThemed>
+      <TextThemed>{selectedChoice.translations.ru}</TextThemed>
+      {analysisError && (
+        <>
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={variantStyles.choice}
+            onPress={() => void analyzeWord(inputWord, false, selectedChoice)}
+          >
+            <TextThemed style={batchReviewStyles.backButtonText}>
+              Retry
+            </TextThemed>
+          </TouchableOpacity>
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={variantStyles.choice}
+            onPress={changeMeaning}
+          >
+            <TextThemed style={batchReviewStyles.backButtonText}>
+              Change meaning
+            </TextThemed>
+          </TouchableOpacity>
+        </>
+      )}
+    </ScrollView>
+  ) : (
+    choices.length > 0 && (
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={variantStyles.list}
+      >
+        <TextThemed accessibilityRole="header">
+          {choices.length === 1
+            ? 'Is this the meaning you want?'
+            : 'Choose a meaning'}
+        </TextThemed>
+        {choices.map(choice => (
+          <TouchableOpacity
+            key={JSON.stringify([
+              choice.lemma,
+              choice.partOfSpeech,
+              choice.article,
+            ])}
+            accessibilityRole="button"
+            style={variantStyles.choice}
+            onPress={() => void analyzeWord(inputWord, false, choice)}
+          >
+            <TextThemed>{wordVariantChoiceLabel(choice, 'en')}</TextThemed>
+            <TextThemed>{choice.translations.ru}</TextThemed>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    )
+  )
+}
 export function LegacyAddWordScreen({
   preselectedCollectionId,
   batchItemId,
@@ -290,7 +434,7 @@ export function LegacyAddWordScreen({
   const [isAlreadyInCollection, setIsAlreadyInCollection] = useState(false)
   const [duplicateLocked, setDuplicateLocked] = useState(false)
   const [duplicateRetry, setDuplicateRetry] = useState(0)
-  const [isCheckingDuplicate, setIsCheckingDuplicate] = useState(false)
+  const [checked, setChecked] = useState<AnalysisResult | null>(null)
   const [duplicateWordInfo, setDuplicateWordInfo] =
     useState<DuplicateWordData | null>(null)
   const [savedResult, setSavedResult] = useState<{
@@ -305,6 +449,7 @@ export function LegacyAddWordScreen({
   const { isPlayingAudio, playPronunciation } = useAudioPlayer()
   const {
     isAnalyzing,
+    lookingUp,
     choices,
     selectedChoice,
     changeMeaning,
@@ -332,6 +477,11 @@ export function LegacyAddWordScreen({
     savedResult?.word.user_id === currentUserId
       ? savedResult.word
       : null
+  const isCheckingDuplicate =
+    !!currentUserId &&
+    !!analysisResult &&
+    !savedWord &&
+    checked !== analysisResult
   const visibleWordInfo = savedWord
     ? toDuplicateWordData(savedWord)
     : duplicateWordInfo
@@ -384,16 +534,13 @@ export function LegacyAddWordScreen({
 
       if (!analysisResult || !currentUserId) {
         clearDuplicateState(duplicateState)
-        setIsCheckingDuplicate(false)
+        setChecked(null)
         return
       }
 
-      if (isAdding || savedWord) {
-        setIsCheckingDuplicate(false)
-        return
-      }
+      if (isAdding || savedWord) return
 
-      setIsCheckingDuplicate(true)
+      setChecked(null)
 
       try {
         const localMatch = await wordRepository.getWordBySemanticKey(
@@ -464,7 +611,7 @@ export function LegacyAddWordScreen({
           },
         })
       } finally {
-        if (active) setIsCheckingDuplicate(false)
+        if (active) setChecked(analysisResult)
       }
     }
 
@@ -481,9 +628,11 @@ export function LegacyAddWordScreen({
     duplicateRetry,
   ])
 
+  const saving = useRef(false)
   const handleAnalyze = async () => {
+    if (isAnalyzing || saving.current || isCheckingDuplicate) return
     if (selectedChoice) {
-      if (!isAnalyzing) await analyzeWord(inputWord, false, selectedChoice)
+      await analyzeWord(inputWord, false, selectedChoice)
       return
     }
     // Normalize input: trim, remove periods, replace multiple spaces with a single space
@@ -499,7 +648,7 @@ export function LegacyAddWordScreen({
 
     setIsAlreadyInCollection(false)
     setDuplicateWordInfo(null)
-    setIsCheckingDuplicate(false) // Don't set to true - useEffect will handle it after analysis
+    setChecked(null)
     setHasNavigatedToCollection(false)
 
     clearAnalysis()
@@ -509,6 +658,8 @@ export function LegacyAddWordScreen({
   const handleAddWord = async () => {
     if (
       !analysisResult ||
+      saving.current ||
+      isAnalyzing ||
       savedWord ||
       isAdding ||
       duplicateLocked ||
@@ -533,7 +684,10 @@ export function LegacyAddWordScreen({
       return
     }
 
-    const saved = await addWord(analysisResult)
+    saving.current = true
+    const saved = await addWord(analysisResult).finally(() => {
+      saving.current = false
+    })
 
     if (saved) {
       setInputWord(current => (current === inputWord ? '' : current))
@@ -663,6 +817,15 @@ export function LegacyAddWordScreen({
             }}
             onAnalyze={handleAnalyze}
             isAnalyzing={isAnalyzing}
+            saving={isAdding}
+            lookingUp={lookingUp}
+            selectedMeaning={
+              selectedChoice
+                ? wordVariantChoiceLabel(selectedChoice, 'en') +
+                  ' / ' +
+                  selectedChoice.translations.ru
+                : undefined
+            }
             isCheckingDuplicate={isCheckingDuplicate}
             selectedCollection={selectedCollection}
             collections={collections}
@@ -673,7 +836,11 @@ export function LegacyAddWordScreen({
           {analysisError ? (
             <TextThemed accessibilityRole="alert">{analysisError}</TextThemed>
           ) : (
-            <TextThemed>{wordVariantInputLabel(inputWord)}</TextThemed>
+            !isAnalyzing &&
+            !isCheckingDuplicate &&
+            !analysisResult && (
+              <TextThemed>{wordVariantInputLabel(inputWord)}</TextThemed>
+            )
           )}
           {ownedPhrase && currentUserId && (
             <OwnedPhraseCard
@@ -682,22 +849,6 @@ export function LegacyAddWordScreen({
               collections={collections}
               targetId={selectedCollection?.collection_id}
               ownerId={currentUserId}
-            />
-          )}
-          {savedWord && currentUserId && !batchItemId && (
-            <MiniLesson
-              key={currentUserId + savedWord.word_id}
-              owner={currentUserId}
-              word={savedWord}
-              add={handleCancel}
-            />
-          )}
-          {visibleWordInfo && (
-            <DuplicateBanner
-              duplicateWord={visibleWordInfo}
-              collections={collections}
-              saved={Boolean(savedWord)}
-              onNavigateToCollection={() => setHasNavigatedToCollection(true)}
             />
           )}
           {batchItemId && (
@@ -742,74 +893,15 @@ export function LegacyAddWordScreen({
         />
       </View>
 
-      {selectedChoice ? (
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={variantStyles.list}
-        >
-          <TextThemed
-            accessibilityLiveRegion="polite"
-            accessibilityRole="header"
-          >
-            {isAnalyzing ? 'Analyzing… ' : 'Selected meaning · '}
-            {wordVariantChoiceLabel(selectedChoice, 'en')}
-          </TextThemed>
-          <TextThemed>{selectedChoice.translations.ru}</TextThemed>
-          {analysisError && (
-            <>
-              <TouchableOpacity
-                accessibilityRole="button"
-                style={variantStyles.choice}
-                onPress={() =>
-                  void analyzeWord(inputWord, false, selectedChoice)
-                }
-              >
-                <TextThemed style={batchReviewStyles.backButtonText}>
-                  Retry
-                </TextThemed>
-              </TouchableOpacity>
-              <TouchableOpacity
-                accessibilityRole="button"
-                style={variantStyles.choice}
-                onPress={changeMeaning}
-              >
-                <TextThemed style={batchReviewStyles.backButtonText}>
-                  Change meaning
-                </TextThemed>
-              </TouchableOpacity>
-            </>
-          )}
-        </ScrollView>
-      ) : (
-        choices.length > 0 && (
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={variantStyles.list}
-          >
-            <TextThemed accessibilityRole="header">
-              {choices.length === 1
-                ? 'Is this the meaning you want?'
-                : 'Choose a meaning'}
-            </TextThemed>
-            {choices.map(choice => (
-              <TouchableOpacity
-                key={JSON.stringify([
-                  choice.lemma,
-                  choice.partOfSpeech,
-                  choice.article,
-                ])}
-                accessibilityRole="button"
-                disabled={isAnalyzing}
-                style={variantStyles.choice}
-                onPress={() => void analyzeWord(inputWord, false, choice)}
-              >
-                <TextThemed>{wordVariantChoiceLabel(choice, 'en')}</TextThemed>
-                <TextThemed>{choice.translations.ru}</TextThemed>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        )
-      )}
+      <MeaningChoices
+        inputWord={inputWord}
+        selectedChoice={selectedChoice}
+        isAnalyzing={isAnalyzing}
+        choices={choices}
+        analysisError={analysisError}
+        changeMeaning={changeMeaning}
+        analyzeWord={analyzeWord}
+      />
       {!ownedPhrase &&
         !analysisResult &&
         !isAnalyzing &&
@@ -824,15 +916,30 @@ export function LegacyAddWordScreen({
           <UniversalWordCard
             word={savedWord ?? analysisResult}
             metadata={analysisMetadata}
-            actions={{
-              ...WordCardPresets.analysis.actions,
-              isDuplicateChecking: isCheckingDuplicate,
-              isAlreadyInCollection: isAlreadyInCollection,
-            }}
+            afterTranslations={
+              <WordDestination
+                pending={
+                  !currentUserId ||
+                  isCheckingDuplicate ||
+                  isAnalyzing ||
+                  duplicateLocked
+                }
+                saved={savedWord}
+                duplicate={isAlreadyInCollection}
+                info={visibleWordInfo}
+                collections={collections}
+                selected={selectedCollection}
+                busy={isAdding}
+                onSave={handleAddWord}
+                onAdd={handleCancel}
+                onNavigate={() => setHasNavigatedToCollection(true)}
+                batch={!!batchItemId}
+              />
+            }
             isPlayingAudio={isPlayingAudio}
             onPlayPronunciation={playPronunciation}
-            onChangeImage={openImageSelector}
-            onForceRefresh={handleForceRefresh}
+            onChangeImage={isAdding ? undefined : openImageSelector}
+            onForceRefresh={isAdding ? undefined : handleForceRefresh}
             style={{ flex: 1 }}
             config={WordCardPresets.analysis.config}
           />
@@ -848,42 +955,8 @@ export function LegacyAddWordScreen({
               </TextThemed>
             </TouchableOpacity>
           )}
-          {/* Loading indicator while checking duplicates */}
-          {isCheckingDuplicate && (
-            <ViewThemed
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                backgroundColor: Colors.transparent.black10,
-                justifyContent: 'center',
-                alignItems: 'center',
-                borderRadius: 12,
-              }}
-            >
-              <TextThemed style={{ fontSize: 14, opacity: 0.7 }}>
-                Checking for duplicates...
-              </TextThemed>
-            </ViewThemed>
-          )}
         </ViewThemed>
       )}
-
-      {analysisResult &&
-        !savedWord &&
-        !isAlreadyInCollection &&
-        !duplicateLocked &&
-        !isCheckingDuplicate && (
-          <FloatingActionButton
-            testID="save-word-button"
-            onPress={handleAddWord}
-            disabled={isAdding}
-            loading={isAdding}
-            icon="checkmark"
-          />
-        )}
 
       {analysisResult && (
         <ImageSelector

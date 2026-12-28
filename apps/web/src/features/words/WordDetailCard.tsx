@@ -1,7 +1,8 @@
 'use client'
 
 import { useSharedIllustration } from './useSharedIllustration'
-import { illustrationForCard } from '@woordenaar/domain'
+import { useLearningProfile } from '@/features/settings/useLearningProfile'
+import { illustrationForCard, prepositionTip } from '@woordenaar/domain'
 import { CefrBadge } from '@/features/dictionary/CefrBadge'
 import {
   additionalPreposition,
@@ -17,6 +18,11 @@ import { getHeadwordArticle } from './dutch-headword'
 import { canRenderWordImage, isStoredWordIllustration } from './word-detail'
 import type { WordDetail, WordExample } from './word-detail'
 import styles from './WordDetailCard.module.css'
+
+function PrepositionTip({ owner, prep }: { owner?: string; prep: string }) {
+  const { scope } = useLearningProfile(owner ?? '')
+  return <Badge tone="accent">{prepositionTip(prep, scope?.language)}</Badge>
+}
 
 function CardSection({
   children,
@@ -242,12 +248,14 @@ export function WordDetailCard({
   headingLevel = 'h2',
   showSavedImage = true,
   showProgress = true,
+  afterTranslations,
   word,
 }: {
   userId?: string
   headingLevel?: 'h1' | 'h2'
   showSavedImage?: boolean
   showProgress?: boolean
+  afterTranslations?: React.ReactNode
   word: WordDetail
 }) {
   const Heading = headingLevel
@@ -259,7 +267,6 @@ export function WordDetailCard({
     word.isSeparable && word.prefixPart && word.rootVerb
       ? `Separable · ${word.prefixPart} + ${word.rootVerb}`
       : null,
-    preposition ? `Fixed prep · ${preposition}` : null,
     word.register ? `${word.register} register` : null,
     word.isIrregular ? 'Irregular' : null,
     word.isExpression ? (word.expressionType ?? 'Expression') : null,
@@ -310,16 +317,14 @@ export function WordDetailCard({
           </div>
 
           <CefrBadge dictionary={word.dictionary} />
-          {grammarBadges.length > 0 && (
+          {(grammarBadges.length > 0 || !!word.preposition?.trim()) && (
             <div className={styles.badges}>
               {grammarBadges.map(badge => (
-                <Badge
-                  key={badge}
-                  tone={badge.startsWith('Fixed prep') ? 'accent' : 'neutral'}
-                >
-                  {badge}
-                </Badge>
+                <Badge key={badge}>{badge}</Badge>
               ))}
+              {word.preposition?.trim() && (
+                <PrepositionTip owner={userId} prep={word.preposition} />
+              )}
             </div>
           )}
 
@@ -331,6 +336,7 @@ export function WordDetailCard({
             language="Russian"
             translations={word.translations.ru}
           />
+          {afterTranslations}
         </div>
 
         {showImageColumn && (

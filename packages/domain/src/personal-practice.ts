@@ -3,6 +3,7 @@ import {
   spellingHelp,
   type PracticeLanguage,
 } from './practice-copy'
+import { answerMarks, gapMarks, type AnswerMark } from './answer-correction'
 import { matchesGap } from './sentence-check'
 import { adaptiveDeck } from './adaptive-practice'
 import { todaySkills } from './today-practice'
@@ -30,6 +31,7 @@ type Round = {
     label: string
     answer: string
     detail?: string
+    marks?: AnswerMark[]
   }
 }
 // The short lesson tests selection. Dedicated delayed recall and mistake
@@ -228,7 +230,7 @@ export class PersonalPractice {
     const language = this.material.prepositions?.scope?.language
     const diff =
       q.skill === 'spelling' && input !== null
-        ? checkSpelling(input, q.answer, language)
+        ? checkSpelling(input, q.answer, language, q.fixedPreposition)
         : null
     const correct =
       input !== null &&
@@ -255,6 +257,8 @@ export class PersonalPractice {
               : 'wrong'
     )
     this.note = undefined
+    const answer =
+      q.skill === 'spelling' ? q.answer : q.prompt.replace('___', q.answer)
     const feedback = {
       correct,
       label:
@@ -273,8 +277,14 @@ export class PersonalPractice {
                 ? 'Correct with a hint'
                 : 'Correct'
               : 'Not quite',
-      answer:
-        q.skill === 'spelling' ? q.answer : q.prompt.replace('___', q.answer),
+      answer,
+      ...(!correct &&
+        input !== null && {
+          marks:
+            q.skill === 'spelling'
+              ? answerMarks(input, answer)
+              : gapMarks(q.prompt, answer),
+        }),
       detail: diff ?? q.explanation,
     }
     this.publish({

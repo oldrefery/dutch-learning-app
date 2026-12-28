@@ -1,3 +1,4 @@
+import { answerMarks, gapMarks, type AnswerMark } from '../answer-correction'
 import { recommendation } from './recommendation'
 import type { TeacherSession } from './session'
 import type { TeacherRequest } from './lesson'
@@ -78,6 +79,7 @@ export function teacherView(s: TeacherSession) {
     badge: '',
     question: '',
     solution: '',
+    marks: [] as AnswerMark[],
     rows: [] as string[],
     actions,
     showInput: false,
@@ -446,8 +448,28 @@ export function teacherView(s: TeacherSession) {
     if (!neutral) {
       screen.solution = s.solution
       screen.body = task.reveal().why
-      if (s.input && s.needsWork)
+      if (s.input && s.needsWork) {
         screen.rows.push(t('Ваш ответ — ', 'Your answer · ') + s.input)
+        const { answers } = task.reveal()
+        if (answers.length === 1) {
+          const fields = answers[0]
+          if (prompt === '___')
+            screen.marks = answerMarks(s.input, screen.solution)
+          else if (fields.length === 1)
+            screen.marks = gapMarks(prompt, screen.solution)
+          else {
+            const words = s.input.trim().split(/\s+/u)
+            const line =
+              words.length === fields.length
+                ? words.reduce(
+                    (text, v) => text.replace('___', () => v),
+                    prompt
+                  )
+                : s.input
+            screen.marks = answerMarks(line, screen.solution)
+          }
+        }
+      }
     }
     if (s.needsWork && !s.retry)
       add(t('Попробовать ещё раз', 'Try again'), s.repeat, true)

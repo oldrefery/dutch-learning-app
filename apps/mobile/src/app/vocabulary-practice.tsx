@@ -485,6 +485,7 @@ function Practice({
               <PracticeFeedback
                 language={scope?.language}
                 correct={answer === question.answer}
+                prompt={question.prompt}
                 sentence={question.explanation}
               />
               <ReviewFlowButton

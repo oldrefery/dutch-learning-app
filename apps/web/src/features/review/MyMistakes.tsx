@@ -11,7 +11,7 @@ import {
   mistakeDetails,
   type PersonalMaterial,
 } from '@woordenaar/domain'
-import { PracticeHeading } from './PracticeFeedback'
+import { CorrectedAnswer, PracticeHeading } from './PracticeFeedback'
 import { Button } from '@/components/ui/Button'
 import { personalPractice } from './prepositionExchange'
 export function MyMistakes({
@@ -183,7 +183,12 @@ export function MyMistakes({
                 }}
               >
                 <strong>{round.feedback.label}</strong>
-                <p lang="nl">{round.feedback.answer}</p>
+                <p lang="nl">
+                  <CorrectedAnswer
+                    answer={round.feedback.answer}
+                    marks={round.feedback.marks}
+                  />
+                </p>
                 {round.feedback.detail && <p>{round.feedback.detail}</p>}
               </div>
               <Button onClick={advance}>{view.nextLabel}</Button>

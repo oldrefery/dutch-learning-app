@@ -178,3 +178,22 @@ test('reconnect sends only the same owner queue and leaves card state unchanged'
   )
   expect(card.repetition_count).toBe(7)
 })
+
+test('only the missed preposition is marked when a two-gap answer is revealed', async () => {
+  const round = new MiniRound(
+    { record: async () => {} },
+    scope,
+    [miniDeck(scope, w)[2]],
+    'ios',
+    () => 'attempt'
+  )
+  const view = () => miniView(scope, round.snapshot())
+  round.edit(0, 'wacht')
+  round.edit(1, 'in')
+  await round.submit()
+  expect(view().marks).toEqual([])
+  expect(view().sentence).not.toContain('op')
+  await round.submit('revealed')
+  const { sentence, marks } = view()
+  expect(marks.map(m => sentence.slice(m.start, m.end))).toEqual(['op'])
+})

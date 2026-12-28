@@ -115,5 +115,5 @@ export async function saveAnalyzedWord(
           fieldErrors: { [result.field]: result.message },
         }
       : { status: 'error', message: result.message }
-  redirect(`/app/collections/${collectionId}/words/${result.wordId}`)
+  redirect(`/app/collections/${collectionId}/words/${result.wordId}?saved=1`)
 }

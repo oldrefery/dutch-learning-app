@@ -25,7 +25,7 @@ import {
   type SpellingQuestion,
 } from '@woordenaar/domain'
 import { Button } from '@/components/ui/Button'
-import { PracticeHeading } from './PracticeFeedback'
+import { CorrectedAnswer, PracticeHeading } from './PracticeFeedback'
 
 export function SpellingPractice({
   questions,
@@ -259,8 +259,13 @@ function Lesson({
                 : 'var(--destructive)',
             }}
           >
-            <PracticeHeading step="answer" lang="nl" onContinue={advance}>
-              {q.answer}
+            <PracticeHeading
+              label={q.answer}
+              step="answer"
+              lang="nl"
+              onContinue={advance}
+            >
+              <CorrectedAnswer answer={q.answer} marks={feedback.marks} />
             </PracticeHeading>
             <p>{feedback.message}</p>
           </div>

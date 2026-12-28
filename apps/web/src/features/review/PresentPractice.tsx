@@ -9,7 +9,11 @@ import {
 } from '@woordenaar/domain'
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 import { presentHistory } from './prepositionExchange'
-import { PracticeHeading, ResultNotice } from './PracticeFeedback'
+import {
+  CorrectedAnswer,
+  PracticeHeading,
+  ResultNotice,
+} from './PracticeFeedback'
 import { Button } from '@/components/ui/Button'
 export function PresentPractice({
   owner,
@@ -92,7 +96,7 @@ export function PresentPractice({
                   {end}
                 </>
               ) : (
-                v.sentence
+                <CorrectedAnswer answer={v.sentence ?? ''} marks={s.marks} />
               )}
             </PracticeHeading>
             <ResultNotice correct={v.positive}>{v.feedback}</ResultNotice>
