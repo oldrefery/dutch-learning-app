@@ -7,8 +7,11 @@ const namespaces = {
   '7.4.1': 'wd74-741a',
   '7.4.2': 'wd74-742a',
   '7.4.3': 'wd74-743a',
+  '7.4.4': 'wd74-744a',
 }
-export const isLanguage = row => row.display.startsWith(namespaces['7.4.3'])
+export const isRepair = row => row.display.startsWith(namespaces['7.4.4'])
+export const isLanguage = row =>
+  row.display.startsWith(namespaces['7.4.3']) || isRepair(row)
 export const isDiversity = row =>
   row.display.startsWith(namespaces['7.4.2']) || isLanguage(row)
 export const isFresh = row =>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { read } from '../graded-eval/references.mjs'
 import { hash } from '../graded-batch/goals.mjs'
-import { isLanguage, plan } from '../graded-batch/batch.mjs'
+import { isLanguage, isRepair, plan } from '../graded-batch/batch.mjs'
 import { checkSources, ledger, examples } from '../graded-batch/ledger.mjs'
 import { charge, measures } from '../graded-batch/report.mjs'
 import { overlap } from '../graded-batch/overlap.mjs'
@@ -78,7 +78,8 @@ function alternativeCounts(h) {
     ),
   }
 }
-export function report(h, sourceExamples) {
+export function report(history, sourceExamples) {
+  const h = history.filter(r => !isRepair(r))
   const prev = replay(h, sourceExamples)
   assert.deepEqual(
     JSON.parse(JSON.stringify(prev)),

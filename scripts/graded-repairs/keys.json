@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "id": "ring-transfer",
+      "guard": [],
+      "expected": null,
+      "issues": [],
+      "control": false,
+      "matched": true
+    },
+    {
+      "id": "satisfied-independent",
+      "guard": [],
+      "expected": null,
+      "issues": [],
+      "control": false,
+      "matched": true
+    },
+    {
+      "id": "satisfied-transfer",
+      "guard": [],
+      "expected": null,
+      "issues": [],
+      "control": false,
+      "matched": true
+    },
+    {
+      "id": "tuple-4",
+      "guard": ["wrongKey"],
+      "expected": "wrongKey",
+      "issues": ["wrongKey"],
+      "control": true,
+      "matched": true
+    },
+    {
+      "id": "tuple-5",
+      "guard": ["badDistractor", "answer-set"],
+      "expected": "badDistractor",
+      "issues": ["wrongKey", "ambiguity"],
+      "control": true,
+      "matched": false
+    }
+  ],
+  "charge": {
+    "requests": 5,
+    "batches": 1,
+    "manifest": "89ca16aabe0aad117830c9534043aa45203a655502715f8ec7fe5a7bada85c0f",
+    "input": 1785,
+    "output": 272,
+    "unknownUsage": 0,
+    "failures": 0,
+    "nanoUSD": 1179375
+  }
+}

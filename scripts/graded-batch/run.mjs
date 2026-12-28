@@ -4,6 +4,8 @@ import { ledger } from './ledger.mjs'
 import { plan, submit, reconcile, summary } from './batch.mjs'
 
 async function jobsFor(stage, history) {
+  if (stage.startsWith('repair-'))
+    return (await import('../graded-repairs/wave.mjs')).jobsFor(stage, history)
   if (stage.startsWith('language-'))
     return (await import('../graded-language/wave.mjs')).jobsFor(
       stage.slice(9),
