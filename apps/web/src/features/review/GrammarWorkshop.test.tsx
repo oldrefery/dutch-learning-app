@@ -268,15 +268,16 @@ test('themes use only currently available starter prompts, including the follow-
 
 test('choose ken by keyboard with a retry and continue once', async () => {
   const user = userEvent.setup()
-  const task = grammarPractice(openScope, ids, [], 'lesson').find(
-    g => g.goal === 'familiar'
-  )!.task
+  const tasks = grammarPractice(openScope, ids, [], 'lesson')
+  const deck = ['familiar', 'children'].map(
+    goal => tasks.find(g => g.goal === goal)!.task
+  )
   const record = jest.fn().mockResolvedValue(undefined)
   render(
     <Lesson
       recorder={{ record }}
       owner="familiar-keys"
-      word={[task]}
+      word={deck}
       scope={openScope}
       catalog={ids}
       before={async run => run()}
@@ -301,7 +302,10 @@ test('choose ken by keyboard with a retry and continue once', async () => {
   expect(record.mock.calls[1][0].result).toBe('corrected')
   await user.keyboard('2{Enter}')
   expect(record).toHaveBeenCalledTimes(2)
-  await waitFor(() => expect(screen.queryByText('Дальше')).toBeNull())
+  const field = await screen.findByRole('textbox')
+  await waitFor(() => expect(field).toHaveFocus())
+  await user.keyboard('13{ArrowLeft}2')
+  expect(field).toHaveValue('123')
 })
 
 test('full sentences earn first-try credit in both gap exercises', async () => {

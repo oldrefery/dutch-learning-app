@@ -213,7 +213,7 @@ export function Lesson({
         <>
           {q.cue && <p className="text-lg">{q.cue}</p>}
           <PracticeHeading
-            field={field}
+            field={waiting || s.done ? undefined : field}
             onContinue={s.done && !blocked ? next : undefined}
             step={step}
             lang="nl"
