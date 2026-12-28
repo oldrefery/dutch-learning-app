@@ -20,12 +20,15 @@ import {
 } from 'react-native'
 import {
   spellingProgress,
-  spellingSchedule,
   type SpellingHistory,
   nextSpellingLabel,
   spellingOptions,
   spellingRound,
-  spellingInstructions,
+  spellingHelp,
+  spellingLabels,
+  type PracticeLanguage,
+  type SpellingRound,
+  type SpellingAction,
   updateSpelling,
   type SpellingQuestion,
 } from '@woordenaar/domain'
@@ -36,14 +39,17 @@ import { reviewFlowStyles as styles } from './styles'
 
 export function SpellingPractice({
   questions,
+  language = 'en',
   userId,
   onBack,
 }: {
   userId: string
+  language?: PracticeLanguage
   questions: SpellingQuestion[]
   onBack: () => void
 }) {
   const before = useBeforePractice()
+  const copy = spellingLabels(language)
   const [history] = useState(() => spellingHistory(userId))
   const { rows, error } = useSyncExternalStore(
     history.subscribe,
@@ -64,7 +70,7 @@ export function SpellingPractice({
       subscription.remove()
     }
   }, [history])
-  const progress = spellingProgress(questions, rows)
+  const progress = spellingProgress(questions, rows, undefined, language)
   const [pool, setPool] = useState<SpellingQuestion[] | null>(null)
   useEffect(() => {
     if (!pool && limit)
@@ -81,29 +87,29 @@ export function SpellingPractice({
       {error && (
         <>
           <TextThemed>
-            {error === 'save'
-              ? 'Couldn’t save spelling history on this device.'
-              : 'Spelling history hasn’t synced yet.'}
+            {error === 'save' ? copy.saveError : copy.syncError}
           </TextThemed>
-          <Button
-            label={'Retry saving history'}
-            onPress={() => void history.sync()}
-          />
+          <Button label={copy.retrySave} onPress={() => void history.sync()} />
         </>
       )}
       {pool ? (
-        <Lesson userId={userId} pool={pool} history={history} />
+        <Lesson
+          language={language}
+          userId={userId}
+          pool={pool}
+          history={history}
+        />
       ) : limit ? (
         <>
-          <PracticeHeading step="history">My mistakes</PracticeHeading>
+          <PracticeHeading step="history">{copy.mistakes}</PracticeHeading>
           <TextThemed>{progress.summary}</TextThemed>
-          <TextThemed>{spellingSchedule}</TextThemed>
+          <TextThemed>{copy.schedule}</TextThemed>
           {!!progress.active.length && (
             <Button
               label={
                 progress.due.length
-                  ? 'Practise due · ' + progress.due.length
-                  : 'Practise early · ' + progress.active.length
+                  ? copy.due + ' · ' + progress.due.length
+                  : copy.early + ' · ' + progress.active.length
               }
               onPress={() =>
                 before(() =>
@@ -120,33 +126,28 @@ export function SpellingPractice({
               {' · '}
               {m.question.prompt}
               {'\n'}
-              {m.status} · {m.passed}/3 · {m.missed}{' '}
-              {m.missed === 1 ? 'miss' : 'misses'} · Last miss {m.lastMiss}
+              {copy.detail(m)}
             </TextThemed>
           ))}
           {limit < progress.items.length && (
-            <Button label={'Show more'} onPress={() => setLimit(limit + 10)} />
+            <Button label={copy.more} onPress={() => setLimit(limit + 10)} />
           )}
         </>
       ) : (
         <>
-          <PracticeHeading step="topics">Spelling</PracticeHeading>
-          <TextThemed>
-            {questions.length
-              ? 'Write up to five words or expressions. This won’t change your review schedule.'
-              : 'Add a word with a translation to start practising.'}
-          </TextThemed>
+          <PracticeHeading step="topics">{copy.heading}</PracticeHeading>
+          <TextThemed>{questions.length ? copy.intro : copy.empty}</TextThemed>
           {!!progress.due.length && (
             <Button
-              label={'Practise due · ' + progress.due.length}
+              label={copy.due + ' · ' + progress.due.length}
               onPress={() => before(() => setPool(progress.due))}
             />
           )}
           <Button
-            label={'My mistakes · ' + progress.items.length}
+            label={copy.mistakes + ' · ' + progress.items.length}
             onPress={() => setLimit(10)}
           />
-          {spellingOptions(questions).map(option => (
+          {spellingOptions(questions, language).map(option => (
             <Button
               key={option.label}
               onPress={() => before(() => setPool(option.pool))}
@@ -156,7 +157,7 @@ export function SpellingPractice({
         </>
       )}
       <Button
-        label={pool || limit ? 'Choose a topic' : 'Choose another practice'}
+        label={pool || limit ? copy.topic : copy.back}
         onPress={
           pool || limit
             ? () => {
@@ -180,18 +181,27 @@ export function SpellingPractice({
 function Lesson({
   userId,
   pool,
+  language,
   history,
 }: {
+  language: PracticeLanguage
   userId: string
   pool: SpellingQuestion[]
   history: SpellingHistory
 }) {
   const before = useBeforePractice()
-  const [round, send] = useReducer(updateSpelling, pool, spellingRound)
+  const copy = spellingLabels(language)
+  const [round, send] = useReducer(
+    (state: SpellingRound, action: SpellingAction) =>
+      updateSpelling(state, action, language),
+    pool,
+    spellingRound
+  )
   const color = useThemeColor({}, 'text')
   const borderColor = useThemeColor({}, 'border')
   const { deck, index, input, feedback, missed, remaining } = round
   const q = deck[index]
+  const success = useThemeColor({}, 'success')
   const studyEvents = useStudyTime(userId, !!q)
   const last = useRef<typeof feedback>(null)
   useEffect(() => {
@@ -210,18 +220,22 @@ function Lesson({
     return (
       <>
         <PracticeHeading step="done">
-          {deck.length - missed.length} of {deck.length} correct
+          {copy.score(deck.length - missed.length, deck.length)}
         </PracticeHeading>
         {!!missed.length && (
           <Button
             onPress={() => before(() => send({ type: 'repeat' }))}
-            label={'Practise mistakes · ' + missed.length}
+            label={copy.again + ' · ' + missed.length}
           />
         )}
         {!!remaining.length && (
           <Button
             onPress={() => before(() => send({ type: 'more' }))}
-            label={nextSpellingLabel(remaining.length)}
+            label={
+              language === 'ru'
+                ? 'Ещё · ' + Math.min(5, remaining.length)
+                : nextSpellingLabel(remaining.length)
+            }
           />
         )}
       </>
@@ -229,7 +243,7 @@ function Lesson({
   return (
     <View {...studyEvents} style={{ gap: 12 }}>
       <TextThemed>
-        Spelling · {index + 1} of {deck.length}
+        {copy.heading} · {index + 1} / {deck.length}
         {q.level && ' · ≈ ' + q.level}
       </TextThemed>
       <PracticeHeading step={String(index)}>{q.prompt}</PracticeHeading>
@@ -241,19 +255,30 @@ function Lesson({
           <PracticeHeading step="answer" language="nl-NL">
             {q.answer}
           </PracticeHeading>
-          <TextThemed accessibilityLiveRegion="polite">
+          <TextThemed
+            style={
+              feedback.correct
+                ? { color: success, fontWeight: '700' }
+                : undefined
+            }
+            accessibilityLiveRegion="polite"
+          >
             {feedback.message}
           </TextThemed>
           <Button
             onPress={() => before(() => send({ type: 'advance' }))}
-            label={index + 1 === deck.length ? 'See results' : 'Next word'}
+            label={index + 1 === deck.length ? copy.results : copy.nextWord}
           />
         </>
       ) : (
         <>
-          <TextThemed>{spellingInstructions}</TextThemed>
+          <TextThemed style={styles.label}>
+            {spellingHelp(q, language)}
+          </TextThemed>
+          <TextThemed>{copy.accents}</TextThemed>
           <TextInput
-            accessibilityLabel="Your Dutch answer"
+            accessibilityLabel={copy.answer}
+            accessibilityHint={spellingHelp(q, language)}
             style={[styles.button, { color, borderColor, fontSize: 18 }]}
             autoComplete="off"
             autoCapitalize="none"
@@ -271,12 +296,12 @@ function Lesson({
             onSubmitEditing={e => check(e.nativeEvent.text)}
           />
           <Button
-            label="Check answer"
+            label={copy.check}
             disabled={!input.trim()}
             onPress={() => check(input)}
           />
           <Button
-            label="Show answer"
+            label={copy.show}
             onPress={() => {
               Keyboard.dismiss()
               send({ type: 'reveal' })

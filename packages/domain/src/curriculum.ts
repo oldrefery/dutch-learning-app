@@ -95,13 +95,20 @@ export function resetTopics(p: LearningScope): LearningScope {
   }
 }
 export function scopeSummary(p: LearningScope) {
-  const text =
+  const ru = p.language === 'ru'
+  const label =
     p.mode === 'open'
-      ? 'Все материалы'
+      ? ru
+        ? 'Все материалы'
+        : 'All materials'
       : scopeKey(p) === scopeKey(resetTopics(p))
-        ? 'Пока только настоящее'
-        : 'Свои темы'
-  return p.course?.current ? p.course.current + ' · ' + text : text
+        ? ru
+          ? 'Пока только настоящее'
+          : 'Present tense only'
+        : ru
+          ? 'Свои темы'
+          : 'Custom topics'
+  return p.course?.current ? p.course.current + ' · ' + label : label
 }
 export function knowledgeGroups(p: LearningScope) {
   const step = p.course?.current

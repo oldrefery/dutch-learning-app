@@ -1,3 +1,4 @@
+import { spellingHelp } from './practice-copy'
 import { matchesAnswer } from './sentence-check'
 import type { LearningScope, Topic } from './learning-scope'
 import { permits, scopeArticles, scopeSpelling } from './scope-material'
@@ -114,11 +115,6 @@ function cardDeck(p: LearningScope, w: SpellingWord): MiniTask[] {
       ? []
       : presentMaterial([{ ...w, examples: null }]).owned
   const pair = t('По одному слову в каждый пропуск', 'One word in each gap')
-  const phrase = (n: number) =>
-    t(
-      'Впишите сочетание из карточки. Слов в ответе — ',
-      'Enter the exact phrase from the card. Word count — '
-    ) + n
   const word = t('Впишите слово из карточки', 'Enter the word from the card')
   const verb = t('Форма для ik', 'Form for ik')
   const item = presentBank.find(
@@ -191,7 +187,10 @@ function cardDeck(p: LearningScope, w: SpellingWord): MiniTask[] {
               ...base,
               kind: 'pair',
               prompt: gaps,
-              instruction: pair,
+              instruction: t(
+                'В первом пропуске — форма для ik, во втором — предлог',
+                'Enter the ik form in the first gap and a preposition in the second'
+              ),
               answers,
               example,
             },
@@ -239,13 +238,18 @@ function cardDeck(p: LearningScope, w: SpellingWord): MiniTask[] {
         'Recall the exact wording of this card.'
       )
   if (parts.length > 1 && !article) {
+    const lastIsPrep =
+      q.withPreposition &&
+      parts.at(-1)?.toLowerCase() === w.preposition?.trim().toLowerCase()
     deck.push({
       cue,
       kind: 'word',
-      instruction: t(
-        'Вспомните последнее слово из карточки',
-        'Recall the last word on the card'
-      ),
+      instruction: lastIsPrep
+        ? t('Впишите предлог', 'Enter the preposition')
+        : t(
+            'Вспомните последнее слово из карточки',
+            'Recall the last word on the card'
+          ),
       prompt: parts.slice(0, -1).join(' ') + ' ___',
       answers: [[parts[parts.length - 1]]],
       why,
@@ -254,7 +258,12 @@ function cardDeck(p: LearningScope, w: SpellingWord): MiniTask[] {
       deck.push({
         cue,
         kind: 'pair',
-        instruction: pair,
+        instruction: lastIsPrep
+          ? t(
+              'В первом пропуске — слово, во втором — предлог',
+              'Enter a word in the first gap and a preposition in the second'
+            )
+          : pair,
         prompt: ['___', ...parts.slice(1, -1), '___'].join(' '),
         answers: [[parts[0], parts[parts.length - 1]]],
         why,
@@ -264,7 +273,7 @@ function cardDeck(p: LearningScope, w: SpellingWord): MiniTask[] {
     deck.push({
       cue,
       kind: parts.length === 1 ? 'word' : 'phrase',
-      instruction: parts.length === 1 ? word : phrase(parts.length),
+      instruction: parts.length === 1 ? word : spellingHelp(q, p.language),
       prompt: '___',
       answers: [[q.answer]],
       why,

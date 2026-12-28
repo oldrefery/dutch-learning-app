@@ -1,3 +1,8 @@
+import {
+  practiceLabels,
+  spellingHelp,
+  type PracticeLanguage,
+} from './practice-copy'
 import { matchesGap } from './sentence-check'
 import { adaptiveDeck } from './adaptive-practice'
 import { todaySkills } from './today-practice'
@@ -10,6 +15,8 @@ import {
   personalProgress,
   personalLabel,
   skillLabels,
+  skillLabelsRu,
+  personalSchedule,
 } from './personal-history'
 type Round = {
   adaptive?: boolean
@@ -18,7 +25,12 @@ type Round = {
   index: number
   hinted: boolean
   misses: Exercise[]
-  feedback?: { label: string; answer: string; detail?: string }
+  feedback?: {
+    correct: boolean
+    label: string
+    answer: string
+    detail?: string
+  }
 }
 // The short lesson tests selection. Dedicated delayed recall and mistake
 // recovery for prepositions still require typing before help.
@@ -213,9 +225,10 @@ export class PersonalPractice {
     if (!r || r.feedback || input?.trim() === '') return
     const q = r.deck[r.index]
     if (!q) return
+    const language = this.material.prepositions?.scope?.language
     const diff =
       q.skill === 'spelling' && input !== null
-        ? checkSpelling(input, q.answer)
+        ? checkSpelling(input, q.answer, language)
         : null
     const correct =
       input !== null &&
@@ -243,14 +256,23 @@ export class PersonalPractice {
     )
     this.note = undefined
     const feedback = {
+      correct,
       label:
-        input === null
-          ? 'Answer shown'
-          : correct
-            ? r.hinted
-              ? 'Correct with a hint'
-              : 'Correct'
-            : 'Not quite',
+        language === 'ru'
+          ? input === null
+            ? 'Ответ показан'
+            : correct
+              ? r.hinted
+                ? 'Верно с подсказкой'
+                : 'Верно!'
+              : 'Пока неверно'
+          : input === null
+            ? 'Answer shown'
+            : correct
+              ? r.hinted
+                ? 'Correct with a hint'
+                : 'Correct'
+              : 'Not quite',
       answer:
         q.skill === 'spelling' ? q.answer : q.prompt.replace('___', q.answer),
       detail: diff ?? q.explanation,
@@ -284,8 +306,16 @@ export class PersonalPractice {
 export function practiceMessage(
   ready: boolean,
   adaptive: boolean,
-  status: Snapshot['quickStatus']
+  status: Snapshot['quickStatus'],
+  language: PracticeLanguage = 'en'
 ) {
+  if (language === 'ru') {
+    if (!ready) return 'Готовим задания на сегодня…'
+    if (!adaptive) return 'На сегодня разобрали все ошибки.'
+    return status === 'quick_caught_up'
+      ? 'На сегодня всё. Возвращайтесь завтра или выберите другое упражнение.'
+      : 'Чтобы начать короткий урок, добавьте слова с переводом.'
+  }
   if (!ready) return 'Preparing today’s practice…'
   if (!adaptive) return 'No more mistakes to practise today.'
   return status === 'quick_caught_up'
@@ -295,8 +325,11 @@ export function practiceMessage(
 
 export function personalView(
   { progress, round, loading }: Snapshot,
-  limit: number
+  limit: number,
+  language: PracticeLanguage = 'en'
 ) {
+  const ru = language === 'ru'
+  const copy = practiceLabels(language)
   const q = round?.deck[round.index]
   const spellingPrompt = q?.skill === 'spelling'
   const choices =
@@ -317,69 +350,123 @@ export function personalView(
     q,
     round,
     spellingPrompt,
+    language,
+    copy,
+    issue: ru
+      ? {
+          save: 'Не удалось сохранить результат на устройстве. Повторите сохранение перед выходом.',
+          sync: 'Результат сохранён на устройстве. Ждём синхронизации.',
+          read: 'Не удалось загрузить часть результатов.',
+        }
+      : historyIssue,
+    repeat: ru ? 'Повторить' : 'Retry',
+    quick: ru
+      ? 'Пять минут практики · Без таймера'
+      : '5-minute practice · No time limit',
+    grammar: ru ? 'Начать урок грамматики' : 'Start grammar lesson',
+    hinted: ru
+      ? 'Вы использовали подсказку. В следующий раз попробуйте без неё.'
+      : 'Hint used. Try again without help next time.',
+    schedule: ru
+      ? 'Чтобы закрепить ответ, повторите его самостоятельно через 1, 3 и 7 дней. Ошибка, подсказка или просмотр ответа запускают отсчёт заново. Расписание повторения карточек не изменится.'
+      : personalSchedule,
+    moreLabel: ru ? 'Показать ещё' : 'Show more',
     cue:
       spellingPrompt && q?.recall && !round?.hinted && !round?.feedback
         ? undefined
         : q?.cue,
     hintLabel:
       q?.skill === 'prepositions' && !choices
-        ? 'Show choices'
+        ? ru
+          ? 'Показать варианты'
+          : 'Show choices'
         : spellingPrompt && q?.recall && !round?.hinted
-          ? 'Show sentence'
+          ? ru
+            ? 'Показать предложение'
+            : 'Show sentence'
           : undefined,
     reason:
       round?.gentle && !round.index
-        ? 'Ease back in with up to 5 questions.'
+        ? ru
+          ? 'Начнём с короткой тренировки до пяти заданий.'
+          : 'Ease back in with up to 5 questions.'
         : q?.reason,
-    help: choices ? '' : 'Type the missing preposition.',
+    help: choices
+      ? q?.skill === 'articles'
+        ? copy.choose.articles
+        : copy.choose.prepositions
+      : spellingPrompt && q
+        ? spellingHelp(q, language)
+        : ru
+          ? 'Впишите предлог'
+          : 'Type the missing preposition.',
     choices,
     prompt,
     label,
     step: q ? String(index) : round ? 'results' : 'history',
     counter:
       q && round
-        ? skillLabels[q.skill] + ' · ' + index + ' of ' + round.deck.length
+        ? (ru ? skillLabelsRu : skillLabels)[q.skill] +
+          ' · ' +
+          index +
+          (ru ? ' из ' : ' of ') +
+          round.deck.length
         : '',
-    nextLabel:
-      round && index === round.deck.length ? 'See results' : 'Next question',
+    nextLabel: round && index === round.deck.length ? copy.results : copy.next,
     result: round
       ? round.deck.length -
         round.misses.length +
-        ' of ' +
+        (ru ? ' из ' : ' of ') +
         round.deck.length +
-        ' correct without help'
+        (ru ? ' верно без подсказок' : ' correct without help')
       : '',
     retry: round?.misses.length
-      ? 'Practise again · ' + round.misses.length
+      ? (ru ? 'Ещё раз · ' : 'Practise again · ') + round.misses.length
       : '',
-    summary: loading
-      ? 'Loading your mistakes…'
-      : progress.items.length
-        ? progress.active +
-          ' active · ' +
-          progress.due +
-          ' due now · ' +
-          progress.recovered +
-          ' recovered in the last 7 days'
-        : 'No mistakes yet. Try spelling, articles or prepositions first.',
-    counts:
-      'Articles · ' +
-      progress.counts.articles +
-      '   /   Prepositions · ' +
-      progress.counts.prepositions +
-      '   /   Spelling · ' +
-      progress.counts.spelling,
-    startLabel: progress.deck.length ? personalLabel(progress.deck.length) : '',
+    summary: ru
+      ? loading
+        ? 'Загружаем ошибки…'
+        : progress.items.length
+          ? `В работе — ${progress.active} · Пора повторить — ${progress.due} · Закреплено за неделю — ${progress.recovered}`
+          : 'Ошибок пока нет. Попробуйте правописание, артикли или предлоги.'
+      : loading
+        ? 'Loading your mistakes…'
+        : progress.items.length
+          ? progress.active +
+            ' active · ' +
+            progress.due +
+            ' due now · ' +
+            progress.recovered +
+            ' recovered in the last 7 days'
+          : 'No mistakes yet. Try spelling, articles or prepositions first.',
+    counts: ru
+      ? `Артикли · ${progress.counts.articles} / Предлоги · ${progress.counts.prepositions} / Правописание · ${progress.counts.spelling}`
+      : 'Articles · ' +
+        progress.counts.articles +
+        '   /   Prepositions · ' +
+        progress.counts.prepositions +
+        '   /   Spelling · ' +
+        progress.counts.spelling,
+    startLabel: progress.deck.length
+      ? ru
+        ? `Работа над ошибками · ${progress.deck.length} · ~${Math.ceil(progress.deck.length / 2)} мин`
+        : personalLabel(progress.deck.length)
+      : '',
     historyLabel: progress.items.length
       ? limit
-        ? 'Hide history'
-        : 'Show history · ' + progress.items.length
+        ? ru
+          ? 'Скрыть историю'
+          : 'Hide history'
+        : (ru ? 'Показать историю · ' : 'Show history · ') +
+          progress.items.length
       : '',
     entries: progress.items.slice(0, limit),
     more: progress.items.length > limit,
     backLabel:
       round && !round.adaptive
-        ? 'Back to my mistakes'
-        : 'Choose another practice',
+        ? ru
+          ? 'К моим ошибкам'
+          : 'Back to my mistakes'
+        : copy.back,
   }
 }

@@ -86,6 +86,7 @@ function exercise(
       cue,
       prompt: writing ? '___' : prompt,
       ...(format === 'choice' && { choices }),
+      ...(activity.answerFormat && { answerFormat: activity.answerFormat }),
     },
     spec: {
       source: 'teacher' as const,

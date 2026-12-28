@@ -215,7 +215,7 @@ test('open Grammar, retry a failed catalog, select topic, reorder by keyboard an
     )
     const click = async (name: string | RegExp) =>
       fireEvent.click(await screen.findByRole('button', { name }))
-    await click('Grammar')
+    await click('Грамматика')
     await click('Повторить загрузку')
     expect(
       mockRpc.mock.calls.map(x => x[0]).filter(n => n === 'grammar_catalog_v1')
@@ -238,7 +238,7 @@ test('open Grammar, retry a failed catalog, select topic, reorder by keyboard an
     await click('К темам')
     await click('К выбору заданий')
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Grammar' })).toHaveFocus()
+      expect(screen.getByRole('button', { name: 'Грамматика' })).toHaveFocus()
     )
   } finally {
     if (old === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL

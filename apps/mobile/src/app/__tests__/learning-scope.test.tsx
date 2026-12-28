@@ -97,13 +97,18 @@ test.each(['ios', 'android'] as const)(
       )
       await fireEvent.press(screen.getByText('Проверить'))
       expect(await screen.findByText('Ik heb een kat.')).toBeVisible()
+      expect(await screen.findByText(/Верно!/)).toBeVisible()
       await fireEvent.press(screen.getByText('К выбору заданий'))
-      const practice = 'Practise prepositions'
-      await fireEvent.press(await screen.findByText(practice))
-      await fireEvent.press(await screen.findByText(/Practise my expressions/))
+      const practice = 'Предлоги'
+      await fireEvent.press(
+        await screen.findByRole('button', { name: practice })
+      )
+      await fireEvent.press(
+        await screen.findByText(/Тренировать свои выражения/)
+      )
       expect(await screen.findByText(/Ik wacht … de bus/)).toBeVisible()
       expect(screen.queryByText(/moesten/)).toBeNull()
-      await fireEvent.press(screen.getByText('Choose another practice'))
+      await fireEvent.press(screen.getByText('К выбору заданий'))
       await fireEvent.press(await screen.findByText(/Что я уже проходил/))
       for (const [label, step] of [
         ['Последняя завершённая ступень', 'A1.1'],
@@ -123,11 +128,15 @@ test.each(['ios', 'android'] as const)(
           changeTopic({ ...starterScope, course }, 'prepositions', 0)
         )
       )
-      expect(await screen.findByText(practice)).toBeDisabled()
+      expect(
+        await screen.findByRole('button', { name: practice })
+      ).toBeDisabled()
       await act(async () => {
         useApplicationStore.setState({ currentUserId: owner + '-other' })
       })
-      expect(await screen.findByText(practice)).toBeEnabled()
+      expect(
+        await screen.findByRole('button', { name: practice })
+      ).toBeEnabled()
     } finally {
       Platform.OS = old
       await act(async () => {

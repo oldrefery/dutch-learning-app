@@ -1,3 +1,4 @@
+import { spellingHelp } from '../practice-copy'
 import { admitsSentence } from '../learning-scope'
 import type { LearningScope, Topic } from '../learning-scope'
 import { grammarPractice } from '../grammar/bank'
@@ -49,6 +50,7 @@ export type TeacherRequest = {
 }
 
 export type Activity = {
+  answerFormat?: string
   task: MiniTask
   skill: TeacherSkill
   format: 'choice' | 'typed' | 'gap' | 'writing'
@@ -103,7 +105,15 @@ function activities(
     const choice = !!task.choices && (!typed || support === 'more')
     if (!typed && !choice) return
     const format = choice ? 'choice' : literal ? 'typed' : 'gap'
-    result.push({ task, skill, format, schedule, alternate })
+    result.push({
+      task,
+      skill,
+      format,
+      schedule,
+      alternate,
+      ...(literal &&
+        skill === 'recall' && { answerFormat: spellingHelp(q, p.language) }),
+    })
   }
 
   // The card deck only supplies reviewed expressions, article prompts and

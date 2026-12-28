@@ -10,7 +10,6 @@ import {
 } from '@woordenaar/domain'
 import { listOwnedCollectionOptions } from '@/features/analysis/repository'
 import { listCollectionOverviews } from '@/features/collections/repository'
-import Link from 'next/link'
 import { listOwnedDisplayWords } from '@/features/dictionary/owned-display-repository'
 import { ScopedPractice } from '@/features/review/ScopedPractice'
 import { webPracticeDelivery } from '@/features/review/prepositionDelivery'
@@ -54,15 +53,6 @@ export default async function VocabularyPracticePage({
   const legacy = webPracticeDelivery(userId) === 'legacy'
   return (
     <section className="mx-auto max-w-[640px]">
-      <Link
-        href={today ? '/app/collections' : '/app/review'}
-        className="dw-button dw-button--ghost"
-      >
-        {today ? 'Back to collections' : 'Back to review'}
-      </Link>
-      <h1 className="dw-page-title mt-3">
-        {today ? "Today's practice" : 'Dutch practice'}
-      </h1>
       <ScopedPractice
         todayDue={todayDue}
         initialGrammar={short}

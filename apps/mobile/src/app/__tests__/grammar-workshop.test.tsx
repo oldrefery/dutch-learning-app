@@ -74,7 +74,7 @@ test('Grammar from Dutch practice with no cards, closed topics and first try in 
     await render(<VocabularyPracticeScreen />)
     const tap = async (name: string | RegExp) =>
       fireEvent.press(await screen.findByRole('button', { name }))
-    await tap('Grammar')
+    await tap('Грамматика')
     await tap(/Время и аспект/)
     expect(
       screen.getByRole('button', { name: /Перфект и движение/ })
@@ -110,7 +110,9 @@ test('Grammar from Dutch practice with no cards, closed topics and first try in 
     expect(JSON.stringify([...memory.values()])).not.toContain(privateDraft)
     await tap('К темам')
     await tap('К выбору заданий')
-    expect(await screen.findByRole('button', { name: 'Grammar' })).toBeVisible()
+    expect(
+      await screen.findByRole('button', { name: 'Грамматика' })
+    ).toBeVisible()
   } finally {
     rpc.mockRestore()
     useApplicationStore.setState(previous)

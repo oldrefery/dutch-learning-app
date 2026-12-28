@@ -400,3 +400,16 @@ textarea.dw-field {
     transition-duration: 0.01ms !important;
   }
 }
+
+.dw-practice-correct {
+  background: var(--success-soft);
+  color: var(--success-soft-text);
+  border-inline-start: 4px solid var(--success);
+  padding: 0.65rem 0.85rem;
+  font-weight: 600;
+}
+.dw-practice-answer {
+  color: var(--success-soft-text);
+  background: var(--success-soft);
+  border-bottom: 2px solid var(--success);
+}

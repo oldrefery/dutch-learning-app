@@ -1,6 +1,7 @@
 import {
   buildSpellingQuestions,
   checkSpelling,
+  spellingHelp,
   spellingRound,
   updateSpelling,
   type SpellingWord,
@@ -34,6 +35,10 @@ test('asks for a whole expression and only blanks the exact form', () => {
       examples: [{ nl: 'Ik sta op.' }],
     },
   ])
+  const hint = spellingHelp(questions[0], 'ru')
+  expect(hint).toMatch(/с предлогом.*3/)
+  expect(hint).not.toContain('over')
+  expect(spellingHelp(questions[1], 'ru')).toBe('Впишите одно слово')
   expect(questions).toMatchObject([
     {
       answer: 'zich ontfermen over',
@@ -144,4 +149,18 @@ test('keeps the difficult flag across identical collection copies without alteri
   expect(buildSpellingQuestions([...words].reverse())[0].wordId).toBe('1')
   expect(questions[0].topics).toContain('difficult')
   expect(words[0].easiness_factor).toBe(2.5)
+})
+
+test('distinguishes an article, a required preposition and an ordinary expression without leaking the solution', () => {
+  expect(spellingHelp({ answer: 'het zwarte schaap' }, 'ru')).toMatch(
+    /выражение с артиклем.*3/
+  )
+  expect(spellingHelp({ answer: 'goede morgen' }, 'ru')).toMatch(
+    /выражение целиком.*2/
+  )
+  expect(
+    spellingHelp({ answer: 'de vraag naar', withPreposition: true }, 'ru')
+  ).toMatch(/с артиклем и предлогом.*3/)
+  expect(checkSpelling('wachten', 'wachten op', 'ru')).toBe('Пропущено «op».')
+  expect(checkSpelling(' WACHTEN  OP?', 'wachten op', 'ru')).toBeNull()
 })

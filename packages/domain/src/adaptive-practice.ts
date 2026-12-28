@@ -132,18 +132,29 @@ export function adaptiveDeck(
     const difficult = word?.topics.includes('difficult')
     const familiar = word?.familiar && q.skill === 'spelling'
     const lapse = mistakes.get(id)
+    const t = (ru: string, en: string) =>
+      material.prepositions?.scope?.language === 'ru' ? ru : en
     const reason =
       due != null
-        ? 'An earlier mistake is due again.'
+        ? t(
+            'Пора проверить прошлую ошибку.',
+            'An earlier mistake is due again.'
+          )
         : difficult
-          ? 'A difficult review card.'
+          ? t('Эта карточка вызывала трудности.', 'A difficult review card.')
           : weakness > 0
-            ? 'More practice for a skill you missed recently.'
+            ? t(
+                'Закрепим то, что недавно не получилось.',
+                'More practice for a skill you missed recently.'
+              )
             : familiar
-              ? 'You’ve reviewed this word. Try writing it.'
+              ? t(
+                  'Вы уже повторяли это слово. Попробуйте его написать.',
+                  'You’ve reviewed this word. Try writing it.'
+                )
               : previous
-                ? 'Check what you remember.'
-                : 'From your vocabulary.'
+                ? t('Проверьте, что запомнили.', 'Check what you remember.')
+                : t('Из вашего словаря.', 'From your vocabulary.')
     const question: Exercise = { ...q, reason }
     const confident = previous?.correct && !previous.hinted
     let source = personal[0]?.wordId

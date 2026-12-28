@@ -43,8 +43,10 @@ export function LearningSettings({ owner }: { owner: string }) {
         type="button"
         onClick={() => setExpanded(!expanded)}
       >
-        <span className="font-semibold">Что я уже проходил</span>
-        <span className="dw-support">
+        <span lang={language} className="font-semibold">
+          {language === 'ru' ? 'Что я уже проходил' : 'What I’ve studied'}
+        </span>
+        <span lang={language} className="dw-support">
           {summary} {expanded ? '−' : '+'}
         </span>
       </button>

@@ -3,18 +3,22 @@ import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
 import Link from 'next/link'
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useId,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import {
   PrepositionSession,
-  hintHelp,
-  hintNotice,
+  prepositionLabels,
   practiceMethod,
-  practiceSyncPending,
   recallBreakdown,
   prepositionExpression,
   prepositionCatalog,
   prepositionResults,
-  prepositionThemeLabels,
   type PrepositionMaterial,
 } from '@woordenaar/domain'
 import {
@@ -42,6 +46,8 @@ export function PrepositionPractice({
   onBack: () => void
 }) {
   const before = useBeforePractice()
+  const language = material.scope?.language
+  const copy = prepositionLabels(language)
   const session = useMemo(
     () =>
       new PrepositionSession(
@@ -60,6 +66,8 @@ export function PrepositionPractice({
     session.getSnapshot,
     session.getSnapshot
   )
+  const field = useRef<HTMLInputElement>(null)
+  const promptId = useId()
   const [input, setInput] = useState('')
   const [chosenLanguage, setLang] = useState<'ru' | 'en'>()
   const lang =
@@ -84,23 +92,28 @@ export function PrepositionPractice({
     },
     []
   )
+  const advance = () => {
+    window.speechSynthesis?.cancel()
+    setInput('')
+    before(() => void session.next())
+  }
   const back = (
     <>
       {offline && !error && (
         <div>
-          <p role="status">{practiceSyncPending}</p>
+          <p role="status">{copy.pending}</p>
           <Button
             type="button"
             variant="ghost"
             disabled={busy}
             onClick={() => void session.sync()}
           >
-            Retry sync
+            {copy.retry}
           </Button>
         </div>
       )}
       <Button type="button" variant="ghost" disabled={busy} onClick={onBack}>
-        {error === 'write' ? 'Leave without saving' : 'Choose another practice'}
+        {error === 'write' ? copy.leave : copy.back}
       </Button>
     </>
   )
@@ -116,7 +129,7 @@ export function PrepositionPractice({
       className="dw-button dw-button--secondary"
       href={'/app/add?word=' + encodeURIComponent(prepositionExpression(goal))}
     >
-      Add “{prepositionExpression(goal)}” to a collection
+      {copy.add(prepositionExpression(goal))}
     </Link>
   )
   if (error)
@@ -130,30 +143,24 @@ export function PrepositionPractice({
         {back}
       </div>
     )
-  if (!lesson) return <p role="status">Loading your practice…</p>
+  if (!lesson) return <p role="status">{copy.loading}</p>
   if (!run)
     return (
       <div className="dw-surface grid gap-4 p-5">
-        <PracticeHeading step="setup">My expressions</PracticeHeading>
-        {!count && !session.themes.length && (
-          <p>Для текущих тем пока нет подходящих заданий.</p>
-        )}
-        <p>
-          {count
-            ? `${count} personal ${count === 1 ? 'expression' : 'expressions'} available.`
-            : 'No matching expressions in your collections yet. Try a topic.'}
-        </p>
+        <PracticeHeading step="setup">{copy.mine}</PracticeHeading>
+        {!count && !session.themes.length && <p>{copy.noTasks}</p>}
+        {(count > 0 || session.themes.length > 0) && <p>{copy.count(count)}</p>}
         {count > 0 && (
           <Button
             disabled={busy}
             onClick={() => before(() => void session.start())}
           >
-            Practise my expressions · {Math.min(5, count)}
+            {copy.practise} · {Math.min(5, count)}
           </Button>
         )}
         {count < 5 && session.themes.length > 0 && (
           <>
-            <h3>{count ? 'Add examples by topic' : 'Choose a topic'}</h3>
+            <h3>{count ? copy.more : copy.chooseTopic}</h3>
             <div className="flex flex-wrap gap-2">
               {session.themes.map(t => (
                 <Button
@@ -162,7 +169,7 @@ export function PrepositionPractice({
                   key={t}
                   onClick={() => before(() => void session.start(t))}
                 >
-                  {prepositionThemeLabels[t]}
+                  {copy.themes[t]}
                 </Button>
               ))}
             </div>
@@ -176,9 +183,9 @@ export function PrepositionPractice({
     return (
       <div className="dw-surface grid gap-4 p-5">
         <PracticeHeading step="results">
-          {summary.correct} of {summary.total} correct
+          {copy.score(summary.correct, summary.total)}
         </PracticeHeading>
-        {recallBreakdown(summary).map(line => (
+        {recallBreakdown(summary, language).map(line => (
           <p key={line}>{line}</p>
         ))}
         {canAdd &&
@@ -186,9 +193,9 @@ export function PrepositionPractice({
             .filter(x => x.source === 'theme')
             .map(x => <div key={x.goalId}>{add(x.goalId)}</div>)}
         <Button disabled={busy} onClick={() => void session.finish()}>
-          Practise again
+          {copy.again}
         </Button>
-        <Link href="/app/collections">Back to collections</Link>
+        <Link href="/app/collections">{copy.collections}</Link>
         {back}
       </div>
     )
@@ -197,19 +204,23 @@ export function PrepositionPractice({
   return (
     <div {...studyEvents} className="dw-surface grid min-w-0 gap-4 p-5">
       <p className="dw-support">
-        Question {run.index + 1} of {run.questions.length} ·{' '}
-        {q.source === 'theme' ? 'Topic example' : 'My expressions'}
-        {q.mode === 'recall' ? ' · New context' : ''}
+        {copy.question(run.index + 1, run.questions.length)} ·{' '}
+        {q.source === 'theme' ? copy.topic : copy.mine}
+        {q.mode === 'recall' ? ' · ' + copy.context : ''}
       </p>
       {active.result ? (
         <PracticeFeedback
+          language={language}
+          onContinue={busy ? undefined : advance}
           correct={active.result.correct}
           sentence={q.sentence}
-          method={practiceMethod(active.result.method)}
+          method={practiceMethod(active.result.method, language)}
         />
       ) : (
         <PracticeHeading
           step={active.id}
+          field={field}
+          id={promptId}
           label={q.prompt.replace('___', ' [ontbrekend voorzetsel] ')}
           lang="nl"
         >
@@ -229,17 +240,8 @@ export function PrepositionPractice({
       {active.result ? (
         <>
           <p lang={lang}>{explanation}</p>
-          <Button
-            disabled={busy}
-            onClick={() => {
-              window.speechSynthesis?.cancel()
-              setInput('')
-              before(() => void session.next())
-            }}
-          >
-            {run.index + 1 === run.questions.length
-              ? 'See results'
-              : 'Next question'}
+          <Button disabled={busy} onClick={advance}>
+            {run.index + 1 === run.questions.length ? copy.results : copy.next}
           </Button>
           {q.contextSource !== 'saved-example' &&
             'speechSynthesis' in window && (
@@ -252,7 +254,7 @@ export function PrepositionPractice({
                   speechSynthesis.speak(phrase)
                 }}
               >
-                Listen to sentence
+                {copy.listen}
               </Button>
             )}
         </>
@@ -265,8 +267,10 @@ export function PrepositionPractice({
           }}
         >
           <label>
-            Your preposition
+            {copy.type}
             <input
+              ref={field}
+              aria-describedby={promptId}
               className="dw-field mt-1 w-full"
               value={input}
               onChange={e => setInput(e.target.value)}
@@ -277,10 +281,10 @@ export function PrepositionPractice({
             />
           </label>
           <Button type="submit" disabled={busy || !input.trim()}>
-            Check answer
+            {copy.check}
           </Button>
           <p id="hint-description" className="dw-support">
-            {hintHelp}
+            {copy.hintHelp}
           </p>
           <Button
             type="button"
@@ -289,13 +293,14 @@ export function PrepositionPractice({
             aria-describedby="hint-description"
             onClick={() => void session.hint()}
           >
-            Show options
+            {copy.options}
           </Button>
         </form>
       ) : (
         <>
+          {!active.hinted && <p>{copy.choose.prepositions}</p>}
           {active.hinted && (
-            <PracticeHeading step="hint">{hintNotice}</PracticeHeading>
+            <PracticeHeading step="hint">{copy.hintNotice}</PracticeHeading>
           )}
           <div className="flex flex-wrap gap-2">
             {q.options.map(option => (

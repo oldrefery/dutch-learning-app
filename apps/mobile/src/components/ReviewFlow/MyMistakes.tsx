@@ -5,12 +5,9 @@ import { useBeforePractice } from '@/hooks/useLearningProfile'
 import { dailyAction } from '@/services/dailyAction'
 import { useState, useEffect, useSyncExternalStore } from 'react'
 import {
-  historyIssue,
   practiceMessage,
-  personalSchedule,
   personalView,
   mistakeDetails,
-  spellingInstructions,
   type PersonalMaterial,
 } from '@woordenaar/domain'
 import { PracticeHeading } from './PracticeFeedback'
@@ -55,7 +52,11 @@ export function MyMistakes({
   const { round, error } = state
   const studyEvents = useStudyTime(userId, !!round && !state.loading)
   const [limit, setLimit] = useState(0)
-  const view = personalView(state, limit)
+  const view = personalView(
+    state,
+    limit,
+    material.prepositions?.scope?.language
+  )
   useEffect(() => {
     if (limit && !round) practice.historyShown(limit)
   }, [limit, round, practice, state.progress])
@@ -123,21 +124,21 @@ export function MyMistakes({
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={styles.scroll}
     >
-      {adaptive && (
-        <Text style={styles.label}>5-minute practice · No time limit</Text>
-      )}
+      {adaptive && <Text style={styles.label}>{view.quick}</Text>}
       {!!error && (
         <>
-          <Text accessibilityRole="alert">{historyIssue[error]}</Text>
-          <Button label="Retry" onPress={() => void refresh()} />
+          <Text accessibilityRole="alert">{view.issue[error]}</Text>
+          <Button label={view.repeat} onPress={() => void refresh()} />
         </>
       )}
       {(today || adaptive) && !round ? (
         <>
-          <Text>{practiceMessage(ready, adaptive, state.quickStatus)}</Text>
+          <Text>
+            {practiceMessage(ready, adaptive, state.quickStatus, view.language)}
+          </Text>
           {adaptive && ready && (
             <Button
-              label="Start grammar lesson"
+              label={view.grammar}
               onPress={() =>
                 router.replace({
                   pathname: ROUTES.VOCABULARY_PRACTICE,
@@ -171,7 +172,7 @@ export function MyMistakes({
         <Question key={step} view={view} practice={practice} />
       )}
       <Button
-        label={today ? 'Back to collections' : view.backLabel}
+        label={today ? view.copy.collections : view.backLabel}
         onPress={back}
       />
     </ScrollView>
@@ -201,7 +202,7 @@ function Overview({
   const borderColor = useThemeColor({}, 'border')
   return (
     <>
-      <PracticeHeading step="history">My mistakes</PracticeHeading>
+      <PracticeHeading step="history">{view.copy.mistakes}</PracticeHeading>
       <Text accessibilityLiveRegion="polite">{view.summary}</Text>
       {!loading && <Text style={styles.note}>{view.counts}</Text>}
       {!!view.startLabel && <Button label={view.startLabel} onPress={start} />}
@@ -214,7 +215,7 @@ function Overview({
       )}
       {!!view.entries.length && (
         <>
-          <Text style={styles.note}>{personalSchedule}</Text>
+          <Text style={styles.note}>{view.schedule}</Text>
           {view.entries.map(m => (
             <View
               key={m.question.wordId}
@@ -228,11 +229,16 @@ function Overview({
               <Text style={styles.label} accessibilityLanguage="nl-NL">
                 {m.question.title}
               </Text>
-              <Text style={styles.note}>{mistakeDetails(m)}</Text>
+              <Text style={styles.note}>
+                {mistakeDetails(m, view.language)}
+              </Text>
             </View>
           ))}
           {view.more && (
-            <Button label="Show more" onPress={() => setLimit(limit + 10)} />
+            <Button
+              label={view.moreLabel}
+              onPress={() => setLimit(limit + 10)}
+            />
           )}
         </>
       )}
@@ -253,6 +259,7 @@ function Question({
   const { round } = view
   const color = useThemeColor({}, 'text')
   const borderColor = useThemeColor({}, 'border')
+  const success = useThemeColor({}, 'success')
   const submit = (value: string | null) => {
     Keyboard.dismiss()
     practice.submit(value)
@@ -270,14 +277,19 @@ function Question({
         {view.prompt}
       </PracticeHeading>
       {!!view.cue && (
-        <Text accessibilityLanguage={view.spellingPrompt ? 'nl-NL' : 'en-US'}>
+        <Text
+          accessibilityLanguage={view.spellingPrompt ? 'nl-NL' : view.language}
+        >
           {view.cue}
         </Text>
       )}
       {round.feedback ? (
         <>
           <View
-            style={[styles.feedback, { borderColor }]}
+            style={[
+              styles.feedback,
+              { borderColor: round.feedback.correct ? success : borderColor },
+            ]}
             accessible
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
@@ -293,10 +305,9 @@ function Question({
         </>
       ) : choices ? (
         <>
+          <Text>{view.help}</Text>
           {round.hinted && (
-            <Text accessibilityLiveRegion="polite">
-              Hint used. Try again without help next time.
-            </Text>
+            <Text accessibilityLiveRegion="polite">{view.hinted}</Text>
           )}
           <View style={styles.row}>
             {choices.map(option => (
@@ -310,11 +321,10 @@ function Question({
         </>
       ) : (
         <>
-          <Text style={styles.note}>
-            {view.spellingPrompt ? spellingInstructions : view.help}
-          </Text>
+          <Text style={styles.note}>{view.help}</Text>
           <TextInput
-            accessibilityLabel="Your Dutch answer"
+            accessibilityLabel={view.copy.answer}
+            accessibilityHint={view.help}
             style={[styles.button, { color, borderColor, fontSize: 18 }]}
             autoComplete="off"
             autoCapitalize="none"
@@ -329,7 +339,7 @@ function Question({
             onSubmitEditing={e => submit(e.nativeEvent.text)}
           />
           <Button
-            label="Check answer"
+            label={view.copy.check}
             disabled={!input.trim()}
             onPress={() => submit(input)}
           />
@@ -342,7 +352,7 @@ function Question({
               }}
             />
           )}
-          <Button label="Show answer" onPress={() => submit(null)} />
+          <Button label={view.copy.show} onPress={() => submit(null)} />
         </>
       )}
     </>

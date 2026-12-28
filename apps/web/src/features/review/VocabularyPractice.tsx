@@ -8,7 +8,7 @@ import {
   type PresentMaterial,
   permits,
   skillDay,
-  spellingLabel,
+  practiceLabels,
   type SpellingQuestion,
   preparePracticeSave,
   readPracticeHistory,
@@ -62,6 +62,8 @@ export function VocabularyPractice({
   todayDue?: number
   questions: Record<VocabularyPracticeKind, VocabularyPracticeQuestion[]>
 }) {
+  const language = material?.scope?.language
+  const copy = practiceLabels(language)
   const before = useBeforePractice()
   const [grammar, setGrammar] = useState(initialGrammar)
   const [simple, setSimple] = useState(false)
@@ -178,7 +180,7 @@ export function VocabularyPractice({
           }}
         />
         <Button type="button" variant="ghost" onClick={back}>
-          {failedAnswer ? 'Leave without saving' : 'Choose another practice'}
+          {failedAnswer ? copy.leave : copy.back}
         </Button>
       </div>
     )
@@ -248,6 +250,7 @@ export function VocabularyPractice({
       <SpellingPractice
         key={userId}
         userId={userId}
+        language={language}
         questions={spelling}
         onBack={() => {
           returnTo.current = 'spelling'
@@ -258,86 +261,106 @@ export function VocabularyPractice({
 
   if (!kind)
     return (
-      <div ref={chooser} className="dw-surface mt-4 grid gap-3 p-5">
-        {present && scope && (
-          <Button
-            type="button"
-            data-kind="present"
-            disabled={!permits(scope, 'present')}
-            onClick={() => before(() => setSimple(true))}
-          >
-            {presentTitle(scope)}
-          </Button>
+      <div
+        ref={chooser}
+        lang={language}
+        className="dw-surface mt-4 grid min-w-0 gap-3 p-5"
+      >
+        {((present && scope) || (scope && library)) && (
+          <div className="grid gap-3 sm:grid-flow-col sm:auto-cols-fr">
+            {present && scope && (
+              <Button
+                type="button"
+                data-kind="present"
+                variant="secondary"
+                disabled={!permits(scope, 'present')}
+                onClick={() => before(() => setSimple(true))}
+              >
+                {presentTitle(scope)}
+              </Button>
+            )}
+            {scope && library && (
+              <Button
+                type="button"
+                data-kind="grammar"
+                variant="secondary"
+                onClick={() => before(() => setGrammar(true))}
+              >
+                {copy.grammar}
+              </Button>
+            )}
+          </div>
         )}
-        {scope && library && (
+        <p className="dw-support mt-1">{copy.skills}</p>
+        <div className="grid gap-3 sm:grid-flow-col sm:auto-cols-fr">
           <Button
             type="button"
-            data-kind="grammar"
-            onClick={() => before(() => setGrammar(true))}
-          >
-            Grammar
-          </Button>
-        )}
-        <p>Use words from your collections to practise a specific skill.</p>
-        <Button
-          type="button"
-          data-kind="articles"
-          disabled={!permits(material?.scope, 'articles')}
-          onClick={() => before(() => start('articles'))}
-        >
-          Practise de and het
-        </Button>
-        <Button
-          type="button"
-          data-kind="prepositions"
-          disabled={!permits(material?.scope, 'prepositions', ['present'])}
-          onClick={() =>
-            before(() =>
-              material ? setKind('prepositions') : start('prepositions')
-            )
-          }
-        >
-          Practise prepositions
-        </Button>
-        {spelling && (
-          <Button
-            type="button"
-            data-kind="spelling"
-            disabled={!permits(material?.scope, 'spelling')}
-            onClick={() => before(() => setWriting(true))}
-          >
-            {spellingLabel}
-          </Button>
-        )}
-        {adaptiveAvailable && (
-          <Button
-            type="button"
-            data-kind="adaptive"
+            data-kind="articles"
             variant="secondary"
-            onClick={() => before(() => setAdaptive(true))}
+            disabled={!permits(material?.scope, 'articles')}
+            onClick={() => before(() => start('articles'))}
           >
-            I have 5 minutes
+            {copy.articles}
           </Button>
-        )}
-        <Button
-          type="button"
-          data-kind="personal"
-          variant="secondary"
-          onClick={() => before(() => setPersonal(true))}
-        >
-          My mistakes
-        </Button>
+          <Button
+            type="button"
+            data-kind="prepositions"
+            variant="secondary"
+            disabled={!permits(material?.scope, 'prepositions', ['present'])}
+            onClick={() =>
+              before(() =>
+                material ? setKind('prepositions') : start('prepositions')
+              )
+            }
+          >
+            {copy.prepositions}
+          </Button>
+          {spelling && (
+            <Button
+              type="button"
+              data-kind="spelling"
+              variant="secondary"
+              disabled={!permits(material?.scope, 'spelling')}
+              onClick={() => before(() => setWriting(true))}
+            >
+              {copy.spelling}
+            </Button>
+          )}
+        </div>
+        <div className="grid gap-3 border-t border-[var(--border)] pt-4 sm:grid-flow-col sm:auto-cols-fr">
+          {adaptiveAvailable && (
+            <Button
+              type="button"
+              data-kind="adaptive"
+              onClick={() => before(() => setAdaptive(true))}
+            >
+              {copy.quick}
+            </Button>
+          )}
+          <Button
+            type="button"
+            data-kind="personal"
+            variant="secondary"
+            onClick={() => before(() => setPersonal(true))}
+          >
+            {copy.mistakes}
+          </Button>
+        </div>
       </div>
     )
 
+  const advance = () =>
+    before(() => {
+      setAnswer(null)
+      setIndex(value => value + 1)
+    })
   const progress = summarizeVocabularyPractice(history, questions[kind])
   return (
     <div {...studyEvents} className="dw-surface mt-4 grid gap-4 p-5">
       {question ? (
         <div className="grid min-w-0 gap-3">
-          <p className="dw-support">
-            Question {index + 1} of {deck.length}
-          </p>
+          <p className="dw-support">{copy.question(index + 1, deck.length)}</p>
+          {answer === null && <p>{copy.choose[kind]}</p>}
           <PracticeHeading
             step={question.id}
             label={question.prompt.replace(
@@ -369,19 +392,12 @@ export function VocabularyPractice({
             <div className="mt-4">
               <PracticeFeedback
                 correct={answer === question.answer}
+                language={language}
+                onContinue={advance}
                 sentence={question.explanation}
               />
-              <Button
-                className="mt-3"
-                type="button"
-                onClick={() => {
-                  before(() => {
-                    setAnswer(null)
-                    setIndex(value => value + 1)
-                  })
-                }}
-              >
-                {index + 1 === deck.length ? 'See results' : 'Next question'}
+              <Button className="mt-3" type="button" onClick={advance}>
+                {index + 1 === deck.length ? copy.results : copy.next}
               </Button>
             </div>
           )}
@@ -391,25 +407,20 @@ export function VocabularyPractice({
           <div role="status">
             <PracticeHeading step="results">
               {deck.length
-                ? `${correct} of ${deck.length} correct`
-                : 'No saved words match this practice yet.'}
+                ? copy.score(correct, deck.length)
+                : copy.emptyPractice}
             </PracticeHeading>
           </div>
-          {progress.total > 0 && (
-            <p>
-              On the same words after a week · {progress.first}/{progress.total}{' '}
-              at first, {progress.afterWeek}/{progress.total} after a week
-            </p>
-          )}
+          {progress.total > 0 && <p>{copy.week(progress)}</p>}
           {deck.length > 0 && (
             <Button type="button" onClick={() => before(() => start(kind))}>
-              Start another practice
+              {copy.restart}
             </Button>
           )}
         </>
       )}
       <Button type="button" variant="ghost" onClick={back}>
-        Choose another practice
+        {copy.back}
       </Button>
     </div>
   )

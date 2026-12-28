@@ -1,6 +1,8 @@
 'use client'
+import Link from 'next/link'
 import { useMemo, type ComponentProps } from 'react'
 import {
+  practiceLabels,
   preparePrepositionMaterial,
   scopePrepositions,
   selectSpellingMaterial,
@@ -46,8 +48,20 @@ export function ScopedPractice(
     [props.questions, scope]
   )
   if (loading) return <p role="status">Проверяем настройки…</p>
+  const copy = practiceLabels(scope?.language)
+  const today = props.todayDue !== undefined
   return (
     <PracticeGate.Provider value={store}>
+      <Link
+        lang={scope?.language}
+        href={today ? '/app/collections' : '/app/review'}
+        className="dw-button dw-button--ghost"
+      >
+        {today ? copy.collections : copy.review}
+      </Link>
+      <h1 lang={scope?.language} className="dw-page-title mt-3">
+        {today ? copy.today : copy.title}
+      </h1>
       <div className="my-4">
         <LearningSettings owner={props.userId} />
       </div>

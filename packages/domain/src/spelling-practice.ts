@@ -1,3 +1,4 @@
+import type { PracticeLanguage } from './practice-copy'
 import { answerText, matchesAnswer } from './sentence-check'
 import { scopeSpelling } from './scope-material'
 import type { LearningScope } from './learning-scope'
@@ -39,6 +40,7 @@ export interface SpellingQuestion {
   prompt: string
   localized?: { ru: string; en: string }
   answer: string
+  withPreposition?: boolean
   context: string | null
   contexts?: string[]
   reviewed?: string
@@ -150,6 +152,7 @@ function questionFor(word: SpellingWord): SpellingQuestion | null {
     ...(word.dictionary_content_conflict && { conflict: true }),
     prompt,
     answer,
+    ...(word.preposition?.trim() && { withPreposition: true }),
     topics,
     level: word.dictionary?.cefr?.level ?? word.cefr_level ?? null,
     context: contexts[0] ?? null,
@@ -187,7 +190,7 @@ export function selectSpellingMaterial(
     const prompt =
       scope?.mode === 'guided' && row.localized
         ? row.localized[scope.language]
-        : row.prompt
+        : (scope && row.localized?.[scope.language]) || row.prompt
     if (!prompt) continue
     const question = { ...row, prompt }
     const id = key(question.prompt + '|' + (question.context ?? ''))
@@ -199,6 +202,9 @@ export function selectSpellingMaterial(
       const chosen = question.wordId < previous.wordId ? question : previous
       prompts.set(id, {
         ...chosen,
+        ...((row.withPreposition || previous.withPreposition) && {
+          withPreposition: true,
+        }),
         topics: [...new Set([...previous.topics, ...question.topics])],
       })
     }
@@ -226,14 +232,20 @@ export function orthographicVariant(input: string, answer: string) {
   return strip(input) === strip(answer)
 }
 
-export function checkSpelling(input: string, answer: string) {
+export function checkSpelling(
+  input: string,
+  answer: string,
+  language: PracticeLanguage = 'en'
+) {
+  const ru = language === 'ru'
   if (matchesAnswer(input, answer)) return null
   const submitted = answerText(input)
   const target = answerText(answer)
   const missing = omittedWords(submitted, target)
-  if (missing) return 'Missing “' + missing + '”.'
+  if (missing)
+    return ru ? 'Пропущено «' + missing + '».' : 'Missing “' + missing + '”.'
   const extra = omittedWords(target, submitted)
-  if (extra) return 'Extra “' + extra + '”.'
+  if (extra) return ru ? 'Лишнее «' + extra + '».' : 'Extra “' + extra + '”.'
   const typed = Array.from(submitted)
   const expected = Array.from(target)
   let start = 0
@@ -246,6 +258,12 @@ export function checkSpelling(input: string, answer: string) {
     end++
   const from = typed.slice(start, typed.length - end).join('')
   const to = expected.slice(start, expected.length - end).join('')
+  if (ru) {
+    const show = (part: string) => (part === ' ' ? 'пробел' : '«' + part + '»')
+    if (!from) return 'Пропущено ' + show(to) + '.'
+    if (!to) return 'Лишнее — ' + show(from) + '.'
+    return 'Вы написали ' + show(from) + ' вместо ' + show(to) + '.'
+  }
   const quote = (part: string) => (part === ' ' ? 'a space' : '“' + part + '”')
   if (!from) return 'Missing ' + quote(to) + '.'
   if (!to) return from === ' ' ? 'Extra space.' : 'Extra ' + quote(from) + '.'
@@ -259,10 +277,27 @@ export function nextSpellingLabel(count: number) {
 }
 export const spellingLabel = 'Practise spelling'
 
-export function spellingOptions(questions: SpellingQuestion[]) {
+const ruTopics: Record<SpellingTopic, string> = {
+  all: 'Все слова',
+  difficult: 'Сложные слова',
+  phrases: 'Выражения и устойчивые предлоги',
+  reflexive: 'Возвратные глаголы',
+  separable: 'Отделяемые глаголы',
+}
+export function spellingOptions(
+  questions: SpellingQuestion[],
+  language: PracticeLanguage = 'en'
+) {
   return (Object.keys(spellingTopics) as SpellingTopic[]).flatMap(topic => {
     const pool = questions.filter(q => q.topics.includes(topic))
-    return pool.length ? [{ pool, label: spellingTopics[topic] }] : []
+    return pool.length
+      ? [
+          {
+            pool,
+            label: (language === 'ru' ? ruTopics : spellingTopics)[topic],
+          },
+        ]
+      : []
   })
 }
 
@@ -302,7 +337,8 @@ export type SpellingAction =
 
 export function updateSpelling(
   round: SpellingRound,
-  action: SpellingAction
+  action: SpellingAction,
+  language: PracticeLanguage = 'en'
 ): SpellingRound {
   const q = round.deck[round.index]
   if (!q) {
@@ -323,8 +359,10 @@ export function updateSpelling(
   if (action.type === 'check' && !action.value.trim()) return round
   const difference =
     action.type === 'reveal'
-      ? 'Answer shown.'
-      : checkSpelling(action.value, q.answer)
+      ? language === 'ru'
+        ? 'Ответ открыт.'
+        : 'Answer shown.'
+      : checkSpelling(action.value, q.answer, language)
   return {
     ...round,
     input: '',
@@ -339,7 +377,7 @@ export function updateSpelling(
             : orthographicVariant(action.value, q.answer)
               ? 'typo'
               : 'wrong',
-      message: difference ?? 'Correct.',
+      message: difference ?? (language === 'ru' ? 'Верно!' : 'Correct.'),
     },
   }
 }

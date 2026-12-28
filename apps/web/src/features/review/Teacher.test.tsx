@@ -179,7 +179,9 @@ test('lesson preview, hint, correction and recap keep one task and never credit 
   expect(await screen.findByText('Ik wacht op de bus.')).toBeVisible()
   await tap('Попробовать ещё раз')
   await enter('op')
-  await tap('Итоги')
+  const result = await screen.findByRole('heading', { name: 'Теперь верно!' })
+  await waitFor(() => expect(result).toHaveFocus())
+  fireEvent.keyDown(result, { key: 'Enter' })
   expect(await screen.findByText('Вернёмся позже · 1')).toBeVisible()
   await waitFor(() =>
     expect(events.map(e => e.result)).toEqual([

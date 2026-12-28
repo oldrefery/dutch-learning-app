@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import {
   presentMaterial,
@@ -65,19 +66,28 @@ test('strict default, explicit edits and a remote restriction before the next ex
   fireEvent.click(screen.getByRole('button', { name: 'op' }))
   expect(await screen.findByText('Вы исправили ответ')).toBeVisible()
   fireEvent.click(screen.getByText('Дальше'))
-  fireEvent.change(await screen.findByRole('textbox'), {
-    target: { value: 'heb' },
-  })
-  fireEvent.click(screen.getByText('Проверить'))
-  expect(await screen.findByText('Ik heb een kat.')).toBeVisible()
+  const user = userEvent.setup()
+  const field = await screen.findByRole('textbox')
+  expect(field).toHaveFocus()
+  await user.keyboard('heb{Enter}')
+  const result = await screen.findByRole('heading', { name: 'Ik heb een kat.' })
+  await waitFor(() => expect(result).toHaveFocus())
+  expect(screen.getByText('Верно!')).toHaveClass('dw-practice-correct')
+  expect(screen.getByText('heb')).toHaveClass('dw-practice-answer')
+  fireEvent.keyDown(result, { key: 'Enter', repeat: true })
+  fireEvent.keyDown(result, { key: 'Enter', isComposing: true })
+  expect(result).toHaveFocus()
+  await user.keyboard('{Enter}')
+  await waitFor(() => expect(result).not.toHaveTextContent('Ik heb een kat.'))
   fireEvent.click(screen.getByText('К выбору заданий'))
-  const preps = /Practise prepositions/i
+  const preps = /Предлоги/i
   fireEvent.click(await screen.findByRole('button', { name: preps }))
-  fireEvent.click(await screen.findByText(/Practise my expressions/))
+  fireEvent.click(await screen.findByText(/Тренировать свои выражения/))
   expect(await screen.findByText(/Ik wacht … de bus/)).toBeVisible()
   expect(screen.queryByText(/moesten/)).toBeNull()
+  expect(screen.getByText('Выберите предлог')).toBeVisible()
   expect(screen.getByText('ждать кого-то или чего-то')).toBeVisible()
-  fireEvent.click(screen.getByText('Choose another practice'))
+  fireEvent.click(screen.getByText('К выбору заданий'))
   fireEvent.click(screen.getByText('Что я уже проходил'))
   for (const [name, value] of [
     ['Последняя завершённая ступень', 'A1.1'],
@@ -124,3 +134,65 @@ test('unavailable database never enables unrestricted access', async () => {
   expect(await screen.findByText(/Нет подтверждения сервера/)).toBeVisible()
   expect(screen.getAllByText('Пока только настоящее').length).toBeGreaterThan(0)
 })
+
+test.each(['ru', 'en'] as const)(
+  'open profile follows %s and describes the required preposition before typing',
+  async language => {
+    const owner = 'spell-' + language
+    mockRpc.mockImplementation(name => ({
+      abortSignal: async () => ({
+        data:
+          name === 'learning_scope_v2'
+            ? {
+                owner,
+                revision: 1,
+                profile: { ...openScope, language },
+                conflict: false,
+              }
+            : [],
+        error: null,
+      }),
+    }))
+    const ru = language === 'ru'
+    const user = userEvent.setup()
+    render(<ScopedPractice {...props} userId={owner} />)
+    expect(
+      await screen.findByRole('heading', {
+        name: ru ? 'Практика нидерландского' : 'Dutch practice',
+      })
+    ).toBeVisible()
+    expect(
+      screen.getByRole('button', {
+        name: ru ? 'Настоящее время' : 'Present tense',
+      })
+    ).toBeVisible()
+    await user.click(
+      screen.getByRole('button', {
+        name: ru ? 'Правописание' : 'Practise spelling',
+      })
+    )
+    await user.click(
+      await screen.findByRole('button', {
+        name: ru ? /Все слова/ : /All words/,
+      })
+    )
+    const box = await screen.findByRole('textbox')
+    expect(box).toHaveFocus()
+    expect(
+      screen.getByRole('heading', { name: ru ? 'ждать' : 'wait' })
+    ).toBeVisible()
+    expect(box).toHaveAccessibleDescription(
+      ru ? /с предлогом.*2/ : /fixed preposition.*2/
+    )
+    expect(screen.queryByText('wachten op')).toBeNull()
+    await user.keyboard('wachten op{Enter}')
+    const result = await screen.findByRole('heading', { name: 'wachten op' })
+    expect(result).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(
+      await screen.findByRole('heading', {
+        name: ru ? 'Верно · 1 из 1' : '1 of 1 correct',
+      })
+    ).toBeVisible()
+  }
+)

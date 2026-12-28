@@ -4,14 +4,11 @@ import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
 import Link from 'next/link'
 import { dailyAction } from '@/features/goals/dailyAction'
-import { useState, useEffect, useSyncExternalStore } from 'react'
+import { useRef, useState, useEffect, useSyncExternalStore } from 'react'
 import {
-  historyIssue,
   practiceMessage,
-  personalSchedule,
   personalView,
   mistakeDetails,
-  spellingInstructions,
   type PersonalMaterial,
 } from '@woordenaar/domain'
 import { PracticeHeading } from './PracticeFeedback'
@@ -44,12 +41,21 @@ export function MyMistakes({
   const { round, error } = state
   const studyEvents = useStudyTime(userId, !!round && !state.loading)
   const [limit, setLimit] = useState(0)
+  const field = useRef<HTMLTextAreaElement>(null)
   const [input, setInput] = useState('')
-  const view = personalView(state, limit)
+  const view = personalView(
+    state,
+    limit,
+    material.prepositions?.scope?.language
+  )
   useEffect(() => {
     if (limit && !round) practice.historyShown(limit)
   }, [limit, round, practice, state.progress])
   const { q, choices, step } = view
+  const advance = () => {
+    setInput('')
+    before(practice.next)
+  }
   const refresh = practice.refresh
   const today = !!todayNext
   const [ready, setReady] = useState(false)
@@ -103,26 +109,26 @@ export function MyMistakes({
       {...studyEvents}
       className="dw-surface mt-4 grid min-w-0 gap-4 break-words p-5"
     >
-      {adaptive && (
-        <p className="dw-label">5-minute practice · No time limit</p>
-      )}
+      {adaptive && <p className="dw-label">{view.quick}</p>}
       {error && (
         <div role="alert" className="grid gap-2">
-          <p>{historyIssue[error]}</p>
+          <p>{view.issue[error]}</p>
           <Button variant="secondary" onClick={() => void refresh()}>
-            Retry
+            {view.repeat}
           </Button>
         </div>
       )}
       {(today || adaptive) && !round ? (
         <>
-          <p>{practiceMessage(ready, adaptive, state.quickStatus)}</p>
+          <p>
+            {practiceMessage(ready, adaptive, state.quickStatus, view.language)}
+          </p>
           {adaptive && ready && (
             <Link
               href="/app/review/practice?grammar=1"
               className="dw-button dw-button--secondary"
             >
-              Start grammar lesson
+              {view.grammar}
             </Link>
           )}
           {ready && error !== 'save' && todayNext}
@@ -150,47 +156,42 @@ export function MyMistakes({
           <p className="dw-label">{view.counter}</p>
           {view.reason && <p className="dw-support">{view.reason}</p>}
           <PracticeHeading
-            step={step}
+            field={field}
+            step={step + String(!!round.feedback) + String(round.hinted)}
+            onContinue={round.feedback ? advance : undefined}
             label={view.label}
             lang={view.spellingPrompt ? undefined : 'nl'}
           >
             {view.prompt}
           </PracticeHeading>
           {view.cue && (
-            <p lang={view.spellingPrompt ? 'nl' : 'en'}>{view.cue}</p>
+            <p lang={view.spellingPrompt ? 'nl' : view.language}>{view.cue}</p>
           )}
           {round.feedback ? (
             <>
               <div
                 role="status"
-                className="grid gap-2 border-l-4 p-3"
+                className={
+                  round.feedback.correct
+                    ? 'dw-practice-correct grid gap-2'
+                    : 'grid gap-2 border-l-4 p-3'
+                }
                 style={{
-                  borderColor:
-                    round.feedback.label === 'Correct'
-                      ? 'var(--success)'
-                      : 'var(--border)',
+                  borderColor: round.feedback.correct
+                    ? 'var(--success)'
+                    : 'var(--border)',
                 }}
               >
                 <strong>{round.feedback.label}</strong>
                 <p lang="nl">{round.feedback.answer}</p>
                 {round.feedback.detail && <p>{round.feedback.detail}</p>}
               </div>
-              <Button
-                onClick={() => {
-                  setInput('')
-                  before(practice.next)
-                }}
-              >
-                {view.nextLabel}
-              </Button>
+              <Button onClick={advance}>{view.nextLabel}</Button>
             </>
           ) : choices ? (
             <>
-              {round.hinted && (
-                <p role="status">
-                  Hint used. Try again without help next time.
-                </p>
-              )}
+              <p>{view.help}</p>
+              {round.hinted && <p role="status">{view.hinted}</p>}
               <div className="flex flex-wrap gap-2">
                 {choices.map(option => (
                   <Button
@@ -213,11 +214,12 @@ export function MyMistakes({
               }}
             >
               <p id="mistake-help" className="dw-support">
-                {view.spellingPrompt ? spellingInstructions : view.help}
+                {view.help}
               </p>
               <label>
-                Your Dutch answer
+                {view.copy.answer}
                 <textarea
+                  ref={field}
                   className="dw-field mt-1 w-full"
                   aria-describedby="mistake-help"
                   lang="nl"
@@ -241,7 +243,7 @@ export function MyMistakes({
                 />
               </label>
               <Button type="submit" disabled={!input.trim()}>
-                Check answer
+                {view.copy.check}
               </Button>
               {view.hintLabel && (
                 <Button
@@ -257,7 +259,7 @@ export function MyMistakes({
                 variant="ghost"
                 onClick={() => practice.submit(null)}
               >
-                Show answer
+                {view.copy.show}
               </Button>
             </form>
           )}
@@ -265,7 +267,7 @@ export function MyMistakes({
       )}
       {today ? (
         <Link href="/app/collections" className="dw-button dw-button--ghost">
-          Back to collections
+          {view.copy.collections}
         </Link>
       ) : (
         <Button variant="ghost" onClick={back}>
@@ -291,7 +293,7 @@ function Overview({
 }) {
   return (
     <>
-      <PracticeHeading step="history">My mistakes</PracticeHeading>
+      <PracticeHeading step="history">{view.copy.mistakes}</PracticeHeading>
       <p role="status">{view.summary}</p>
       {!loading && <p className="dw-support">{view.counts}</p>}
       {view.startLabel && <Button onClick={start}>{view.startLabel}</Button>}
@@ -306,18 +308,18 @@ function Overview({
       )}
       {!!view.entries.length && (
         <>
-          <p className="dw-support">{personalSchedule}</p>
+          <p className="dw-support">{view.schedule}</p>
           <ul>
             {view.entries.map(m => (
               <li key={m.question.wordId} className="grid gap-1 border-t py-3">
                 <strong lang="nl">{m.question.title}</strong>
-                <p className="dw-support">{mistakeDetails(m)}</p>
+                <p className="dw-support">{mistakeDetails(m, view.language)}</p>
               </li>
             ))}
           </ul>
           {view.more && (
             <Button variant="secondary" onClick={() => setLimit(limit + 10)}>
-              Show more
+              {view.moreLabel}
             </Button>
           )}
         </>

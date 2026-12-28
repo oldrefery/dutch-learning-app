@@ -14,6 +14,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import {
+  practiceLabels,
   WorkshopSession,
   scopeKey,
   changeTopic,
@@ -124,7 +125,9 @@ function OwnerWorkshop({ owner, quick, scope, library, back }: WorkshopProps) {
       lang={scope.language}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <PracticeHeading step="grammar">Grammar</PracticeHeading>
+        <PracticeHeading step="grammar">
+          {practiceLabels(scope.language).grammar}
+        </PracticeHeading>
         <Button variant="ghost" onClick={back}>
           {text.back}
         </Button>

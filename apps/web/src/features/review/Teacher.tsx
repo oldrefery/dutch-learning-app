@@ -1,4 +1,5 @@
 'use client'
+import { continueKey } from './PracticeFeedback'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -229,6 +230,12 @@ function Panel({
   const copy = insightLabels(request.scope.language)
   const heading = useRef<HTMLHeadingElement>(null)
   const phase = s.phase
+  const canContinue =
+    phase === 'feedback' &&
+    !s.busy &&
+    v.actions.some(a => a.primary && !a.disabled && a.run === s.next)
+  const correct =
+    phase === 'feedback' && (s.mark === 'right' || s.mark === 'corrected')
   useEffect(() => {
     if (active || phase === 'done') heading.current?.focus()
   }, [active, phase])
@@ -248,7 +255,10 @@ function Panel({
         <h2
           tabIndex={-1}
           ref={heading}
-          className="text-xl font-semibold outline-none"
+          {...continueKey(canContinue ? s.next : undefined)}
+          className={
+            correct ? 'dw-practice-correct text-xl' : 'text-xl font-semibold'
+          }
           aria-live="polite"
         >
           {v.heading}

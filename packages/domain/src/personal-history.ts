@@ -24,6 +24,11 @@ export const skillLabels = {
   prepositions: 'Prepositions',
   spelling: 'Spelling',
 }
+export const skillLabelsRu = {
+  articles: 'Артикли',
+  prepositions: 'Предлоги',
+  spelling: 'Правописание',
+}
 export type Skill = keyof typeof skillLabels
 export interface PersonalMaterial {
   articles: VocabularyPracticeQuestion[]
@@ -36,6 +41,7 @@ export type Exercise = {
   skill: Skill
   prompt: string
   answer: string
+  withPreposition?: boolean
   title: string
   cue?: string
   reason?: string
@@ -130,6 +136,7 @@ export function exercises(material: PersonalMaterial): Exercise[] {
       prompt: q.prompt,
       answer: q.answer,
       title: q.answer,
+      ...(q.withPreposition && { withPreposition: true }),
       cue: q.context ?? undefined,
     })
   for (const goal of prepositionCatalog) {
@@ -164,7 +171,12 @@ export function personalProgress(
   const rows = skills.concat(
     spelling.map(d => ({ ...d, word_id: 'spelling:' + d.word_id }))
   )
-  const { items, due } = spellingProgress(exercises(material), rows, today)
+  const { items, due } = spellingProgress(
+    exercises(material),
+    rows,
+    today,
+    material.prepositions?.scope?.language
+  )
   const active = items.filter(m => m.next !== null)
   const counts = { articles: 0, prepositions: 0, spelling: 0 }
   for (const m of active) counts[m.question.skill]++
@@ -192,8 +204,19 @@ export const personalLabel = (count: number) =>
   Math.ceil(count / 2) +
   ' min'
 export function mistakeDetails(
-  item: ReturnType<typeof personalProgress>['items'][number]
+  item: ReturnType<typeof personalProgress>['items'][number],
+  language: 'en' | 'ru' = 'en'
 ) {
+  if (language === 'ru')
+    return [
+      skillLabelsRu[item.question.skill],
+      item.status,
+      'Дней с ошибками — ' + item.missed,
+      item.hints ? 'Дней с подсказками — ' + item.hints : null,
+      'Последняя ошибка ' + item.lastMiss,
+    ]
+      .filter(Boolean)
+      .join(' · ')
   return [
     skillLabels[item.question.skill],
     item.status,

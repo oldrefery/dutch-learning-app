@@ -69,8 +69,10 @@ const dateOf = (n: number) => new Date(n * 86400000).toISOString().slice(0, 10)
 export function spellingProgress<Q extends { wordId: string }>(
   questions: Q[],
   rows: Day[],
-  today = toLocalDateKey(new Date())
+  today = toLocalDateKey(new Date()),
+  language: 'en' | 'ru' = 'en'
 ) {
+  const ru = language === 'ru'
   const current = calendarDay(today)
   const words = new Map(questions.map(q => [q.wordId, q]))
   const history = new Map<string, Mistake<Q>>()
@@ -116,22 +118,30 @@ export function spellingProgress<Q extends { wordId: string }>(
       ...m,
       status:
         m.next === null
-          ? 'Recovered'
+          ? ru
+            ? 'Закреплено'
+            : 'Recovered'
           : m.next <= current
-            ? 'Due now'
-            : 'Next ' + dateOf(m.next),
+            ? ru
+              ? 'Пора повторить'
+              : 'Due now'
+            : (ru ? 'Повторить ' : 'Next ') + dateOf(m.next),
     })),
     due,
     active: active.map(m => m.question),
     recovered,
-    summary: items.length
-      ? recovered +
-        ' of ' +
-        items.length +
-        ' recovered · ' +
-        due.length +
-        ' due'
-      : 'No spelling mistakes yet.',
+    summary: ru
+      ? items.length
+        ? `Закреплено ${recovered} из ${items.length} · Пора повторить ${due.length}`
+        : 'Ошибок в правописании пока нет.'
+      : items.length
+        ? recovered +
+          ' of ' +
+          items.length +
+          ' recovered · ' +
+          due.length +
+          ' due'
+        : 'No spelling mistakes yet.',
   }
 }
 export const spellingSchedule =

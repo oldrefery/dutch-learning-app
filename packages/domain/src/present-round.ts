@@ -167,6 +167,7 @@ export function presentView(
       ? t('Проверка через неделю', 'One week later')
       : t('Настоящее время', 'Present tense'),
     q,
+    positive: ['right', 'corrected', 'helped'].includes(s.feedback),
     choice,
     instruction,
     progress: s.index + 1 + ' / ' + s.deck.length,
