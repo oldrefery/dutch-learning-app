@@ -1,4 +1,5 @@
 'use client'
+import { choiceKey, PracticeChoices } from './PracticeChoices'
 import { useStudyTime } from './useStudyTime'
 import { useEffect, useState, useRef, useId, useSyncExternalStore } from 'react'
 import {
@@ -55,11 +56,13 @@ export function PresentPractice({
     void round.submit(answer)
   }
   const next = () => before(() => void round.next())
-  const step = String(s.index) + s.feedback + v.status
+  const step =
+    String(s.index) + s.feedback + v.status + (v.choice ? String(s.wrong) : '')
 
   return (
     <section
       {...studyEvents}
+      onKeyDown={choiceKey}
       className="dw-surface mt-4 grid min-w-0 gap-4 p-5"
       lang={scope.language}
     >
@@ -116,19 +119,11 @@ export function PresentPractice({
             ) : v.choice ? (
               <>
                 <p>{v.instruction}</p>
-                <div className="flex flex-wrap gap-2">
-                  {q.options.map(o => (
-                    <Button
-                      variant="secondary"
-                      key={o}
-                      lang="nl"
-                      disabled={s.busy}
-                      onClick={() => submit(o)}
-                    >
-                      {o}
-                    </Button>
-                  ))}
-                </div>
+                <PracticeChoices
+                  options={q.options}
+                  disabled={s.busy}
+                  onChoose={submit}
+                />
               </>
             ) : (
               <form
