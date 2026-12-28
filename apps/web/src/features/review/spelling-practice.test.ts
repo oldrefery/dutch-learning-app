@@ -1,4 +1,8 @@
 import {
+  answerMarks,
+  markedParts,
+  gapMarks,
+  prepositionTip,
   buildSpellingQuestions,
   checkSpelling,
   spellingHelp,
@@ -163,4 +167,64 @@ test('distinguishes an article, a required preposition and an ordinary expressio
   ).toMatch(/с артиклем и предлогом.*3/)
   expect(checkSpelling('wachten', 'wachten op', 'ru')).toBe('Пропущено «op».')
   expect(checkSpelling(' WACHTEN  OP?', 'wachten op', 'ru')).toBeNull()
+})
+
+test.each(['zich ontfermen', 'zich ontfermen over'])(
+  'explains a verified preposition once for %s',
+  lemma => {
+    const questions = buildSpellingQuestions([{ ...verb, dutch_lemma: lemma }])
+    expect(questions[0].answer).toBe('zich ontfermen over')
+    expect(prepositionTip(questions[0].fixedPreposition!, 'ru')).toBe(
+      'Учите вместе с over'
+    )
+    const round = spellingRound(questions)
+    const checked = updateSpelling(
+      round,
+      { type: 'check', value: ' ZICH  ontfermen!' },
+      'ru'
+    )
+    expect(checked.feedback).toMatchObject({
+      result: 'wrong',
+      message: 'Не хватает предлога «over».',
+      marks: [{ start: 15, end: 19 }],
+    })
+    expect(checked.input).toBe('')
+    expect(
+      updateSpelling(round, { type: 'reveal' }).feedback?.marks
+    ).toBeUndefined()
+    expect(
+      updateSpelling(round, { type: 'check', value: 'zich ontfermen over!' })
+        .feedback?.marks
+    ).toBeUndefined()
+  }
+)
+
+test.each([
+  ['de klein hond', 'De kleine hond.', ['e']],
+  ['de tauge', 'de taugé', ['é']],
+  ['de hont slaap', 'De hond slaapt.', ['d', 't']],
+  ['het huis', 'de huis', ['de']],
+  ['fiets', 'de fiets', ['de']],
+  ['loopt', 'loop', ['loop']],
+  ['staan', 'opstaan', ['op']],
+  ['Ik wacht de bus', 'Ik wacht op de bus.', ['op']],
+  ['de   hond slaapt!?', 'De hond slaapt.', []],
+  ['De TAUGE\u0301', 'de taugé', []],
+] as const)('shows just the change in %s → %s', (input, answer, changes) => {
+  const parts = markedParts(answer, answerMarks(input, answer))
+  expect(parts.map(p => p.text).join('')).toBe(answer)
+  expect(parts.filter(p => p.marked).map(p => p.text)).toEqual(changes)
+})
+test('locates the actual blank, including repeated words', () => {
+  expect(gapMarks('Op weg ___ de fiets.', 'Op weg op de fiets.')).toEqual([
+    { start: 7, end: 9 },
+  ])
+  expect(gapMarks('___ huis', 'het huis')).toEqual([{ start: 0, end: 3 }])
+  expect(gapMarks('___ huis', 'de fiets')).toEqual([])
+})
+test('the example alone cannot make a preposition mandatory', () => {
+  const [q] = buildSpellingQuestions([{ ...verb, preposition: null }])
+  expect(q.answer).toBe('zich ontfermen')
+  expect(q.fixedPreposition).toBeUndefined()
+  expect(checkSpelling(q.answer, q.answer)).toBeNull()
 })

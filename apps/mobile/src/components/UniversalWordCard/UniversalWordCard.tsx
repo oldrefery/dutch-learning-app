@@ -49,6 +49,7 @@ const DEFAULT_ACTIONS: WordCardActionConfig = {
 
 export function UniversalWordCard({
   word: original,
+  afterTranslations,
   config,
   actions = DEFAULT_ACTIONS,
   metadata,
@@ -95,6 +96,7 @@ export function UniversalWordCard({
     >
       <HeaderSection {...sectionProps} />
       <TranslationsSection {...sectionProps} />
+      {afterTranslations}
       {showImageAfterTranslations && imageSection}
       <UsageNotesSection {...sectionProps} />
       <ConjugationSection {...sectionProps} />
@@ -112,6 +114,9 @@ export function UniversalWordCard({
         <ScrollView
           style={styles.scrollContainer}
           contentContainerStyle={{ paddingBottom: 120 }}
+          {...(afterTranslations
+            ? { keyboardShouldPersistTaps: 'handled' as const }
+            : {})}
           showsVerticalScrollIndicator={false}
           bounces={true}
         >

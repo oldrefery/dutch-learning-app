@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import styles from './AddWordWorkflow.module.css'
+import { useRef, useState, type ReactNode } from 'react'
 import type {
   DictionaryCollectionExportV2,
   FollowingImportOperation,
@@ -20,12 +21,14 @@ import { projectDictionaryContent } from '@/features/dictionary/content'
 export function PublishedWordReview({
   document,
   collectionId,
+  collectionField,
   userId,
   onSaved,
   onUpdated,
   onSkip,
 }: {
   document: DictionaryCollectionExportV2
+  collectionField?: ReactNode
   collectionId: string
   userId: string
   onSaved: (wordId: string) => void
@@ -79,7 +82,10 @@ export function PublishedWordReview({
       setRefreshing(false)
     }
   }
+  const inFlight = useRef(false)
   async function save() {
+    if (inFlight.current || refreshing || !collectionId) return
+    inFlight.current = true
     setError('')
     setBusy(true)
     try {
@@ -101,6 +107,7 @@ export function PublishedWordReview({
           : 'Could not save this word. Please try again.'
       )
     } finally {
+      inFlight.current = false
       setBusy(false)
     }
   }
@@ -129,6 +136,28 @@ export function PublishedWordReview({
           </select>
         </label>
       )}
+      {notice && <p role="status">{notice}</p>}
+      {error && <p role="alert">{error}</p>}
+      <WordDetailCard
+        showProgress={false}
+        userId={userId}
+        word={preview}
+        afterTranslations={
+          <fieldset
+            disabled={busy || refreshing}
+            className={collectionField ? styles.saveRow : undefined}
+          >
+            {collectionField}
+            <Button
+              type="button"
+              disabled={busy || refreshing || !collectionId}
+              onClick={() => void save()}
+            >
+              {busy ? 'Saving…' : linked ? 'Save word' : 'Save personal copy'}
+            </Button>
+          </fieldset>
+        }
+      />
       {entry.shared_reference && onUpdated && (
         <div>
           <Button
@@ -144,16 +173,6 @@ export function PublishedWordReview({
           </p>
         </div>
       )}
-      {notice && <p role="status">{notice}</p>}
-      {error && <p role="alert">{error}</p>}
-      <WordDetailCard showProgress={false} word={preview} />
-      <Button
-        type="button"
-        disabled={busy || refreshing || !collectionId}
-        onClick={() => void save()}
-      >
-        {busy ? 'Saving…' : linked ? 'Save word' : 'Save personal copy'}
-      </Button>
       {onSkip && (
         <Button
           type="button"

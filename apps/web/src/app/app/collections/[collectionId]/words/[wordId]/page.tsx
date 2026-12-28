@@ -15,7 +15,9 @@ import { isDictionaryFollowingEnabled } from '@/features/dictionary/repository'
 
 export default async function WordDetailPage({
   params,
+  searchParams,
 }: {
+  searchParams?: Promise<{ saved?: string }>
   params: Promise<{ collectionId: string; wordId: string }>
 }) {
   const auth = await requireAuthContext()
@@ -41,6 +43,11 @@ export default async function WordDetailPage({
         </Link>{' '}
         <span>/</span> <strong>{data.word.dutchLemma}</strong>
       </nav>
+      {(await searchParams)?.saved === '1' && (
+        <p role="status" className="dw-practice-correct">
+          ✓ Saved to {data.collection.name}
+        </p>
+      )}
       <MiniLesson
         key={auth.userId + data.word.id}
         owner={auth.userId}

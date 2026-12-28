@@ -1,7 +1,10 @@
 import { useEffect, useRef, type ReactNode, type ComponentRef } from 'react'
-import { AccessibilityInfo, type Text } from 'react-native'
+import { AccessibilityInfo, Text } from 'react-native'
 import {
   practiceProblems,
+  markedParts,
+  gapMarks,
+  type AnswerMark,
   practiceLabels,
   type PracticeLanguage,
 } from '@woordenaar/domain'
@@ -46,7 +49,39 @@ export function PracticeHeading({
   )
 }
 
+export function CorrectedAnswer({
+  answer,
+  marks,
+}: {
+  answer: string
+  marks?: AnswerMark[]
+}) {
+  if (!marks?.length) return answer
+  return (
+    <>
+      {markedParts(answer, marks).map(({ text, marked }, i) =>
+        marked ? (
+          <Text
+            key={i}
+            style={{
+              backgroundColor: '#FDE68A',
+              color: '#422006',
+              fontWeight: '700',
+              textDecorationLine: 'underline',
+            }}
+          >
+            {text}
+          </Text>
+        ) : (
+          text
+        )
+      )}
+    </>
+  )
+}
+
 export function PracticeFeedback({
+  prompt,
   language,
   correct,
   sentence,
@@ -54,10 +89,12 @@ export function PracticeFeedback({
 }: {
   language?: PracticeLanguage
   correct: boolean
+  prompt?: string
   sentence: string
   method?: string
 }) {
   const copy = practiceLabels(language)
+  const marks = !correct && prompt ? gapMarks(prompt, sentence) : undefined
   const feedback = (correct ? copy.correct : copy.incorrect) + ' ' + sentence
   return (
     <ViewThemed
@@ -73,7 +110,8 @@ export function PracticeFeedback({
         compact
         label={method ? feedback + ' ' + method : feedback}
       >
-        {feedback}
+        {correct ? copy.correct : copy.incorrect}{' '}
+        <CorrectedAnswer answer={sentence} marks={marks} />
       </PracticeHeading>
       {method && (
         <TextThemed accessible={false} importantForAccessibility="no">

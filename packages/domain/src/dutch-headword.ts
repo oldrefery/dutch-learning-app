@@ -46,6 +46,13 @@ export function wordVariantChoiceLabel(
   return `${formatDutchHeadword(choice.lemma, choice.article)} · ${choice.partOfSpeech} · ${choice.translations[language]}`
 }
 
+export function prepositionTip(preposition: string, language?: 'ru' | 'en') {
+  return (
+    (language === 'ru' ? 'Учите вместе с ' : 'Learn together with ') +
+    preposition.trim()
+  )
+}
+
 export function additionalPreposition(
   lemma: string,
   preposition?: string | null

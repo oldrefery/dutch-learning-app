@@ -42,6 +42,7 @@ export type Exercise = {
   prompt: string
   answer: string
   withPreposition?: boolean
+  fixedPreposition?: string
   title: string
   cue?: string
   reason?: string
@@ -136,7 +137,10 @@ export function exercises(material: PersonalMaterial): Exercise[] {
       prompt: q.prompt,
       answer: q.answer,
       title: q.answer,
-      ...(q.withPreposition && { withPreposition: true }),
+      ...(q.withPreposition && {
+        withPreposition: true,
+        fixedPreposition: q.fixedPreposition,
+      }),
       cue: q.context ?? undefined,
     })
   for (const goal of prepositionCatalog) {

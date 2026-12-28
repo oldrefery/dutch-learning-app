@@ -1,3 +1,4 @@
+import { CorrectedAnswer } from './PracticeFeedback'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   Keyboard,
@@ -267,7 +268,9 @@ function Panel({
             <TextThemed style={styles.title}>{v.question}</TextThemed>
           )}
           {!!v.solution && (
-            <TextThemed style={styles.title}>{v.solution}</TextThemed>
+            <TextThemed style={styles.title}>
+              <CorrectedAnswer answer={v.solution} marks={v.marks} />
+            </TextThemed>
           )}
           {v.rows.map(row => (
             <TextThemed key={row}>{row}</TextThemed>

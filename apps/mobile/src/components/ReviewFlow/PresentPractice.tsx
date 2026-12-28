@@ -8,7 +8,7 @@ import {
 } from '@woordenaar/domain'
 import { useBeforePractice } from '@/hooks/useLearningProfile'
 import { presentHistory } from '@/services/prepositionExchange'
-import { PracticeHeading } from './PracticeFeedback'
+import { CorrectedAnswer, PracticeHeading } from './PracticeFeedback'
 import {
   ScrollView,
   TextInput,
@@ -103,7 +103,7 @@ export function PresentPractice({
                 {q.cue}
               </Text>
               <PracticeHeading step={step} label={v.spoken} language="nl-NL">
-                {v.sentence}
+                <CorrectedAnswer answer={v.sentence ?? ''} marks={s.marks} />
               </PracticeHeading>
               {!!v.feedback && (
                 <Text

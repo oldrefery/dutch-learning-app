@@ -1,3 +1,4 @@
+import { answerMarks } from './answer-correction'
 import { PracticeClock } from './grammar/activity'
 import { gapEvidence } from './grammar/evidence'
 import type { LearningScope } from './learning-scope'
@@ -215,9 +216,11 @@ export function miniView(p: LearningScope, s: State) {
   const show = !!done && done !== 'skipped'
   const solved = s.marks.length > 0 && s.marks.every(Boolean)
   const canonical =
-    q && solved
+    q && show && s.marks.length
       ? q.answers.find(tuple =>
-          gradeMini({ ...q, answers: [tuple] }, s.inputs).every(Boolean)
+          gradeMini({ ...q, answers: [tuple] }, s.inputs).every(
+            (ok, i) => ok === s.marks[i]
+          )
         )
       : undefined
   const fill = (answers: string[]) =>
@@ -251,6 +254,33 @@ export function miniView(p: LearningScope, s: State) {
       : ''
   const maxed = s.attempt >= 3
   const explanation = show && s.why
+  const sentence =
+    q?.incorrect && !show
+      ? q.prompt.replace('___', '[' + q.incorrect + ']')
+      : q?.blocks && !show
+        ? s.inputs[0] || '…'
+        : q
+          ? fill(
+              show
+                ? (canonical ?? q.answers[0]).map((v, i) =>
+                    i === 0 && q.grammar && q.prompt.startsWith('___')
+                      ? v[0].toUpperCase() + v.slice(1)
+                      : v
+                  )
+                : s.inputs.map((_, i) =>
+                    s.inputs.length > 1 ? '… (' + (i + 1) + ')' : '…'
+                  )
+            )
+          : ''
+  const tried = error >= 0 ? s.inputs.filter(Boolean).join(' · ') : ''
+  const wholeLine =
+    q &&
+    acceptsWholeLine(q) &&
+    /\S\s+\S/u.test(s.inputs[0]?.trim()) &&
+    s.inputs.slice(1).every(v => !v.trim())
+  const attempt =
+    show && tried ? (wholeLine ? s.inputs[0] : fill(s.inputs)) : ''
+
   return {
     q,
     title: t('Мини-урок', 'Mini lesson'),
@@ -265,24 +295,9 @@ export function miniView(p: LearningScope, s: State) {
       const n = s.results.filter(r => r === k).length
       return n ? [labels[k] + ' · ' + n] : []
     }),
-    sentence:
-      q?.incorrect && !show
-        ? q.prompt.replace('___', '[' + q.incorrect + ']')
-        : q?.blocks && !show
-          ? s.inputs[0] || '…'
-          : q
-            ? fill(
-                show
-                  ? (canonical ?? q.answers[0]).map((v, i) =>
-                      i === 0 && q.grammar && q.prompt.startsWith('___')
-                        ? v[0].toUpperCase() + v.slice(1)
-                        : v
-                    )
-                  : s.inputs.map((_, i) =>
-                      s.inputs.length > 1 ? '… (' + (i + 1) + ')' : '…'
-                    )
-              )
-            : '',
+    sentence,
+    marks: show && error >= 0 && tried ? answerMarks(attempt, sentence) : [],
+    yourAnswer: t('Ваш ответ', 'Your answer'),
     entryHelp:
       q && acceptsWholeLine(q)
         ? s.inputs.length === 1
@@ -307,9 +322,7 @@ export function miniView(p: LearningScope, s: State) {
     solved,
     maxed,
     ready: !!q && ready(q, s.inputs),
-    tried: s.marks.some(mark => !mark)
-      ? s.inputs.filter(Boolean).join(' · ')
-      : '',
+    tried,
     blocks: q?.blocks
       ? {
           selected: s.order.map((id, i) => ({

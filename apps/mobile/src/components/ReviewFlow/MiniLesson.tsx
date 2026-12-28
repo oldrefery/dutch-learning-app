@@ -31,7 +31,7 @@ import { TextThemed as Text, useThemeColor } from '@/components/Themed'
 import { useLearningProfile } from '@/hooks/useLearningProfile'
 import { miniHistory, readGrammar } from '@/services/prepositionExchange'
 import { GrammarBlocks } from './GrammarBlocks'
-import { PracticeHeading } from './PracticeFeedback'
+import { CorrectedAnswer, PracticeHeading } from './PracticeFeedback'
 import { ReviewFlowButton as Button } from './ReviewFlowButton'
 import { reviewFlowStyles as styles } from './styles'
 
@@ -240,15 +240,15 @@ export function Lesson({
               </Text>
             )}
             <PracticeHeading step={step} language="nl-NL">
-              {v.sentence}
+              <CorrectedAnswer answer={v.sentence} marks={v.marks} />
             </PracticeHeading>
             {!!v.error && <Text accessibilityRole="alert">{v.error}</Text>}
             <MiniResult text={v.feedback} positive={v.positive} />
             {s.done ? (
               <>
                 {!!v.tried && (
-                  <Text style={{ textDecorationLine: 'line-through' }}>
-                    {v.tried}
+                  <Text>
+                    {v.yourAnswer} · {v.tried}
                   </Text>
                 )}
                 {v.show && (
@@ -339,8 +339,8 @@ export function Lesson({
                   </>
                 )}
                 {!!v.tried && !!q.choices && (
-                  <Text style={{ textDecorationLine: 'line-through' }}>
-                    {v.tried}
+                  <Text>
+                    {v.yourAnswer} · {v.tried}
                   </Text>
                 )}
                 {!!v.clue && (

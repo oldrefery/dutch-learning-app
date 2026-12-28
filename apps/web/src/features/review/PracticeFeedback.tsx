@@ -7,6 +7,9 @@ import {
 } from 'react'
 import {
   practiceProblems,
+  markedParts,
+  gapMarks,
+  type AnswerMark,
   practiceLabels,
   type PracticeLanguage,
 } from '@woordenaar/domain'
@@ -90,7 +93,40 @@ export function PracticeHeading({
   )
 }
 
+export function CorrectedAnswer({
+  answer,
+  marks,
+}: {
+  answer: string
+  marks?: AnswerMark[]
+}) {
+  if (!marks?.length) return answer
+  return (
+    <>
+      {markedParts(answer, marks).map(({ text, marked }, i) =>
+        marked ? (
+          <mark
+            key={i}
+            style={{
+              color: 'var(--warning-soft-text)',
+              backgroundColor: 'var(--warning-soft)',
+              fontWeight: 700,
+              textDecoration: 'underline',
+              textUnderlineOffset: '0.12em',
+            }}
+          >
+            {text}
+          </mark>
+        ) : (
+          text
+        )
+      )}
+    </>
+  )
+}
+
 export function PracticeFeedback({
+  prompt,
   correct,
   sentence,
   method,
@@ -100,10 +136,12 @@ export function PracticeFeedback({
   language?: PracticeLanguage
   onContinue?: () => void
   correct: boolean
+  prompt?: string
   sentence: string
   method?: string
 }) {
   const copy = practiceLabels(language)
+  const marks = !correct && prompt ? gapMarks(prompt, sentence) : undefined
   const ref = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
     ref.current?.focus()
@@ -123,7 +161,9 @@ export function PracticeFeedback({
     >
       {correct ? <span aria-hidden="true">✓ </span> : null}
       {correct ? copy.correct : copy.incorrect}{' '}
-      <strong lang="nl">{sentence}</strong>{' '}
+      <strong lang="nl">
+        <CorrectedAnswer answer={sentence} marks={marks} />
+      </strong>{' '}
       {method && <span className="mt-1 block">{method}</span>}
     </p>
   )

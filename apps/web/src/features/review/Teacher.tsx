@@ -1,5 +1,5 @@
 'use client'
-import { continueKey } from './PracticeFeedback'
+import { CorrectedAnswer, continueKey } from './PracticeFeedback'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -277,7 +277,7 @@ function Panel({
         )}
         {v.solution && (
           <p lang="nl" className="break-words text-2xl font-semibold">
-            {v.solution}
+            <CorrectedAnswer answer={v.solution} marks={v.marks} />
           </p>
         )}
         {v.rows.map(row => (

@@ -213,6 +213,7 @@ export function PrepositionPractice({
           language={language}
           onContinue={busy ? undefined : advance}
           correct={active.result.correct}
+          prompt={q.prompt}
           sentence={q.sentence}
           method={practiceMethod(active.result.method, language)}
         />

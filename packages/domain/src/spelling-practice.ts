@@ -1,4 +1,5 @@
 import type { PracticeLanguage } from './practice-copy'
+import { answerMarks, type AnswerMark } from './answer-correction'
 import { answerText, matchesAnswer } from './sentence-check'
 import { scopeSpelling } from './scope-material'
 import type { LearningScope } from './learning-scope'
@@ -41,6 +42,7 @@ export interface SpellingQuestion {
   localized?: { ru: string; en: string }
   answer: string
   withPreposition?: boolean
+  fixedPreposition?: string
   context: string | null
   contexts?: string[]
   reviewed?: string
@@ -152,7 +154,10 @@ function questionFor(word: SpellingWord): SpellingQuestion | null {
     ...(word.dictionary_content_conflict && { conflict: true }),
     prompt,
     answer,
-    ...(word.preposition?.trim() && { withPreposition: true }),
+    ...(word.preposition?.trim() && {
+      withPreposition: true,
+      fixedPreposition: word.preposition.trim(),
+    }),
     topics,
     level: word.dictionary?.cefr?.level ?? word.cefr_level ?? null,
     context: contexts[0] ?? null,
@@ -204,6 +209,10 @@ export function selectSpellingMaterial(
         ...chosen,
         ...((row.withPreposition || previous.withPreposition) && {
           withPreposition: true,
+          fixedPreposition:
+            chosen.fixedPreposition ??
+            previous.fixedPreposition ??
+            question.fixedPreposition,
         }),
         topics: [...new Set([...previous.topics, ...question.topics])],
       })
@@ -235,13 +244,18 @@ export function orthographicVariant(input: string, answer: string) {
 export function checkSpelling(
   input: string,
   answer: string,
-  language: PracticeLanguage = 'en'
+  language: PracticeLanguage = 'en',
+  fixedPreposition?: string
 ) {
   const ru = language === 'ru'
   if (matchesAnswer(input, answer)) return null
   const submitted = answerText(input)
   const target = answerText(answer)
   const missing = omittedWords(submitted, target)
+  if (fixedPreposition && missing && missing === answerText(fixedPreposition))
+    return ru
+      ? 'Не хватает предлога «' + missing + '».'
+      : 'Missing preposition “' + missing + '”.'
   if (missing)
     return ru ? 'Пропущено «' + missing + '».' : 'Missing “' + missing + '”.'
   const extra = omittedWords(target, submitted)
@@ -322,6 +336,7 @@ export function spellingRound(pool: SpellingQuestion[], level?: CefrLevel) {
     feedback: null as null | {
       correct: boolean
       message: string
+      marks?: AnswerMark[]
       result: 'right' | 'wrong' | 'revealed' | 'typo'
     },
     input: '',
@@ -362,13 +377,17 @@ export function updateSpelling(
       ? language === 'ru'
         ? 'Ответ открыт.'
         : 'Answer shown.'
-      : checkSpelling(action.value, q.answer, language)
+      : checkSpelling(action.value, q.answer, language, q.fixedPreposition)
   return {
     ...round,
     input: '',
     missed: difference ? [...round.missed, q] : round.missed,
     feedback: {
       correct: difference === null,
+      ...(difference &&
+        action.type === 'check' && {
+          marks: answerMarks(action.value, q.answer),
+        }),
       result:
         action.type === 'reveal'
           ? 'revealed'

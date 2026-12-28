@@ -135,10 +135,15 @@ test('unavailable database never enables unrestricted access', async () => {
   expect(screen.getAllByText('Пока только настоящее').length).toBeGreaterThan(0)
 })
 
-test.each(['ru', 'en'] as const)(
-  'open profile follows %s and describes the required preposition before typing',
-  async language => {
-    const owner = 'spell-' + language
+test.each([
+  ['ru', true],
+  ['en', true],
+  ['ru', false],
+  ['en', false],
+] as const)(
+  'open profile follows %s, spelling with preposition supplied = %s',
+  async (language, complete) => {
+    const owner = 'spell-' + language + '-' + complete
     mockRpc.mockImplementation(name => ({
       abortSignal: async () => ({
         data:
@@ -185,13 +190,27 @@ test.each(['ru', 'en'] as const)(
       ru ? /с предлогом.*2/ : /fixed preposition.*2/
     )
     expect(screen.queryByText('wachten op')).toBeNull()
-    await user.keyboard('wachten op{Enter}')
+    await user.keyboard(complete ? 'wachten op{Enter}' : 'wachten{Enter}')
     const result = await screen.findByRole('heading', { name: 'wachten op' })
     expect(result).toHaveFocus()
+    if (!complete) {
+      expect(result.querySelector('mark')?.textContent).toBe('op')
+      expect(
+        screen.getByText(
+          ru ? 'Не хватает предлога «op».' : 'Missing preposition “op”.'
+        )
+      ).toBeVisible()
+    }
     await user.keyboard('{Enter}')
     expect(
       await screen.findByRole('heading', {
-        name: ru ? 'Верно · 1 из 1' : '1 of 1 correct',
+        name: ru
+          ? complete
+            ? 'Верно · 1 из 1'
+            : 'Верно · 0 из 1'
+          : complete
+            ? '1 of 1 correct'
+            : '0 of 1 correct',
       })
     ).toBeVisible()
   }

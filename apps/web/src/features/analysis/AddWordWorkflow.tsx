@@ -254,7 +254,16 @@ function AnalyzeWordWorkflow({
   const [duplicate, setDuplicate] = useState<DuplicateWordResult | null>(null)
   const [analysisError, setAnalysisError] = useState<string | null>(null)
   const [duplicateError, setDuplicateError] = useState<string | null>(null)
-  const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [phase, setPhase] = useState<
+    'lookup' | 'analysis' | 'duplicates' | null
+  >(null)
+  const isAnalyzing = phase !== null
+  const status =
+    phase === 'lookup'
+      ? 'Looking up this word…'
+      : phase === 'duplicates'
+        ? 'Checking for duplicates…'
+        : 'Analyzing…'
   const [images, setImages] = useState<WordImageOption[]>([])
   const [imageOffset, setImageOffset] = useState(0)
   const [imageError, setImageError] = useState<string | null>(null)
@@ -306,7 +315,7 @@ function AnalyzeWordWorkflow({
   }
 
   const runAnalysis = async (forceRefresh: boolean, choice?: WordVariant) => {
-    if (activeRequest.current) return
+    if (activeRequest.current || isSaving) return
     const requested = parseWordVariantInput(inputWord)
     const validation = normalizeDutchInput(requested.word)
     if (requested.error || validation.error) {
@@ -319,7 +328,7 @@ function AnalyzeWordWorkflow({
     const stale = () => activeRequest.current !== request
     const selected = choice ?? selectedVariant
     if (choice) setSelectedVariant(choice)
-    setIsAnalyzing(true)
+    setPhase('lookup')
     setAnalysisError(null)
     setImageError(null)
     setImages([])
@@ -380,6 +389,7 @@ function AnalyzeWordWorkflow({
           return
         }
       }
+      setPhase('analysis')
       const result = await analyzeWordVariant(
         userId,
         inputWord,
@@ -406,6 +416,7 @@ function AnalyzeWordWorkflow({
         !selected &&
         resolved
       ) {
+        setPhase('lookup')
         const document = await lookup(resolved.lemma)
         if (stale()) return
         const entries = matchingPublishedEntries(document, resolved)
@@ -416,6 +427,7 @@ function AnalyzeWordWorkflow({
       }
       setAnalysis(result.analysis)
       setMetadata(result.metadata)
+      setPhase('duplicates')
       await checkDuplicate(result.analysis, request)
     } catch (error) {
       if (stale()) return
@@ -427,7 +439,7 @@ function AnalyzeWordWorkflow({
     } finally {
       if (!stale()) {
         activeRequest.current = null
-        setIsAnalyzing(false)
+        setPhase(null)
       }
     }
   }
@@ -453,9 +465,27 @@ function AnalyzeWordWorkflow({
     }
   }
 
+  const collectionField = (
+    <label className={styles.destination}>
+      {analysis || published ? 'Save to collection' : 'Collection'}
+      <select
+        className={styles.collectionSelect}
+        disabled={isSaving}
+        name="collectionId"
+        onChange={event => selectCollection(event.target.value)}
+        value={selectedCollectionId}
+      >
+        {collections.map(collection => (
+          <option key={collection.id} value={collection.id}>
+            {collection.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
   const startOver = () => {
     activeRequest.current = null
-    setIsAnalyzing(false)
+    setPhase(null)
     setPublished(null)
     setInputWord('')
     setChoices([])
@@ -492,6 +522,7 @@ function AnalyzeWordWorkflow({
           <input
             autoComplete="off"
             className={styles.captureInput}
+            disabled={isSaving}
             id="dutch-word"
             maxLength={120}
             onChange={event => {
@@ -504,27 +535,14 @@ function AnalyzeWordWorkflow({
           />
           <Button
             className={styles.captureButton}
-            disabled={isAnalyzing || !isOnline}
+            disabled={isAnalyzing || isSaving || !isOnline}
             type="submit"
           >
-            {isAnalyzing ? 'Analyzing…' : analysisError ? 'Retry' : 'Analyze'}
+            {analysisError ? 'Retry' : 'Analyze'}
           </Button>
         </div>
         <div className={styles.collectionRow}>
-          <label>
-            Collection
-            <select
-              className={styles.collectionSelect}
-              onChange={event => selectCollection(event.target.value)}
-              value={selectedCollectionId}
-            >
-              {collections.map(collection => (
-                <option key={collection.id} value={collection.id}>
-                  {collection.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          {!published && !analysis && collectionField}
           <div className={styles.alternateLinks}>
             <Link href="/app/batch-capture">Add a list</Link>
             <Link href="/app/starter-pack">Use starter pack</Link>
@@ -534,7 +552,7 @@ function AnalyzeWordWorkflow({
         {selectedChoice ? (
           <div className={styles.analyzing}>
             <p role="status">
-              {isAnalyzing ? 'Analyzing… ' : 'Selected meaning · '}
+              {isAnalyzing ? status + ' ' : 'Selected meaning · '}
               {wordVariantChoiceLabel(selectedChoice, 'en')} /{' '}
               {selectedChoice.translations.ru}
             </p>
@@ -553,16 +571,9 @@ function AnalyzeWordWorkflow({
           </div>
         ) : (
           isAnalyzing && (
-            <div aria-live="polite" className={styles.analyzing}>
-              <div className="dw-progress">
-                <span style={{ width: '58%' }} />
-              </div>
-              <div className={styles.checklist}>
-                <span>✓ Checked for duplicates</span>
-                <span>✓ Translations</span>
-                <span>◴ Examples and grammar</span>
-                <span>· Image options</span>
-              </div>
+            <div role="status" className={styles.analyzing}>
+              <progress aria-hidden="true" className={styles.pending} />
+              {status}
             </div>
           )
         )}
@@ -585,7 +596,7 @@ function AnalyzeWordWorkflow({
               ])}
               type="button"
               variant="secondary"
-              disabled={isAnalyzing || !isOnline}
+              disabled={isAnalyzing || isSaving || !isOnline}
               onClick={() => void runAnalysis(false, choice)}
             >
               {wordVariantChoiceLabel(choice, 'en')} / {choice.translations.ru}
@@ -611,10 +622,13 @@ function AnalyzeWordWorkflow({
           onUpdated={next =>
             setPublished(current => (current === published ? next : current))
           }
+          collectionField={collectionField}
           collectionId={selectedCollectionId}
           userId={userId}
           onSaved={id =>
-            router.push(`/app/collections/${selectedCollectionId}/words/${id}`)
+            router.push(
+              `/app/collections/${selectedCollectionId}/words/${id}?saved=1`
+            )
           }
         />
       )}
@@ -623,40 +637,6 @@ function AnalyzeWordWorkflow({
       )}
       {analysis && metadata && (
         <>
-          <div className={styles.resultHeader}>
-            <AnalysisMetadataBadge metadata={metadata} />
-            <div className={styles.resultActions}>
-              <Button
-                disabled={isAnalyzing}
-                onClick={() => void runAnalysis(true)}
-                type="button"
-                variant="secondary"
-              >
-                Analyze again with fresh AI
-              </Button>
-              <Button onClick={startOver} type="button" variant="ghost">
-                Start over
-              </Button>
-            </div>
-          </div>
-
-          {duplicate && (
-            <div className={styles.duplicate} role="status">
-              This semantic word already exists
-              {duplicate.collectionName
-                ? ` in “${duplicate.collectionName}”`
-                : ' in your vocabulary'}
-              .
-              {duplicate.collectionId && (
-                <Link
-                  className="ml-2 font-medium underline"
-                  href={`/app/collections/${duplicate.collectionId}/words/${duplicate.wordId}`}
-                >
-                  Open it
-                </Link>
-              )}
-            </div>
-          )}
           {duplicateError && (
             <p className="text-sm text-amber-700 dark:text-amber-300">
               {duplicateError} Saving still performs a database-backed duplicate
@@ -667,8 +647,93 @@ function AnalyzeWordWorkflow({
           <div className={styles.cardWrap}>
             <WordDetailCard
               showProgress={false}
+              afterTranslations={
+                duplicate ? (
+                  <div className={styles.duplicate} role="status">
+                    This semantic word already exists
+                    {duplicate.collectionName
+                      ? ` in “${duplicate.collectionName}”`
+                      : ' in your vocabulary'}
+                    .
+                    {duplicate.collectionId && (
+                      <Link
+                        className="ml-2 font-medium underline"
+                        href={`/app/collections/${duplicate.collectionId}/words/${duplicate.wordId}`}
+                      >
+                        Open it
+                      </Link>
+                    )}
+                  </div>
+                ) : (
+                  collections.length > 0 && (
+                    <form action={saveAction} className={styles.savePanel}>
+                      <input name="ownerId" type="hidden" value={userId} />
+                      <input
+                        name="analysis"
+                        type="hidden"
+                        value={serializeWordAnalysis(analysis)}
+                      />
+                      <div className={styles.saveRow}>
+                        {collectionField}
+                        <Button
+                          disabled={
+                            isAnalyzing ||
+                            isSaving ||
+                            usingIllustration ||
+                            !selectedCollectionId
+                          }
+                          type="submit"
+                        >
+                          {isSaving ? 'Saving…' : 'Save word'}
+                        </Button>
+                      </div>
+                      {saveState.fieldErrors?.collectionId && (
+                        <p className="mt-2 text-sm text-red-600 dark:text-red-400">
+                          {saveState.fieldErrors.collectionId}
+                        </p>
+                      )}
+                      {saveState.fieldErrors?.analysis && (
+                        <p className="mt-2 text-sm text-red-600 dark:text-red-400">
+                          {saveState.fieldErrors.analysis}
+                        </p>
+                      )}
+                      {saveState.message && (
+                        <p
+                          aria-live="polite"
+                          className="mt-3 text-sm text-red-600 dark:text-red-400"
+                          role="alert"
+                        >
+                          {saveState.message}
+                        </p>
+                      )}
+                    </form>
+                  )
+                )
+              }
               word={buildAnalysisPreview(analysis)}
             />
+          </div>
+
+          <div className={styles.resultHeader}>
+            <AnalysisMetadataBadge metadata={metadata} />
+            <div className={styles.resultActions}>
+              <Button
+                disabled={isAnalyzing || isSaving || usingIllustration}
+                onClick={() => void runAnalysis(true)}
+                type="button"
+                variant="secondary"
+              >
+                Analyze again with fresh AI
+              </Button>
+              <Button
+                disabled={isSaving}
+                onClick={startOver}
+                type="button"
+                variant="ghost"
+              >
+                Start over
+              </Button>
+            </div>
           </div>
 
           <ImageOptions
@@ -694,63 +759,6 @@ function AnalyzeWordWorkflow({
               {imageError}
             </p>
           )}
-
-          <form action={saveAction} className={styles.savePanel}>
-            <input name="ownerId" type="hidden" value={userId} />
-            <input
-              name="analysis"
-              type="hidden"
-              value={serializeWordAnalysis(analysis)}
-            />
-            <label className="text-sm font-medium" htmlFor="save-collection">
-              Save to collection
-            </label>
-            <div className={styles.saveRow}>
-              <select
-                className={styles.saveSelect}
-                id="save-collection"
-                name="collectionId"
-                onChange={event => selectCollection(event.target.value)}
-                value={selectedCollectionId}
-              >
-                {collections.map(collection => (
-                  <option key={collection.id} value={collection.id}>
-                    {collection.name}
-                  </option>
-                ))}
-              </select>
-              <Button
-                disabled={
-                  isSaving ||
-                  usingIllustration ||
-                  !selectedCollectionId ||
-                  Boolean(duplicate)
-                }
-                type="submit"
-              >
-                {isSaving ? 'Saving…' : 'Save word'}
-              </Button>
-            </div>
-            {saveState.fieldErrors?.collectionId && (
-              <p className="mt-2 text-sm text-red-600 dark:text-red-400">
-                {saveState.fieldErrors.collectionId}
-              </p>
-            )}
-            {saveState.fieldErrors?.analysis && (
-              <p className="mt-2 text-sm text-red-600 dark:text-red-400">
-                {saveState.fieldErrors.analysis}
-              </p>
-            )}
-            {saveState.message && (
-              <p
-                aria-live="polite"
-                className="mt-3 text-sm text-red-600 dark:text-red-400"
-                role="alert"
-              >
-                {saveState.message}
-              </p>
-            )}
-          </form>
         </>
       )}
       {followingEnabled && (

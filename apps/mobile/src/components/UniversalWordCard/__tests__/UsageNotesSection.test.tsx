@@ -172,3 +172,24 @@ it('omits a missing Russian example translation', async () => {
   expect(result.getByText('🇬🇧 That building is new.')).toBeTruthy()
   expect(result.queryByText(/🇷🇺/)).toBeNull()
 })
+
+it.each(['zich ontfermen', 'zich ontfermen over'])(
+  'shows one full heading and an explicit learning tip for %s',
+  async lemma => {
+    const v = await render(
+      <UniversalWordCard
+        word={createMockWord({
+          dutch_lemma: lemma,
+          article: null,
+          part_of_speech: 'verb',
+          preposition: 'over',
+        })}
+        config={WordCardPresets.analysis.config}
+      />
+    )
+    expect(v.getByRole('header', { name: 'zich ontfermen over' })).toBeVisible()
+    expect(
+      v.getByText(/^(Учите вместе с|Learn together with) over$/)
+    ).toBeVisible()
+  }
+)

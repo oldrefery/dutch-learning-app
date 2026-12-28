@@ -60,6 +60,7 @@ export interface WordCardActionConfig {
 }
 
 export interface UniversalWordCardProps {
+  afterTranslations?: React.ReactNode
   word: WordCardData
   config?: Partial<WordCardConfig> // Optional, accepts partial configuration changes
   actions?: WordCardActionConfig

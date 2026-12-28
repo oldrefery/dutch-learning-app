@@ -10,7 +10,7 @@ import {
   mistakeDetails,
   type PersonalMaterial,
 } from '@woordenaar/domain'
-import { PracticeHeading } from './PracticeFeedback'
+import { CorrectedAnswer, PracticeHeading } from './PracticeFeedback'
 import {
   AppState,
   Keyboard,
@@ -295,7 +295,12 @@ function Question({
             accessibilityLiveRegion="polite"
           >
             <Text style={styles.label}>{round.feedback.label}</Text>
-            <Text accessibilityLanguage="nl-NL">{round.feedback.answer}</Text>
+            <Text accessibilityLanguage="nl-NL">
+              <CorrectedAnswer
+                answer={round.feedback.answer}
+                marks={round.feedback.marks}
+              />
+            </Text>
             {!!round.feedback.detail && <Text>{round.feedback.detail}</Text>}
           </View>
           <Button

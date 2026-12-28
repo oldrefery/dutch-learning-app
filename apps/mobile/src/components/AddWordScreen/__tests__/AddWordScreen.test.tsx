@@ -1,5 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native'
-import { Pressable as MockPressable } from 'react-native'
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
 import {
   createMockCollection,
   createMockWord,
@@ -22,15 +21,16 @@ jest.mock('react-native-safe-area-context', () => ({
 jest.mock('@/components/AppToast', () => ({
   ToastService: { show: jest.fn() },
 }))
-jest.mock('@/components/FloatingActionButton', () => ({
-  FloatingActionButton: MockPressable,
-}))
 jest.mock('@/components/ImageSelector', () => () => null)
 jest.mock('@/components/PlatformBlurView', () => ({
   PlatformBlurView: () => null,
 }))
 jest.mock('@/components/UniversalWordCard', () => ({
-  UniversalWordCard: () => null,
+  UniversalWordCard: ({
+    afterTranslations,
+  }: {
+    afterTranslations: React.ReactNode
+  }) => afterTranslations ?? null,
   WordCardPresets: { analysis: { actions: {} } },
 }))
 jest.mock('@/db/wordRepository', () => ({
@@ -53,8 +53,12 @@ jest.mock('@/utils/network', () => ({ isNetworkAvailable: async () => false }))
 jest.mock('../components/AnalysisEmptyState', () => ({
   AnalysisEmptyState: () => null,
 }))
-jest.mock('../components/CompactWordInput', () => ({
-  CompactWordInput: () => null,
+jest.mock('../components/AnalyzeButton', () => ({ AnalyzeButton: () => null }))
+jest.mock('../components/CollectionSelector', () => ({
+  CollectionSelector: () => null,
+}))
+jest.mock('@/components/glass/modals/CollectionSelectorSheet', () => ({
+  CollectionSelectorSheet: () => null,
 }))
 jest.mock('../components/OwnedPhraseCard', () => ({
   OwnedPhraseCard: () => null,
@@ -114,6 +118,7 @@ beforeEach(() => {
   jest.mocked(useWordAnalysis).mockReturnValue({
     ownedPhrase: null,
     isAnalyzing: false,
+    lookingUp: false,
     analysisResult: analysis,
     analysisMetadata: null,
     analysisError: null,
@@ -181,7 +186,7 @@ it('shows only the chosen meaning while waiting and lets the user retry or chang
   jest.mocked(useWordAnalysis).mockReturnValue(state)
   const view = await render(<LegacyAddWordScreen />)
   expect(view.getByText(/Analyzing… .*deceased/)).toBeVisible()
-  expect(view.getByText('покойный')).toBeVisible()
+  expect(view.getByText(/покойный/)).toBeVisible()
   expect(view.queryByText('Choose a meaning')).toBeNull()
   expect(view.queryByText(/to pass away/)).toBeNull()
   jest.mocked(useWordAnalysis).mockReturnValue({
@@ -210,3 +215,44 @@ it('keeps the analysis but blocks saving until a locked duplicate check can be r
   expect(lookup).toHaveBeenCalledTimes(2)
   expect(addWord).not.toHaveBeenCalled()
 })
+
+it.each(['ios', 'android'] as const)(
+  'reports duplicate lookup and saves once into the named collection on %s',
+  async platform => {
+    const { Platform } =
+      jest.requireActual<typeof import('react-native')>('react-native')
+    const os = Platform.OS
+    Platform.OS = platform
+    try {
+      let finish!: () => void
+      lookup.mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            finish = () => resolve(null)
+          })
+      )
+      const v = await render(<LegacyAddWordScreen />)
+      expect(v.getAllByText(/Checking for duplicates/)).toHaveLength(1)
+      expect(v.queryByTestId(SAVE_WORD_BUTTON)).toBeNull()
+      await act(async () => finish())
+      const save = await v.findByTestId(SAVE_WORD_BUTTON)
+      expect(
+        v.getByRole('button', { name: 'Save to ' + collection.name })
+      ).toBeVisible()
+      let saved!: () => void
+      addWord.mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            saved = () => resolve(word)
+          })
+      )
+      await fireEvent.press(save)
+      await fireEvent.press(save)
+      await act(async () => saved())
+      expect(addWord).toHaveBeenCalledTimes(1)
+      expect(v.queryByTestId(SAVE_WORD_BUTTON)).toBeNull()
+    } finally {
+      Platform.OS = os
+    }
+  }
+)

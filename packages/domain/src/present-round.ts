@@ -9,7 +9,9 @@ import {
 import type { PresentHistory } from './present-history'
 import { toLocalDateKey } from './review-insights'
 
+import { answerMarks, type AnswerMark } from './answer-correction'
 const fresh = {
+  marks: [] as AnswerMark[],
   hint: false,
   wrong: false,
   feedback: '' as '' | 'right' | 'corrected' | 'revealed' | 'helped',
@@ -130,7 +132,15 @@ export class PresentRound {
         this.update({ wrong: true })
       } else {
         await this.record(q, 'revealed')
-        this.update({ feedback: 'revealed' })
+        const start = q.prompt.indexOf('___')
+        const line = q.prompt.replace('___', q.item.answer)
+        const marks = /\S\s+\S/u.test(value.trim())
+          ? answerMarks(value, line)
+          : answerMarks(value, q.item.answer).map(m => ({
+              start: start + m.start,
+              end: start + m.end,
+            }))
+        this.update({ feedback: 'revealed', marks })
       }
     } catch {
       this.update({ error: true })

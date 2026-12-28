@@ -87,7 +87,8 @@ export const useWordAnalysis = (ownerId?: string | null) => {
   const choosing = useRef(false)
   const [choices, setChoices] = useState<WordVariantChoice[]>([])
   const [selectedVariant, setSelectedVariant] = useState<WordVariant>()
-  const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [phase, setPhase] = useState<'lookup' | 'analysis' | null>(null)
+  const isAnalyzing = phase !== null
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(
     null
   )
@@ -157,7 +158,7 @@ export const useWordAnalysis = (ownerId?: string | null) => {
     setAnalysisError(null)
 
     setOwnedPhrase(null)
-    setIsAnalyzing(true)
+    setPhase('lookup')
 
     try {
       if (
@@ -169,6 +170,8 @@ export const useWordAnalysis = (ownerId?: string | null) => {
         )
       )
         return
+      if (currentRequest !== requestId.current) return
+      setPhase('analysis')
       const response = await wordService.analyzeWord(normalizedWord, {
         forceRefresh,
         resolveVariants: true,
@@ -247,7 +250,7 @@ export const useWordAnalysis = (ownerId?: string | null) => {
     } finally {
       if (currentRequest === requestId.current) {
         choosing.current = false
-        setIsAnalyzing(false)
+        setPhase(null)
       }
     }
   }
@@ -256,7 +259,7 @@ export const useWordAnalysis = (ownerId?: string | null) => {
     setOwnedPhrase(null)
     choosing.current = false
     requestId.current += 1
-    setIsAnalyzing(false)
+    setPhase(null)
     setChoices([])
     setSelectedVariant(undefined)
     setAnalysisResult(null)
@@ -280,6 +283,7 @@ export const useWordAnalysis = (ownerId?: string | null) => {
   return {
     ownedPhrase,
     isAnalyzing,
+    lookingUp: phase === 'lookup',
     choices,
     selectedChoice: choices.find(choice => choice === selectedVariant),
     changeMeaning: () => {

@@ -1,3 +1,4 @@
+import { Platform } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { vocabularyPracticeStorageKey } from '@/services/vocabularyPracticeMetrics'
 import { prepositionSessionKey, toLocalDateKey } from '@woordenaar/domain'
@@ -29,6 +30,7 @@ jest.mock('@/contexts/AudioContext', () => ({
   useAudio: () => ({ playWord: jest.fn(), stopAudio: jest.fn() }),
 }))
 
+const SPELLING_BUTTON = 'Practise spelling'
 const RESULTS_BUTTON = 'See results'
 const ARTICLES_BUTTON = 'Practise de and het'
 const DUTCH_INPUT = 'Your Dutch answer'
@@ -433,7 +435,7 @@ test('spells only the current learner’s words and keeps SRS unchanged after a 
     await render(<VocabularyPracticeScreen />)
     const press = async (name: string) =>
       fireEvent.press(screen.getByRole('button', { name }))
-    await press('Practise spelling')
+    await press(SPELLING_BUTTON)
     await press('All words · 1')
     expect(screen.queryByText('de taugé')).toBeNull()
     const field = () => screen.getByLabelText(DUTCH_INPUT)
@@ -453,7 +455,7 @@ test('spells only the current learner’s words and keeps SRS unchanged after a 
     expect(useApplicationStore.getState().words[0]).toEqual(word)
     await press('Choose a topic')
     await press(BACK_BUTTON)
-    await press('Practise spelling')
+    await press(SPELLING_BUTTON)
     await screen.findByRole('button', { name: 'My mistakes · 1' })
     await press('My mistakes · 1')
     expect(screen.getByText('0 of 1 recovered · 0 due')).toBeVisible()
@@ -575,3 +577,53 @@ jest.mock('@/hooks/useLearningProfile', () => ({
     profile: jest.requireActual('@woordenaar/domain').openScope,
   }),
 }))
+
+test.each(['ios', 'android'] as const)(
+  'marks only a missing fixed preposition on %s',
+  async os => {
+    const old = Platform.OS
+    const previous = useApplicationStore.getState()
+    Platform.OS = os
+    const owner = 'fixed-prep-' + os
+    const word = createMockWord({
+      user_id: owner,
+      dutch_lemma: 'zich ontfermen over',
+      article: null,
+      part_of_speech: 'verb',
+      preposition: 'over',
+      translations: { en: ['to take care of'] },
+      examples: null,
+    })
+    useApplicationStore.setState({
+      currentUserId: owner,
+      words: [word],
+      wordsLoading: false,
+      error: null,
+    })
+    try {
+      await render(<VocabularyPracticeScreen />)
+      const press = async (name: string) =>
+        fireEvent.press(await screen.findByRole('button', { name }))
+      await press(SPELLING_BUTTON)
+      await press('All words · 1')
+      expect(screen.queryByText(/\bover\b/i)).toBeNull()
+      await fireEvent.changeText(
+        screen.getByLabelText(DUTCH_INPUT),
+        'zich ontfermen'
+      )
+      await press('Check answer')
+      expect(
+        await screen.findByText('Missing preposition “over”.')
+      ).toBeVisible()
+      expect(screen.getByLabelText('zich ontfermen over')).toBeVisible()
+      expect(screen.getByText('over')).toHaveStyle({
+        textDecorationLine: 'underline',
+      })
+    } finally {
+      Platform.OS = old
+      await act(async () => {
+        useApplicationStore.setState(previous)
+      })
+    }
+  }
+)
