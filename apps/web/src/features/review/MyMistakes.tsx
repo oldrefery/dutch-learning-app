@@ -1,4 +1,5 @@
 'use client'
+import { choiceKey, PracticeChoices } from './PracticeChoices'
 import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
@@ -107,6 +108,7 @@ export function MyMistakes({
   return (
     <section
       {...studyEvents}
+      onKeyDown={choiceKey}
       className="dw-surface mt-4 grid min-w-0 gap-4 break-words p-5"
     >
       {adaptive && <p className="dw-label">{view.quick}</p>}
@@ -197,18 +199,10 @@ export function MyMistakes({
             <>
               <p>{view.help}</p>
               {round.hinted && <p role="status">{view.hinted}</p>}
-              <div className="flex flex-wrap gap-2">
-                {choices.map(option => (
-                  <Button
-                    variant="secondary"
-                    lang="nl"
-                    key={option}
-                    onClick={() => practice.submit(option)}
-                  >
-                    {option}
-                  </Button>
-                ))}
-              </div>
+              <PracticeChoices
+                options={choices}
+                onChoose={option => practice.submit(option)}
+              />
             </>
           ) : (
             <form

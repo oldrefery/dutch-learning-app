@@ -1,4 +1,5 @@
 'use client'
+import { choiceKey, PracticeChoices } from './PracticeChoices'
 import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
@@ -356,7 +357,11 @@ export function VocabularyPractice({
     })
   const progress = summarizeVocabularyPractice(history, questions[kind])
   return (
-    <div {...studyEvents} className="dw-surface mt-4 grid gap-4 p-5">
+    <div
+      {...studyEvents}
+      onKeyDown={choiceKey}
+      className="dw-surface mt-4 grid gap-4 p-5"
+    >
       {question ? (
         <div className="grid min-w-0 gap-3">
           <p className="dw-support">{copy.question(index + 1, deck.length)}</p>
@@ -373,21 +378,12 @@ export function VocabularyPractice({
           >
             {question.prompt.replace('___', '…')}
           </PracticeHeading>
-          <div className="flex flex-wrap gap-2">
-            {question.options.map(option => (
-              <Button
-                key={option}
-                type="button"
-                aria-pressed={answer === option}
-                disabled={answer !== null}
-                lang="nl"
-                onClick={() => choose(option)}
-                variant={answer === option ? 'primary' : 'secondary'}
-              >
-                {option}
-              </Button>
-            ))}
-          </div>
+          <PracticeChoices
+            options={question.options}
+            disabled={answer !== null}
+            selected={answer}
+            onChoose={choose}
+          />
           {answer !== null && (
             <div className="mt-4">
               <PracticeFeedback

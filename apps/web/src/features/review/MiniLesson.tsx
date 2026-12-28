@@ -1,5 +1,6 @@
 'use client'
 import { dailyAction } from '@/features/goals/dailyAction'
+import { choiceKey, PracticeChoices } from './PracticeChoices'
 import { useStudyTime } from './useStudyTime'
 import { usePracticeClock } from './usePracticeClock'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -183,13 +184,15 @@ export function Lesson({
   const disabled =
     blocked || v.maxed || (v.blocks && !v.blocks.ready) || !v.ready
   const field = useRef<HTMLInputElement>(null)
-  const step = String(s.index) + (s.done ?? '')
+  const step =
+    String(s.index) + (s.done ?? '') + (q?.choices ? ':' + s.attempt : '')
 
   return (
     <div
       lang={scope.language}
       className="grid min-w-0 gap-4 break-words"
       {...studyEvents}
+      onKeyDown={choiceKey}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="dw-support">
@@ -210,7 +213,7 @@ export function Lesson({
         <>
           {q.cue && <p className="text-lg">{q.cue}</p>}
           <PracticeHeading
-            field={field}
+            field={waiting || s.done ? undefined : field}
             onContinue={s.done && !blocked ? next : undefined}
             step={step}
             lang="nl"
@@ -265,19 +268,11 @@ export function Lesson({
                   submit={() => submit()}
                 />
               ) : q.choices ? (
-                <div className="flex flex-wrap gap-3">
-                  {q.choices.map(option => (
-                    <Button
-                      variant="secondary"
-                      lang="nl"
-                      key={option}
-                      disabled={blocked || v.maxed}
-                      onClick={() => submit('check', option)}
-                    >
-                      {option}
-                    </Button>
-                  ))}
-                </div>
+                <PracticeChoices
+                  options={q.choices}
+                  disabled={blocked || v.maxed}
+                  onChoose={option => submit('check', option)}
+                />
               ) : (
                 <form
                   className="grid min-w-0 gap-3"

@@ -1,4 +1,5 @@
 'use client'
+import { PracticeChoice, choiceKey } from './PracticeChoices'
 import { CorrectedAnswer, continueKey } from './PracticeFeedback'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -230,6 +231,8 @@ function Panel({
   const copy = insightLabels(request.scope.language)
   const heading = useRef<HTMLHeadingElement>(null)
   const phase = s.phase
+  const options = phase === 'answer' ? s.choices : undefined
+  const hasOptions = !!options?.length
   const canContinue =
     phase === 'feedback' &&
     !s.busy &&
@@ -238,11 +241,15 @@ function Panel({
     phase === 'feedback' && (s.mark === 'right' || s.mark === 'corrected')
   useEffect(() => {
     if (active || phase === 'done') heading.current?.focus()
-  }, [active, phase])
+  }, [active, phase, hasOptions])
   return (
     <div {...clock} className="space-y-4" data-sentry-block="">
       {!active && s.phase !== 'done' && picker}
-      <div className="dw-surface grid gap-4 p-5 sm:p-7" aria-busy={s.busy}>
+      <div
+        onKeyDown={choiceKey}
+        className="dw-surface grid gap-4 p-5 sm:p-7"
+        aria-busy={s.busy}
+      >
         {v.badge && <div className="dw-label">{v.badge}</div>}
         {active && (
           <progress
@@ -255,6 +262,7 @@ function Panel({
         <h2
           tabIndex={-1}
           ref={heading}
+          data-practice-prompt=""
           {...continueKey(canContinue ? s.next : undefined)}
           className={
             correct ? 'dw-practice-correct text-xl' : 'text-xl font-semibold'
@@ -338,20 +346,33 @@ function Panel({
           />
         )}
         <div className="flex flex-wrap gap-2">
-          {v.actions.map(a => (
-            <button
-              key={a.label}
-              type="button"
-              className={
-                'dw-button ' +
-                (a.primary ? 'dw-button--primary' : 'dw-button--secondary')
-              }
-              disabled={s.busy || a.disabled}
-              onClick={a.run}
-            >
-              {a.label}
-            </button>
-          ))}
+          {v.actions.map(a => {
+            const index = options?.indexOf(a.label) ?? -1
+            if (index >= 0)
+              return (
+                <PracticeChoice
+                  key={a.label}
+                  index={index}
+                  option={a.label}
+                  disabled={s.busy || a.disabled}
+                  onChoose={a.run}
+                />
+              )
+            return (
+              <button
+                key={a.label}
+                type="button"
+                className={
+                  'dw-button ' +
+                  (a.primary ? 'dw-button--primary' : 'dw-button--secondary')
+                }
+                disabled={s.busy || a.disabled}
+                onClick={a.run}
+              >
+                {a.label}
+              </button>
+            )
+          })}
           {s.phase === 'setup' && s.mixed && s.freshCount > 0 && (
             <button
               type="button"
