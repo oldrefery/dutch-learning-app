@@ -63,9 +63,11 @@ test('concurrent repairs share the $5 limit including older charges and reservat
   )
   await assert.rejects(reserve('b', 25125750, 1, '743a'), /budget exceeded/)
   assert.equal(await reserve('b', 500000000, 9), 't')
+  await assert.rejects(reserve('f', 1, 1, '746a'), /budget exceeded/)
+  assert.equal(await reserve('7', 1, 1, '745a'), 't')
   const results = await Promise.allSettled([
-    reserve('c', 7002250),
-    reserve('d', 7002250),
+    reserve('c', 7002249, 1, '745a'),
+    reserve('d', 7002249),
   ])
   assert.equal(results.filter(r => r.value === 't').length, 1)
   assert.match(
@@ -73,6 +75,7 @@ test('concurrent repairs share the $5 limit including older charges and reservat
     /budget exceeded/
   )
   await assert.rejects(reserve('e', 1), /budget exceeded/)
+  await assert.rejects(reserve('6', 1, 1, '745a'), /budget exceeded/)
   assert.equal(
     await db.sql(
       'select sum(coalesce(charged,ceiling)) from private.graded_batch_v1'

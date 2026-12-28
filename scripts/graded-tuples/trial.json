@@ -1,0 +1,1298 @@
+{
+  "version": "7.4.5",
+  "baseline": "47492c812db0baa60920da1461cbd82e8ba004806b65b02fcff76c376cc5eed5",
+  "calibration": {
+    "flash": {
+      "cases": [
+        {
+          "id": "move-lesson-r1",
+          "expected": "diagnostic",
+          "issues": [],
+          "matched": null
+        },
+        {
+          "id": "move-independent-r1",
+          "expected": "diagnostic",
+          "issues": [],
+          "matched": null
+        },
+        {
+          "id": "login-transfer-r2",
+          "expected": "diagnostic",
+          "issues": [],
+          "matched": null
+        },
+        {
+          "id": "move-independent-r2",
+          "expected": "diagnostic",
+          "issues": [],
+          "matched": null
+        },
+        {
+          "id": "move-lesson-r3",
+          "expected": "diagnostic",
+          "issues": [],
+          "matched": null
+        },
+        {
+          "id": "pair-a",
+          "expected": "clear",
+          "issues": [],
+          "matched": true
+        },
+        {
+          "id": "pair-b",
+          "expected": "reject",
+          "issues": ["grammar", "wrongKey", "badDistractor"],
+          "matched": true
+        },
+        {
+          "id": "pair-c",
+          "expected": "reject",
+          "issues": ["ru"],
+          "matched": true
+        },
+        {
+          "id": "pair-d",
+          "expected": "reject",
+          "issues": ["ru"],
+          "matched": true
+        },
+        {
+          "id": "pair-e",
+          "expected": "reject",
+          "issues": ["wrongKey", "ambiguity"],
+          "matched": true
+        }
+      ],
+      "passed": true,
+      "charge": {
+        "requests": 10,
+        "batches": 1,
+        "manifest": "de5f70b8596baa0c84111cc3dc85c9d6fe75930316d5b3c3e268eec459d20514",
+        "input": 5900,
+        "output": 705,
+        "unknownUsage": 0,
+        "failures": 0,
+        "nanoUSD": 3534375
+      }
+    },
+    "pro": {
+      "cases": [
+        {
+          "id": "move-lesson-r1",
+          "expected": "diagnostic",
+          "issues": [],
+          "matched": null
+        },
+        {
+          "id": "move-independent-r1",
+          "expected": "diagnostic",
+          "issues": [],
+          "matched": null
+        },
+        {
+          "id": "login-transfer-r2",
+          "expected": "diagnostic",
+          "issues": [],
+          "matched": null
+        },
+        {
+          "id": "move-independent-r2",
+          "expected": "diagnostic",
+          "issues": [],
+          "matched": null
+        },
+        {
+          "id": "move-lesson-r3",
+          "expected": "diagnostic",
+          "issues": [],
+          "matched": null
+        },
+        {
+          "id": "pair-a",
+          "expected": "clear",
+          "issues": [],
+          "matched": true
+        },
+        {
+          "id": "pair-b",
+          "expected": "reject",
+          "issues": ["wrongKey", "grammar"],
+          "matched": true
+        },
+        {
+          "id": "pair-c",
+          "expected": "reject",
+          "issues": ["ru", "meaning"],
+          "matched": true
+        },
+        {
+          "id": "pair-d",
+          "expected": "reject",
+          "issues": ["ru"],
+          "matched": true
+        },
+        {
+          "id": "pair-e",
+          "expected": "reject",
+          "issues": ["wrongKey"],
+          "matched": true
+        }
+      ],
+      "passed": true,
+      "charge": {
+        "requests": 10,
+        "batches": 1,
+        "manifest": "187efc1e9c91b4f10d317df60811ac4e1fafa7e07259d236780656c782be10cd",
+        "input": 5900,
+        "output": 5640,
+        "unknownUsage": 0,
+        "failures": 0,
+        "nanoUSD": 39740000
+      }
+    }
+  },
+  "rounds": [
+    {
+      "inspection": "87f0b45d1a2a53d87e775301d5df77c1c684e231d7db8ac19058cc0a45c9e7fd",
+      "published": {
+        "compared": 699,
+        "signature": "4ec4d8a493a3c43a0ee1b1882aebc74d922154a7f225839de14447d5bd406f5a",
+        "matches": []
+      },
+      "calibration": {
+        "labels": [
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          }
+        ],
+        "passed": true
+      },
+      "charges": {
+        "generate": {
+          "requests": 6,
+          "batches": 1,
+          "manifest": "80756b65e57587da3b8bad382d825eddd32973527d80bcc76890e417fd67d862",
+          "input": 1254,
+          "output": 221,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 884625
+        },
+        "solve": {
+          "requests": 12,
+          "batches": 1,
+          "manifest": "6751d369892ef099fbb467257427db87c2e5e5cd991a6120713b70eb815164c1",
+          "input": 1956,
+          "output": 471,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 1616625
+        },
+        "review": {
+          "requests": 5,
+          "batches": 1,
+          "manifest": "424a377cefdfd9484916e6de10d78c408742979ade68979b1ae9d7d24e973319",
+          "input": 2557,
+          "output": 280,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 1483875
+        },
+        "variants": {
+          "requests": 1,
+          "batches": 1,
+          "manifest": "7f9a2e3d0a088e1572c09fb0bf32952e17199ae52feb69cb5025bb869a8deaac",
+          "input": 229,
+          "output": 53,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 185250
+        },
+        "confirm": {
+          "requests": 2,
+          "batches": 1,
+          "manifest": "1f63a9749999798fbcd5f7385c8f4d148f2e8f69009a3e8ca29a581500f0f9d0",
+          "input": 776,
+          "output": 1161,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 7742000
+        },
+        "resolve": {
+          "requests": 3,
+          "batches": 1,
+          "manifest": "4c28d7ee3b04376c122e5960e4c63b27d5e9aafe65980a9af687c2b06d067fbe",
+          "input": 1568,
+          "output": 2080,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 14048000
+        }
+      },
+      "spent": 25960375,
+      "accepted": 3,
+      "progress": {
+        "complete": 12,
+        "beginner": false
+      },
+      "cases": [
+        {
+          "id": "think-independent-t1",
+          "slot": "think-independent",
+          "parent": "d5609ec2bfe4ce009d02122a03b607dc0788ab7deafde8507eb85c45e500ad03",
+          "signature": "df76e4fe7a2789cd312ba0424872760c89ce9077df3a5dcbc63f7795ea63afb5",
+          "step": "A1.1",
+          "gaps": 1,
+          "compiled": true,
+          "ru": false,
+          "en": true,
+          "flash": null,
+          "pro": null,
+          "issues": [],
+          "reasons": ["ru-unavailable", "unreviewed"],
+          "event": {
+            "key": "summer",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 17
+          },
+          "accepted": false
+        },
+        {
+          "id": "login-transfer-t1",
+          "slot": "login-transfer",
+          "parent": "0e8ae7470af7b9e6a14cd1c3c47d4d2d9078f5097b332b771defd2a8da204266",
+          "signature": "d9c9c4fc2b1c3c60d006c69fe7610faa8f55baee89cccf98a58c80bc738f4597",
+          "step": "A2.1",
+          "gaps": 2,
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "flash": [],
+          "pro": [],
+          "issues": [],
+          "reasons": [],
+          "event": {
+            "key": "banking",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 18
+          },
+          "accepted": true
+        },
+        {
+          "id": "received-independent-t1",
+          "slot": "received-independent",
+          "parent": "c869c25a96fb7f839a48abbcb1c14f4a067d2199d4c5d7dc422281646f9419cd",
+          "signature": "0e5945294a33c9a0291124fa6303f4036b1118133689bad335922052228373e3",
+          "step": "B1.3",
+          "gaps": 2,
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "flash": [],
+          "pro": null,
+          "issues": [],
+          "reasons": ["inspection-nl-adverb-order", "uncertain-alternative"],
+          "event": {
+            "key": "broadcast",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 15
+          },
+          "accepted": false
+        },
+        {
+          "id": "move-lesson-t1",
+          "slot": "move-lesson",
+          "parent": "9ba900aada861ce961ec65696bc896f40c0466dfe24460195d23979421e09782",
+          "signature": "69a49c3f92b9f2af25f774ee1d8c5fc7bfbd9ee1d7414a4647a6501a50b0974d",
+          "step": "B2.2",
+          "gaps": 2,
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "flash": [],
+          "pro": [],
+          "issues": [],
+          "reasons": [],
+          "event": {
+            "key": "strike",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 17
+          },
+          "accepted": true
+        },
+        {
+          "id": "move-independent-t1",
+          "slot": "move-independent",
+          "parent": "019423a821859919e616aee673db9c91c6f79d7ed98e28c66b9109e091f83c1c",
+          "signature": "2c097d7b65d7b7f9d15e8647828b33ebe560677efb47b78f9748ede51b104c2f",
+          "step": "B2.2",
+          "gaps": 2,
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "flash": [],
+          "pro": [],
+          "issues": [],
+          "reasons": [],
+          "event": {
+            "key": "final",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 18
+          },
+          "accepted": true
+        },
+        {
+          "id": "idiom-independent-t1",
+          "slot": "idiom-independent",
+          "parent": "75319e36d557ddfcc28e6c30834eeb217edac8e36f15b33f4a1d0d232e3524d5",
+          "signature": "5bf704f7ef66df033d132e08a1ba6870e8389628dc01397de058b434fb3af9d8",
+          "step": "B2.3",
+          "gaps": 1,
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "flash": ["meaning"],
+          "pro": null,
+          "issues": [],
+          "reasons": ["inspection-club-omitted", "meaning"],
+          "event": {
+            "key": "doping",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 17
+          },
+          "accepted": false
+        }
+      ]
+    },
+    {
+      "inspection": "f7b519178aec593065e9cbb6d49af12b360f08bc9bb9ed631dc5d17476769e01",
+      "published": {
+        "compared": 699,
+        "signature": "4ec4d8a493a3c43a0ee1b1882aebc74d922154a7f225839de14447d5bd406f5a",
+        "matches": []
+      },
+      "calibration": null,
+      "charges": {
+        "generate": {
+          "requests": 3,
+          "batches": 1,
+          "manifest": "dc66d3db64837b3871447d7ce1371cef81d7c0ff94741c72c047551007d240d8",
+          "input": 604,
+          "output": 106,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 425250
+        },
+        "solve": {
+          "requests": 6,
+          "batches": 1,
+          "manifest": "b446cad03c41f41c25dc9b86e8076b00b88e5d15d8392ea6d3a49198cf94a776",
+          "input": 1155,
+          "output": 234,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 871875
+        },
+        "review": {
+          "requests": 3,
+          "batches": 1,
+          "manifest": "42b28c2c0a8d28951f2f8451302fa93fffe1f78a8aa1a3cab305e4cd8165874b",
+          "input": 1477,
+          "output": 174,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 880125
+        },
+        "variants": {
+          "requests": 2,
+          "batches": 1,
+          "manifest": "59ed34b07a2c0aa93d6c2d34b574f6a00b511567c281bd770dade674db8f209e",
+          "input": 398,
+          "output": 94,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 325500
+        },
+        "confirm": {
+          "requests": 0,
+          "batches": 0,
+          "manifest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "input": 0,
+          "output": 0,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 0
+        },
+        "resolve": {
+          "requests": 0,
+          "batches": 0,
+          "manifest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "input": 0,
+          "output": 0,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 0
+        }
+      },
+      "spent": 2502750,
+      "accepted": 1,
+      "progress": {
+        "complete": 13,
+        "beginner": true
+      },
+      "cases": [
+        {
+          "id": "think-independent-t2",
+          "slot": "think-independent",
+          "parent": "df76e4fe7a2789cd312ba0424872760c89ce9077df3a5dcbc63f7795ea63afb5",
+          "signature": "c13ee82c92071de22952ce35426fe4fd1b19e342b919bba323513721eceb9fc5",
+          "step": "A1.1",
+          "gaps": 1,
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "flash": [],
+          "pro": null,
+          "issues": [],
+          "reasons": [],
+          "event": {
+            "key": "circus",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 18
+          },
+          "accepted": true
+        },
+        {
+          "id": "received-independent-t2",
+          "slot": "received-independent",
+          "parent": "0e5945294a33c9a0291124fa6303f4036b1118133689bad335922052228373e3",
+          "signature": "e9295e6545d48a869841be998e1f841e67e0d6764cb95a2e0997b261f1d08ef2",
+          "step": "B1.3",
+          "gaps": 2,
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "flash": [],
+          "pro": null,
+          "issues": [],
+          "reasons": ["unresolved", "missing-alternative"],
+          "event": {
+            "key": "distress",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 16
+          },
+          "accepted": false
+        },
+        {
+          "id": "idiom-independent-t2",
+          "slot": "idiom-independent",
+          "parent": "5bf704f7ef66df033d132e08a1ba6870e8389628dc01397de058b434fb3af9d8",
+          "signature": "2c51eee1826f462965feb660888d431616d1b58dd0f440227f1ffa46f094ff51",
+          "step": "B2.3",
+          "gaps": 1,
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "flash": [],
+          "pro": null,
+          "issues": [],
+          "reasons": ["inspection-group-omitted"],
+          "event": {
+            "key": "treason",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 18
+          },
+          "accepted": false
+        }
+      ]
+    },
+    {
+      "inspection": "ece9d5967c693d6d625f10e7a6a6277456279ed43b76e50e23bb6af71d18674d",
+      "published": {
+        "compared": 699,
+        "signature": "4ec4d8a493a3c43a0ee1b1882aebc74d922154a7f225839de14447d5bd406f5a",
+        "matches": []
+      },
+      "calibration": null,
+      "charges": {
+        "generate": {
+          "requests": 2,
+          "batches": 1,
+          "manifest": "b41b94d1807f16d53aad4d8ee86733540153649e74f3d28cc0176dac809c1bf9",
+          "input": 408,
+          "output": 75,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 293625
+        },
+        "solve": {
+          "requests": 4,
+          "batches": 1,
+          "manifest": "1c6f6154111af408237f12a5c674020f4c804cdcb335a2e6ac658dbc2c39f821",
+          "input": 822,
+          "output": 174,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 634500
+        },
+        "review": {
+          "requests": 2,
+          "batches": 1,
+          "manifest": "c7641894b0cdf4c5f5e822d74c6ca8223b85fe5db880546f29ca6a9181b901a2",
+          "input": 1081,
+          "output": 128,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 645375
+        },
+        "variants": {
+          "requests": 0,
+          "batches": 0,
+          "manifest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "input": 0,
+          "output": 0,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 0
+        },
+        "confirm": {
+          "requests": 0,
+          "batches": 0,
+          "manifest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "input": 0,
+          "output": 0,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 0
+        },
+        "resolve": {
+          "requests": 1,
+          "batches": 1,
+          "manifest": "52184fd71d00c8695c0060f2242659b54325853a029278dc56b46c9211ef710c",
+          "input": 504,
+          "output": 404,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 2928000
+        }
+      },
+      "spent": 4501500,
+      "accepted": 1,
+      "progress": {
+        "complete": 14,
+        "beginner": true
+      },
+      "cases": [
+        {
+          "id": "received-independent-t3",
+          "slot": "received-independent",
+          "parent": "e9295e6545d48a869841be998e1f841e67e0d6764cb95a2e0997b261f1d08ef2",
+          "signature": "2fadb679304fededec0f8b3f33e19138ac39ccde684c97aed1f790b346c924d1",
+          "step": "B1.3",
+          "gaps": 2,
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "flash": ["grammar", "wrongKey"],
+          "pro": null,
+          "issues": [],
+          "reasons": [
+            "inspection-article-and-agent",
+            "grammar",
+            "wrongKey",
+            "uncertain-alternative"
+          ],
+          "event": {
+            "key": "transmission",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 17
+          },
+          "accepted": false
+        },
+        {
+          "id": "idiom-independent-t3",
+          "slot": "idiom-independent",
+          "parent": "2c51eee1826f462965feb660888d431616d1b58dd0f440227f1ffa46f094ff51",
+          "signature": "baef53345047b0a52ae4d5d80bd97e03f580590afc17868db15212e2e615d7f6",
+          "step": "B2.3",
+          "gaps": 1,
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "flash": [],
+          "pro": [],
+          "issues": [],
+          "reasons": [],
+          "event": {
+            "key": "greed",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 19
+          },
+          "accepted": true
+        }
+      ]
+    }
+  ],
+  "automated": {
+    "final": {
+      "total": 45,
+      "local": 44,
+      "ru": 42,
+      "en": 42,
+      "rawRU": 42,
+      "rawEN": 42,
+      "bilingual": 42,
+      "reviewed": 45,
+      "noReviewerIssue": 44,
+      "pro": 21,
+      "accepted": 44,
+      "complete": [
+        "wait",
+        "think",
+        "love",
+        "ring",
+        "read",
+        "buy",
+        "puppy",
+        "login",
+        "see",
+        "satisfied",
+        "when",
+        "feature",
+        "move",
+        "idiom"
+      ],
+      "goals": 15,
+      "usd": 0.2143525,
+      "perAccepted": 0.004871647727272727,
+      "perComplete": 0.015310892857142858,
+      "perMemberOfComplete": 0.005103630952380952,
+      "perStep": {
+        "A1.1": {
+          "total": 9,
+          "local": 9,
+          "ru": 9,
+          "en": 9,
+          "rawRU": 9,
+          "rawEN": 9,
+          "bilingual": 9,
+          "reviewed": 9,
+          "noReviewerIssue": 9,
+          "pro": 2,
+          "accepted": 9
+        },
+        "A1.2": {
+          "total": 9,
+          "local": 9,
+          "ru": 9,
+          "en": 9,
+          "rawRU": 9,
+          "rawEN": 9,
+          "bilingual": 9,
+          "reviewed": 9,
+          "noReviewerIssue": 9,
+          "pro": 0,
+          "accepted": 9
+        },
+        "A2.1": {
+          "total": 6,
+          "local": 6,
+          "ru": 6,
+          "en": 6,
+          "rawRU": 6,
+          "rawEN": 6,
+          "bilingual": 6,
+          "reviewed": 6,
+          "noReviewerIssue": 6,
+          "pro": 2,
+          "accepted": 6
+        },
+        "A2.2": {
+          "total": 3,
+          "local": 3,
+          "ru": 3,
+          "en": 3,
+          "rawRU": 3,
+          "rawEN": 3,
+          "bilingual": 3,
+          "reviewed": 3,
+          "noReviewerIssue": 3,
+          "pro": 0,
+          "accepted": 3
+        },
+        "B1.1": {
+          "total": 3,
+          "local": 3,
+          "ru": 0,
+          "en": 0,
+          "rawRU": 0,
+          "rawEN": 0,
+          "bilingual": 0,
+          "reviewed": 3,
+          "noReviewerIssue": 3,
+          "pro": 3,
+          "accepted": 3
+        },
+        "B1.2": {
+          "total": 3,
+          "local": 3,
+          "ru": 3,
+          "en": 3,
+          "rawRU": 3,
+          "rawEN": 3,
+          "bilingual": 3,
+          "reviewed": 3,
+          "noReviewerIssue": 3,
+          "pro": 3,
+          "accepted": 3
+        },
+        "B1.3": {
+          "total": 3,
+          "local": 2,
+          "ru": 3,
+          "en": 3,
+          "rawRU": 3,
+          "rawEN": 3,
+          "bilingual": 3,
+          "reviewed": 3,
+          "noReviewerIssue": 2,
+          "pro": 2,
+          "accepted": 2
+        },
+        "B2.1": {
+          "total": 3,
+          "local": 3,
+          "ru": 3,
+          "en": 3,
+          "rawRU": 3,
+          "rawEN": 3,
+          "bilingual": 3,
+          "reviewed": 3,
+          "noReviewerIssue": 3,
+          "pro": 3,
+          "accepted": 3
+        },
+        "B2.2": {
+          "total": 3,
+          "local": 3,
+          "ru": 3,
+          "en": 3,
+          "rawRU": 3,
+          "rawEN": 3,
+          "bilingual": 3,
+          "reviewed": 3,
+          "noReviewerIssue": 3,
+          "pro": 3,
+          "accepted": 3
+        },
+        "B2.3": {
+          "total": 3,
+          "local": 3,
+          "ru": 3,
+          "en": 3,
+          "rawRU": 3,
+          "rawEN": 3,
+          "bilingual": 3,
+          "reviewed": 3,
+          "noReviewerIssue": 3,
+          "pro": 3,
+          "accepted": 3
+        }
+      },
+      "reasons": {
+        "inspection-article-and-agent": 1,
+        "grammar": 1,
+        "wrongKey": 1,
+        "uncertain-alternative": 1
+      }
+    },
+    "includingVariants": {
+      "ru": 45,
+      "en": 45,
+      "bilingual": 45
+    },
+    "additionalGoals": 4,
+    "perAdditionalGoalUSD": 0.01905975,
+    "target": 12,
+    "met": true,
+    "beginner": {
+      "accepted": 9,
+      "total": 9,
+      "complete": ["wait", "think", "love"]
+    },
+    "remaining": ["received-independent"]
+  },
+  "editorial": [
+    {
+      "inspection": "00987563dcecdc8b4d9e8c1d978d16b775124b3ecce2742caa42b5cb72e7918b",
+      "published": {
+        "compared": 699,
+        "signature": "4ec4d8a493a3c43a0ee1b1882aebc74d922154a7f225839de14447d5bd406f5a",
+        "matches": []
+      },
+      "calibration": null,
+      "charges": {
+        "generate": {
+          "requests": 0,
+          "batches": 0,
+          "manifest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "input": 0,
+          "output": 0,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 0
+        },
+        "solve": {
+          "requests": 2,
+          "batches": 1,
+          "manifest": "746d3334ff8ddbd59d9f86adb5ed29f30658e16eb591cc282a84a830787171e9",
+          "input": 419,
+          "output": 180,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 494625
+        },
+        "review": {
+          "requests": 1,
+          "batches": 1,
+          "manifest": "db148cecc9f74ab5c015fce4819782bfd7b8d8299aaaeee65b98f9457cde0289",
+          "input": 628,
+          "output": 40,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 310500
+        },
+        "variants": {
+          "requests": 0,
+          "batches": 0,
+          "manifest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "input": 0,
+          "output": 0,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 0
+        },
+        "confirm": {
+          "requests": 0,
+          "batches": 0,
+          "manifest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "input": 0,
+          "output": 0,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 0
+        },
+        "resolve": {
+          "requests": 0,
+          "batches": 0,
+          "manifest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "input": 0,
+          "output": 0,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 0
+        }
+      },
+      "spent": 805125,
+      "accepted": 0,
+      "progress": {
+        "complete": 14,
+        "beginner": true
+      },
+      "cases": [
+        {
+          "id": "received-independent-t4",
+          "slot": "received-independent",
+          "parent": "2fadb679304fededec0f8b3f33e19138ac39ccde684c97aed1f790b346c924d1",
+          "signature": "db540d94702946257f68b614236e9c27a66d687db07af82694202f6cf7c863a7",
+          "step": "B1.3",
+          "gaps": 2,
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "flash": ["ambiguity"],
+          "pro": null,
+          "issues": [],
+          "reasons": [
+            "en-problem",
+            "ambiguity",
+            "unresolved",
+            "uncertain-alternative"
+          ],
+          "event": {
+            "key": "server",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 18
+          },
+          "accepted": false
+        }
+      ]
+    },
+    {
+      "inspection": "7d168280fa8b54be8f102bc3839a605e96c410d3108e8a3f5449075a68c28434",
+      "published": {
+        "compared": 699,
+        "signature": "4ec4d8a493a3c43a0ee1b1882aebc74d922154a7f225839de14447d5bd406f5a",
+        "matches": []
+      },
+      "calibration": {
+        "labels": [
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          }
+        ],
+        "passed": true
+      },
+      "charges": {
+        "generate": {
+          "requests": 0,
+          "batches": 0,
+          "manifest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "input": 0,
+          "output": 0,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 0
+        },
+        "solve": {
+          "requests": 2,
+          "batches": 1,
+          "manifest": "a607680ade060865e200f9905ba1860d455570e4c3908adcbeeec5e2d033eef8",
+          "input": 433,
+          "output": 102,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 353625
+        },
+        "review": {
+          "requests": 1,
+          "batches": 1,
+          "manifest": "fec2bc0699c8ff9a6881ff94a50479e24196f23709f2d21b931007731374ca10",
+          "input": 576,
+          "output": 34,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 279750
+        },
+        "variants": {
+          "requests": 1,
+          "batches": 1,
+          "manifest": "3cbe75b986aad072d7db256e420bc22fc704a3d52776c8d17f379f70cdf85b60",
+          "input": 264,
+          "output": 65,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 220875
+        },
+        "confirm": {
+          "requests": 2,
+          "batches": 1,
+          "manifest": "c47df45212adefea7e40f41d82d9507e0246d28323e836106ec4eb2819582a70",
+          "input": 816,
+          "output": 1219,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 8130000
+        },
+        "resolve": {
+          "requests": 1,
+          "batches": 1,
+          "manifest": "c13aceec4cfda2bd1bcdbb00eba57216297a2c73260e2620ef6b171df51ff663",
+          "input": 576,
+          "output": 749,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 5070000
+        }
+      },
+      "spent": 14054250,
+      "accepted": 1,
+      "progress": {
+        "complete": 15,
+        "beginner": true
+      },
+      "cases": [
+        {
+          "id": "received-independent-t5",
+          "slot": "received-independent",
+          "parent": "db540d94702946257f68b614236e9c27a66d687db07af82694202f6cf7c863a7",
+          "signature": "4d70a8c0b4ba0f6ebcd648b4b9c40525fca2bdc31165ac844792fb68844d27e4",
+          "step": "B1.3",
+          "gaps": 2,
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "flash": [],
+          "pro": [],
+          "issues": [],
+          "reasons": [],
+          "event": {
+            "key": "lab",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 19
+          },
+          "accepted": true
+        }
+      ]
+    }
+  ],
+  "trialNanoUSD": 91098375,
+  "combinedNanoUSD": 659700750,
+  "capNanoUSD": 5000000000,
+  "final": {
+    "total": 45,
+    "local": 45,
+    "ru": 42,
+    "en": 42,
+    "rawRU": 42,
+    "rawEN": 42,
+    "bilingual": 42,
+    "reviewed": 45,
+    "noReviewerIssue": 45,
+    "pro": 22,
+    "accepted": 45,
+    "complete": [
+      "wait",
+      "think",
+      "love",
+      "ring",
+      "read",
+      "buy",
+      "puppy",
+      "login",
+      "see",
+      "satisfied",
+      "when",
+      "received",
+      "feature",
+      "move",
+      "idiom"
+    ],
+    "goals": 15,
+    "usd": 0.229211875,
+    "perAccepted": 0.0050935972222222224,
+    "perComplete": 0.015280791666666666,
+    "perMemberOfComplete": 0.0050935972222222224,
+    "perStep": {
+      "A1.1": {
+        "total": 9,
+        "local": 9,
+        "ru": 9,
+        "en": 9,
+        "rawRU": 9,
+        "rawEN": 9,
+        "bilingual": 9,
+        "reviewed": 9,
+        "noReviewerIssue": 9,
+        "pro": 2,
+        "accepted": 9
+      },
+      "A1.2": {
+        "total": 9,
+        "local": 9,
+        "ru": 9,
+        "en": 9,
+        "rawRU": 9,
+        "rawEN": 9,
+        "bilingual": 9,
+        "reviewed": 9,
+        "noReviewerIssue": 9,
+        "pro": 0,
+        "accepted": 9
+      },
+      "A2.1": {
+        "total": 6,
+        "local": 6,
+        "ru": 6,
+        "en": 6,
+        "rawRU": 6,
+        "rawEN": 6,
+        "bilingual": 6,
+        "reviewed": 6,
+        "noReviewerIssue": 6,
+        "pro": 2,
+        "accepted": 6
+      },
+      "A2.2": {
+        "total": 3,
+        "local": 3,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 0,
+        "accepted": 3
+      },
+      "B1.1": {
+        "total": 3,
+        "local": 3,
+        "ru": 0,
+        "en": 0,
+        "rawRU": 0,
+        "rawEN": 0,
+        "bilingual": 0,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 3,
+        "accepted": 3
+      },
+      "B1.2": {
+        "total": 3,
+        "local": 3,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 3,
+        "accepted": 3
+      },
+      "B1.3": {
+        "total": 3,
+        "local": 3,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 3,
+        "accepted": 3
+      },
+      "B2.1": {
+        "total": 3,
+        "local": 3,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 3,
+        "accepted": 3
+      },
+      "B2.2": {
+        "total": 3,
+        "local": 3,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 3,
+        "accepted": 3
+      },
+      "B2.3": {
+        "total": 3,
+        "local": 3,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 3,
+        "accepted": 3
+      }
+    },
+    "reasons": {}
+  },
+  "includingVariants": {
+    "ru": 45,
+    "en": 45,
+    "bilingual": 45
+  },
+  "additionalGoals": 5,
+  "perAdditionalGoalUSD": 0.018219674999999998,
+  "target": 12,
+  "met": true,
+  "beginner": {
+    "accepted": 9,
+    "total": 9,
+    "complete": ["wait", "think", "love"]
+  },
+  "remaining": []
+}

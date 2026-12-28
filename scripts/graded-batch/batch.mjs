@@ -8,8 +8,11 @@ const namespaces = {
   '7.4.2': 'wd74-742a',
   '7.4.3': 'wd74-743a',
   '7.4.4': 'wd74-744a',
+  '7.4.5': 'wd74-745a',
 }
-export const isRepair = row => row.display.startsWith(namespaces['7.4.4'])
+export const isTuple = row => row.display.startsWith(namespaces['7.4.5'])
+export const isRepair = row =>
+  row.display.startsWith(namespaces['7.4.4']) || isTuple(row)
 export const isLanguage = row =>
   row.display.startsWith(namespaces['7.4.3']) || isRepair(row)
 export const isDiversity = row =>
@@ -45,7 +48,7 @@ export function plan(jobs, history) {
   // The new authorization includes all prior spend. Keep historical runs
   // reproducible and prevent an older submitter from spending the extension.
   const repair = jobs.length
-    ? jobs.every(j => j.wave === '7.4.4')
+    ? jobs.every(j => j.wave === '7.4.4' || j.wave === '7.4.5')
     : history.some(r => r.display && isRepair(r))
   const cap = repair ? repairCap : legacyCap
   const budget = { used, reserved, cap, within: used + reserved <= cap }

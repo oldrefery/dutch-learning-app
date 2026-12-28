@@ -1,0 +1,69 @@
+{
+  "digest": "4cc40843ead8c8f9078629d4f2b4ef8640427474147e663430fd3fdb2523aa15",
+  "features": {
+    "eace107cb49e3cf6ba64986e22a3d0c27c429eec4a298bf0be82f320f0e1ae0f": [
+      "adjective"
+    ],
+    "023630bd46ccdd92162e50d1d1e0d0a00e050114f287c2a2346b7aa350881139": [],
+    "d0c64e075634cdb4c38e7b97c7e3dcdea1fd72ea33b23d4a650dff0a7c829068": [
+      "adjective"
+    ],
+    "ea7f2bc6b52534a673de70690ebd9d32d6ed3feb3333d8558eaee41a4db7f157": [],
+    "a2f1b163a42ef248038f7fb3398e92b53afbcdf2a6a4182d44093ac09922ecce": [
+      "past",
+      "separable"
+    ],
+    "e470593fa6e7b580fab9a5782b26c653839e8e55502a21a04af7954e86c5e020": [
+      "past"
+    ],
+    "2aa99a74efaacc6095930a84b292639557e0dce96e515a8977b3dc897e811886": [
+      "past",
+      "separable"
+    ],
+    "c3c2e0d76863bf44082346152d468a8c4ef271bda3287f28a2e429670e8b8f06": [],
+    "e70b8eb1c3443d261e391be3215c0cdf2f9cd2340603499485060bf147d3bd42": [
+      "perfect"
+    ],
+    "b4ebe46cd37e682c622f5081d515f7524b27f58e9bbefb252a7a7c8ef5b2b67a": [],
+    "e5ee18b51ca81f110641fe71d22baa1c63f58070d32d695ac83b751afad8686a": [
+      "past"
+    ],
+    "da6e94966c7295094abd875a702def7abe83d909717544d5f9f2e2c89815a135": [],
+    "a0e7a7eddc8f6f35a54fb393e962c06560099440a50d1fb70ecece119eeff9e2": [
+      "agreement",
+      "plural"
+    ],
+    "024969d29a4b54bf4bc72faf44bbd8bed580f0d75152e39503f19776a7b7197a": [
+      "plural"
+    ],
+    "5be715e5e387b257e3d18789fccaa5d42776f4f5d35db843d3576e442706880e": [],
+    "984c9cd14d5335e58dfdb9ca00d49c95e54942fd76b21f4dae8b673001e27465": [],
+    "b312ebacebc1fbda51fd00c82253eb0e2a3980f3cd9d8348a1d2dc353dcd506c": [
+      "passive"
+    ],
+    "4c34a19f334406ff256f072ae2cdb31f53dba7462ce65081c3300d16be477647": [],
+    "d173b914c5f62df27a5b062db72fd572504a5386e8f13c598cca6e30ed405a04": [
+      "past",
+      "pluperfect"
+    ],
+    "a16e82b8f2c11ae6e16b15705c459ffeb4518215a0bab28eff0e5f822d692ef9": [
+      "perfect"
+    ],
+    "98f5f6421c820241a3ae1ccfac7ead5d664a7c68a2c47288f4749b2a98cba265": [
+      "subordinate"
+    ],
+    "46eb5fe150c0de7dafa5b908e1c85c4de1d4ae7bc661914a8ec181275ea0fd4c": [],
+    "65ff88a3dd15c04abedf5f2045bfdb5d698cba2affddde0277bac112325649ca": [
+      "conditional"
+    ],
+    "83cbe3b273f317e02664cce057974624da22fcaf06ce96daf59a7a37767f22d2": [],
+    "6704fa8ba7a601859d1eaf9460ce1b35d35d4af9f7f8b228abf7f33c39c4e488": [
+      "future"
+    ],
+    "ed4811c1fc064ff5ecc9877da81f854dcb2a03e06fea9f87fd0de056055b2fab": [],
+    "4f2631552094eb14c5208fdd253c3fe67ea03023210795ff758e8619955a784c": [
+      "passive"
+    ]
+  },
+  "holds": {}
+}
