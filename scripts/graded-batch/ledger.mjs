@@ -102,13 +102,16 @@ export function settle(display, provider, values) {
   )
 }
 // Append a pinned editorial revision alongside the untouched response.
-export function appendEdits(values) {
+export function appendEdits(values, revision = 1) {
+  assert(revision === 1 || revision === 2)
+  const field = revision === 1 ? 'editorial' : 'editorial2'
   const rows = query(
     `update private.graded_batch_v1 b
- set result=jsonb_set(b.result,'{editorial}',w.edit)
+ set result=jsonb_set(b.result,'{${field}}',w.edit)
  from jsonb_to_recordset(${json(values)}) w(job text,edit jsonb)
  where b.job=w.job and b.state='done' and b.stage='generate'
- and (not b.result ? 'editorial' or b.result->'editorial'=w.edit)
+ and (${revision}=1 or b.result ? 'editorial')
+ and (not b.result ? '${field}' or b.result->'${field}'=w.edit)
  returning b.job`,
     true
   )

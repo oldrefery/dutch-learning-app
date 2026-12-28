@@ -38,10 +38,11 @@ export function solving(rows) {
 
 // Review the set of whole completions. A learner may prefer either permitted
 // form. Keep each blind first choice unchanged for the separate grading gate.
-const tuples = values => [...new Set(values.map(canonical))].sort()
-export function payload({ i, v, ru, en }) {
-  const accepted = tuples([i.key.join(' '), ...v.alternatives])
-  const rejected = canonical(v.wrong)
+const tuples = (values, normalize = canonical) =>
+  [...new Set(values.map(normalize))].sort()
+export function payload({ i, v, ru, en }, normalize = canonical) {
+  const accepted = tuples([i.key.join(' '), ...v.alternatives], normalize)
+  const rejected = normalize(v.wrong)
   assert(!accepted.includes(rejected))
   return {
     id: i.id,
@@ -59,17 +60,15 @@ export function payload({ i, v, ru, en }) {
     ruleEN: v.whyEn,
     accepted,
     intentionallyWrong: rejected,
-    proposals: tuples([
-      ru.best,
-      en.best,
-      ...ru.alternatives,
-      ...en.alternatives,
-    ]),
+    proposals: tuples(
+      [ru.best, en.best, ...ru.alternatives, ...en.alternatives],
+      normalize
+    ),
     concerns: [...ru.problems, ...en.problems].sort(),
   }
 }
 const str = { type: 'STRING' }
-const schema = {
+export const schema = {
   type: 'OBJECT',
   required: ['decisions'],
   properties: {
@@ -118,7 +117,7 @@ export function audit(group, strong = false) {
       strong ? 800 + 160 * group.length : 320,
       schema,
       prompt,
-      group.map(payload),
+      group.map(row => payload(row)),
       spec(group.map(r => r.i))
     ),
   }

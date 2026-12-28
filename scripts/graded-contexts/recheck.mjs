@@ -164,9 +164,13 @@ function diagnostic(
   )
 }
 export function alternative(id, view, identity = view, version) {
-  const words = view.candidate.trim().split(/\s+/u)
-  const complete =
-    words.length === view.prompt.split('___').length - 1
+  const words =
+    typeof view.candidate === 'string'
+      ? view.candidate.trim().split(/\s+/u)
+      : null
+  const complete = !words
+    ? view.candidate.completed
+    : words.length === view.prompt.split('___').length - 1
       ? fill(view.prompt, words)
       : null
   return diagnostic(

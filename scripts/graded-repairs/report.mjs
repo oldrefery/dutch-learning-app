@@ -3,7 +3,7 @@ import { read } from '../graded-eval/references.mjs'
 import { hash } from '../graded-batch/goals.mjs'
 import { charge, measures } from '../graded-batch/report.mjs'
 import { checkSources, ledger, examples } from '../graded-batch/ledger.mjs'
-import { isRepair, plan } from '../graded-batch/batch.mjs'
+import { isRepair, isTuple, plan } from '../graded-batch/batch.mjs'
 import { classify } from '../graded-contexts/compile.mjs'
 import { report as replay } from '../graded-language/report.mjs'
 import { keyChecks, keyResults } from './keys.mjs'
@@ -12,7 +12,12 @@ import { stages, run, initial } from './wave.mjs'
 const hit = (r, lang) => !!r[lang] && classify(r.i, r[lang].best) === 'accepted'
 const ratio = (cost, n) => (n ? cost / 1e9 / n : null)
 const sum = rows => rows.reduce((n, r) => n + r.nanoUSD, 0)
-export function totals(slots, previous, cost) {
+export function totals(
+  slots,
+  previous,
+  cost,
+  base = sum(Object.values(previous.charges))
+) {
   const trios = slots.filter(r => r.i.role !== 'challenge')
   const perGoal = Object.values(Object.groupBy(trios, r => r.i.goal))
   assert.equal(perGoal.length, 15)
@@ -25,7 +30,6 @@ export function totals(slots, previous, cost) {
     assert.equal(new Set(group.map(r => r.i.source.pin)).size, 1)
     assert.equal(new Set(group.map(r => r.i.family)).size, 3)
   }
-  const base = sum(Object.values(previous.charges))
   const final = measures(trios, base + cost)
   const first = trios.filter(r => r.i.step === 'A1.1')
   const complete = final.complete.length
@@ -49,7 +53,8 @@ export function totals(slots, previous, cost) {
     remaining: trios.filter(r => !r.pass).map(r => r.i.slot ?? r.i.id),
   }
 }
-export function report(history, published, n) {
+export function report(receipts, published, n) {
+  const history = receipts.filter(r => !isTuple(r))
   const prior = replay(history, published)
   assert.deepEqual(
     JSON.parse(JSON.stringify(prior)),

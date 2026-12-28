@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261228144500_graded_repair_budget.sql.
+// Generated from local migrations through 20261228181500_graded_tuple_budget.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
