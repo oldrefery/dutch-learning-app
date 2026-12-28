@@ -25,7 +25,7 @@ import {
 } from './analysisCache.ts'
 import { analysisDispatch } from './analysisDispatch.ts'
 import { hasReviewedRegularForms } from './verbRegularity.ts'
-import { reviewedGlosses } from './reviewedGlosses.ts'
+import { reviewedExamples, reviewedGlosses } from './reviewedGlosses.ts'
 import { analysisPreposition } from './analysisPreposition.ts'
 import { assertRussianScript } from '../_shared/russianText.ts'
 // Edge Function for secure Gemini AI integration
@@ -423,7 +423,12 @@ Deno.serve(async (req: Request) => {
         translations: reviewedGlosses(
           cachedAnalysis.dutch_lemma,
           cachedAnalysis.part_of_speech,
-          cachedAnalysis.translations
+          cachedAnalysis.translations,
+          cachedAnalysis.examples
+        ),
+        examples: reviewedExamples(
+          cachedAnalysis.dutch_lemma,
+          cachedAnalysis.examples
         ),
       }
       // Build result from the cache
@@ -576,11 +581,15 @@ Deno.serve(async (req: Request) => {
     assertRussianScript(analysis)
 
     // Clean and format data
-    const cleanedExamples = cleanExamples(analysis.examples)
+    const cleanedExamples = reviewedExamples(
+      analysis.dutch_lemma,
+      cleanExamples(analysis.examples)
+    )
     const formattedTranslations = reviewedGlosses(
       analysis.dutch_lemma,
       analysis.part_of_speech,
-      formatTranslations(analysis.translations)
+      formatTranslations(analysis.translations),
+      cleanedExamples
     )
     if (!formattedTranslations.ru.some(Boolean)) {
       throw new Error(
