@@ -40,6 +40,8 @@ EVAL_SOURCE_COMMIT="$(git rev-parse HEAD)" node_modules/.bin/deno run \
 
 ## Recurring prompt evaluation
 
+Read `card_warnings.provider` and `card_warnings.card` separately. The weekly summary flags repeated aligned English/Russian pairs and suspicious finite forms of `zijn` followed by an article after `alsof` and a subject pronoun. The number after each warning is the one-based translation or example position. The signals do not affect the frozen field score. A missing analysis or expected clarification has no card to inspect. Check the outcomes and malformed responses separately.
+
 The original 40 inputs stay frozen for comparison with the first three runs. Set `EVAL_CORPUS=mixed-v1` to evaluate the versioned set of 20 observed cache inputs and 20 regression controls. Use the same CLI and permissions shown above, with a new output file on every run. The summarizer automatically uses the recorded dataset and checks its SHA-256. Each new provider call also records a SHA-256 of the request body, including the actual prompt and generation settings. It excludes the authentication header.
 
 The weekly summary also reports `known_translation_regressions.R17`. For `met zijn tweetjes`, this flags the unrelated Russian gloss «в двух словах», including inside slash-separated alternatives. Report this signal alongside the frozen field score. A missing Russian gloss list is recorded separately. Read the other translations and examples to assess meaning.

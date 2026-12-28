@@ -42,16 +42,58 @@ GLOSS_WARNINGS = {
 }
 
 
+def analysis_card(row, raw):
+    if not raw:
+        return row["data"]
+    return next((c.get("raw") for c in reversed(row["calls"])
+                 if c["kind"] == "analysis"), None)
+
+
+# Review signals only. A wider range of predicates should be read by a
+# reviewer than can safely be rewritten by the handler.
+ALSOF_ORDER = re.compile(
+    r"\balsof\s+(?:ik\s+ben|(?:je|jij)\s+bent|(?:hij|zij|ze|het)\s+is|"
+    r"(?:wij|we|jullie|zij|ze)\s+zijn)\s+(?:een|de|het)\s+\w+", re.I
+)
+
+
+def card_warnings(rows, raw=False):
+    warnings = {}
+    for row in rows:
+        card = analysis_card(row, raw)
+        if not isinstance(card, dict):
+            continue  # Expected clarifications have no analysis to inspect.
+        findings = []
+        translations = card.get("translations")
+        if isinstance(translations, dict):
+            en, ru = translations.get("en"), translations.get("ru")
+            if isinstance(en, list) and isinstance(ru, list) and len(en) == len(ru):
+                seen = set()
+                for i, pair in enumerate(zip(en, ru), 1):
+                    if not all(isinstance(s, str) and s.strip() for s in pair):
+                        continue
+                    key = tuple(s.strip() for s in pair)
+                    if key in seen:
+                        findings.append(f"duplicate_translation_pair:{i}")
+                    seen.add(key)
+        examples = card.get("examples")
+        if isinstance(examples, list):
+            for i, example in enumerate(examples, 1):
+                nl = example.get("nl") if isinstance(example, dict) else None
+                if isinstance(nl, str) and ALSOF_ORDER.search(nl):
+                    findings.append(f"alsof_word_order:{i}")
+        if findings:
+            warnings[row["id"]] = findings
+    return warnings
+
+
 def gloss_warnings(rows, raw=False):
     warnings = {}
     for row in rows:
         word = row["input"].casefold()
         if word not in GLOSS_WARNINGS:
             continue
-        card = row["data"]
-        if raw:
-            card = next((c.get("raw") for c in reversed(row["calls"])
-                         if c["kind"] == "analysis"), None)
+        card = analysis_card(row, raw)
         if not isinstance(card, dict):
             warnings[row["id"]] = ["no_analysis"]
             continue
@@ -152,6 +194,7 @@ def summarize(run_path):
         },
         "known_translation_regressions": known_translation_regressions(rows),
         "gloss_warnings": {"provider": gloss_warnings(rows, raw=True), "card": gloss_warnings(rows)},
+        "card_warnings": {"provider": card_warnings(rows, raw=True), "card": card_warnings(rows)},
         "by_kind": {k: counts([r for r in rows if r["kind"] == k]) for k in sorted({r["kind"] for r in rows})},
         "by_split": {s: counts([r for r in rows if r["split"] == s]) for s in sorted({r["split"] for r in rows})},
         "eligible_for_correction": counts(correctable),
@@ -161,6 +204,8 @@ def summarize(run_path):
         "same_warm_cache_cards": sum(r["source"] == "cache" and r["sameCard"] and not r["requiredProvider"] for r in repeats),
         "repeats_requiring_provider": sum(r["requiredProvider"] for r in repeats),
         "attempted_repeats": len(repeats),
+        "cache_example_mismatches": [r["id"] for r in rows if (r["repeat"] or {}).get("sameExamples") is False],
+        "cache_examples_checked": sum(isinstance(r.get("sameExamples"), bool) for r in repeats),
         "expected_clarifications": sum(c["action"] == "clarify" for c in cases),
         "correct_clarifications": sum(c["action"] == "clarify" and r["outcome"] == "clarify" for c, r in zip(cases, rows)),
         "calls": len(calls),

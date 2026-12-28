@@ -220,6 +220,9 @@ async function measure(c: Case) {
       source: again.body.meta?.source ?? null,
       requiredProvider: reached,
       status: again.status,
+      sameExamples:
+        JSON.stringify(again.body.data?.examples) ===
+        JSON.stringify(data.examples),
       sameCard:
         again.body.data?.dutch_lemma === data.dutch_lemma &&
         again.body.data?.preposition === data.preposition &&

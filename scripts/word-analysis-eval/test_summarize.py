@@ -1,10 +1,38 @@
 import unittest
 
-from summarize import gloss_warnings, known_translation_regressions, malformed_provider_responses
+from summarize import card_warnings, gloss_warnings, known_translation_regressions, malformed_provider_responses
 
 
 def sample(word, ru):
     return {"id": "test", "input": word, "data": {"translations": {"ru": ru}}, "calls": []}
+
+
+class CardWarnings(unittest.TestCase):
+    def test_duplicates_require_both_languages_and_aligned_lists(self):
+        row = sample("haar", ["её", "ей"])
+        row["data"]["translations"]["en"] = ["her", "her"]
+        row["calls"] = [{"kind": "analysis", "raw": {
+            "translations": {"en": ["her", "her "], "ru": ["её", "её"]}
+        }}]
+        self.assertEqual(card_warnings([row], raw=True), {"test": ["duplicate_translation_pair:2"]})
+        self.assertEqual(card_warnings([row]), {})
+        for en in [["her", "hers"], ["her", "her", "her"], [None, None]]:
+            row["data"]["translations"] = {"en": en, "ru": ["её", "её"]}
+            self.assertEqual(card_warnings([row]), {})
+
+    def test_checks_only_dutch_examples_and_reports_positions(self):
+        row = sample("example", [])
+        row["data"]["examples"] = [
+            {"nl": "Ik ben het zwarte schaap."},
+            {"nl": "Soms voelt het alsof ik ben het zwarte schaap van de familie, maar dat deert me niet."},
+            {"nl": "Alsof zij  is een kind."},
+            {"nl": "Alsof ik het zwarte schaap ben.", "ru": "alsof ik ben het schaap"},
+            {"nl": "Alsof ik ben vergeten wie zij is."},
+            None,
+        ]
+        self.assertEqual(card_warnings([row]), {"test": ["alsof_word_order:2", "alsof_word_order:3"]})
+        self.assertEqual(card_warnings([row], raw=True), {})
+        self.assertEqual(card_warnings([{"data": None}]), {})
 
 
 class GlossWarnings(unittest.TestCase):
