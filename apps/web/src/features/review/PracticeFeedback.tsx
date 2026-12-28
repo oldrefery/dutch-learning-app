@@ -81,6 +81,7 @@ export function PracticeHeading({
   return (
     <h2
       tabIndex={-1}
+      data-practice-prompt=""
       ref={ref}
       id={id}
       {...continueKey(onContinue)}

@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { LearningProfile, type CatalogExchange } from '@woordenaar/domain'
 import {
   catalogReply,
@@ -263,6 +264,44 @@ test('themes use only currently available starter prompts, including the follow-
     workshop(starterScope, ids, [], { ...automatic, collection: 'empty' })
       .themes
   ).toEqual([])
+})
+
+test('choose ken by keyboard with a retry and continue once', async () => {
+  const user = userEvent.setup()
+  const task = grammarPractice(openScope, ids, [], 'lesson').find(
+    g => g.goal === 'familiar'
+  )!.task
+  const record = jest.fn().mockResolvedValue(undefined)
+  render(
+    <Lesson
+      recorder={{ record }}
+      owner="familiar-keys"
+      word={[task]}
+      scope={openScope}
+      catalog={ids}
+      before={async run => run()}
+      back={() => {}}
+    />
+  )
+  const prompt = screen.getByRole('heading')
+  expect(prompt).toHaveFocus()
+  const choice = (name: string) => screen.getByRole('button', { name })
+  expect(choice('ken')).toHaveAttribute('aria-keyshortcuts', '1')
+  await user.keyboard('{ArrowLeft}')
+  expect(choice('kent')).toHaveFocus()
+  await user.keyboard('{ArrowRight}{ArrowRight}')
+  expect(choice('weet')).toHaveFocus()
+  expect(record).not.toHaveBeenCalled()
+  await user.keyboard('3')
+  await waitFor(() => expect(record).toHaveBeenCalledTimes(1))
+  expect(record.mock.calls[0][0].result).toBe('wrong')
+  await waitFor(() => expect(prompt).toHaveFocus())
+  await user.keyboard('{ArrowRight}{Enter}')
+  await waitFor(() => expect(prompt).toHaveTextContent('Ik ken mijn buurman.'))
+  expect(record.mock.calls[1][0].result).toBe('corrected')
+  await user.keyboard('2{Enter}')
+  expect(record).toHaveBeenCalledTimes(2)
+  await waitFor(() => expect(screen.queryByText('Дальше')).toBeNull())
 })
 
 test('full sentences earn first-try credit in both gap exercises', async () => {

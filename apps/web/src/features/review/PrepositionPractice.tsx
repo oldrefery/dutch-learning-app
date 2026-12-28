@@ -1,4 +1,5 @@
 'use client'
+import { choiceKey, PracticeChoices } from './PracticeChoices'
 import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
@@ -202,7 +203,11 @@ export function PrepositionPractice({
   }
   if (!active) return null
   return (
-    <div {...studyEvents} className="dw-surface grid min-w-0 gap-4 p-5">
+    <div
+      {...studyEvents}
+      onKeyDown={choiceKey}
+      className="dw-surface grid min-w-0 gap-4 p-5"
+    >
       <p className="dw-support">
         {copy.question(run.index + 1, run.questions.length)} ·{' '}
         {q.source === 'theme' ? copy.topic : copy.mine}
@@ -303,20 +308,11 @@ export function PrepositionPractice({
           {active.hinted && (
             <PracticeHeading step="hint">{copy.hintNotice}</PracticeHeading>
           )}
-          <div className="flex flex-wrap gap-2">
-            {q.options.map(option => (
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={busy}
-                lang="nl"
-                key={option}
-                onClick={() => void session.answer(option)}
-              >
-                {option}
-              </Button>
-            ))}
-          </div>
+          <PracticeChoices
+            options={q.options}
+            disabled={busy}
+            onChoose={option => void session.answer(option)}
+          />
         </>
       )}
       {back}
