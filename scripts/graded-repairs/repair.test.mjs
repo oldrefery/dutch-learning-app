@@ -237,3 +237,34 @@ test('target count alone cannot cut off the beginner exercises', () => {
     beginner: true,
   })
 })
+
+test('the $5 repair limit includes previous waves, failed attempts and active holds', () => {
+  const request = generate(first[0])
+  const jobs = [request]
+  const done = { job: 'old', charged: 492997750, ceiling: 500000000 }
+  const retry = {
+    job: request.job,
+    display: plan(jobs, []).display,
+    state: 'retry',
+    attempt: 1,
+    charged: 100,
+  }
+  const held = {
+    job: 'pending',
+    state: 'held',
+    ceiling: 5_000_000_000 - done.charged - retry.charged - request.ceiling,
+  }
+  const history = [done, retry, held]
+  const exact = plan(jobs, history)
+  assert.equal(exact.rows[0].attempt, 2)
+  assert.deepEqual(exact.budget, {
+    used: 5_000_000_000 - request.ceiling,
+    reserved: request.ceiling,
+    cap: 5_000_000_000,
+    within: true,
+  })
+  assert.equal(plan([], history).budget.cap, exact.budget.cap)
+  assert(!plan(jobs, [...history, { job: 'extra', charged: 1 }]).budget.within)
+  assert(!plan([{ ...request, wave: '7.4.3' }], history).budget.within)
+  assert.equal(plan([], [done]).budget.cap, 500_000_000)
+})

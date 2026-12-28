@@ -3,11 +3,13 @@ import { read } from '../graded-eval/references.mjs'
 import { hash } from '../graded-batch/goals.mjs'
 import { charge, measures } from '../graded-batch/report.mjs'
 import { checkSources, ledger, examples } from '../graded-batch/ledger.mjs'
-import { isRepair } from '../graded-batch/batch.mjs'
+import { isRepair, plan } from '../graded-batch/batch.mjs'
+import { classify } from '../graded-contexts/compile.mjs'
 import { report as replay } from '../graded-language/report.mjs'
 import { keyChecks, keyResults } from './keys.mjs'
 import { stages, run, initial } from './wave.mjs'
 
+const hit = (r, lang) => !!r[lang] && classify(r.i, r[lang].best) === 'accepted'
 const ratio = (cost, n) => (n ? cost / 1e9 / n : null)
 const sum = rows => rows.reduce((n, r) => n + r.nanoUSD, 0)
 export function totals(slots, previous, cost) {
@@ -30,6 +32,11 @@ export function totals(slots, previous, cost) {
   const added = complete - previous.final.complete.length
   return {
     final,
+    includingVariants: {
+      ru: trios.filter(r => hit(r, 'ru')).length,
+      en: trios.filter(r => hit(r, 'en')).length,
+      bilingual: trios.filter(r => hit(r, 'ru') && hit(r, 'en')).length,
+    },
     additionalGoals: added,
     perAdditionalGoalUSD: ratio(cost, added),
     target: 12,
@@ -69,7 +76,10 @@ export function report(history, published, n) {
     JSON.parse(read('../graded-repairs/keys.json')),
     'Calibration changed'
   )
-  const rounds = finished.map(({ rows, jobs, check, published }) => {
+  const rounds = finished.map(({ rows, jobs, check, published }, index) => {
+    const inspection = JSON.parse(
+      read('../graded-repairs/read-' + (index + 1) + '.json')
+    )
     const charges = Object.fromEntries(
       stages.map(stage => [stage, charge(jobs[stage], fresh, seen)])
     )
@@ -77,6 +87,7 @@ export function report(history, published, n) {
       charges,
       spent: sum(Object.values(charges)),
       calibration: check,
+      inspection: hash(inspection),
       published,
       accepted: rows.filter(r => r.pass).length,
       cases: rows.map(r => ({
@@ -85,6 +96,9 @@ export function report(history, published, n) {
         parent: r.i.replaces,
         signature: hash(r.v),
         step: r.i.step,
+        compiled: !!r.v,
+        ru: hit(r, 'ru'),
+        en: hit(r, 'en'),
         accepted: r.pass,
         reasons: r.flags,
         event: r.event,
@@ -101,13 +115,17 @@ export function report(history, published, n) {
     cost,
     fresh.reduce((s, r) => s + Number(r.charged), 0)
   )
+  const { budget } = plan([], history)
+  assert.equal(prior.combinedNanoUSD + cost, budget.used)
+  assert(budget.within)
   return {
     version: '7.4.4',
     baseline: hash(prior),
     keys,
     rounds,
     repairNanoUSD: cost,
-    combinedNanoUSD: prior.combinedNanoUSD + cost,
+    combinedNanoUSD: budget.used,
+    capNanoUSD: budget.cap,
     ...totals(state.slots, prior, cost),
   }
 }

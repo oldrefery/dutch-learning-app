@@ -1,0 +1,1387 @@
+{
+  "version": "7.4.4",
+  "baseline": "ba8938d488cff157aff178a55fa2190d2d80536c27028502aa033cfad36db99f",
+  "keys": {
+    "cases": [
+      {
+        "id": "ring-transfer",
+        "guard": [],
+        "expected": null,
+        "issues": [],
+        "control": false,
+        "matched": true
+      },
+      {
+        "id": "satisfied-independent",
+        "guard": [],
+        "expected": null,
+        "issues": [],
+        "control": false,
+        "matched": true
+      },
+      {
+        "id": "satisfied-transfer",
+        "guard": [],
+        "expected": null,
+        "issues": [],
+        "control": false,
+        "matched": true
+      },
+      {
+        "id": "tuple-4",
+        "guard": ["wrongKey"],
+        "expected": "wrongKey",
+        "issues": ["wrongKey"],
+        "control": true,
+        "matched": true
+      },
+      {
+        "id": "tuple-5",
+        "guard": ["badDistractor", "answer-set"],
+        "expected": "badDistractor",
+        "issues": ["wrongKey", "ambiguity"],
+        "control": true,
+        "matched": false
+      }
+    ],
+    "charge": {
+      "requests": 5,
+      "batches": 1,
+      "manifest": "89ca16aabe0aad117830c9534043aa45203a655502715f8ec7fe5a7bada85c0f",
+      "input": 1785,
+      "output": 272,
+      "unknownUsage": 0,
+      "failures": 0,
+      "nanoUSD": 1179375
+    }
+  },
+  "rounds": [
+    {
+      "charges": {
+        "generate": {
+          "requests": 22,
+          "batches": 1,
+          "manifest": "1c0e19695f6aa4bccc9f4cdd306f14ea7604b5c7cf49250d763458cb168418bd",
+          "input": 5691,
+          "output": 1191,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 4367250
+        },
+        "solve": {
+          "requests": 44,
+          "batches": 1,
+          "manifest": "5979372d9ebd3b8984820ca45d54afe21a1319e3413bb5b170c4da54a0b5e151",
+          "input": 5200,
+          "output": 1521,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 4801875
+        },
+        "review": {
+          "requests": 22,
+          "batches": 1,
+          "manifest": "0ef3ac45aff91e7ad7bb94f471ceec9c08de43ec04fc9dc38ea22f2e8f4d093b",
+          "input": 9108,
+          "output": 1236,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 5733000
+        },
+        "variants": {
+          "requests": 6,
+          "batches": 1,
+          "manifest": "f36bdde274f82781499ce8180faff46d71acd2d48a295d51b0fe77c6d40da2af",
+          "input": 1034,
+          "output": 298,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 946500
+        },
+        "confirm": {
+          "requests": 2,
+          "batches": 1,
+          "manifest": "92c6c524130d3eb6350b84cd6031d59729993d5f83c6d3ca03d5e09296d209bd",
+          "input": 867,
+          "output": 1674,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 10911000
+        },
+        "resolve": {
+          "requests": 3,
+          "batches": 1,
+          "manifest": "98ac858f9204f967247591bdcadc139b9ddf5d9d1d65a1c3e1b4f8c34d8fed54",
+          "input": 2557,
+          "output": 2244,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 16021000
+        }
+      },
+      "spent": 42780625,
+      "calibration": {
+        "labels": [
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          }
+        ],
+        "passed": true
+      },
+      "inspection": "3d2dbb58cb6b2297d336cddbcd4619a821951f14ccf8338178ac05c0b81a57f6",
+      "published": {
+        "compared": 699,
+        "signature": "4ec4d8a493a3c43a0ee1b1882aebc74d922154a7f225839de14447d5bd406f5a",
+        "matches": []
+      },
+      "accepted": 12,
+      "cases": [
+        {
+          "id": "wait-transfer-r1",
+          "slot": "wait-transfer",
+          "parent": "3dccde631eb78b1d4ca9a400502b82c6da73b38e5625fbd43cb148074811ae12",
+          "signature": "5f208a7d4cb7d15389ef45b80aa90f2504d50cba7c52aabbb7c3506e2a0b8445",
+          "step": "A1.1",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "haircut",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 15
+          },
+          "issues": []
+        },
+        {
+          "id": "think-lesson-r1",
+          "slot": "think-lesson",
+          "parent": "dffa6e7367773c42d85d67589c01fefe0c4995d38ba5201826f7e4ecec02bbf1",
+          "signature": "1ba71012fd6d9f40e752a87bc35b3707dd49df2c46bd3202b7014456cd22e91d",
+          "step": "A1.1",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "smell",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 12
+          },
+          "issues": []
+        },
+        {
+          "id": "think-independent-r1",
+          "slot": "think-independent",
+          "parent": "6134428a10c4871dea1efcfeeb1a23a94afc5e89b5271b6b5f2c1100dfd43384",
+          "signature": "19902115554d718676a2d378216ba85484b2bd0949f334d3680995ad244efdbf",
+          "step": "A1.1",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": ["adjective", "uncertain-alternative"],
+          "event": {
+            "key": "dream",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 13
+          },
+          "issues": ["adjective"]
+        },
+        {
+          "id": "think-transfer-r1",
+          "slot": "think-transfer",
+          "parent": "c1c9771e099ef7b6430e3b016979ca3174180bab967392f516fa894b3cb6b98d",
+          "signature": "94425303b9690e4c1137b0492561a588e05a4ca1815d03e7f2bf4ce17b4eb247",
+          "step": "A1.1",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "nostalgia",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 14
+          },
+          "issues": []
+        },
+        {
+          "id": "love-lesson-r1",
+          "slot": "love-lesson",
+          "parent": "c6d9584b5e20faee36a009d2cd3fca65b06a53068e7d9499c4ebe520728115d5",
+          "signature": "26796d92b87cda057ec0b19aa07cd55c7264baf0d2bf0e7f6dee1e83e1757fbf",
+          "step": "A1.1",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "colour",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 15
+          },
+          "issues": []
+        },
+        {
+          "id": "love-transfer-r1",
+          "slot": "love-transfer",
+          "parent": "1c20166cc3c52047bf5f639515fa8cf9309991913f88c7b87c2a2cb96a53c457",
+          "signature": "fca2b694c8f5cc6507dbe24b379ba9127dcd81d60c5e43a736256c6e4be74657",
+          "step": "A1.1",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "nature",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 16
+          },
+          "issues": []
+        },
+        {
+          "id": "ring-independent-r1",
+          "slot": "ring-independent",
+          "parent": "391be8d7fe9f4b23326e8c64ffbd6351baa0d424673cbb1b54a35e2a59003a53",
+          "signature": "cd078f3c2ebaa7c005f79fc68f4b45ed8fd0f2140910eb1fdb6910cf28d0b55a",
+          "step": "A1.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": ["inspection-ru-location"],
+          "event": {
+            "key": "locked",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 15
+          },
+          "issues": []
+        },
+        {
+          "id": "ring-transfer-r1",
+          "slot": "ring-transfer",
+          "parent": "9e41c245f9c6060ecbb825dc6398e54f14efe34ccf414cc76ae976798edfc93f",
+          "signature": "162cec4c72e71a142c2ca286e51b961098350239814b2a09279c2c454e9a08c6",
+          "step": "A1.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": ["inspection-ru-natural"],
+          "event": {
+            "key": "collection",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 16
+          },
+          "issues": []
+        },
+        {
+          "id": "read-transfer-r1",
+          "slot": "read-transfer",
+          "parent": "0d066854ab71ebac89b6826b3b9c579b0189bab51dfe980c580ef5de5f11cb56",
+          "signature": "e1c072dfd4b6fc2c88540d1583f84f31861aa93b598952b7c77da645d2834a07",
+          "step": "A1.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "stamp",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 12
+          },
+          "issues": []
+        },
+        {
+          "id": "puppy-independent-r1",
+          "slot": "puppy-independent",
+          "parent": "f9fde0ffa641fad7eaaafc0f15bf7c4ef19e1d08450e10649adcaca90e624fc9",
+          "signature": "aa9710534225cfce8019f6a1c109269cfd7f30593c49d304b0e86326def2258b",
+          "step": "A2.1",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "digging",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 15
+          },
+          "issues": []
+        },
+        {
+          "id": "login-transfer-r1",
+          "slot": "login-transfer",
+          "parent": "c71fb167605bba30cdb23c2849dc9ab36701f7f9752d9e2eb70fe864f56149ed",
+          "signature": "eeda5888e20431140ac771e5a1d4e8ff9f3fb1d913c6dc14d0b90895abe86f54",
+          "step": "A2.1",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": [
+            "ru-problem",
+            "ambiguity",
+            "unresolved",
+            "uncertain-alternative"
+          ],
+          "event": {
+            "key": "library",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 15
+          },
+          "issues": []
+        },
+        {
+          "id": "satisfied-independent-r1",
+          "slot": "satisfied-independent",
+          "parent": "ce5e3ea8be9b0e80e1fa2611c92254eb7753380dae996790f12ac9b9f8700999",
+          "signature": "5e9fb55bf072b3ea6babc98a5464d001f52b0144ba1be74237cddb7e0a09fc26",
+          "step": "B1.1",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "taste",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 12
+          },
+          "issues": []
+        },
+        {
+          "id": "satisfied-transfer-r1",
+          "slot": "satisfied-transfer",
+          "parent": "307026a9149422d6ea8c11c2d15ff3af9955a035d42092702f9d918d0c330e3d",
+          "signature": "fd75297e8c978568d47629a6191794e15c84e382dd98985039f26db05c950cfe",
+          "step": "B1.1",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "location",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 13
+          },
+          "issues": []
+        },
+        {
+          "id": "when-lesson-r1",
+          "slot": "when-lesson",
+          "parent": "a6541ca1aa3798b113bbab99647168ba140051bf76066f15119de2849ab560f2",
+          "signature": "17e0c340fa51aaf042924e21daefce1435f443dfbcd22d21bac0cd2ea28160ec",
+          "step": "B1.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": ["inspection-ru-action", "uncertain-alternative"],
+          "event": {
+            "key": "bus",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 12
+          },
+          "issues": []
+        },
+        {
+          "id": "when-independent-r1",
+          "slot": "when-independent",
+          "parent": "25a8fcfa967b2a23f2eb26bd7a892f892a204ed3c554a00b146bf9bdac799b54",
+          "signature": "297594c59dec2fe65ded28af51399b68648ab0c8aa3c57035fbb1fd07743351e",
+          "step": "B1.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "decision",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 13
+          },
+          "issues": []
+        },
+        {
+          "id": "when-transfer-r1",
+          "slot": "when-transfer",
+          "parent": "f5614bd9c66b5033566c2281795ffbf5965bff5318eafc5b0f77e24cfeb6a289",
+          "signature": "bc8b9fd363c41d2ead2b47f17f004e54a43dff4708d29d4efc04062b3724a346",
+          "step": "B1.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "king",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 14
+          },
+          "issues": []
+        },
+        {
+          "id": "received-independent-r1",
+          "slot": "received-independent",
+          "parent": "f8bb63d5919ae90c1eb5477e9c76da4f9a7d6eada7ca2d4329052673f141735e",
+          "signature": "4b73d48d2dde1c005331c33054cf60de3d930745450a7643635958013aa0e695",
+          "step": "B1.3",
+          "compiled": true,
+          "ru": false,
+          "en": false,
+          "accepted": false,
+          "reasons": [
+            "en-tense",
+            "inspection-grammar-passive",
+            "ru-disagree",
+            "ru-problem",
+            "en-disagree",
+            "en-problem",
+            "ambiguity",
+            "uncertain-alternative"
+          ],
+          "event": {
+            "key": "funding",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 12
+          },
+          "issues": ["en-tense"]
+        },
+        {
+          "id": "move-lesson-r1",
+          "slot": "move-lesson",
+          "parent": "06546f923920b3ae03f55293047b7f2db272c0cd47a70dff93c25a6c1a0a2fc0",
+          "signature": "133e9417c072230c76ad273dad089cc8e2cd066c659d56ec059e025895ad0ef9",
+          "step": "B2.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": ["ambiguity", "unresolved"],
+          "event": {
+            "key": "retirement",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 12
+          },
+          "issues": []
+        },
+        {
+          "id": "move-independent-r1",
+          "slot": "move-independent",
+          "parent": "5076f53687751e04cf4f568e1c70f781c51560f3552caad97496da613994e822",
+          "signature": "d0108b1761385848bd03a94e713791c6c1db143470903cc5aa3adade2172ecae",
+          "step": "B2.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": ["pro-wrongKey"],
+          "event": {
+            "key": "graduation",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 13
+          },
+          "issues": []
+        },
+        {
+          "id": "idiom-lesson-r1",
+          "slot": "idiom-lesson",
+          "parent": "3ec95a6ed8f694c3d67875c0ee6015b1a09c3dfe9d01adc637ae4cf76698c22e",
+          "signature": "ace2a182309af85c2e935927508a12cd852514927d0a6b45520ae6cbff4d7369",
+          "step": "B2.3",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": ["scope", "perfect"],
+          "event": {
+            "key": "failure",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 11
+          },
+          "issues": ["perfect"]
+        },
+        {
+          "id": "idiom-independent-r1",
+          "slot": "idiom-independent",
+          "parent": "eb5aa3d9e10f4593986c8ecc52d71b901ad8912e1644c7550dd68b7e78d69ad0",
+          "signature": "023eb675486dacd478095b00b94003b862dccd064940dad2011cca9820c164cf",
+          "step": "B2.3",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": ["inspection-ru-natural"],
+          "event": {
+            "key": "ban",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 12
+          },
+          "issues": []
+        },
+        {
+          "id": "idiom-transfer-r1",
+          "slot": "idiom-transfer",
+          "parent": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "signature": "5288b5cd7bbda36c7c64b55255eb2580c99e7763cc1a90e0d2332e7e9e335d09",
+          "step": "B2.3",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "victory",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 13
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "charges": {
+        "generate": {
+          "requests": 10,
+          "batches": 1,
+          "manifest": "dc674a0373b8ae5e17f8d291223cdab991c066b11a5bf6b8675156b105d51844",
+          "input": 2614,
+          "output": 562,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 2034000
+        },
+        "solve": {
+          "requests": 18,
+          "batches": 1,
+          "manifest": "40caf15a631b4f30c626a08c27aacd5ed30ad41a8fb9bbbcc5cf2a3ed98d24b0",
+          "input": 2123,
+          "output": 599,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 1919250
+        },
+        "review": {
+          "requests": 9,
+          "batches": 1,
+          "manifest": "c6d38c1c1c9bcd19dd28acdf695e1c5c8094175ace7860a99093b04710b4feb0",
+          "input": 3740,
+          "output": 548,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 2430000
+        },
+        "variants": {
+          "requests": 2,
+          "batches": 1,
+          "manifest": "9da8b716fd205b003b5a2ebd7fef39f4639a214fcd9a37971f08312272bdce26",
+          "input": 336,
+          "output": 84,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 283500
+        },
+        "confirm": {
+          "requests": 2,
+          "batches": 1,
+          "manifest": "7749966539f18ee78e354f9e5f3e56d366b08ae54c5a3616bd5705db2c88feb1",
+          "input": 550,
+          "output": 1155,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 7480000
+        },
+        "resolve": {
+          "requests": 1,
+          "batches": 1,
+          "manifest": "37ea2a42407526e278c45edd3babc6b90fc4fbd87c59a710fe9b3c0e2fafc778",
+          "input": 618,
+          "output": 414,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 3102000
+        }
+      },
+      "spent": 17248750,
+      "calibration": {
+        "labels": [
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          }
+        ],
+        "passed": true
+      },
+      "inspection": "c233239c17fca8115e2556828f5a763bc3988ac7c8e094f866b0a58c4bd45ec2",
+      "published": {
+        "compared": 699,
+        "signature": "4ec4d8a493a3c43a0ee1b1882aebc74d922154a7f225839de14447d5bd406f5a",
+        "matches": []
+      },
+      "accepted": 3,
+      "cases": [
+        {
+          "id": "think-independent-r2",
+          "slot": "think-independent",
+          "parent": "19902115554d718676a2d378216ba85484b2bd0949f334d3680995ad244efdbf",
+          "signature": "a34c32544b84567b16f48b310605b02e80eafa2e4cdefbdbf01fad13b107bf59",
+          "step": "A1.1",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": ["ambiguity", "unresolved", "uncertain-alternative"],
+          "event": {
+            "key": "pet",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 15
+          },
+          "issues": []
+        },
+        {
+          "id": "ring-independent-r2",
+          "slot": "ring-independent",
+          "parent": "cd078f3c2ebaa7c005f79fc68f4b45ed8fd0f2140910eb1fdb6910cf28d0b55a",
+          "signature": "dd2ea907c06f4621930f6d121e76b683d084cd9be7592acb9f3b5c5e8c2a2dc8",
+          "step": "A1.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "animal",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 17
+          },
+          "issues": []
+        },
+        {
+          "id": "ring-transfer-r2",
+          "slot": "ring-transfer",
+          "parent": "162cec4c72e71a142c2ca286e51b961098350239814b2a09279c2c454e9a08c6",
+          "signature": "cd5610a70f3f8925d626e47f4cc7a2224dc7c0929d4fe61c3d476749c696aba1",
+          "step": "A1.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "routine",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 18
+          },
+          "issues": []
+        },
+        {
+          "id": "login-transfer-r2",
+          "slot": "login-transfer",
+          "parent": "eeda5888e20431140ac771e5a1d4e8ff9f3fb1d913c6dc14d0b90895abe86f54",
+          "signature": "89b14947cf6eeaf322902a55128016a0ca0d27a22859876acdf8410a9fc4084a",
+          "step": "A2.1",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": ["pro-wrongKey"],
+          "event": {
+            "key": "device",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 16
+          },
+          "issues": []
+        },
+        {
+          "id": "when-lesson-r2",
+          "slot": "when-lesson",
+          "parent": "17e0c340fa51aaf042924e21daefce1435f443dfbcd22d21bac0cd2ea28160ec",
+          "signature": "76b543a1f00f0e7f8b68ffc32eee66f2b56e7762ae933a49fbafe5ff7dc82d47",
+          "step": "B1.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": ["unresolved", "missing-alternative"],
+          "event": {
+            "key": "night",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 15
+          },
+          "issues": []
+        },
+        {
+          "id": "received-independent-r2",
+          "slot": "received-independent",
+          "parent": "4b73d48d2dde1c005331c33054cf60de3d930745450a7643635958013aa0e695",
+          "signature": "8f89fb609469970430268759d597d8927de3c0d4c72e04e6572253354e49f6c4",
+          "step": "B1.3",
+          "compiled": true,
+          "ru": false,
+          "en": true,
+          "accepted": false,
+          "reasons": [
+            "ru-disagree",
+            "ru-problem",
+            "unresolved",
+            "uncertain-alternative"
+          ],
+          "event": {
+            "key": "key",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 13
+          },
+          "issues": []
+        },
+        {
+          "id": "move-lesson-r2",
+          "slot": "move-lesson",
+          "parent": "133e9417c072230c76ad273dad089cc8e2cd066c659d56ec059e025895ad0ef9",
+          "signature": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "step": "B2.2",
+          "compiled": false,
+          "ru": false,
+          "en": false,
+          "accepted": false,
+          "reasons": [
+            "contract",
+            "ru-unavailable",
+            "en-unavailable",
+            "unreviewed",
+            "context-unsure"
+          ],
+          "event": {
+            "key": null,
+            "nearest": -1,
+            "label": "unsure",
+            "compared": 14
+          },
+          "issues": ["contract"]
+        },
+        {
+          "id": "move-independent-r2",
+          "slot": "move-independent",
+          "parent": "d0108b1761385848bd03a94e713791c6c1db143470903cc5aa3adade2172ecae",
+          "signature": "2fee35280ed4aebf9845c3c35a607778e341319c9f54e5e9688b402121efd487",
+          "step": "B2.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": [
+            "ambiguity",
+            "wrongKey",
+            "unresolved",
+            "uncertain-alternative"
+          ],
+          "event": {
+            "key": "museum",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 14
+          },
+          "issues": []
+        },
+        {
+          "id": "idiom-lesson-r2",
+          "slot": "idiom-lesson",
+          "parent": "ace2a182309af85c2e935927508a12cd852514927d0a6b45520ae6cbff4d7369",
+          "signature": "0fc30443622279bdb721d2ad4339387fc5195bc53830552d7045afb7964fc0f6",
+          "step": "B2.3",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "rumour",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 14
+          },
+          "issues": []
+        },
+        {
+          "id": "idiom-independent-r2",
+          "slot": "idiom-independent",
+          "parent": "023eb675486dacd478095b00b94003b862dccd064940dad2011cca9820c164cf",
+          "signature": "3dc40bcddb57d74dc1754ebd2c19ac3e4b8eba4bf19e469f9a8e85a345ff8c33",
+          "step": "B2.3",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": ["inspection-en-since-tense"],
+          "event": {
+            "key": "dismissal",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 15
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "charges": {
+        "generate": {
+          "requests": 7,
+          "batches": 1,
+          "manifest": "b14ba503978b40a512c8501d636dc837aeb0211072d90bca6e417d913da9d68a",
+          "input": 1840,
+          "output": 403,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 1445625
+        },
+        "solve": {
+          "requests": 14,
+          "batches": 1,
+          "manifest": "f66b4a4506fc1afb9d1e0e40b227efa979ccca5f9dc8dab7afcd49cd40fbcbc2",
+          "input": 1683,
+          "output": 712,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 1966125
+        },
+        "review": {
+          "requests": 7,
+          "batches": 1,
+          "manifest": "6fcf5ba9df9465a35bf1da5edd71a6f4d71e1179510c2935dd0d07cd64bbfd22",
+          "input": 3173,
+          "output": 461,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 2054250
+        },
+        "variants": {
+          "requests": 3,
+          "batches": 1,
+          "manifest": "83d47672d319249f64363243ce63d736ad9bb0afa0076d697ca4a51249fd6f81",
+          "input": 523,
+          "output": 135,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 449250
+        },
+        "confirm": {
+          "requests": 2,
+          "batches": 1,
+          "manifest": "6bdc221b928292b47d2f7ab214ad251dbe9e40f5dfc053f3cc91c9d1e4b99eea",
+          "input": 558,
+          "output": 1129,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 7332000
+        },
+        "resolve": {
+          "requests": 1,
+          "batches": 1,
+          "manifest": "7d7f7b79bf73df831751c2c60e3b468255b1ac8cb6afe6a05ea1e568e0a2b83b",
+          "input": 444,
+          "output": 314,
+          "unknownUsage": 0,
+          "failures": 0,
+          "nanoUSD": 2328000
+        }
+      },
+      "spent": 15575250,
+      "calibration": {
+        "labels": [
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          },
+          {
+            "correct": "valid",
+            "found": "valid"
+          },
+          {
+            "correct": "invalid",
+            "found": "invalid"
+          }
+        ],
+        "passed": true
+      },
+      "inspection": "92089e98847f2c9f5ce6d61120db60096b85c61773910af0fee35436da17ba78",
+      "published": {
+        "compared": 699,
+        "signature": "4ec4d8a493a3c43a0ee1b1882aebc74d922154a7f225839de14447d5bd406f5a",
+        "matches": []
+      },
+      "accepted": 1,
+      "cases": [
+        {
+          "id": "think-independent-r3",
+          "slot": "think-independent",
+          "parent": "a34c32544b84567b16f48b310605b02e80eafa2e4cdefbdbf01fad13b107bf59",
+          "signature": "d5609ec2bfe4ce009d02122a03b607dc0788ab7deafde8507eb85c45e500ad03",
+          "step": "A1.1",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": [
+            "inspection-ru-natural",
+            "ambiguity",
+            "uncertain-alternative"
+          ],
+          "event": {
+            "key": "taste",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 16
+          },
+          "issues": []
+        },
+        {
+          "id": "login-transfer-r3",
+          "slot": "login-transfer",
+          "parent": "89b14947cf6eeaf322902a55128016a0ca0d27a22859876acdf8410a9fc4084a",
+          "signature": "0e8ae7470af7b9e6a14cd1c3c47d4d2d9078f5097b332b771defd2a8da204266",
+          "step": "A2.1",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": [
+            "ru-problem",
+            "en-problem",
+            "natural",
+            "unresolved",
+            "uncertain-alternative"
+          ],
+          "event": {
+            "key": "airport",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 17
+          },
+          "issues": []
+        },
+        {
+          "id": "when-lesson-r3",
+          "slot": "when-lesson",
+          "parent": "76b543a1f00f0e7f8b68ffc32eee66f2b56e7762ae933a49fbafe5ff7dc82d47",
+          "signature": "fd07705b462061b10f8841058177a684e88ba2f35d34b3d2bc2630e71fc7519b",
+          "step": "B1.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": true,
+          "reasons": [],
+          "event": {
+            "key": "fire",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 16
+          },
+          "issues": []
+        },
+        {
+          "id": "received-independent-r3",
+          "slot": "received-independent",
+          "parent": "8f89fb609469970430268759d597d8927de3c0d4c72e04e6572253354e49f6c4",
+          "signature": "c869c25a96fb7f839a48abbcb1c14f4a067d2199d4c5d7dc422281646f9419cd",
+          "step": "B1.3",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": [
+            "unresolved",
+            "uncertain-alternative",
+            "missing-alternative"
+          ],
+          "event": {
+            "key": "order",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 14
+          },
+          "issues": []
+        },
+        {
+          "id": "move-lesson-r3",
+          "slot": "move-lesson",
+          "parent": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "signature": "9ba900aada861ce961ec65696bc896f40c0466dfe24460195d23979421e09782",
+          "step": "B2.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": [
+            "en-problem",
+            "grammar",
+            "ambiguity",
+            "unresolved",
+            "uncertain-alternative"
+          ],
+          "event": {
+            "key": "accident",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 15
+          },
+          "issues": []
+        },
+        {
+          "id": "move-independent-r3",
+          "slot": "move-independent",
+          "parent": "2fee35280ed4aebf9845c3c35a607778e341319c9f54e5e9688b402121efd487",
+          "signature": "019423a821859919e616aee673db9c91c6f79d7ed98e28c66b9109e091f83c1c",
+          "step": "B2.2",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": [
+            "ru-problem",
+            "en-problem",
+            "unresolved",
+            "uncertain-alternative"
+          ],
+          "event": {
+            "key": "festival",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 16
+          },
+          "issues": []
+        },
+        {
+          "id": "idiom-independent-r3",
+          "slot": "idiom-independent",
+          "parent": "3dc40bcddb57d74dc1754ebd2c19ac3e4b8eba4bf19e469f9a8e85a345ff8c33",
+          "signature": "75319e36d557ddfcc28e6c30834eeb217edac8e36f15b33f4a1d0d232e3524d5",
+          "step": "B2.3",
+          "compiled": true,
+          "ru": true,
+          "en": true,
+          "accepted": false,
+          "reasons": ["inspection-ru-natural"],
+          "event": {
+            "key": "jealousy",
+            "nearest": -1,
+            "label": "distinct",
+            "compared": 16
+          },
+          "issues": []
+        }
+      ]
+    }
+  ],
+  "repairNanoUSD": 76784000,
+  "combinedNanoUSD": 568602375,
+  "capNanoUSD": 5000000000,
+  "final": {
+    "total": 45,
+    "local": 43,
+    "ru": 42,
+    "en": 42,
+    "rawRU": 42,
+    "rawEN": 42,
+    "bilingual": 42,
+    "reviewed": 45,
+    "noReviewerIssue": 42,
+    "pro": 17,
+    "accepted": 39,
+    "complete": [
+      "wait",
+      "love",
+      "ring",
+      "read",
+      "buy",
+      "puppy",
+      "see",
+      "satisfied",
+      "when",
+      "feature"
+    ],
+    "goals": 15,
+    "usd": 0.1381135,
+    "perAccepted": 0.003541371794871795,
+    "perComplete": 0.01381135,
+    "perMemberOfComplete": 0.004603783333333333,
+    "perStep": {
+      "A1.1": {
+        "total": 9,
+        "local": 8,
+        "ru": 9,
+        "en": 9,
+        "rawRU": 9,
+        "rawEN": 9,
+        "bilingual": 9,
+        "reviewed": 9,
+        "noReviewerIssue": 8,
+        "pro": 2,
+        "accepted": 8
+      },
+      "A1.2": {
+        "total": 9,
+        "local": 9,
+        "ru": 9,
+        "en": 9,
+        "rawRU": 9,
+        "rawEN": 9,
+        "bilingual": 9,
+        "reviewed": 9,
+        "noReviewerIssue": 9,
+        "pro": 0,
+        "accepted": 9
+      },
+      "A2.1": {
+        "total": 6,
+        "local": 6,
+        "ru": 6,
+        "en": 6,
+        "rawRU": 6,
+        "rawEN": 6,
+        "bilingual": 6,
+        "reviewed": 6,
+        "noReviewerIssue": 5,
+        "pro": 1,
+        "accepted": 5
+      },
+      "A2.2": {
+        "total": 3,
+        "local": 3,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 0,
+        "accepted": 3
+      },
+      "B1.1": {
+        "total": 3,
+        "local": 3,
+        "ru": 0,
+        "en": 0,
+        "rawRU": 0,
+        "rawEN": 0,
+        "bilingual": 0,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 3,
+        "accepted": 3
+      },
+      "B1.2": {
+        "total": 3,
+        "local": 3,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 3,
+        "accepted": 3
+      },
+      "B1.3": {
+        "total": 3,
+        "local": 3,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 2,
+        "accepted": 2
+      },
+      "B2.1": {
+        "total": 3,
+        "local": 3,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 3,
+        "accepted": 3
+      },
+      "B2.2": {
+        "total": 3,
+        "local": 3,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 2,
+        "pro": 1,
+        "accepted": 1
+      },
+      "B2.3": {
+        "total": 3,
+        "local": 2,
+        "ru": 3,
+        "en": 3,
+        "rawRU": 3,
+        "rawEN": 3,
+        "bilingual": 3,
+        "reviewed": 3,
+        "noReviewerIssue": 3,
+        "pro": 2,
+        "accepted": 2
+      }
+    },
+    "reasons": {
+      "inspection-ru-natural": 2,
+      "ambiguity": 2,
+      "uncertain-alternative": 5,
+      "ru-problem": 2,
+      "en-problem": 3,
+      "natural": 1,
+      "unresolved": 4,
+      "missing-alternative": 1,
+      "grammar": 1
+    }
+  },
+  "includingVariants": {
+    "ru": 45,
+    "en": 45,
+    "bilingual": 45
+  },
+  "additionalGoals": 7,
+  "perAdditionalGoalUSD": 0.010969142857142858,
+  "target": 12,
+  "met": false,
+  "beginner": {
+    "accepted": 8,
+    "total": 9,
+    "complete": ["wait", "love"]
+  },
+  "remaining": [
+    "think-independent",
+    "login-transfer",
+    "received-independent",
+    "move-lesson",
+    "move-independent",
+    "idiom-independent"
+  ]
+}

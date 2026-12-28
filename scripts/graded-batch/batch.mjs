@@ -16,7 +16,8 @@ export const isDiversity = row =>
   row.display.startsWith(namespaces['7.4.2']) || isLanguage(row)
 export const isFresh = row =>
   row.display.startsWith(namespaces['7.4.1']) || isDiversity(row)
-const cap = 500000000
+const legacyCap = 500_000_000
+const repairCap = 5_000_000_000
 const validReceipt = /^batches\/[a-zA-Z0-9_-]+$/
 export function plan(jobs, history) {
   const latest = new Map()
@@ -41,6 +42,12 @@ export function plan(jobs, history) {
   if (prefix === 'wd74-')
     assert(!isFresh({ display }), 'Batch namespace collision')
   const held = jobs.map(j => latest.get(j.job)).filter(r => r?.state === 'held')
+  // The new authorization includes all prior spend. Keep historical runs
+  // reproducible and prevent an older submitter from spending the extension.
+  const repair = jobs.length
+    ? jobs.every(j => j.wave === '7.4.4')
+    : history.some(r => r.display && isRepair(r))
+  const cap = repair ? repairCap : legacyCap
   const budget = { used, reserved, cap, within: used + reserved <= cap }
   assert.equal(new Set(jobs.map(j => j.job)).size, jobs.length)
   return { rows, work, display, budget, held }

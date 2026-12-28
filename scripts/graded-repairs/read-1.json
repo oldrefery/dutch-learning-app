@@ -1,0 +1,128 @@
+{
+  "digest": "c55a12a909c3c4b847b0db1e25296fe9f375d5331f5bcdec950a75838f9ad2c5",
+  "features": {
+    "eace107cb49e3cf6ba64986e22a3d0c27c429eec4a298bf0be82f320f0e1ae0f": [
+      "adjective"
+    ],
+    "023630bd46ccdd92162e50d1d1e0d0a00e050114f287c2a2346b7aa350881139": [],
+    "d0c64e075634cdb4c38e7b97c7e3dcdea1fd72ea33b23d4a650dff0a7c829068": [
+      "adjective"
+    ],
+    "ea7f2bc6b52534a673de70690ebd9d32d6ed3feb3333d8558eaee41a4db7f157": [],
+    "a2f1b163a42ef248038f7fb3398e92b53afbcdf2a6a4182d44093ac09922ecce": [
+      "past",
+      "separable"
+    ],
+    "e470593fa6e7b580fab9a5782b26c653839e8e55502a21a04af7954e86c5e020": [
+      "past"
+    ],
+    "2aa99a74efaacc6095930a84b292639557e0dce96e515a8977b3dc897e811886": [
+      "past",
+      "separable"
+    ],
+    "c3c2e0d76863bf44082346152d468a8c4ef271bda3287f28a2e429670e8b8f06": [],
+    "e70b8eb1c3443d261e391be3215c0cdf2f9cd2340603499485060bf147d3bd42": [
+      "perfect"
+    ],
+    "b4ebe46cd37e682c622f5081d515f7524b27f58e9bbefb252a7a7c8ef5b2b67a": [],
+    "e5ee18b51ca81f110641fe71d22baa1c63f58070d32d695ac83b751afad8686a": [
+      "past"
+    ],
+    "da6e94966c7295094abd875a702def7abe83d909717544d5f9f2e2c89815a135": [],
+    "a0e7a7eddc8f6f35a54fb393e962c06560099440a50d1fb70ecece119eeff9e2": [
+      "agreement",
+      "plural"
+    ],
+    "024969d29a4b54bf4bc72faf44bbd8bed580f0d75152e39503f19776a7b7197a": [
+      "plural"
+    ],
+    "5be715e5e387b257e3d18789fccaa5d42776f4f5d35db843d3576e442706880e": [],
+    "984c9cd14d5335e58dfdb9ca00d49c95e54942fd76b21f4dae8b673001e27465": [],
+    "b312ebacebc1fbda51fd00c82253eb0e2a3980f3cd9d8348a1d2dc353dcd506c": [
+      "passive"
+    ],
+    "4c34a19f334406ff256f072ae2cdb31f53dba7462ce65081c3300d16be477647": [],
+    "d173b914c5f62df27a5b062db72fd572504a5386e8f13c598cca6e30ed405a04": [
+      "past",
+      "pluperfect"
+    ],
+    "a16e82b8f2c11ae6e16b15705c459ffeb4518215a0bab28eff0e5f822d692ef9": [
+      "perfect"
+    ],
+    "98f5f6421c820241a3ae1ccfac7ead5d664a7c68a2c47288f4749b2a98cba265": [
+      "subordinate"
+    ],
+    "46eb5fe150c0de7dafa5b908e1c85c4de1d4ae7bc661914a8ec181275ea0fd4c": [],
+    "65ff88a3dd15c04abedf5f2045bfdb5d698cba2affddde0277bac112325649ca": [
+      "conditional"
+    ],
+    "83cbe3b273f317e02664cce057974624da22fcaf06ce96daf59a7a37767f22d2": [],
+    "6704fa8ba7a601859d1eaf9460ce1b35d35d4af9f7f8b228abf7f33c39c4e488": [
+      "future"
+    ],
+    "ed4811c1fc064ff5ecc9877da81f854dcb2a03e06fea9f87fd0de056055b2fab": [],
+    "7f8e84fc70094206159daa44dd81a073c9b057fc66b27ca4895bad890d1e060b": [],
+    "fb36159954738f3b309f2b3e3d0e63ee38d2ee73730fd778cc51e0c28f0a01eb": [],
+    "47c0cbc95b103c3b9a11341e1551c8555484afb07c20a0e452fcb894c921a3e9": [
+      "adjective"
+    ],
+    "e24ae67fd1ced5fb4953a494193a46e17b9ba5e547dcd2d905cedd903ba9aae7": [],
+    "10c6240479684c4b235f644a53255eaae01de4bc717ecdbb6ef843d3983b308f": [],
+    "40bfcd475e896004a47e4fe5ea93edeadbe78b5bca4af458a1c7fc3dfb9f108a": [],
+    "d674e1850112413c4e4a3f9f83c7d24907ff526540aad27c44eda0614f81f869": [
+      "separable"
+    ],
+    "af4baf82de86c7dfaf391ead13191db67c563dc0b9402a55b9a5e8de905554ca": [
+      "separable"
+    ],
+    "f7843b6681f7fa2ef22b182739ba0ab3aa730ca9e44a7f10b857cca3bbf3a854": [
+      "perfect"
+    ],
+    "dfb2c50ced3a9a47964d0dd7e256ac013010871a8b61bd6b72cd3154f3561b1c": [],
+    "d7e8d145bbe37db5978727c726665211bb154317e0f5517300ddbd4a65c5d5a4": [],
+    "36671945f3a2ae86adac3ea3b36f176023f994ba597d0d12dab3178d330c6c83": [],
+    "25b99735bb85ee4f213dfc8afc2b61717cade1886fdc94ef1391383103f9b59c": [],
+    "f475d0f007521b60ad6e4336c1b29728cee4b82cafa7a853708155a8b5588327": [
+      "past",
+      "subordinate"
+    ],
+    "315105f018947921a12006b2727b8d4a64df4dbbe0eb2e801235bf7a9634c72d": [
+      "past",
+      "subordinate"
+    ],
+    "0107613f8a7bfb5f3bb005504a685e6cedd1f5ae6881402f950b52d274fc75e1": [
+      "past",
+      "subordinate"
+    ],
+    "9f64b31600a73f3409c2d6973d42cd25fb3dd9c76252be104cc77040674f6394": [
+      "passive"
+    ],
+    "1780bce283e2b681eb4b76ea19a04b87b6fe30ecec0eed1f584c92fb16d3f170": [
+      "past",
+      "pluperfect",
+      "subordinate"
+    ],
+    "74fa52f43ecc6de60c0b178c52ef149e55f6a3c9fae3a409317596ef39fe0462": [
+      "past",
+      "pluperfect",
+      "subordinate"
+    ],
+    "55dc9db3bccfb0a3d64ff73cde427dd5978d5fec9f7f5c85e63942ad9daa97f0": [
+      "adjective",
+      "perfect"
+    ],
+    "605db2c99c307ce242cbfbb248fe29026dc52553ccee83c5f7c1a69e422328ba": [
+      "adjective"
+    ],
+    "f5a13929e46f75a91c271cd7aaa03c985feea86ad8e3931dafead1b88216e573": [
+      "adjective"
+    ]
+  },
+  "holds": {
+    "ring-independent-r1": "ru-location",
+    "ring-transfer-r1": "ru-natural",
+    "when-lesson-r1": "ru-action",
+    "received-independent-r1": "grammar-passive",
+    "idiom-independent-r1": "ru-natural"
+  }
+}
