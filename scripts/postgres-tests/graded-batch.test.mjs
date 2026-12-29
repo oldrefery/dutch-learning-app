@@ -67,13 +67,14 @@ test('concurrent repairs share the $5 limit including older charges and reservat
   assert.equal(await reserve('7', 1, 1, '745a'), 't')
   const results = await Promise.allSettled([
     reserve('c', 7002249, 1, '745a'),
-    reserve('d', 7002249),
+    reserve('d', 7002249, 1, '760a'),
   ])
   assert.equal(results.filter(r => r.value === 't').length, 1)
   assert.match(
     String(results.find(r => r.status === 'rejected')?.reason),
     /budget exceeded/
   )
+  await assert.rejects(reserve('e', 1, 1, '760a'), /budget exceeded/)
   await assert.rejects(reserve('e', 1), /budget exceeded/)
   await assert.rejects(reserve('6', 1, 1, '745a'), /budget exceeded/)
   assert.equal(

@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261229120000_graded_publication.sql.
+// Generated from local migrations through 20261229140000_graded_wave_budget.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string

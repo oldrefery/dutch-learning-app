@@ -8,7 +8,7 @@ import { Buffer } from 'node:buffer'
 import { sourcesMatch, sourcesQuery } from './goals.mjs'
 
 const project = 'josxavjbcjbcjgulwcyy'
-function query(sql, write = false) {
+export function query(sql, write = false) {
   const dir = mkdtempSync(join(tmpdir(), 'wd-graded-'))
   try {
     const path = join(dir, 'query.sql')
@@ -29,7 +29,7 @@ function query(sql, write = false) {
         stdio: ['ignore', 'pipe', 'pipe'],
         encoding: 'utf8',
         timeout: 60000,
-        maxBuffer: 4 * 1024 * 1024,
+        maxBuffer: 16 * 1024 * 1024,
       }
     )
     const { rows } = JSON.parse(out)
@@ -47,7 +47,7 @@ function query(sql, write = false) {
   }
 }
 // Encode all external data as a single JSON value, never SQL syntax.
-const json = x =>
+export const json = x =>
   `convert_from(decode('${Buffer.from(JSON.stringify(x)).toString('base64')}','base64'),'UTF8')::jsonb`
 const label = s => {
   assert.match(s, /^wd74-[0-9a-f]{40}$/)
@@ -63,13 +63,16 @@ export const checkSources = () =>
     'Dictionary changed. Stop and re-review the input.'
   )
 export const examples = () => query(examplesQuery())
-export const ledger = () =>
+// Historical trial reports retain their original population. The SQL cap
+// still includes every wave, even when running an older client.
+export const ledger = (includeBank = false) =>
   query(
     // One snapshot even when the CLI limits the number of result rows.
     `with ordered as (
       select job,attempt,stage,display,provider,ceiling,charged,state,result,
         row_number() over(order by created_at,attempt,job) as seq
       from private.graded_batch_v1
+      ${includeBank ? '' : "where left(display,9) <> 'wd74-760a'"}
     )
     select jsonb_agg(to_jsonb(o)-'seq' order by seq) as entries
     from ordered o group by (seq-1)/100 order by (seq-1)/100`
