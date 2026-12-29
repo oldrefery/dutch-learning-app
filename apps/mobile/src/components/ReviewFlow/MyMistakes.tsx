@@ -261,8 +261,11 @@ function Question({
   const borderColor = useThemeColor({}, 'border')
   const success = useThemeColor({}, 'success')
   const submit = (value: string | null) => {
+    if (practice.submit(value) === 'retry') {
+      setInput('')
+      return
+    }
     Keyboard.dismiss()
-    practice.submit(value)
   }
   if (!q || !round) return null
   return (
@@ -326,6 +329,14 @@ function Question({
         </>
       ) : (
         <>
+          {!!round.retryMessage && !input && (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={{ color: success, fontWeight: '700' }}
+            >
+              {round.retryMessage}
+            </Text>
+          )}
           <Text style={styles.note}>{view.help}</Text>
           <TextInput
             accessibilityLabel={view.copy.answer}

@@ -154,6 +154,41 @@ test('hint survives offline retry, re-import, device change and user changes', a
   expect(other.getSnapshot().rows).toEqual([])
 })
 
+test('a synonym leaves personal practice open without a new mistake', async () => {
+  const store = memory()
+  const spelling = new PracticeDayHistory('me', store)
+  const skills = new PracticeDayHistory('me', store, undefined, 'skills')
+  await spelling.recordDays([row('card', 1)])
+  const practice = new PersonalPractice(
+    {
+      ...material,
+      spelling: [
+        {
+          ...material.spelling[0],
+          prompt: 'дрыхнуть, спать (разг.)',
+          answer: 'pitten',
+          equivalents: ['slapen'],
+        },
+      ],
+    },
+    spelling,
+    skills,
+    async () => []
+  )
+  await practice.refresh()
+  practice.start()
+  const before = spelling.getSnapshot().rows
+  expect(practice.submit('slapen')).toBe('retry')
+  expect(practice.getSnapshot().round).toMatchObject({
+    index: 0,
+    misses: [],
+    retryMessage: expect.any(String),
+  })
+  expect(spelling.getSnapshot().rows).toEqual(before)
+  practice.submit('pitten')
+  expect(practice.getSnapshot().round?.feedback?.correct).toBe(true)
+})
+
 test('a sync during a round cannot replace the question or credit a second tap', async () => {
   const store = memory()
   const spelling = new PracticeDayHistory('me', store)

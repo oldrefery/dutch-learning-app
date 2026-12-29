@@ -38,8 +38,9 @@ export async function teacherTarget(
 }
 
 function language(q: SpellingQuestion) {
-  if (q.localized?.ru === q.prompt) return 'ru'
-  if (q.localized?.en === q.prompt) return 'en'
+  const cues = q.cues ?? q.localized
+  if (cues?.ru === q.prompt) return 'ru'
+  if (cues?.en === q.prompt) return 'en'
   return 'mixed'
 }
 

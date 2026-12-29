@@ -199,6 +199,9 @@ function Lesson({
   const field = useRef<HTMLTextAreaElement>(null)
   const advance = () => before(() => send({ type: 'advance' }))
   const studyEvents = useStudyTime(userId, !!q)
+  useEffect(() => {
+    if (round.retryMessage) field.current?.focus()
+  }, [round.retryMessage])
   const last = useRef<typeof feedback>(null)
   useEffect(() => {
     if (q && feedback && last.current !== feedback) {
@@ -281,6 +284,11 @@ function Lesson({
             send({ type: 'check', value: input })
           }}
         >
+          {round.retryMessage && (
+            <p role="status" style={{ color: 'var(--success)' }}>
+              {round.retryMessage}
+            </p>
+          )}
           <p id="spelling-help" className="dw-support">
             <strong className="block text-base text-[var(--text-primary)]">
               {spellingHelp(q, language)}

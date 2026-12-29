@@ -10,6 +10,7 @@ import type { SRSAssessmentType } from '../srs'
 import type { LessonMeasures } from './measures'
 import type { TeacherJournal } from './practice'
 import type { TeacherFact, TeacherSkill } from './facts'
+import { meaningRetry } from '../recall-cue'
 import { orthographicVariant } from '../spelling-practice'
 import { toLocalDateKey } from '../review-insights'
 
@@ -84,6 +85,7 @@ export class TeacherSession {
     | 'done' = 'loading'
   task?: Task
   busy = false
+  retryMessage = ''
   hinted = false
   retry = false
   input = ''
@@ -295,6 +297,7 @@ export class TeacherSession {
   }
   private clear() {
     this.input = ''
+    this.retryMessage = ''
     this.hinted = this.retry = false
     this.mark = undefined
     this.pending = []
@@ -432,7 +435,10 @@ export class TeacherSession {
     if (this.writing) {
       this.writing.round.edit(value)
       this.input = this.writing.item.answer
-    } else this.input = value
+    } else {
+      this.input = value
+      this.retryMessage = ''
+    }
     this.emit()
   }
 
@@ -530,7 +536,19 @@ export class TeacherSession {
           if (!this.current()) return
           this.input = submitted
           const prompt = this.task.front.prompt
-          const { answers } = this.task.reveal()
+          const { answers, equivalents } = this.task.reveal()
+          if (prompt === '___' && !this.choices) {
+            this.retryMessage = meaningRetry(
+              answers[0][0],
+              submitted,
+              equivalents,
+              this.request.scope.language
+            )
+            if (this.retryMessage) {
+              this.input = ''
+              return
+            }
+          }
           const exact = answers.some(parts =>
             matchesGap(submitted, prompt, parts)
           )

@@ -1,3 +1,4 @@
+import { equivalentWords } from '../recall-cue'
 import { spellingHelp } from '../practice-copy'
 import { admitsSentence } from '../learning-scope'
 import type { LearningScope, Topic } from '../learning-scope'
@@ -192,7 +193,18 @@ function activities(
       reviewedVerb ||
       (q.answer.includes(' ') && !/^(de|het) \S+$/iu.test(q.answer)))
   ) {
-    add(literal, 'spelling', 'recall', q.wordId)
+    add(
+      q.equivalents
+        ? {
+            ...literal,
+            cue: q.cues?.[p.language] || literal.cue,
+            equivalents: q.equivalents,
+          }
+        : literal,
+      'spelling',
+      'recall',
+      q.wordId
+    )
   } else if (
     item &&
     prep &&
@@ -200,7 +212,7 @@ function activities(
     (head(q) === item.head + ' ' + item.answer || head(q) === item.head) &&
     p.topics.prepositions === 2
   ) {
-    const cue = q.localized?.[p.language]
+    const cue = q.cues?.[p.language]
     if (cue)
       add(
         {
@@ -300,6 +312,9 @@ export function material(
   const ids = new Set<string>()
   const duplicates = new Set<string>()
   const translations = new Map<string, string>()
+  const similar = equivalentWords(
+    owned.filter(w => !w.dictionary_import_conflict)
+  )
   const rows = owned.flatMap(w => {
     if (ids.has(w.word_id)) duplicates.add(w.word_id)
     ids.add(w.word_id)
@@ -309,13 +324,17 @@ export function material(
       examples: null,
       grammarReference: w.dictionary?.reference ?? w.grammarReference,
     }
-    const q = prepareSpellingMaterial([word])[0]
+    const q = prepareSpellingMaterial([word], similar)[0]
     const created = localDay(w.created_at)
     if (!q || !created || created > r.day) return []
     const lemma = head(q)
     if (!lemma) return []
-    const cue = q.localized[r.scope.language]
-    const key = tokens(cue).join(' ')
+    const cue = q.cues[r.scope.language]
+    // A verified alternative has an explicit register or length cue.
+    // Keep the primary-gloss collision guard for all other cards.
+    const key = tokens(
+      q.equivalents ? cue : q.localized[r.scope.language]
+    ).join(' ')
     if (
       !key ||
       cue.includes('___') ||

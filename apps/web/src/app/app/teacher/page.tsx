@@ -40,6 +40,7 @@ export default async function TeacherPage({
     is_reflexive: w.is_reflexive,
     is_separable: w.is_separable,
     translations: w.translations,
+    synonyms: w.synonyms,
     examples: null,
     dictionary_content_conflict: w.dictionary_content_conflict,
   }))

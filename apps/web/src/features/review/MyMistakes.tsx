@@ -44,6 +44,12 @@ export function MyMistakes({
   const [limit, setLimit] = useState(0)
   const field = useRef<HTMLTextAreaElement>(null)
   const [input, setInput] = useState('')
+  const submitInput = () => {
+    if (practice.submit(input) === 'retry') {
+      setInput('')
+      field.current?.focus()
+    }
+  }
   const view = personalView(
     state,
     limit,
@@ -209,9 +215,14 @@ export function MyMistakes({
               className="grid min-w-0 gap-3"
               onSubmit={e => {
                 e.preventDefault()
-                practice.submit(input)
+                submitInput()
               }}
             >
+              {round.retryMessage && !input && (
+                <p role="status" style={{ color: 'var(--success)' }}>
+                  {round.retryMessage}
+                </p>
+              )}
               <p id="mistake-help" className="dw-support">
                 {view.help}
               </p>
@@ -236,7 +247,7 @@ export function MyMistakes({
                       !e.shiftKey
                     ) {
                       e.preventDefault()
-                      practice.submit(input)
+                      submitInput()
                     }
                   }}
                 />

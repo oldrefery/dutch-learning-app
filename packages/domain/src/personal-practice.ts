@@ -4,6 +4,7 @@ import {
   type PracticeLanguage,
 } from './practice-copy'
 import { answerMarks, gapMarks, type AnswerMark } from './answer-correction'
+import { meaningRetry } from './recall-cue'
 import { matchesGap } from './sentence-check'
 import { adaptiveDeck } from './adaptive-practice'
 import { todaySkills } from './today-practice'
@@ -26,6 +27,7 @@ type Round = {
   index: number
   hinted: boolean
   misses: Exercise[]
+  retryMessage?: string
   feedback?: {
     correct: boolean
     label: string
@@ -228,6 +230,18 @@ export class PersonalPractice {
     const q = r.deck[r.index]
     if (!q) return
     const language = this.material.prepositions?.scope?.language
+    if (q.skill === 'spelling' && input !== null) {
+      const retryMessage = meaningRetry(
+        q.answer,
+        input,
+        q.equivalents,
+        language
+      )
+      if (retryMessage) {
+        this.publish({ round: { ...r, retryMessage } })
+        return 'retry'
+      }
+    }
     const diff =
       q.skill === 'spelling' && input !== null
         ? checkSpelling(input, q.answer, language, q.fixedPreposition)
@@ -308,7 +322,13 @@ export class PersonalPractice {
     const r = this.snapshot.round
     if (r?.feedback)
       this.publish({
-        round: { ...r, index: r.index + 1, hinted: false, feedback: undefined },
+        round: {
+          ...r,
+          index: r.index + 1,
+          hinted: false,
+          feedback: undefined,
+          retryMessage: undefined,
+        },
       })
   }
 }

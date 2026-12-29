@@ -43,6 +43,7 @@ export type Exercise = {
   answer: string
   withPreposition?: boolean
   fixedPreposition?: string
+  equivalents?: string[]
   title: string
   cue?: string
   reason?: string
@@ -136,6 +137,7 @@ export function exercises(material: PersonalMaterial): Exercise[] {
       skill: 'spelling',
       prompt: q.prompt,
       answer: q.answer,
+      ...(q.equivalents && { equivalents: q.equivalents }),
       title: q.answer,
       ...(q.withPreposition && {
         withPreposition: true,

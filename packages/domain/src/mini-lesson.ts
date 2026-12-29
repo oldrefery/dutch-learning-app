@@ -12,6 +12,7 @@ import type { GrammarWord } from './grammar/word'
 import type { GrammarStamp } from './grammar/types'
 export type MiniTask = {
   grammar?: GrammarStamp
+  equivalents?: string[]
   diagnostic?: boolean
   scaffold?: boolean
   blocks?: string[]
@@ -221,11 +222,17 @@ function cardDeck(p: LearningScope, w: SpellingWord): MiniTask[] {
   // a translation in the wrong language. The open profile may use personal phrases.
   const material = prepareSpellingMaterial([{ ...w, examples: null }])
   const q = material[0]
-  const cue = q?.localized?.[p.language]
-  if (!q || !cue || cue.includes('___') || !permits(p, 'spelling')) return deck
-  const parts = q.answer.split(' ')
-  if (!scopeSpelling(material, p).length && !reviewedPhrase(p, q.answer, cue))
+  if (!q || !permits(p, 'spelling')) return deck
+  const single = scopeSpelling(material, p).length > 0
+  // Guided phrases are approved for a specific meaning, not every gloss.
+  const cue = single ? q.cues[p.language] : q.localized[p.language]
+  if (
+    !cue ||
+    cue.includes('___') ||
+    (!single && !reviewedPhrase(p, q.answer, cue))
+  )
     return deck
+  const parts = q.answer.split(' ')
   if (parts.length > 12 || q.answer.includes('___') || q.answer.length > 180)
     return deck
   const why = article
@@ -276,6 +283,7 @@ function cardDeck(p: LearningScope, w: SpellingWord): MiniTask[] {
       instruction: parts.length === 1 ? word : spellingHelp(q, p.language),
       prompt: '___',
       answers: [[q.answer]],
+      ...(q.equivalents && { equivalents: q.equivalents }),
       why,
     })
   return deck.slice(0, 4)
