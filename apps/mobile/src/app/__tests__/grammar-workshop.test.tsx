@@ -16,7 +16,12 @@ import {
   workshopKeys,
 } from '@woordenaar/domain'
 import { supabase } from '@/lib/supabaseClient'
-import { fireEvent, render, screen } from '@testing-library/react-native'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react-native'
 import { useApplicationStore } from '@/stores/useApplicationStore'
 import VocabularyPracticeScreen from '../vocabulary-practice'
 const firstTry = 'Сразу без подсказки'
@@ -166,9 +171,15 @@ test.each(['ios', 'android'] as const)(
   }
 )
 
-test.each(['ios', 'android'] as const)(
-  'signed-in catalog exercise and owner reset on %s',
-  async platform => {
+test.each([
+  ['ios', false],
+  ['android', false],
+  ['ios', true],
+  ['android', true],
+] as const)(
+  'signed-in catalog exercise on %s, revoke before submission %s',
+  async (platform, revoke) => {
+    let withdrawn = false
     const old = Platform.OS
     Platform.OS = platform
     const url = process.env.EXPO_PUBLIC_SUPABASE_URL
@@ -200,7 +211,13 @@ test.each(['ios', 'android'] as const)(
               const a = args as Parameters<CatalogExchange>[0]
               sent.push(a)
               return {
-                data: a.p_user_id === id ? catalogReply(a) : null,
+                data:
+                  a.p_user_id === id
+                    ? {
+                        ...catalogReply(a),
+                        ...(withdrawn && { active: [], changed: [] }),
+                      }
+                    : null,
                 error: null,
               }
             }
@@ -228,7 +245,16 @@ test.each(['ios', 'android'] as const)(
         await screen.findByLabelText('Пропуск 1'),
         'ik BEN thuis'
       )
+      withdrawn = revoke
       await fireEvent.press(screen.getByText('Проверить'))
+      if (revoke) {
+        await waitFor(() =>
+          expect(screen.queryByLabelText('Пропуск 1')).toBeNull()
+        )
+        expect(screen.queryByText(firstTry)).toBeNull()
+        expect(sent.flatMap(a => a.p_events)).toEqual([])
+        return
+      }
       expect(await screen.findByText(firstTry)).toBeVisible()
       expect(sent.flatMap(a => a.p_events)).toEqual([
         expect.objectContaining({ platform, scene: 'home', result: 'right' }),
