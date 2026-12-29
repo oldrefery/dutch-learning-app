@@ -111,3 +111,46 @@ test('synthetic exercises stay private, staged as a complete atomic bank', () =>
       sql.includes('ROLLBACK')
   )
 })
+
+test('use the production scorer for keys, complete sentences, blank and corrupted answers', async () => {
+  const { exerciseKeys } = await import('./acceptance.mjs')
+  assert.deepEqual(
+    exerciseKeys({ prompt: 'Ik ___ haar ___.', answers: [['bel', 'op']] }),
+    { positive: 3, negative: 4 }
+  )
+  assert.throws(() =>
+    exerciseKeys({ prompt: 'Ik ___ haar.', answers: [['bel'], ['belxyz']] })
+  )
+})
+
+test('disputed solutions require a fresh blind answer and a separate reviewer decision', async () => {
+  const { resolve, review } = await import('./jobs.mjs')
+  const second = resolve(g, scenes[0], 'ru')
+  const request = JSON.stringify(second.request)
+  assert(!/ben|broer|sample|My cue|Explanation/.test(request))
+  assert(request.includes('Мой перевод'))
+  assert.notEqual(second.job, solve(g, scenes[0], 'ru').job)
+  const bad = { ...solved, best: 'is', issues: ['disagreement'] }
+  const pair = { first: bad, second: solved }
+  const history = { ...solves, lesson: { ru: pair, en: solved } }
+  assert(!audit(g, scenes, solves, {}).reviews)
+  assert(
+    !audit(
+      g,
+      scenes,
+      { ...history, lesson: { ru: { ...pair, second: null }, en: solved } },
+      report
+    ).reviews
+  )
+  assert(
+    !audit(g, scenes, history, {
+      ...report,
+      lesson: { ...report.lesson, alternatives: false },
+    }).reviews
+  )
+  assert.notEqual(review(g, scenes, history).job, review(g, scenes, solves).job)
+  assert.notEqual(
+    audit(g, scenes, history, report).reviews.lesson.evidence,
+    audit(g, scenes, solves, report).reviews.lesson.evidence
+  )
+})

@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import { hash } from '../graded-batch/goals.mjs'
 import { plan, isBank } from '../graded-batch/batch.mjs'
-import { generate, localize, solve, review, audit } from './jobs.mjs'
+import {
+  generate,
+  localize,
+  solve,
+  solved,
+  resolve,
+  review,
+  audit,
+} from './jobs.mjs'
 import { drafts, compare, languages } from './source.mjs'
 
 const field = x => x?.result?.value
@@ -12,8 +20,10 @@ function blindAnswers(g, scenes, take) {
     solves[s.role] = {}
     for (const lang of languages) {
       const v = take(solve(g, s, lang))
-      solves[s.role][lang] = v
-      if (!v) complete = false
+      const dispute = v && !solved(v, s)
+      const second = dispute ? take(resolve(g, s, lang)) : undefined
+      solves[s.role][lang] = dispute ? { first: v, second } : v
+      if (!v || (dispute && !second)) complete = false
     }
   }
   return complete ? solves : null
@@ -31,7 +41,7 @@ export function prepare(input, rows, history, edits = {}) {
     .filter(Boolean)
   const pool = rows.flatMap(r => r.examples ?? []).concat(previous)
   const comparison = compare(goals, pool)
-  const jobs = { generate: [], solve: [], review: [] }
+  const jobs = { generate: [], solve: [], resolve: [], review: [] }
   const ready = [],
     errors = [...comparison.checks],
     details = []
@@ -93,8 +103,5 @@ export function summary(data, history) {
   }
 }
 export function verifyCurrent(old, now) {
-  assert(
-    hash(old.map(g => g.pin)) === hash(now.map(g => g.pin)),
-    'Source changed'
-  )
+  assert(hash(old) === hash(now), 'Source changed')
 }
