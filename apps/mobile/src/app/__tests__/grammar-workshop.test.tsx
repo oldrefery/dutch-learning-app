@@ -1,6 +1,8 @@
 import { LearningProfile, type CatalogExchange } from '@woordenaar/domain'
 import {
   catalogReply,
+  syncCatalog,
+  weekReply,
   id,
   other,
 } from '../../../../../packages/domain/test/graded-catalog'
@@ -24,6 +26,7 @@ import {
 } from '@testing-library/react-native'
 import { useApplicationStore } from '@/stores/useApplicationStore'
 import VocabularyPracticeScreen from '../vocabulary-practice'
+const testOrigin = 'http://127.0.0.1:54321'
 const firstTry = 'Сразу без подсказки'
 jest.mock('@/utils/network', () => ({
   ...jest.requireActual('@/utils/network'),
@@ -41,7 +44,7 @@ jest.mock('expo-router', () => ({
 test('Grammar from Dutch practice with no cards, closed topics and first try in the shared history', async () => {
   const owner = 'grammar-mobile'
   const url = process.env.EXPO_PUBLIC_SUPABASE_URL
-  process.env.EXPO_PUBLIC_SUPABASE_URL = 'http://127.0.0.1:54321'
+  process.env.EXPO_PUBLIC_SUPABASE_URL = testOrigin
   const previous = useApplicationStore.getState()
   const memory = new Map<string, string>()
   jest
@@ -183,7 +186,7 @@ test.each([
     const old = Platform.OS
     Platform.OS = platform
     const url = process.env.EXPO_PUBLIC_SUPABASE_URL
-    process.env.EXPO_PUBLIC_SUPABASE_URL = 'http://127.0.0.1:54321'
+    process.env.EXPO_PUBLIC_SUPABASE_URL = testOrigin
     const gate = new LearningProfile(
       id,
       { read: async () => null, write: async () => {} },
@@ -207,8 +210,12 @@ test.each([
       (name, args) =>
         ({
           abortSignal: async () => {
-            if (name === 'grammar_catalog_v2') {
-              const a = args as Parameters<CatalogExchange>[0]
+            if (
+              name === 'grammar_catalog_v2' ||
+              (name === 'graded_week_v1' && syncCatalog(args))
+            ) {
+              const a =
+                syncCatalog(args) ?? (args as Parameters<CatalogExchange>[0])
               sent.push(a)
               return {
                 data:
@@ -274,6 +281,77 @@ test.each([
       rpc.mockRestore()
       jest.mocked(AsyncStorage.getItem).mockReset()
       jest.mocked(AsyncStorage.setItem).mockReset()
+      if (url === undefined) delete process.env.EXPO_PUBLIC_SUPABASE_URL
+      else process.env.EXPO_PUBLIC_SUPABASE_URL = url
+    }
+  }
+)
+
+test.each(['ios', 'android'] as const)(
+  'weekly check by request only on %s',
+  async platform => {
+    const old = Platform.OS
+    Platform.OS = platform
+    const url = process.env.EXPO_PUBLIC_SUPABASE_URL
+    process.env.EXPO_PUBLIC_SUPABASE_URL = testOrigin
+    const gate = new LearningProfile(
+      id,
+      { read: async () => null, write: async () => {} },
+      async () => ({
+        owner: id,
+        revision: 1,
+        profile: starterScope,
+        conflict: false,
+      })
+    )
+    await gate.refresh()
+    const sent: unknown[] = []
+    const rpc = jest.spyOn(supabase, 'rpc').mockImplementation(
+      (name, args) =>
+        ({
+          abortSignal: async () => {
+            sent.push(args)
+            return { data: weekReply(name, args), error: null }
+          },
+        }) as unknown as ReturnType<typeof supabase.rpc>
+    )
+    try {
+      await render(
+        <PracticeGate.Provider value={gate}>
+          <GrammarWorkshop
+            scope={starterScope}
+            owner={id}
+            back={() => {}}
+            library={[]}
+          />
+        </PracticeGate.Provider>
+      )
+      const button = await screen.findByText(/Неделя спустя/)
+      expect(screen.queryByText('Я на рынке.')).toBeNull()
+      expect(JSON.stringify(sent)).not.toContain('"claim"')
+      await fireEvent.press(button)
+      expect(await screen.findByText('Я на рынке.')).toBeVisible()
+      await fireEvent.changeText(
+        await screen.findByLabelText('Пропуск 1'),
+        'ben'
+      )
+      await fireEvent.press(screen.getByText('Проверить'))
+      await waitFor(() =>
+        expect(sent).toContainEqual(
+          expect.objectContaining({
+            p_request: expect.objectContaining({
+              op: 'submit',
+              result: 'right',
+              attempt: 1,
+              help: 0,
+            }),
+          })
+        )
+      )
+      expect(JSON.stringify(sent)).not.toMatch(/markt|\bben\b/)
+    } finally {
+      rpc.mockRestore()
+      Platform.OS = old
       if (url === undefined) delete process.env.EXPO_PUBLIC_SUPABASE_URL
       else process.env.EXPO_PUBLIC_SUPABASE_URL = url
     }

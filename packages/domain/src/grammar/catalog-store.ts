@@ -13,6 +13,7 @@ import type { LearningScope } from '../learning-scope'
 import type { MiniEvent } from '../mini-history'
 import { serialize, type Storage } from '../practice-storage'
 
+import { WeeklyPractice, type WeeklyExchange } from './weekly'
 import type { BankFilter } from './catalog-selection'
 type Attempt = {
   channel?: MiniEvent['channel']
@@ -31,6 +32,7 @@ type Journal = {
   language: string
   progress: Visit[]
   pending: Attempt[]
+  times?: Record<string, number>
 }
 // Pending sessions must already block reselection, including events beyond
 // the current delivery window. A dispute removes only its own error.
@@ -143,7 +145,8 @@ export class ExerciseCatalog {
     private owner: string,
     private language: Language,
     private storage: Storage,
-    private exchange: CatalogExchange
+    private exchange: CatalogExchange,
+    private weekExchange?: WeeklyExchange
   ) {
     this.key = 'woordenaar:catalog:v3:' + owner + ':' + language
     this.journal = 'woordenaar:catalog-history:v2:' + owner + ':' + language
@@ -179,6 +182,28 @@ export class ExerciseCatalog {
       throw Error('Invalid exercise history')
     return j
   }
+  weekly(scope: LearningScope, revision: number) {
+    if (this.weekExchange && this.language === scope.language)
+      return new WeeklyPractice(
+        this,
+        scope,
+        revision,
+        this.owner,
+        this.storage,
+        this.weekExchange
+      )
+  }
+  async delivered() {
+    if ((await this.history()).pending.length) return false
+    const second = new ExerciseCatalog(
+      this.owner,
+      this.language === 'ru' ? 'en' : 'ru',
+      this.storage,
+      this.exchange,
+      this.weekExchange
+    )
+    return !(await second.history()).pending.length
+  }
   async refresh(onlyPending = false) {
     let more = false
     let snapshot: { catalog: Catalog; progress: Visit[] } | undefined
@@ -190,7 +215,27 @@ export class ExerciseCatalog {
       const cache = readCatalog(parse(raw), this.owner, this.language, received)
       if (raw && !cache) await this.storage.write(this.key, '')
       const events = initial.pending.slice(0, 50)
-      const response = await request(this.exchange, {
+      const weekly = this.weekExchange
+      const transport: CatalogExchange =
+        weekly && events.length
+          ? (args, signal) =>
+              weekly(
+                {
+                  op: 'sync',
+                  language: this.language,
+                  known: args.p_known,
+                  events: args.p_events,
+                  zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                  times: Object.fromEntries(
+                    events
+                      .filter(e => initial.times?.[e.id])
+                      .map(e => [e.id, initial.times?.[e.id]])
+                  ),
+                },
+                signal
+              )
+          : this.exchange
+      const response = await request(transport, {
         p_user_id: this.owner,
         p_version: 3,
         p_language: this.language,
@@ -224,6 +269,8 @@ export class ExerciseCatalog {
         await this.locked(this.journal, async () => {
           const current = await this.history()
           current.pending = current.pending.filter(e => !acknowledged.has(e.id))
+          if (current.times)
+            for (const id of acknowledged) delete current.times[id]
           more = current.pending.length > 0
           current.progress = next.progress
           await this.storage.write(this.journal, JSON.stringify(current))
@@ -275,10 +322,14 @@ export class ExerciseCatalog {
     void this.refresh(true)
   }
   private async append(entry: Attempt) {
+    const at = Date.now()
     if (!validEvent(entry)) throw Error('Invalid catalog attempt')
     await this.locked(this.journal, async () => {
       const j = await this.history()
-      if (!j.pending.some(e => e.id === entry.id)) j.pending.push(entry)
+      if (!j.pending.some(e => e.id === entry.id)) {
+        j.pending.push(entry)
+        if (this.weekExchange) (j.times ??= {})[entry.id] = at
+      }
       await this.storage.write(this.journal, JSON.stringify(j))
     })
     this.flush()

@@ -50,3 +50,45 @@ export function catalogReply({
     changed: p_known.includes(id) ? [] : [edition],
   }
 }
+
+export function syncCatalog(input: unknown) {
+  const { p_user_id, p_request: r } = input as {
+    p_user_id: string
+    p_request: {
+      op: string
+      language: 'ru'
+      known: string[]
+      events: Parameters<CatalogExchange>[0]['p_events']
+    }
+  }
+  if (r?.op === 'sync')
+    return {
+      p_user_id,
+      p_known: r.known,
+      p_language: r.language,
+      p_version: 3 as const,
+      p_events: r.events,
+    }
+}
+export const weeklyOffer = { kind: 'transfer', edition: id, day: 7 }
+export function weekReply(name: string, input: unknown) {
+  const { p_request: r } = input as { p_request?: { op: string } }
+  if (name === 'grammar_catalog_v2')
+    return catalogReply(input as Parameters<CatalogExchange>[0])
+  if (name === 'grammar_catalog_v1') return []
+  if (name !== 'graded_week_v1') return null
+  if (r?.op === 'offer') return weeklyOffer
+  if (r?.op === 'claim')
+    return {
+      ...weeklyOffer,
+      ticket: other,
+      scene: {
+        ...scene,
+        id: 'market',
+        role: 'transfer',
+        cue: 'Я на рынке.',
+        prompt: 'Ik ___ op de markt.',
+      },
+    }
+  return true
+}
