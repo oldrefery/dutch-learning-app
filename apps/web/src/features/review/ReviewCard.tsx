@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { useSharedIllustration } from '@/features/words/useSharedIllustration'
 import {
+  recallCue,
   illustrationForCard,
   findMnemonicIllustration,
 } from '@woordenaar/domain'
@@ -49,7 +50,12 @@ export function ReviewCard({
   russianTranslation,
   word,
 }: ReviewCardProps) {
-  const prompt = mode === 'dutch-production' ? translation : word.dutchLemma
+  const cues =
+    mode === 'dutch-production'
+      ? recallCue(word.dutchLemma, word.translations).cues
+      : undefined
+  const prompt = cues ? cues.en || cues.ru || translation : word.dutchLemma
+  const secondary = cues?.ru || russianTranslation
   const article = getHeadwordArticle(word.dutchLemma, word.article)
   const record = useSharedIllustration(
     userId
@@ -94,8 +100,8 @@ export function ReviewCard({
             <h1 className={styles.productionPrompt}>
               {prompt ?? 'Translation unavailable'}
             </h1>
-            {russianTranslation && russianTranslation !== prompt && (
-              <p className={styles.promptTranslation}>{russianTranslation}</p>
+            {secondary && secondary !== prompt && (
+              <p className={styles.promptTranslation}>{secondary}</p>
             )}
           </div>
         ) : (

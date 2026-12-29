@@ -7,6 +7,8 @@ import { teacherJournal, loadTeacherLesson } from './prepositionExchange'
 import {
   type TeacherFact,
   type SpellingQuestion,
+  prepareSpellingMaterial,
+  selectSpellingMaterial,
   starterScope,
   toLocalDateKey,
 } from '@woordenaar/domain'
@@ -34,6 +36,71 @@ afterAll(() => {
   if (url === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL
   else process.env.NEXT_PUBLIC_SUPABASE_URL = url
 })
+test('a valid alternative keeps the web field active and syncs only the final right answer', async () => {
+  const owner = randomUUID()
+  const questions = selectSpellingMaterial(
+    prepareSpellingMaterial([
+      {
+        word_id: randomUUID(),
+        dutch_lemma: 'pitten',
+        part_of_speech: 'verb',
+        preposition: null,
+        article: null,
+        examples: null,
+        translations: { ru: ['спать'] },
+      },
+    ]),
+    starterScope
+  )
+  const rpc = jest.fn((name: string, args: { p_events: unknown[] }) => ({
+    abortSignal: async () => ({
+      data: name === 'sync_teacher_memory_v1' ? true : args.p_events,
+    }),
+  }))
+  ;(createClient as jest.Mock).mockReturnValue({ rpc })
+  render(
+    <SpellingPractice
+      language="ru"
+      questions={questions}
+      userId={owner}
+      onBack={jest.fn()}
+    />
+  )
+  fireEvent.click(screen.getByRole('button', { name: /Все слова/ }))
+  expect(screen.getByText('дрыхнуть, спать (разг.)')).toBeVisible()
+  const field = screen.getByRole('textbox')
+  fireEvent.change(field, { target: { value: 'slapen' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Проверить' }))
+  expect(screen.getByText(/По смыслу верно/)).toBeVisible()
+  expect(screen.queryByText(/pitten/)).toBeNull()
+  expect(field).toHaveValue('')
+  expect(field).toHaveFocus()
+  const attempts = () =>
+    rpc.mock.calls.filter(
+      ([name, args]) =>
+        name === 'sync_spelling_practice_v1' && args.p_events.length
+    )
+  await waitFor(() =>
+    expect(rpc).toHaveBeenCalledWith('sync_spelling_practice_v1', {
+      p_user_id: owner,
+      p_events: [],
+    })
+  )
+  expect(attempts()).toHaveLength(0)
+  fireEvent.change(field, { target: { value: 'pitten' } })
+  fireEvent.keyDown(field, { key: 'Enter' })
+  expect(screen.getByText('Верно!')).toBeVisible()
+  const facts = () =>
+    rpc.mock.calls
+      .filter(([name]) => name === 'sync_teacher_memory_v1')
+      .flatMap(([, args]) => args.p_events)
+  await waitFor(() =>
+    expect(facts()).toMatchObject([{ language: 'ru', result: 'right' }])
+  )
+  expect(attempts()).toHaveLength(1)
+  expect(attempts()[0][1].p_events).toMatchObject([{ correct: true }])
+})
+
 test('real spelling form emits exactly one fact and keeps the original day RPC', async () => {
   const owner = randomUUID()
   const q: SpellingQuestion = {

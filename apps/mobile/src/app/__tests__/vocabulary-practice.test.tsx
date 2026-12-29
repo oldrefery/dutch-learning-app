@@ -396,6 +396,55 @@ test('retries saving an article after a read and a write failure without double 
   }
 })
 
+test('a matching meaning keeps mobile spelling open until the target is typed', async () => {
+  const previous = useApplicationStore.getState()
+  const word = createMockWord({
+    user_id: 'sleep-owner',
+    dutch_lemma: 'pitten',
+    article: null,
+    part_of_speech: 'verb',
+    preposition: null,
+    examples: null,
+    translations: {
+      ru: ['дрыхнуть', 'удалять косточки из'],
+      en: ['to sleep', 'to remove seeds from'],
+    },
+  })
+  useApplicationStore.setState({
+    currentUserId: word.user_id,
+    words: [word],
+    wordsLoading: false,
+    error: null,
+  })
+  try {
+    await render(<VocabularyPracticeScreen />)
+    const press = async (name: string) =>
+      fireEvent.press(screen.getByRole('button', { name }))
+    await press(SPELLING_BUTTON)
+    await press('All words · 1')
+    expect(
+      screen.getByText(/дрыхнуть, спать|to sleep, to snooze/)
+    ).toBeVisible()
+    const field = () => screen.getByLabelText(DUTCH_INPUT)
+    await fireEvent.changeText(field(), 'slapen')
+    await press('Check answer')
+    expect(screen.getByText(/The meaning is right/)).toBeVisible()
+    expect(screen.queryByText('pitten')).toBeNull()
+    expect(field().props.value).toBe('')
+    await fireEvent(field(), 'submitEditing', {
+      nativeEvent: { text: 'pitten' },
+    })
+    expect(screen.getByText('Correct.')).toBeVisible()
+    await press(RESULTS_BUTTON)
+    expect(screen.getByText(PERFECT_SCORE)).toBeVisible()
+    expect(useApplicationStore.getState().words[0]).toEqual(word)
+  } finally {
+    await act(async () => {
+      useApplicationStore.setState(previous)
+    })
+  }
+})
+
 test('spells only the current learner’s words and keeps SRS unchanged after a mistake', async () => {
   const stored = new Map<string, string>()
   const read = jest

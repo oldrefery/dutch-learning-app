@@ -425,6 +425,7 @@ export function teacherView(s: TeacherSession) {
     if (s.hinted && task.hint().initial)
       screen.body +=
         t(' Первая буква — ', ' First letter · ') + task.hint().initial
+    if (s.retryMessage) screen.body = s.retryMessage + ' ' + screen.body
     screen.showInput = !s.choices
     if (s.choices)
       for (const option of s.choices) add(option, () => s.answer(option))

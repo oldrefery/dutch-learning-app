@@ -99,7 +99,12 @@ function exercise(
       format !== 'choice' && choices
         ? { choices }
         : { initial: Array.from(answers[0][0])[0] },
-    reveal: () => ({ answers, why, grammar: task.grammar }),
+    reveal: () => ({
+      answers,
+      why,
+      grammar: task.grammar,
+      equivalents: task.equivalents,
+    }),
   }
 }
 

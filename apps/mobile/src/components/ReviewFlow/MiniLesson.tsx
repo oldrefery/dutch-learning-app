@@ -183,8 +183,8 @@ export function Lesson({
     })
   }
   const submit = (...args: Parameters<MiniRound['submit']>) => {
-    Keyboard.dismiss()
     void round.submit(...args)
+    if (!round.snapshot().retryMessage) Keyboard.dismiss()
   }
   const blocked = s.busy || waiting
   const studyEvents = useStudyTime(owner, !!q && !q.grammar && !blocked)

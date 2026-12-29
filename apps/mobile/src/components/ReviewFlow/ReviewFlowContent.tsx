@@ -1,5 +1,9 @@
 import { Pressable } from 'react-native'
-import { formatDutchHeadword, revealReviewAnswer } from '@woordenaar/domain'
+import {
+  recallCue,
+  formatDutchHeadword,
+  revealReviewAnswer,
+} from '@woordenaar/domain'
 import { TextThemed, ViewThemed } from '@/components/Themed'
 import { UniversalWordCard } from '@/components/UniversalWordCard'
 import { RecognitionCard } from '@/components/ReviewModes/RecognitionCard'
@@ -79,6 +83,10 @@ export function ReviewFlowContent({
   if (!active) return null
   const question = active.question
   const { word, translation, explanation } = question.payload
+  const cues =
+    question.mode === 'dutch-production'
+      ? recallCue(word.dutch_lemma, word.translations).cues
+      : undefined
   return (
     <>
       {explanation && (
@@ -133,7 +141,10 @@ export function ReviewFlowContent({
           onSelectOption={option => controller.selectOption(option.id)}
         />
       ) : question.mode === 'dutch-production' ? (
-        <DutchProductionCard prompt={translation ?? ''} />
+        <DutchProductionCard
+          prompt={cues?.en || cues?.ru || translation || ''}
+          secondaryPrompt={cues?.ru}
+        />
       ) : (
         <Pressable
           accessibilityRole="button"

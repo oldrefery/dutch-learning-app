@@ -206,6 +206,7 @@ function Lesson({
   const last = useRef<typeof feedback>(null)
   useEffect(() => {
     if (q && feedback && last.current !== feedback) {
+      Keyboard.dismiss()
       last.current = feedback
       void history.record(q.wordId, feedback.correct)
       void history.teacher?.spelling(q, feedback.result)
@@ -213,7 +214,6 @@ function Lesson({
   }, [history, feedback, q])
   function check(value: string) {
     if (!value.trim()) return
-    Keyboard.dismiss()
     send({ type: 'check', value })
   }
   if (!q)
@@ -275,6 +275,14 @@ function Lesson({
           <TextThemed style={styles.label}>
             {spellingHelp(q, language)}
           </TextThemed>
+          {!!round.retryMessage && (
+            <TextThemed
+              accessibilityLiveRegion="polite"
+              style={{ color: success, fontWeight: '700' }}
+            >
+              {round.retryMessage}
+            </TextThemed>
+          )}
           <TextThemed>{copy.accents}</TextThemed>
           <TextInput
             accessibilityLabel={copy.answer}

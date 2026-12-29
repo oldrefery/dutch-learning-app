@@ -1,3 +1,4 @@
+import { meaningRetry } from './recall-cue'
 import { answerMarks } from './answer-correction'
 import { PracticeClock } from './grammar/activity'
 import { gapEvidence } from './grammar/evidence'
@@ -19,6 +20,7 @@ function fresh(q?: MiniTask) {
     inputs: q?.answers[0].map(() => '') ?? [],
     marks: [] as boolean[],
     attempt: 0,
+    retryMessage: '',
     help: q?.scaffold ? 2 : 0,
     why: false,
     busy: false,
@@ -48,7 +50,7 @@ export class MiniRound {
   private listeners = new Set<() => void>()
   constructor(
     private history: Pick<MiniHistory, 'record'>,
-    scope: LearningScope,
+    private scope: LearningScope,
     w: GrammarWord | MiniTask[],
     private platform: MiniEvent['platform'],
     private uuid: () => string,
@@ -85,6 +87,7 @@ export class MiniRound {
     const s = this.state
     if (s.busy || s.done || s.attempt >= 3 || s.inputs[i] === undefined) return
     this.update({
+      retryMessage: '',
       inputs: s.inputs.map((v, k) => (i === k ? value : v)),
       marks: [],
     })
@@ -131,6 +134,24 @@ export class MiniRound {
     const check = action === 'check'
     if (check && q.blocks && s.order.length !== q.blocks.length) return
     if (check && (s.attempt >= 3 || !ready(q, inputs))) return
+    if (
+      check &&
+      q.prompt === '___' &&
+      !q.grammar &&
+      !q.choices &&
+      inputs.length === 1
+    ) {
+      const retryMessage = meaningRetry(
+        q.answers[0][0],
+        inputs[0],
+        q.equivalents,
+        this.scope.language
+      )
+      if (retryMessage) {
+        this.update({ inputs: [''], marks: [], retryMessage })
+        return
+      }
+    }
     const marks = check ? gradeMini(q, inputs) : s.marks
     const attempt = s.attempt + Number(check)
     const result = !check
@@ -143,7 +164,7 @@ export class MiniRound {
             ? 'corrected'
             : 'right'
     this.clock.wait(true)
-    this.update({ busy: true, inputs, error: false })
+    this.update({ busy: true, inputs, error: false, retryMessage: '' })
     try {
       if (q.grammar && check && this.beforeGrade) {
         let current = false
@@ -242,16 +263,18 @@ export function miniView(p: LearningScope, s: State) {
     : q?.kind === 'pair'
       ? gap(error < 0 ? 0 : error)
       : focus
-  const feedback = done
-    ? labels[done]
-    : error >= 0
-      ? s.attempt >= 3
-        ? t(
-            'Можно открыть разбор или пропустить.',
-            'Reveal or skip to continue.'
-          )
-        : check + ' · ' + target
-      : ''
+  const feedback =
+    s.retryMessage ||
+    (done
+      ? labels[done]
+      : error >= 0
+        ? s.attempt >= 3
+          ? t(
+              'Можно открыть разбор или пропустить.',
+              'Reveal or skip to continue.'
+            )
+          : check + ' · ' + target
+        : '')
   const maxed = s.attempt >= 3
   const explanation = show && s.why
   const sentence =
@@ -317,7 +340,11 @@ export function miniView(p: LearningScope, s: State) {
             : t('проверьте', 'check'),
     })),
     feedback,
-    positive: done === 'right' || done === 'corrected' || done === 'helped',
+    positive:
+      !!s.retryMessage ||
+      done === 'right' ||
+      done === 'corrected' ||
+      done === 'helped',
     show,
     solved,
     maxed,

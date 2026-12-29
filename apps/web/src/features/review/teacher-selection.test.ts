@@ -5,6 +5,7 @@ import {
   teacherReport,
   teacherView,
   starterScope,
+  openScope,
   planTeacherLesson,
   TeacherJournal,
   TeacherReviewOutbox,
@@ -1007,6 +1008,38 @@ test('a secondary translation can make another card ambiguous even in a targeted
   expect(
     (await f.plan([cat, { ...synonym, user_id: randomUUID() }])).status
   ).toBe('ready')
+})
+
+test('teacher accepts a synonym without grading or exposing the target', async () => {
+  jest.useFakeTimers()
+  jest.setSystemTime(new Date(day + 'T11:00:00'))
+  try {
+    const f = fixture({ scope: openScope })
+    const c = noun('pitten', 'спать', {
+      article: null,
+      part_of_speech: 'verb',
+      next_review_date: day,
+    })
+    const s = new TeacherSession(
+      { ...defaults, scope: openScope },
+      [c],
+      async cards => f.plan([...cards]),
+      f.source.journal
+    )
+    await s.prepare()
+    await s.start()
+    expect(teacherView(s).question).toBe('дрыхнуть, спать (разг.)')
+    await s.answer('slapen')
+    expect(s.phase).toBe('answer')
+    expect(s.input).toBe('')
+    expect(teacherView(s).body).toContain('По смыслу верно')
+    expect(JSON.stringify(s.task?.front)).not.toMatch(/pitten|slapen/)
+    expect(f.save).not.toHaveBeenCalled()
+    await s.answer('pitten')
+    expect(s.mark).toBe('right')
+  } finally {
+    jest.useRealTimers()
+  }
 })
 
 test.each(['answer', 'reveal', 'grade', 'hint'] as const)(

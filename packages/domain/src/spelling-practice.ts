@@ -1,3 +1,4 @@
+import { recallCue, meaningRetry, equivalentWords } from './recall-cue'
 import type { PracticeLanguage } from './practice-copy'
 import { answerMarks, type AnswerMark } from './answer-correction'
 import { answerText, matchesAnswer } from './sentence-check'
@@ -12,6 +13,7 @@ export interface SpellingWord extends VocabularyPracticeWord {
   repetition_count?: number | null
   last_reviewed_at?: string | null
   translations?: unknown
+  synonyms?: unknown
   easiness_factor?: number | null
   is_expression?: boolean | null
   is_reflexive?: boolean | null
@@ -40,6 +42,8 @@ export interface SpellingQuestion {
   wordId: string
   prompt: string
   localized?: { ru: string; en: string }
+  cues?: { ru: string; en: string }
+  equivalents?: string[]
   answer: string
   withPreposition?: boolean
   fixedPreposition?: string
@@ -57,29 +61,6 @@ const clean = (text: string) =>
   text.normalize('NFC').trim().replace(/\s+/gu, ' ').replace(/[’‘]/gu, "'")
 
 const key = (text: string) => clean(text).toLowerCase()
-
-function translation(value: unknown, lemma: string) {
-  if (!value || typeof value !== 'object') return ''
-  const first = (values: unknown) =>
-    Array.isArray(values)
-      ? values
-          .find(
-            (v): v is string =>
-              typeof v === 'string' &&
-              !!v.trim() &&
-              !(' ' + key(v) + ' ').includes(' ' + key(lemma) + ' ')
-          )
-          ?.trim()
-      : undefined
-  return [
-    ...new Set(
-      [
-        'en' in value && first(value.en),
-        'ru' in value && first(value.ru),
-      ].filter(Boolean)
-    ),
-  ].join(' · ')
-}
 
 // Only blank an entire saved form. Never ask for an infinitive in a gap
 // occupied by a conjugated form or by part of a compound.
@@ -115,9 +96,15 @@ function contextFor(examples: unknown, answer: string) {
   return [...contexts]
 }
 
-function questionFor(word: SpellingWord): SpellingQuestion | null {
+function questionFor(word: SpellingWord):
+  | (SpellingQuestion & {
+      localized: { ru: string; en: string }
+      cues: { ru: string; en: string }
+    })
+  | null {
   const lemma = clean(word.dutch_lemma)
-  const prompt = translation(word.translations, lemma)
+  const { cues, primary, sleep, slang } = recallCue(lemma, word.translations)
+  const prompt = [...new Set([cues.en, cues.ru].filter(Boolean))].join(' · ')
   if (!lemma || !prompt) return null
   const isVerb = word.part_of_speech === 'verb'
   const headword = formatDutchHeadword(
@@ -142,7 +129,9 @@ function questionFor(word: SpellingWord): SpellingQuestion | null {
   if (isVerb && (word.is_reflexive || /^zich /iu.test(lemma)))
     topics.push('reflexive')
   if (isVerb && word.is_separable) topics.push('separable')
-  const contexts = contextFor(word.examples, answer)
+  // Mixed legacy cards may include a culinary example. Only use the
+  // translation when asking for the informal sleep sense.
+  const contexts = slang ? [] : contextFor(word.examples, answer)
   return {
     ...(contexts.length > 1 && { contexts }),
     ...(word.last_reviewed_at && { reviewed: word.last_reviewed_at }),
@@ -153,6 +142,15 @@ function questionFor(word: SpellingWord): SpellingQuestion | null {
       word.dictionary_content_state?.reference?.revision_id,
     ...(word.dictionary_content_conflict && { conflict: true }),
     prompt,
+    localized: primary,
+    cues,
+    ...(sleep &&
+      isVerb &&
+      !prep && {
+        equivalents: ['slapen', 'pitten', 'maffen'].filter(
+          a => a !== key(lemma)
+        ),
+      }),
     answer,
     ...(word.preposition?.trim() && {
       withPreposition: true,
@@ -165,26 +163,31 @@ function questionFor(word: SpellingWord): SpellingQuestion | null {
 }
 
 // Share only practice cues with the browser, never the full example list.
-export function prepareSpellingMaterial(words: readonly SpellingWord[]) {
+export function prepareSpellingMaterial(
+  words: readonly SpellingWord[],
+  alternatives = equivalentWords(words)
+) {
   return words.flatMap(word => {
     const q = questionFor(word)
     if (!q) return []
-    const translations = word.translations as
-      { ru?: unknown; en?: unknown } | undefined
-    const head = clean(word.dutch_lemma)
-    return [
-      {
-        ...q,
-        localized: {
-          ru: translation({ ru: translations?.ru }, head),
-          en: translation({ en: translations?.en }, head),
-        },
-      },
-    ]
+    if (!q.context && !q.equivalents) {
+      const also = alternatives(word)
+      if (also.length) {
+        q.equivalents = also
+        // Disambiguate otherwise identical prompts without giving away a letter.
+        const count = q.answer.match(/\p{L}/gu)?.length
+        if (count) {
+          if (q.cues.ru) q.cues.ru += ' · Букв в ответе — ' + count
+          if (q.cues.en) q.cues.en += ' · Letters in the answer — ' + count
+          q.prompt += ' · ' + count + ' letters'
+        }
+      }
+    }
+    return [q]
   })
 }
 export function buildSpellingQuestions(words: readonly SpellingWord[]) {
-  return selectSpellingMaterial(words.flatMap(w => questionFor(w) ?? []))
+  return selectSpellingMaterial(prepareSpellingMaterial(words))
 }
 export function selectSpellingMaterial(
   rows: SpellingQuestion[],
@@ -192,10 +195,11 @@ export function selectSpellingMaterial(
 ) {
   const prompts = new Map<string, SpellingQuestion | null>()
   for (const row of scopeSpelling(rows, scope)) {
+    const localized = row.cues ?? row.localized
     const prompt =
-      scope?.mode === 'guided' && row.localized
-        ? row.localized[scope.language]
-        : (scope && row.localized?.[scope.language]) || row.prompt
+      scope?.mode === 'guided' && localized
+        ? localized[scope.language]
+        : (scope && localized?.[scope.language]) || row.prompt
     if (!prompt) continue
     const question = { ...row, prompt }
     const id = key(question.prompt + '|' + (question.context ?? ''))
@@ -333,6 +337,7 @@ export function spellingRound(pool: SpellingQuestion[], level?: CefrLevel) {
     remaining: shuffled.slice(5),
     index: 0,
     missed: [] as SpellingQuestion[],
+    retryMessage: '',
     feedback: null as null | {
       correct: boolean
       message: string
@@ -367,11 +372,27 @@ export function updateSpelling(
   }
   if (round.feedback)
     return action.type === 'advance'
-      ? { ...round, index: round.index + 1, input: '', feedback: null }
+      ? {
+          ...round,
+          index: round.index + 1,
+          input: '',
+          feedback: null,
+          retryMessage: '',
+        }
       : round
-  if (action.type === 'type') return { ...round, input: action.value }
+  if (action.type === 'type')
+    return { ...round, input: action.value, retryMessage: '' }
   if (action.type !== 'check' && action.type !== 'reveal') return round
   if (action.type === 'check' && !action.value.trim()) return round
+  if (action.type === 'check') {
+    const retryMessage = meaningRetry(
+      q.answer,
+      action.value,
+      q.equivalents,
+      language
+    )
+    if (retryMessage) return { ...round, input: '', retryMessage }
+  }
   const difference =
     action.type === 'reveal'
       ? language === 'ru'
@@ -381,6 +402,7 @@ export function updateSpelling(
   return {
     ...round,
     input: '',
+    retryMessage: '',
     missed: difference ? [...round.missed, q] : round.missed,
     feedback: {
       correct: difference === null,
