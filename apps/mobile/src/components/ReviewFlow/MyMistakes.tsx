@@ -1,5 +1,6 @@
 import { router } from 'expo-router'
 import { ROUTES } from '@/constants/Routes'
+import { useBankPractice } from './BankPractice'
 import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/hooks/useLearningProfile'
 import { dailyAction } from '@/services/dailyAction'
@@ -27,6 +28,7 @@ import { ReviewFlowButton as Button } from './ReviewFlowButton'
 import { reviewFlowStyles as styles } from './styles'
 export function MyMistakes({
   userId,
+  library,
   storageKey,
   material,
   onBack,
@@ -34,6 +36,7 @@ export function MyMistakes({
   todayNext,
 }: {
   userId: string
+  library?: import('@woordenaar/domain').GrammarLibrary
   storageKey: string
   material: PersonalMaterial
   adaptive?: boolean
@@ -115,6 +118,14 @@ export function MyMistakes({
       subscription.remove()
     }
   }, [refresh])
+  const bank = useBankPractice(
+    userId,
+    material.prepositions?.scope,
+    'mistakes',
+    !round && !state.loading,
+    library
+  )
+  if (bank.lesson) return bank.lesson
   const content = (
     <ScrollView
       {...studyEvents}
@@ -124,6 +135,7 @@ export function MyMistakes({
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={styles.scroll}
     >
+      {bank.button}
       {adaptive && <Text style={styles.label}>{view.quick}</Text>}
       {!!error && (
         <>

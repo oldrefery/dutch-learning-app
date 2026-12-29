@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261229140000_graded_wave_budget.sql.
+// Generated from local migrations through 20261229193000_graded_selection.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1543,6 +1543,17 @@ export type Database = {
       get_web_review_snapshot_v2: { Args: never; Returns: Json }
       get_web_review_snapshot_v3: { Args: never; Returns: Json }
       get_web_search_candidates_v1: { Args: { p_query: string }; Returns: Json }
+      graded_sentence_v2: {
+        Args: {
+          p_attempt: string
+          p_binding: string
+          p_edition: string
+          p_owner: string
+          p_result: Json
+          p_revision: number
+        }
+        Returns: Json
+      }
       grammar_catalog_v1: { Args: never; Returns: string[] }
       grammar_catalog_v2: {
         Args: {

@@ -1,6 +1,8 @@
 import { published } from '../../../packages/domain/src/grammar/release.ts'
 import {
   admitsSentence,
+  admitsBankScene,
+  knownHelpers,
   isScope,
   starterScope,
 } from '../../../packages/domain/src/learning-scope.ts'
@@ -10,6 +12,7 @@ import {
   type SentenceRequest,
   type SentenceResult,
   sentenceTask,
+  bankSentence,
 } from '../../../packages/domain/src/sentence-check.ts'
 import { judge } from './judge.ts'
 
@@ -39,7 +42,7 @@ function valid(x: SentenceRequest): boolean {
     !!x &&
     typeof x === 'object' &&
     Object.keys(x).length === 8 &&
-    x.version === 1 &&
+    (x.version === 1 || x.version === 2) &&
     typeof x.owner === 'string' &&
     uuid.test(x.owner) &&
     typeof x.attemptId === 'string' &&
@@ -47,7 +50,10 @@ function valid(x: SentenceRequest): boolean {
     Number.isSafeInteger(x.revision) &&
     x.revision >= 0 &&
     typeof x.edition === 'string' &&
-    /^[0-9a-f]{64}$/.test(x.edition) &&
+    (x.version === 1
+      ? /^[0-9a-f]{64}$/
+      : /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
+    ).test(x.edition) &&
     (x.scene === 0 || x.scene === 1) &&
     sentenceModes.includes(x.mode) &&
     typeof x.answer === 'string' &&
@@ -85,6 +91,28 @@ async function parse(request: Request): Promise<SentenceRequest | null> {
   }
 }
 
+async function bind(secret: string, input: SentenceRequest) {
+  const enc = new TextEncoder()
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  )
+  const { owner, attemptId, revision, edition, scene, mode, answer } = input
+  const tag = await crypto.subtle.sign(
+    'HMAC',
+    key,
+    enc.encode(
+      JSON.stringify([owner, attemptId, revision, edition, scene, mode, answer])
+    )
+  )
+  return Array.from(new Uint8Array(tag), b =>
+    b.toString(16).padStart(2, '0')
+  ).join('')
+}
+
 // No provider response, free text, token or exception is logged or echoed.
 // Only the verified user's JWT is used to read their scope and the public catalog.
 export function handler(config: Config, send: typeof fetch = fetch) {
@@ -99,7 +127,7 @@ export function handler(config: Config, send: typeof fetch = fetch) {
     if (!input) return reply({ verdict: 'defer', reason: 'input' }, 400)
     const { owner, revision, mode, edition, scene, answer, attemptId } = input
     const entry = published.find(e => e.edition === edition)
-    if (!entry) return expired()
+    if (!entry && input.version === 1) return expired()
     async function api(path: string, body?: object, privileged = false) {
       const res = await send(config.url + path, {
         method: body ? 'POST' : 'GET',
@@ -127,35 +155,96 @@ export function handler(config: Config, send: typeof fetch = fetch) {
       }
       const [saved, active] = await Promise.all([
         api('/rest/v1/rpc/learning_scope_v2', { p_user_id: owner }),
-        api('/rest/v1/rpc/grammar_catalog_v1', {}),
+        entry ? api('/rest/v1/rpc/grammar_catalog_v1', {}) : undefined,
       ])
       if (
         saved?.owner !== owner ||
         saved.conflict !== false ||
         saved.revision !== revision ||
-        !Array.isArray(active) ||
-        !active.includes(edition)
+        (entry && (!Array.isArray(active) || !active.includes(edition)))
       )
         return expired()
       const scope =
         revision === 0 && saved.profile === null ? starterScope : saved.profile
-      if (!isScope(scope) || !admitsSentence(scope, entry)) return expired()
-      const task = sentenceTask(entry, scene, mode, scope.language)
+      if (!isScope(scope)) return expired()
+      let task
+      if (entry) {
+        if (!admitsSentence(scope, entry)) return expired()
+        task = sentenceTask(entry, scene, mode, scope.language)
+      } else {
+        const catalog = await api('/rest/v1/rpc/grammar_catalog_v2', {
+          p_user_id: owner,
+          p_version: 3,
+          p_language: scope.language,
+          p_known: [],
+          p_events: [],
+        })
+        if (
+          catalog?.owner !== owner ||
+          catalog.language !== scope.language ||
+          !catalog.active?.includes(edition) ||
+          !Array.isArray(catalog.familiar)
+        )
+          return expired()
+        const e = catalog.changed.find(
+          (x: { edition: string }) => x.edition === edition
+        )
+        const scenes = e?.scenes.filter(
+          (s: { role: string }) =>
+            s.role === (scene === 0 ? 'lesson' : 'independent')
+        )
+        if (
+          scenes?.length !== 1 ||
+          !e.pin?.lemma ||
+          !e.pin[scope.language] ||
+          !admitsBankScene(
+            scope,
+            e,
+            scenes[0],
+            knownHelpers(scope, catalog.familiar),
+            true
+          )
+        )
+          return expired()
+        task = bankSentence(
+          scenes[0],
+          { lemma: e.pin.lemma, gloss: e.pin[scope.language] },
+          mode,
+          scope.language
+        )
+      }
       const local = localSentenceCheck(task, answer)
       if (local) return reply(local)
       if (config.disabled || !config.gemini || !config.service) {
         return unavailable()
       }
-      const reservation = await api(
-        '/rest/v1/rpc/reserve_sentence_check_v1',
-        {
-          p_owner: owner,
-          p_revision: revision,
-          p_edition: edition,
-          p_attempt: attemptId,
-        },
-        true
-      )
+      const binding = entry ? '' : await bind(config.service, input)
+      const receipt = (p_result: SentenceResult | null) =>
+        api(
+          '/rest/v1/rpc/graded_sentence_v2',
+          {
+            p_owner: owner,
+            p_attempt: attemptId,
+            p_revision: revision,
+            p_edition: edition,
+            p_binding: binding,
+            p_result,
+          },
+          true
+        )
+      const reservation = !entry
+        ? await receipt(null)
+        : await api(
+            '/rest/v1/rpc/reserve_sentence_check_v1',
+            {
+              p_owner: owner,
+              p_revision: revision,
+              p_edition: edition,
+              p_attempt: attemptId,
+            },
+            true
+          )
+      if (!entry && reservation?.verdict) return reply(reservation)
       if (reservation === 'forbidden') return unavailable(403)
       if (
         reservation === 'duplicate' ||
@@ -168,14 +257,20 @@ export function handler(config: Config, send: typeof fetch = fetch) {
       // original UTF-16 input even if there are extra spaces inside a span.
       const compact = answer.trim().replace(/\s+/gu, ' ')
       const { result } = await judge(config.gemini, task, compact, send)
-      if (result.verdict !== 'retry' || compact === answer) return reply(result)
+      const finish = async (value: SentenceResult) => {
+        if (entry) return reply(value)
+        const saved = await receipt(value)
+        return saved?.verdict ? reply(saved) : expired()
+      }
+      if (result.verdict !== 'retry' || compact === answer)
+        return await finish(result)
       const leading = answer.length - answer.trimStart().length
       // One match per UTF-16 code unit or collapsed run of whitespace.
       const offsets = Array.from(
         answer.trim().matchAll(/\s+|\S/g),
         m => leading + m.index
       )
-      return reply({
+      return await finish({
         ...result,
         start: offsets[result.start],
         end: offsets[result.end - 1] + 1,

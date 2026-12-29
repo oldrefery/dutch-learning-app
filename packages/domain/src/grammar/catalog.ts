@@ -1,5 +1,6 @@
 import {
-  admits,
+  admitsBankScene,
+  knownHelpers,
   constructionNames,
   courseSteps,
   knowledge,
@@ -12,6 +13,12 @@ import {
 import type { MiniTask } from '../mini-lesson'
 import { matchesAnswer } from '../sentence-check'
 
+import {
+  sameSense,
+  type BankFilter,
+  type BankPin,
+  type CardPin,
+} from './catalog-selection'
 type Scene = {
   id: string
   role: 'lesson' | 'independent'
@@ -25,7 +32,8 @@ type Scene = {
   answers: string[][]
   options: string[]
 }
-type Edition = {
+export type Edition = {
+  pin?: BankPin
   edition: string
   goal: string
   entry_id: string
@@ -37,7 +45,12 @@ type Edition = {
   scope_version: string
   scenes: Scene[]
 }
-export type Visit = { edition: string; scene: string; visits: number }
+export type Visit = {
+  edition: string
+  scene: string
+  visits: number
+  mistake?: boolean
+}
 export type Catalog = {
   version: 2
   owner: string
@@ -45,6 +58,7 @@ export type Catalog = {
   received: number
   ttl: number
   editions: Edition[]
+  familiar?: string[]
 }
 export type CatalogTask = { edition: string; scene: string; task: MiniTask }
 export const catalogUuid = (v: unknown): v is string =>
@@ -52,6 +66,11 @@ export const catalogUuid = (v: unknown): v is string =>
   /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(v)
 export const catalogScene = (v: unknown): v is string =>
   typeof v === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(v)
+function familiarOk(v: unknown) {
+  return (
+    v === undefined || (Array.isArray(v) && v.length <= 64000 && v.every(text))
+  )
+}
 function exact(v: unknown, keys: string) {
   const fields = keys.split(' ')
   return (
@@ -117,8 +136,12 @@ function validEdition(e: Edition, language: string) {
   return (
     exact(
       e,
-      'edition goal language target step scope_version entry_id revision_id content_hash scenes'
+      'edition goal language target step scope_version entry_id revision_id content_hash scenes' +
+        (e?.pin ? ' pin' : '')
     ) &&
+    (!e.pin ||
+      (exact(e.pin, 'lemma ru en') &&
+        [e.pin.lemma, e.pin.ru, e.pin.en].every(text))) &&
     [e.edition, e.entry_id, e.revision_id].every(catalogUuid) &&
     typeof e.goal === 'string' &&
     /^[a-z][a-z0-9-]{0,79}$/.test(e.goal) &&
@@ -153,7 +176,12 @@ export function readCatalog(
 ) {
   const c = raw as Catalog
   if (
-    exact(c, 'version owner language received ttl editions') &&
+    exact(
+      c,
+      'version owner language received ttl editions' +
+        (c?.familiar ? ' familiar' : '')
+    ) &&
+    familiarOk(c.familiar) &&
     c.version === 2 &&
     c.owner === owner &&
     c.language === language &&
@@ -182,9 +210,15 @@ export function mergeCatalog(
     changed: Edition[]
     ttl: number
     progress: Visit[]
+    familiar?: string[]
   }
   if (
-    !exact(m, 'version owner language active changed ttl progress') ||
+    !exact(
+      m,
+      'version owner language active changed ttl progress' +
+        (m?.familiar ? ' familiar' : '')
+    ) ||
+    !familiarOk(m.familiar) ||
     m.version !== 2 ||
     m.owner !== owner ||
     m.language !== language ||
@@ -222,7 +256,9 @@ export function mergeCatalog(
   if (
     !m.progress.every(
       p =>
-        exact(p, 'edition scene visits') &&
+        (exact(p, 'edition scene visits') ||
+          (exact(p, 'edition scene visits mistake') &&
+            typeof p.mistake === 'boolean')) &&
         live.has(p.edition) &&
         Number.isSafeInteger(p.visits) &&
         p.visits > 0 &&
@@ -236,6 +272,7 @@ export function mergeCatalog(
     language,
     received: now,
     ttl: m.ttl,
+    ...(m.familiar && { familiar: m.familiar }),
     editions,
   }
   return { catalog, progress: m.progress }
@@ -245,41 +282,68 @@ export function catalogDeck(
   scope: LearningScope,
   catalog: Catalog,
   progress: Visit[],
-  now: number
+  now: number,
+  filter?: BankFilter
 ): CatalogTask[] {
   if (!freshCatalog(catalog, now) || scope.language !== catalog.language)
     return []
+  const known = filter
+    ? knownHelpers(scope, catalog.familiar ?? [])
+    : new Set<string>()
   const count = new Map(
     progress.map(row => [row.edition + row.scene, row.visits])
   )
-  return catalog.editions
-    .flatMap(e =>
-      e.scenes.flatMap(s => {
+  const errors = new Set(
+    progress.filter(row => row.mistake).map(row => row.edition)
+  )
+  const pins = new Map<string, CardPin[]>()
+  for (const card of filter?.cards ?? []) {
+    const list = pins.get(card.entry_id) ?? []
+    list.push(card)
+    pins.set(card.entry_id, list)
+  }
+  const candidates = catalog.editions
+    .flatMap(e => {
+      const own = !!pins.get(e.entry_id)?.some(card => sameSense(card, e))
+      const mistake = errors.has(e.edition)
+      if (
+        filter &&
+        ((!own && !filter.thematic) ||
+          (filter.mistakes && !mistake) ||
+          (filter.prepositions && e.target !== 'prepositions') ||
+          (filter.goals?.length && !filter.goals.includes(e.goal)))
+      )
+        return []
+      return e.scenes.flatMap(s => {
+        const visits = count.get(e.edition + s.id) ?? 0
+        if (filter && visits) return []
         const choice = s.format === 'choice'
-        const support = choice
-          ? 'choice'
-          : s.role === 'lesson'
-            ? 'hint'
-            : 'none'
+        const writing =
+          !!e.pin &&
+          e.scenes.filter(v => v.role === s.role).length === 1 &&
+          admitsBankScene(scope, e, s, known, true)
         if (
-          !admits(scope, {
-            target: e.target,
-            requires:
-              choice || e.target === 'spelling'
-                ? s.requires
-                : [...s.requires, 'spelling'],
-            language: e.language,
-            format: s.format,
-            role: s.role,
-            support,
-            version: e.scope_version,
-            reviewed: true,
-            helpers: s.helpers.map(lemma => ({ lemma })),
-          })
+          filter?.writing
+            ? !writing
+            : !admitsBankScene(scope, e, s, known, false)
         )
           return []
         const task: MiniTask = {
           grammar: { edition: e.edition, phase: s.role },
+          ...(e.pin && {
+            bank: {
+              scene: s.id,
+              goal: e.goal,
+              entry_id: e.entry_id,
+              revision_id: e.revision_id,
+              target: e.target,
+              mistake,
+              writing,
+              pin: e.pin,
+              lemma: e.pin.lemma,
+              gloss: e.pin[e.language],
+            },
+          }),
           kind:
             s.answers[0].length === 2
               ? 'pair'
@@ -297,21 +361,49 @@ export function catalogDeck(
             ? { choices: s.options }
             : { scaffold: knowledge(scope, e.target) === 1 }),
         }
+        const seconds = filter?.writing
+          ? 125
+          : choice
+            ? 25
+            : task.kind === 'pair'
+              ? 60
+              : 35
+        const distance = Math.abs(
+          courseSteps.indexOf(e.step) -
+            courseSteps.indexOf(scope.course?.current ?? 'A1.1')
+        )
         return [
           {
             edition: e.edition,
             scene: s.id,
             task,
-            visits: count.get(e.edition + s.id) ?? 0,
+            visits,
+            own,
+            mistake,
+            distance,
+            seconds,
           },
         ]
       })
-    )
+    })
     .sort(
       (a, b) =>
         a.visits - b.visits ||
+        Number(b.own) - Number(a.own) ||
+        Number(b.mistake) - Number(a.mistake) ||
+        (filter ? a.distance - b.distance : 0) ||
         Number(a.task.grammar?.phase === 'independent') -
           Number(b.task.grammar?.phase === 'independent')
     )
-    .slice(0, 4)
+  const result: CatalogTask[] = []
+  const used = new Set<string>()
+  let remaining = filter?.seconds ?? Infinity
+  for (const { edition, scene, task, seconds } of candidates) {
+    if (result.length >= (filter?.limit ?? 4)) break
+    if ((filter && used.has(edition)) || seconds > remaining) continue
+    used.add(edition)
+    remaining -= seconds
+    result.push({ edition, scene, task })
+  }
+  return result
 }

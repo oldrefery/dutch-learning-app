@@ -19,7 +19,14 @@ type Invoke = (body: SentenceRequest, signal: AbortSignal) => Promise<unknown>
 type Dependencies = {
   uuid: () => string
   platform: MiniEvent['platform']
-  history: Pick<MiniHistory, 'record'>
+  history: Pick<MiniHistory, 'record'> & {
+    expose?: (
+      step: number,
+      session: string,
+      id: string,
+      platform: MiniEvent['platform']
+    ) => Promise<void> | undefined
+  }
   invoke: Invoke
 }
 type Outcome =
@@ -63,6 +70,15 @@ export class WritingRound {
     }
     this.session = deps.uuid()
     this.clock.touch()
+  }
+  private exposed = new Set<number>()
+  expose = () => {
+    const { index } = this.state
+    if (!this.props.deck[index]?.bank || this.exposed.has(index)) return
+    this.exposed.add(index)
+    void this.deps.history
+      .expose?.(index + 1, this.session, this.deps.uuid(), this.deps.platform)
+      ?.catch(() => this.exposed.delete(index))
   }
   snapshot = () => this.state
   subscribe = (cb: () => void) => {
@@ -200,7 +216,7 @@ export class WritingRound {
           owner,
           revision,
           attemptId,
-          version: 1,
+          version: this.props.deck[this.state.index]?.bank ? 2 : 1,
           scene,
           edition,
           mode: task.mode,

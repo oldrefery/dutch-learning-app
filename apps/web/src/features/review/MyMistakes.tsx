@@ -1,5 +1,6 @@
 'use client'
 import { choiceKey, PracticeChoices } from './PracticeChoices'
+import { useBankPractice } from './BankPractice'
 import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
@@ -17,6 +18,7 @@ import { Button } from '@/components/ui/Button'
 import { personalPractice } from './prepositionExchange'
 export function MyMistakes({
   userId,
+  library,
   storageKey,
   material,
   onBack,
@@ -24,6 +26,7 @@ export function MyMistakes({
   todayNext,
 }: {
   userId: string
+  library?: import('@woordenaar/domain').GrammarLibrary
   storageKey: string
   material: PersonalMaterial
   adaptive?: boolean
@@ -111,12 +114,21 @@ export function MyMistakes({
       window.removeEventListener('online', sync)
     }
   }, [refresh])
+  const bank = useBankPractice(
+    userId,
+    material.prepositions?.scope,
+    'mistakes',
+    !round && !state.loading,
+    library
+  )
+  if (bank.lesson) return bank.lesson
   return (
     <section
       {...studyEvents}
       onKeyDown={choiceKey}
       className="dw-surface mt-4 grid min-w-0 gap-4 break-words p-5"
     >
+      {bank.button}
       {adaptive && <p className="dw-label">{view.quick}</p>}
       {error && (
         <div role="alert" className="grid gap-2">

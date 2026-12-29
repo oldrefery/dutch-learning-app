@@ -1,6 +1,8 @@
 import type { LearningScope } from '../learning-scope'
 import type { ExerciseCatalog } from './catalog-store'
-import type { CatalogTask } from './catalog'
+import { catalogDeck, type CatalogTask } from './catalog'
+import { writingFormat } from './workshop'
+import type { BankFilter } from './catalog-selection'
 import type { MiniTask } from '../mini-lesson'
 import {
   readProgress,
@@ -36,6 +38,7 @@ type State = {
   choice: WorkshopChoice
   deck?: MiniTask[]
   catalogAvailable?: boolean
+  snapshot?: Awaited<ReturnType<ExerciseCatalog['refresh']>>
   catalogItems?: CatalogTask[]
 }
 export class WorkshopSession {
@@ -46,6 +49,7 @@ export class WorkshopSession {
   }
   private listeners = new Set<() => void>()
   private generation = 0
+  private loading = 0
   constructor(
     private read: Read,
     private progress?: ProgressConnection,
@@ -65,17 +69,28 @@ export class WorkshopSession {
   }
   load = () => {
     const request = ++this.generation
+    const loading = ++this.loading
     this.update({
       busy: true,
       active: undefined,
       catalogAvailable: false,
+      snapshot: undefined,
       history: undefined,
       error: false,
     })
     if (this.catalog && this.scope)
-      void this.catalog.deck(this.scope).then(items => {
-        if (this.generation === request && items.length)
-          this.update({ catalogAvailable: true })
+      void this.catalog.refresh().then(snapshot => {
+        if (this.loading === loading && snapshot && this.scope)
+          this.update({
+            snapshot,
+            catalogAvailable: !!catalogDeck(
+              this.scope,
+              snapshot.catalog,
+              snapshot.progress,
+              Date.now(),
+              { thematic: true }
+            ).length,
+          })
       })
     void Promise.all([
       activeGrammar(workshopKeys, this.read),
@@ -85,6 +100,7 @@ export class WorkshopSession {
         this.update({ active, history, busy: false })
     })
     return () => {
+      this.loading++
       this.generation++
     }
   }
@@ -112,16 +128,82 @@ export class WorkshopSession {
     const items = this.state.catalogItems
     return items ? this.catalog?.recorder(items) : undefined
   }
-  async startCatalog(before: (fn: () => void) => Promise<void>) {
+  private filter(
+    library: GrammarLibrary,
+    thematic = false,
+    mistakes = false
+  ): BankFilter {
+    const { collection, goals, format } = this.state.choice
+    return {
+      cards: library
+        .filter(c => !collection || c.id === collection)
+        .flatMap(c => c.pins ?? []),
+      thematic: thematic && !collection,
+      goals,
+      mistakes,
+      writing: writingFormat(format),
+      seconds: 300,
+      limit:
+        format === 'mix' || format === 'gap' || writingFormat(format) ? 4 : 0,
+    }
+  }
+  available(library: GrammarLibrary, thematic = false, mistakes = false) {
+    const { snapshot } = this.state
+    return this.scope && snapshot
+      ? catalogDeck(
+          this.scope,
+          snapshot.catalog,
+          snapshot.progress,
+          Date.now(),
+          this.filter(library, thematic, mistakes)
+        ).length
+      : 0
+  }
+  menuOptions(library: GrammarLibrary, legacyCount: number) {
+    const own = this.available(library)
+    const more = own ? 0 : this.available(library, true)
+    const retry = this.available(library, true, true)
+    const ru = this.scope?.language === 'ru'
+    const canStart = !!(own || legacyCount)
+    const options = []
+    if (retry)
+      options.push({
+        mistakes: true,
+        label:
+          (ru ? 'Повторить после ошибок' : 'Practise mistakes') + ' · ' + retry,
+      })
+    if (more)
+      options.push({
+        mistakes: false,
+        label: (ru ? 'Тематические примеры' : 'Topic examples') + ' · ' + more,
+      })
+    return {
+      options,
+      canStart,
+      empty: !this.state.active?.length && !this.state.catalogAvailable,
+      startDisabled: this.state.busy || !canStart,
+      startLabel: own
+        ? (ru ? 'Практика по моим словам' : 'Practise my words') + ' · ' + own
+        : undefined,
+    }
+  }
+  async startCatalog(
+    before: (fn: () => void) => Promise<void>,
+    library?: GrammarLibrary,
+    mistakes = false
+  ) {
     if (!this.catalog || !this.scope || this.state.busy || this.state.deck)
       return
     const id = ++this.generation
     this.update({ busy: true })
     try {
-      const items = await this.catalog.deck(this.scope)
+      const items = await this.catalog.deck(
+        this.scope,
+        library ? this.filter(library, true, mistakes) : undefined
+      )
       if (id !== this.generation) return
       if (!items.length) {
-        this.update({ catalogAvailable: false })
+        this.load()
         return
       }
       await before(() => {
@@ -129,7 +211,7 @@ export class WorkshopSession {
           this.update({
             deck: items.map(x => x.task),
             catalogItems: items,
-            route: 'normal',
+            route: mistakes ? 'mistakes' : 'normal',
           })
       })
     } finally {
@@ -163,13 +245,16 @@ export class WorkshopSession {
     before: (action: () => void) => Promise<void>,
     route: PracticeRoute = 'normal'
   ) {
-    if (this.state.busy || !this.state.active?.length || this.state.deck) return
+    if (this.state.busy || this.state.deck) return
     const request = ++this.generation
     this.update({ busy: true })
     try {
-      const [active, history] = await Promise.all([
+      const [active, history, bank] = await Promise.all([
         activeGrammar(workshopKeys, this.read),
         readProgress(this.progress),
+        route === 'normal' && this.catalog
+          ? this.catalog.deck(scope, this.filter(library))
+          : undefined,
       ])
       if (request !== this.generation) return
       this.update({ active, history, error: false })
@@ -180,8 +265,14 @@ export class WorkshopSession {
         this.state.choice,
         history
       )
-      let deck =
-        route === 'normal' ? normal : route === 'weekly' ? [] : path[route]
+      const items = bank?.length ? bank : undefined
+      let deck = items
+        ? items.map(i => i.task)
+        : route === 'normal'
+          ? normal
+          : route === 'weekly'
+            ? []
+            : path[route]
       if (route === 'weekly') {
         const transfer = path.transfer
         if (transfer && history) {
@@ -220,7 +311,8 @@ export class WorkshopSession {
       }
       if (deck.length)
         await before(() => {
-          if (request === this.generation) this.update({ deck, route })
+          if (request === this.generation)
+            this.update({ deck, route, catalogItems: items })
         })
     } finally {
       if (request === this.generation) this.update({ busy: false })

@@ -1,3 +1,5 @@
+import type { ExerciseCatalog } from '../grammar/catalog-store'
+import { cardPin } from '../grammar/catalog-selection'
 import { activeGrammar } from '../grammar/bank'
 import { published } from '../grammar/release'
 import {
@@ -25,6 +27,7 @@ export type { TeacherCard, TeacherRequest } from './material'
 export type { TeacherReason } from './selection'
 
 type LessonSource = {
+  bank?: ExerciseCatalog
   journal: TeacherJournal
   current: () => TeacherRequest | undefined
   catalog: (signal: AbortSignal) => Promise<unknown>
@@ -134,9 +137,23 @@ export async function planTeacherLesson(
       )
     )
       return empty
-    const [active, history] = await Promise.all([
+    const bankFor = (list: readonly TeacherCard[]) =>
+      source.bank?.deck(r.scope, {
+        cards: list.flatMap(w =>
+          w.user_id === r.owner &&
+          !w.deleted_at &&
+          !w.dictionary_import_conflict &&
+          (!r.collection || r.collection === w.collection_id)
+            ? (cardPin(w) ?? [])
+            : []
+        ),
+        writing: r.focus === 'translate' || r.focus === 'compose',
+        limit: 2000,
+      })
+    const [active, history, bank] = await Promise.all([
       activeGrammar(published.map(e => e.edition).join(','), source.catalog),
       source.history(),
+      bankFor(cards),
     ])
     if (
       !valid() ||
@@ -146,7 +163,7 @@ export async function planTeacherLesson(
       return unavailable
     const { days, progress } = history
     const grammar = progress && grammarProgress(progress)
-    const pool = material(r, cards, active)
+    const pool = material(r, cards, active, undefined, bank)
     if (
       r.targets &&
       (r.focus !== 'recall' ||
@@ -223,13 +240,25 @@ export async function planTeacherLesson(
           try {
             if (!valid()) return
             const edition = a.task.grammar?.edition
-            const currentActive = edition
-              ? await activeGrammar(edition, source.catalog)
-              : []
+            const liveBank = a.task.bank
+              ? await bankFor(currentCards)
+              : undefined
+            const item = liveBank?.find(
+              x => x.edition === edition && x.scene === a.task.bank?.scene
+            )
+            if (a.task.bank && !item) return
+            const currentActive =
+              edition && !item
+                ? await activeGrammar(edition, source.catalog)
+                : []
             const match = (cards: readonly TeacherCard[]) => {
-              const row = material(r, cards, currentActive, x.q.wordId).find(
-                v => v.q.wordId === x.q.wordId
-              )
+              const row = material(
+                r,
+                cards,
+                currentActive,
+                x.q.wordId,
+                liveBank
+              ).find(v => v.q.wordId === x.q.wordId)
               if (
                 !row ||
                 row.collection !== x.collection ||
@@ -267,6 +296,13 @@ export async function planTeacherLesson(
             return {
               ...exercise(a, r.scope.language),
               target: () => row.q,
+              project:
+                item && source.bank
+                  ? (fact: import('./facts').TeacherFact) =>
+                      source.bank!.teacher(item, fact)
+                  : undefined,
+              live: () =>
+                item ? source.bank!.current([item]) : Promise.resolve(true),
               sentence: () => (a.writing ? a.task : undefined),
               current(cards: readonly TeacherCard[]) {
                 return valid() && !!match(cards)
@@ -287,6 +323,10 @@ export async function planTeacherLesson(
 export type TeacherLesson = Awaited<ReturnType<typeof planTeacherLesson>>
 
 type Client = {
+  exerciseCatalog?: (
+    owner: string,
+    language: 'ru' | 'en'
+  ) => ExerciseCatalog | undefined
   teacherJournal: (owner: string) => TeacherJournal | undefined
   spellingHistory: (owner: string) => PracticeDayHistory
   skillHistory: (owner: string) => PracticeDayHistory
@@ -316,6 +356,7 @@ export function teacherPlanner(client: Client) {
       journal,
       current: live,
       catalog: client.readGrammar,
+      bank: client.exerciseCatalog?.(owner, r.scope.language),
       async history() {
         const spelling = client.spellingHistory(owner)
         const skills = client.skillHistory(owner)

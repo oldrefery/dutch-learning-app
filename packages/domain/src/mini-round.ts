@@ -49,7 +49,14 @@ export class MiniRound {
   private state: State
   private listeners = new Set<() => void>()
   constructor(
-    private history: Pick<MiniHistory, 'record'>,
+    private history: Pick<MiniHistory, 'record'> & {
+      expose?: (
+        step: number,
+        session: string,
+        id: string,
+        platform: MiniEvent['platform']
+      ) => Promise<void> | undefined
+    },
     private scope: LearningScope,
     w: GrammarWord | MiniTask[],
     private platform: MiniEvent['platform'],
@@ -70,6 +77,15 @@ export class MiniRound {
         )
       : miniDeck(scope, w, active)
     this.state = { deck, index: 0, results: [], ...fresh(deck[0]) }
+  }
+  private exposed = new Set<number>()
+  expose = () => {
+    const { index } = this.state
+    if (!this.state.deck[index]?.bank || this.exposed.has(index)) return
+    this.exposed.add(index)
+    void this.history
+      .expose?.(index + 1, this.session, this.uuid(), this.platform)
+      ?.catch(() => this.exposed.delete(index))
   }
   snapshot = () => this.state
   subscribe = (listen: () => void) => {

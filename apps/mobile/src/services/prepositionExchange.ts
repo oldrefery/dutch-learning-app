@@ -276,6 +276,7 @@ const practiceStorage = {
 }
 
 export const loadTeacherLesson = teacherPlanner({
+  exerciseCatalog,
   teacherJournal,
   spellingHistory,
   skillHistory,

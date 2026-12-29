@@ -253,6 +253,61 @@ export function scopeDecision(scope: LearningScope, task: ScopeTask) {
 export function admits(scope: LearningScope, task: ScopeTask) {
   return scopeDecision(scope, task) === 'allowed'
 }
+export function knownHelpers(
+  scope: LearningScope,
+  familiar: readonly string[]
+) {
+  const known = new Set(familiar)
+  if (scope.topics.articles === 2)
+    for (const w of ['de', 'het', 'een']) known.add(w)
+  if (scope.topics.present === 2)
+    for (const w of 'ik jij je u hij zij ze we wij jullie ben bent is zijn heb hebt heeft hebben'.split(
+      ' '
+    ))
+      known.add(w)
+  return known
+}
+// The same reviewed scene, prerequisites and vocabulary apply on both
+// sides of a written check. Never infer knowledge from the course label.
+export function admitsBankScene(
+  scope: LearningScope,
+  e: {
+    target: Knowledge
+    scope_version: string
+    language: LearningScope['language']
+  },
+  s: {
+    role: 'lesson' | 'independent'
+    format: 'word' | 'choice'
+    helpers: string[]
+    requires: Knowledge[]
+  },
+  known: ReadonlySet<string>,
+  writing: boolean
+) {
+  const choice = s.format === 'choice'
+  return admits(scope, {
+    target: e.target,
+    requires:
+      (!writing && choice) || e.target === 'spelling'
+        ? s.requires
+        : [...s.requires, 'spelling'],
+    language: e.language,
+    format: writing ? 'sentence' : s.format,
+    role: s.role,
+    support: writing
+      ? 'none'
+      : choice
+        ? 'choice'
+        : s.role === 'lesson'
+          ? 'hint'
+          : 'none',
+    version: e.scope_version,
+    reviewed: true,
+    ...(writing && { sentenceEdition: '5.6.1' as const }),
+    helpers: s.helpers.map(lemma => ({ lemma, known: known.has(lemma) })),
+  })
+}
 export function admitsSentence(
   scope: LearningScope,
   entry: { target: Topic; needs: Topic[]; openOnly: boolean }

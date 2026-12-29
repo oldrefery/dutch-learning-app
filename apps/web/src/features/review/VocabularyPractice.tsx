@@ -189,6 +189,7 @@ export function VocabularyPractice({
   if (kind === 'prepositions' && material)
     return (
       <PrepositionPractice
+        library={library}
         userId={userId}
         material={material}
         canAdd={canAdd}
@@ -199,6 +200,7 @@ export function VocabularyPractice({
   if (personal || adaptive)
     return (
       <MyMistakes
+        library={library}
         adaptive={adaptive}
         todayNext={
           todayDue === undefined ? undefined : (

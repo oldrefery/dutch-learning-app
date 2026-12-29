@@ -20,7 +20,7 @@ export function WritingLesson(props: WritingProps) {
   const [round] = useState(
     () =>
       new WritingRound(props, {
-        history: miniHistory(props.owner),
+        history: props.recorder ?? miniHistory(props.owner),
         uuid: () => crypto.randomUUID(),
         platform: 'web',
         invoke: async (body, signal) => {
@@ -35,8 +35,18 @@ export function WritingLesson(props: WritingProps) {
   )
   useSyncExternalStore(round.subscribe, round.snapshot, round.snapshot)
   usePracticeClock(round.clock)
+  const currentIndex = round.snapshot().index
+  useEffect(() => round.expose(), [round, currentIndex])
   const advance = (action: () => void) => {
-    round.guarded(before, action)
+    round.guarded(
+      props.guard
+        ? run =>
+            props.guard!(run, async fn => {
+              await before(fn)
+            })
+        : before,
+      action
+    )
   }
   useEffect(() => round.dispose, [round])
   const { task: q, summary, text: t } = writingView(round, props.scope)

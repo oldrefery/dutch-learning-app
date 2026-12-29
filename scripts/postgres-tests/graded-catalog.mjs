@@ -124,7 +124,7 @@ export async function checkCatalog(db, seeded = false) {
     /42501/
   )
   await assert.rejects(
-    db.sql(asUser(owner, rpc().replace(',2,', ',3,'))),
+    db.sql(asUser(owner, rpc().replace(',2,', ',4,'))),
     /22023/
   )
   for (const bad of [

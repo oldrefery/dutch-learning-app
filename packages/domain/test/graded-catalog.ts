@@ -20,6 +20,7 @@ export const edition = {
   revision_id: '12345678-0000-4000-8000-000000000003',
   content_hash: 'a'.repeat(64),
   goal: 'test',
+  pin: { lemma: 'zijn', ru: 'быть', en: 'to be' },
   language: 'ru',
   step: 'A1.1',
   scope_version: '7.1.0',

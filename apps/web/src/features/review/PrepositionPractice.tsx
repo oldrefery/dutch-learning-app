@@ -1,5 +1,6 @@
 'use client'
 import { choiceKey, PracticeChoices } from './PracticeChoices'
+import { useBankPractice } from './BankPractice'
 import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/features/settings/useLearningProfile'
 
@@ -37,11 +38,13 @@ import {
 
 export function PrepositionPractice({
   userId,
+  library,
   material,
   canAdd,
   onBack,
 }: {
   userId: string
+  library?: import('@woordenaar/domain').GrammarLibrary
   material: PrepositionMaterial
   canAdd: boolean
   onBack: () => void
@@ -133,6 +136,14 @@ export function PrepositionPractice({
       {copy.add(prepositionExpression(goal))}
     </Link>
   )
+  const bank = useBankPractice(
+    userId,
+    material.scope,
+    'prepositions',
+    !!lesson && !run && !error,
+    library
+  )
+  if (bank.lesson) return bank.lesson
   if (error)
     return (
       <div className="dw-surface grid gap-3 p-5">
@@ -149,6 +160,7 @@ export function PrepositionPractice({
     return (
       <div className="dw-surface grid gap-4 p-5">
         <PracticeHeading step="setup">{copy.mine}</PracticeHeading>
+        {bank.button}
         {!count && !session.themes.length && <p>{copy.noTasks}</p>}
         {(count > 0 || session.themes.length > 0) && <p>{copy.count(count)}</p>}
         {count > 0 && (

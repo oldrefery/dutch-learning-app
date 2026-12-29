@@ -4,6 +4,7 @@ import {
   type LearningScope,
 } from '../learning-scope'
 import type { MiniTask } from '../mini-lesson'
+import { cardPin, type CardPin } from './catalog-selection'
 import { learningPath } from './path'
 import type { GrammarProgress } from './progression'
 import { grammarCandidates, grammarPractice, seenTransfers } from './bank'
@@ -67,6 +68,7 @@ export type GrammarLibrary = {
   id: string
   name: string
   editions: string[]
+  pins?: CardPin[]
   seen?: string[]
   familiar?: string[]
 }[]
@@ -77,9 +79,16 @@ export function grammarLibrary(
   collections: readonly { id: string; name: string }[]
 ): GrammarLibrary {
   const map = new Map<string, Set<string>>()
+  const pins = new Map<string, CardPin[]>()
   for (const w of words) {
     const id = w.collection_id
     if (!id) continue
+    const pin = cardPin(w)
+    if (pin) {
+      const list = pins.get(id) ?? []
+      list.push(pin)
+      pins.set(id, list)
+    }
     const candidates = grammarCandidates(w)
     if (!candidates) continue
     const items = map.get(id) ?? new Set<string>()
@@ -100,6 +109,7 @@ export function grammarLibrary(
     name,
     ...(seen.length ? { seen } : {}),
     editions: [...(map.get(id) ?? [])],
+    ...(pins.has(id) && { pins: pins.get(id) }),
   }))
 }
 export const workshopKeys = published.map(e => e.edition).join(',')

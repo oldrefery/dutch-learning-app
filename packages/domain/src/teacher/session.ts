@@ -325,7 +325,7 @@ export class TeacherSession {
       return
     }
     this.task = task
-    this.note = this.journal?.begin(task.target(), task.spec)
+    this.note = this.journal?.begin(task.target(), task.spec, task.project)
     if (!this.note) {
       this.phase = 'unavailable'
       return
@@ -373,7 +373,8 @@ export class TeacherSession {
         )
       this.input = this.writing.item.answer
     }
-    this.phase = 'answer'
+    if (task.project) await this.save('seen')
+    if (this.valid(epoch)) this.phase = 'answer'
   }
   private current() {
     if (this.task?.current(this.cards)) return true
@@ -446,12 +447,20 @@ export class TeacherSession {
     this.run(async e => {
       const w = this.writing
       if (!w || this.error) return
-      if (!this.task?.current(this.cards)) {
+      if (
+        !this.task?.current(this.cards) ||
+        (this.task.project && !(await this.task.live())) ||
+        !this.valid(e)
+      ) {
         this.phase = 'unavailable'
         return
       }
       const events = await w.perform(action)
-      if (!this.valid(e) || !this.task?.current(this.cards)) {
+      if (
+        !this.valid(e) ||
+        !this.task?.current(this.cards) ||
+        (this.task.project && !(await this.task.live()))
+      ) {
         this.phase = 'unavailable'
         return
       }
@@ -533,7 +542,14 @@ export class TeacherSession {
           const submitted = (value ?? this.input).trim()
           if (!submitted || (this.choices && !this.choices.includes(submitted)))
             return
-          if (!this.current()) return
+          if (
+            !this.current() ||
+            (this.task.project &&
+              (!(await this.task.live()) || !this.current()))
+          ) {
+            this.phase = 'unavailable'
+            return
+          }
           this.input = submitted
           const prompt = this.task.front.prompt
           const { answers, equivalents } = this.task.reveal()

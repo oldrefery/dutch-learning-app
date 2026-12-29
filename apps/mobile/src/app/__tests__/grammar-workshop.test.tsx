@@ -240,7 +240,7 @@ test.each([
     )
     try {
       const { rerender } = await render(view(id))
-      await fireEvent.press(await screen.findByText('Ещё упражнения'))
+      await fireEvent.press(await screen.findByText('Тематические примеры · 1'))
       await fireEvent.changeText(
         await screen.findByLabelText('Пропуск 1'),
         'ik BEN thuis'
@@ -252,11 +252,18 @@ test.each([
           expect(screen.queryByLabelText('Пропуск 1')).toBeNull()
         )
         expect(screen.queryByText(firstTry)).toBeNull()
-        expect(sent.flatMap(a => a.p_events)).toEqual([])
+        expect(sent.flatMap(a => a.p_events)).toEqual([
+          expect.objectContaining({
+            scene: 'home',
+            result: 'seen',
+            attempt: 0,
+          }),
+        ])
         return
       }
       expect(await screen.findByText(firstTry)).toBeVisible()
       expect(sent.flatMap(a => a.p_events)).toEqual([
+        expect.objectContaining({ scene: 'home', result: 'seen', attempt: 0 }),
         expect.objectContaining({ platform, scene: 'home', result: 'right' }),
       ])
       await rerender(view(other))

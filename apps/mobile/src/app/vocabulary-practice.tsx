@@ -168,7 +168,6 @@ function Practice({
   const [grammar, setGrammar] = useState<LearningScope | undefined>(
     initialScope(initialGrammar, scope)
   )
-  const library = useGrammarLibrary(!!grammar, userId)
   const legacy = mobilePracticeDelivery(userId) === 'legacy'
   const access = useApplicationStore(state => state.userAccessLevel)
   const wordError = useApplicationStore(
@@ -180,6 +179,10 @@ function Practice({
   const [spelling, setSpelling] = useState<SpellingQuestion[] | null>(null)
   const [personal, setPersonal] = useState(today)
   const [kind, setKind] = useState<VocabularyPracticeKind | null>(null)
+  const library = useGrammarLibrary(
+    !!grammar || personal || adaptive || kind === 'prepositions',
+    userId
+  )
   const [history, setHistory] = useState<VocabularyPracticeHistory>({})
   const [deck, setDeck] = useState<VocabularyPracticeQuestion[]>([])
   const [index, setIndex] = useState(0)
@@ -314,6 +317,7 @@ function Practice({
   if (personalMaterial)
     return (
       <PersonalRound
+        library={library}
         adaptive={adaptive}
         today={today}
         userId={userId}
@@ -361,6 +365,7 @@ function Practice({
       return <ExpressionLoadStatus wordsLoading={wordsLoading} />
     return (
       <PrepositionPractice
+        library={library}
         userId={userId}
         material={material}
         canAdd={access === 'full_access' || isDictionaryFollowingEnabled()}
@@ -619,6 +624,7 @@ function AfterSkills({ owner }: { owner: string }) {
 }
 
 function PersonalRound({
+  library,
   adaptive,
   today,
   userId,
@@ -630,6 +636,7 @@ function PersonalRound({
   adaptive: boolean
   today: boolean
   userId: string
+  library: import('@woordenaar/domain').GrammarLibrary
   material: PersonalMaterial
   loading: boolean
   unavailable: boolean
@@ -643,6 +650,7 @@ function PersonalRound({
     return <ExpressionLoadStatus wordsLoading={loading} />
   return (
     <MyMistakes
+      library={library}
       adaptive={adaptive}
       userId={userId}
       material={material}

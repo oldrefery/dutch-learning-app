@@ -9,7 +9,7 @@ export const sentenceModes = [
 export type SentenceMode = (typeof sentenceModes)[number]
 type Language = 'ru' | 'en'
 export type SentenceRequest = {
-  version: 1
+  version: 1 | 2
   owner: string
   revision: number
   attemptId: string
@@ -59,6 +59,27 @@ export function sentenceTask(
         : null,
     examples: mode === 'compose' ? [] : reverse ? [q.cue[language]] : dutch,
   }
+}
+// Exactly one ordinary situation. Neither the client nor the checker needs
+// the other solution, let alone a reserved context, to construct this task.
+export function bankSentence(
+  q: { prompt: string; answers: string[][]; cue: string },
+  pin: { lemma: string; gloss: string },
+  mode: SentenceMode,
+  language: Language
+) {
+  return sentenceTask(
+    {
+      id: 'graded',
+      pin: { lemma: pin.lemma, gloss: { ru: pin.gloss, en: pin.gloss } },
+      tasks: [
+        { prompt: q.prompt, answers: q.answers, cue: { ru: q.cue, en: q.cue } },
+      ],
+    },
+    0,
+    mode,
+    language
+  )
 }
 export type SentenceTask = ReturnType<typeof sentenceTask>
 // Safe projection for a question before submission. Never show reference
