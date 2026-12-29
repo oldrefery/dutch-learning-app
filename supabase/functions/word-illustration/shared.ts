@@ -11,6 +11,11 @@ export interface SharedIllustrations {
     actor: string,
     word: string
   ) => Promise<SharedIllustrationTarget | null>
+  setPersonal: (
+    actor: string,
+    key: SharedIllustrationKey,
+    name: string | null
+  ) => Promise<unknown>
   publish: (
     actor: string,
     key: SharedIllustrationKey,
@@ -20,11 +25,14 @@ export interface SharedIllustrations {
 
 type Rpc = (
   name: string,
-  params: Record<string, string | number>
+  params: Record<string, string | number | null>
 ) => PromiseLike<{ data: unknown; error: unknown }>
 
 export function sharedIllustrations(rpc: Rpc): SharedIllustrations {
-  async function call(name: string, params: Record<string, string | number>) {
+  async function call(
+    name: string,
+    params: Record<string, string | number | null>
+  ) {
     const { data, error } = await rpc(name, params)
     if (error) throw new Error('Illustration transaction failed')
     return data
@@ -41,6 +49,16 @@ export function sharedIllustrations(rpc: Rpc): SharedIllustrations {
         p_word_id: wordId,
       })
       return row === null ? null : target(wordId, row)
+    },
+    setPersonal(actor, key, name) {
+      return call('set_card_illustration_v1', {
+        p_actor: actor,
+        p_word_id: key.wordId,
+        p_entry_id: key.entryId,
+        p_revision_id: key.revisionId,
+        p_expected_version: key.version,
+        p_object_name: name,
+      })
     },
     async publish(actor, key, name) {
       const result = await call('publish_shared_illustration_v1', {

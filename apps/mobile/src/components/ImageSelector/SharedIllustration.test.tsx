@@ -171,3 +171,90 @@ jest.mock('@/hooks/useLearningProfile', () => ({
     profile: jest.requireActual('@woordenaar/domain').openScope,
   }),
 }))
+
+it('can save a custom drawing to a following card and switch back without publishing', async () => {
+  jest.mocked(supabase.auth.getSession).mockResolvedValue({
+    data: { session: { user: { id: userId } } },
+    error: null,
+  } as Awaited<ReturnType<typeof supabase.auth.getSession>>)
+  const own = { ...row, wordId: '00000000-0000-4000-8000-000000000033' }
+  const key = { wordId: own.wordId, entryId, revisionId, version: 0 }
+  const personalWord = { ...word, word_id: own.wordId }
+  rpc.mockResolvedValue({ data: [own], error: null } as Awaited<
+    ReturnType<typeof rpc>
+  >)
+  const proof = 'a'.repeat(64)
+  const draft = {
+    preview: 'data:image/png;base64,abc',
+    proof,
+    expiresAt: Date.now() + 60000,
+    target: { ...target, ...key },
+    remaining: 3,
+  }
+  invoke
+    .mockReset()
+    .mockResolvedValueOnce({ data: draft, error: null })
+    .mockResolvedValueOnce({
+      data: { ...own, personalVersion: 1, personalObjectName: proof + '.png' },
+      error: null,
+    })
+    .mockResolvedValueOnce({
+      data: { ...own, personalVersion: 2, personalObjectName: null },
+      error: null,
+    })
+  const onSelect = jest.fn()
+  const view = await render(
+    <>
+      <ReviewAnswer
+        userId={userId}
+        word={personalWord}
+        playAudio={jest.fn()}
+        isPlaying={false}
+      />
+      <ImageSelector
+        visible
+        sharedOnly
+        word={personalWord}
+        dutchLemma="private"
+        partOfSpeech="expression"
+        englishTranslation="my notes"
+        onClose={jest.fn()}
+        onSelect={onSelect}
+      />
+    </>
+  )
+  const press = async (name: string) =>
+    fireEvent.press(await view.findByRole('button', { name }))
+  await fireEvent.changeText(
+    await view.findByLabelText('Your association (optional)'),
+    'Овца на луне'
+  )
+  await press('Generate for me')
+  expect(invoke.mock.calls[0][1]?.body).toEqual({
+    action: 'generate-personal',
+    target: key,
+    description: 'Овца на луне',
+  })
+  expect(await view.findByText(/3 of 10/)).toBeTruthy()
+  expect(view.queryByText(confirm)).toBeNull()
+  await press('Use on my card')
+  expect(invoke.mock.calls[1][1]?.body).toEqual({
+    action: 'save-personal',
+    target: key,
+    preview: draft.preview,
+    proof,
+    expiresAt: draft.expiresAt,
+  })
+  expect(
+    view.getByLabelText('Illustration for ' + target.dutchLemma)
+  ).toHaveProp('source', {
+    uri:
+      process.env.EXPO_PUBLIC_SUPABASE_URL +
+      '/storage/v1/object/public/word-illustrations/' +
+      proof +
+      '.png',
+  })
+  await press('Restore previous image')
+  expect(await view.findByText('Previous image restored.')).toBeTruthy()
+  expect(onSelect).not.toHaveBeenCalled()
+})

@@ -24,7 +24,7 @@ function selectorHint(
   word: ImageSelectorProps['word']
 ) {
   return sharedOnly
-    ? 'Shared illustration'
+    ? 'Card illustration'
     : word
       ? 'Choosing a photo changes only your card.'
       : 'This image is personal. Save and link the word to a dictionary meaning to share an illustration.'

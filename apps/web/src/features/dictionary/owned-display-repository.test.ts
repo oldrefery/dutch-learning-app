@@ -231,7 +231,7 @@ it('pages metadata and keeps dictionary requests batched with stable ordering', 
   expect(words.map(word => word.word_id)).toEqual(
     many.map(word => word.word_id)
   )
-  expect(requested.map(ids => ids.length)).toEqual([1000, 1])
+  expect(requested.map(ids => ids.length)).toEqual([500, 500, 1])
   expect(
     requests
       .filter(url => url.pathname === wordPath)

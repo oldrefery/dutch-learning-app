@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261229193000_graded_selection.sql.
+// Generated from local migrations through 20261229200500_personal_illustrations.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -2124,6 +2124,17 @@ export type Database = {
           p_expected_version: number
           p_reason: string
           p_restore_version: number
+        }
+        Returns: Json
+      }
+      set_card_illustration_v1: {
+        Args: {
+          p_actor: string
+          p_entry_id: string
+          p_expected_version: number
+          p_object_name: string
+          p_revision_id: string
+          p_word_id: string
         }
         Returns: Json
       }

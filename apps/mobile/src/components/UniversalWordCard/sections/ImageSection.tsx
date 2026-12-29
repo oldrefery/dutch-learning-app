@@ -20,7 +20,7 @@ function ChangeImageButton({
   sharedOnly,
 }: ChangeImageButtonProps) {
   const label = sharedOnly
-    ? 'Shared illustration'
+    ? 'Card illustration'
     : hasImage
       ? 'Change Image'
       : 'Add Image'
@@ -33,14 +33,14 @@ function ChangeImageButton({
       size="medium"
       accessibilityLabel={
         sharedOnly
-          ? 'Shared illustration'
+          ? 'Card illustration'
           : hasImage
             ? 'Change image'
             : 'Add image'
       }
       accessibilityHint={
         sharedOnly
-          ? 'Preview an illustration for everyone learning this meaning'
+          ? 'Preview an illustration for your card or everyone learning this meaning'
           : 'Opens image selector to choose a new image'
       }
     />

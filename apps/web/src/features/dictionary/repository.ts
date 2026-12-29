@@ -104,37 +104,53 @@ export const getAvailableRevision = async (
 
 export const hydrateOwnedWords = async <Row extends { word_id: string }>(
   client: SupabaseClient<Database>,
-  rows: Row[]
+  rows: Row[],
+  maxBatch: 500 | 1000 = 1000
 ): Promise<(Row & { dictionary?: DictionaryCardMetadata })[]> => {
   if (!isDictionaryContentEnabled()) return rows
-  return hydrateDictionaryWords(client, rows, isDictionaryFollowingEnabled())
+  return hydrateDictionaryWords(
+    client,
+    rows,
+    isDictionaryFollowingEnabled(),
+    maxBatch
+  )
 }
 
 export const hydrateFollowingWords = <Row extends { word_id: string }>(
   client: SupabaseClient<Database>,
-  rows: Row[]
-) => hydrateDictionaryWords(client, rows, true)
+  rows: Row[],
+  maxBatch: 500 | 1000 = 1000
+) => hydrateDictionaryWords(client, rows, true, maxBatch)
 
 async function hydrateDictionaryWords<Row extends { word_id: string }>(
   client: SupabaseClient<Database>,
   rows: Row[],
-  following: boolean
+  following: boolean,
+  maxBatch: number
 ) {
   if (rows.length === 0) return []
   const dictionaryClient =
     client as unknown as SupabaseClient<DictionaryDatabase>
   const ids = [...new Set(rows.map(row => row.word_id))]
   const cards = new Map<string, EffectiveCard>()
-  for (let offset = 0; offset < ids.length; offset += 1000) {
-    const requested = ids.slice(offset, offset + 1000)
+  let size = maxBatch
+  for (let offset = 0; offset < ids.length;) {
+    const requested = ids.slice(offset, offset + size)
     const { data, error } = await dictionaryClient.rpc(
       following
         ? 'get_dictionary_effective_content_v2'
         : 'get_dictionary_effective_content_v1',
       { p_word_ids: requested }
     )
+    // Retry a timed-out slice once at a smaller size. Keep earlier slices,
+    // the same RPC version and the final cross-batch consistency check.
+    if (error?.code === '57014' && size === maxBatch && requested.length > 1) {
+      size = Math.ceil(requested.length / 2)
+      continue
+    }
     if (error)
       throw new Error('Could not load dictionary content. Please retry.')
+    offset += requested.length
     const batch = following
       ? parseFollowingCards(data).cards
       : parseEffectiveCards(data)

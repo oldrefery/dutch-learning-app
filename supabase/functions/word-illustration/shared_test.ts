@@ -16,7 +16,7 @@ const request = {
   examples: ['private example'],
 }
 
-function fixture() {
+function fixture(cue?: string) {
   const state = {
     actor: 'owner',
     linked: true,
@@ -59,7 +59,7 @@ function fixture() {
     },
     generate: input => {
       state.generated++
-      assertEquals(input, subject)
+      assertEquals(input, cue ? { ...subject, description: cue } : subject)
       return Promise.resolve(preview)
     },
     shared: sharedIllustrations((name, args) => {
@@ -236,5 +236,59 @@ Deno.test(
       'a'.repeat(64) + '.png'
     )
     assertEquals(state.charges, 1)
+  }
+)
+
+Deno.test(
+  'personal cues are opt-in, validated before quota and cannot be promoted to shared drawings',
+  async () => {
+    const description = 'Скамейка у канала'
+    const { state, send } = fixture(description)
+    const target = { wordId, entryId, revisionId, version: 0 }
+    const generate = { action: 'generate-personal', target, description }
+    for (const bad of [
+      '',
+      null,
+      ' '.repeat(5),
+      'A'.repeat(241),
+      'a\u0000b',
+      {},
+    ]) {
+      assertEquals((await send({ ...generate, description: bad })).status, 400)
+    }
+    assertEquals((await send({ ...request, description })).status, 400)
+    assertEquals(state.charges, 0)
+    const response = await send({
+      ...generate,
+      description: ' Скамейка\n у канала ',
+      examples: ['never send this'],
+      translation: 'untrusted',
+    })
+    assertEquals(response.status, 200)
+    const draft = await response.json()
+    assertEquals(draft.remaining, 9)
+    assertEquals(JSON.stringify(draft).includes(description), false)
+    assertEquals(
+      (await send({ action: 'publish-shared', ...draft })).status,
+      400
+    )
+    assertEquals((await send({ action: 'use', ...draft })).status, 400)
+    assertEquals(
+      (
+        await send({
+          action: 'save-personal',
+          ...draft,
+          target: { ...target, version: 1 },
+        })
+      ).status,
+      400
+    )
+    assertEquals(state.charges, 1)
+    assertEquals(state.objects, [])
+    assertEquals(state.writes, 0)
+    assertEquals(
+      (await send({ action: 'generate', ...subject, description })).status,
+      200
+    )
   }
 )

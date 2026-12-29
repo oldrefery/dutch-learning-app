@@ -16,6 +16,7 @@ export type IllustrationAction =
 export type IllustrationPreview = WordIllustrationDraft & {
   target?: SharedIllustrationKey
   meaning?: string
+  personal?: boolean
 }
 
 export type IllustrationCard = {
@@ -26,6 +27,8 @@ export type IllustrationCard = {
 
 export interface IllustrationRecord extends SharedIllustrationKey {
   objectName: string | null
+  personalVersion?: number
+  personalObjectName?: string | null
   imageOverride: 'set' | 'remove' | null
 }
 
@@ -34,6 +37,11 @@ export function illustrationForCard(
   fallback: string | null,
   host: string | undefined
 ) {
+  if (record?.personalObjectName)
+    return readWordIllustrationUrl(
+      { objectName: record.personalObjectName },
+      host
+    )
   // Keep old generated pictures until we can distinguish personal choices
   // from previously imported images. Never write the projection to words.
   if (
@@ -45,7 +53,11 @@ export function illustrationForCard(
   return readWordIllustrationUrl(record, host)
 }
 
-function parseRecord(data: unknown, wordId: string, host: string | undefined) {
+function parseRecord(
+  data: unknown,
+  wordId: string,
+  host: string | undefined
+): IllustrationRecord {
   const key = readSharedIllustrationKey(data)
   if (!key || key.wordId !== wordId) throw new Error('Unexpected illustration')
   const { objectName, imageOverride } = data as IllustrationRecord
@@ -56,7 +68,24 @@ function parseRecord(data: unknown, wordId: string, host: string | undefined) {
     imageOverride !== 'remove'
   )
     throw new Error('Unexpected image preference')
-  return { ...key, objectName, imageOverride }
+  const { personalVersion, personalObjectName } = data as IllustrationRecord
+  if (personalVersion === undefined && personalObjectName === undefined)
+    return { ...key, objectName, imageOverride }
+  if (
+    typeof personalVersion !== 'number' ||
+    !Number.isSafeInteger(personalVersion) ||
+    personalVersion < 1
+  )
+    throw new Error('Invalid personal image version')
+  if (personalObjectName !== null)
+    readWordIllustrationUrl({ objectName: personalObjectName }, host)
+  return {
+    ...key,
+    objectName,
+    imageOverride,
+    personalVersion,
+    personalObjectName,
+  }
 }
 
 type CacheOptions = {
@@ -80,7 +109,8 @@ export function createIllustrationCache(options: CacheOptions) {
     if (
       record &&
       current?.entryId === record.entryId &&
-      current.version > record.version
+      (current.version > record.version ||
+        (current.personalVersion ?? 0) > (record.personalVersion ?? 0))
     )
       return
     records.delete(key)
@@ -100,7 +130,8 @@ export function createIllustrationCache(options: CacheOptions) {
     notify(key, record)
     if (records.get(key) !== record) return
     const saved =
-      record?.objectName && !record.imageOverride
+      record?.personalObjectName ||
+      (record?.objectName && !record.imageOverride)
         ? JSON.stringify(record)
         : null
     void options.save(key, saved).catch(() => {})
@@ -179,7 +210,18 @@ export function createIllustrationCache(options: CacheOptions) {
       return
     const key = keyOf(card)
     pending.delete(key)
-    update(key, { ...current, imageOverride: known.imageOverride })
+    // Either layer can advance while a confirmation is in flight.
+    const shared = current.version < known.version ? known : current
+    const personal =
+      (current.personalVersion ?? 0) > (known.personalVersion ?? 0)
+        ? current
+        : known
+    update(key, {
+      ...shared,
+      imageOverride: known.imageOverride,
+      personalVersion: personal.personalVersion,
+      personalObjectName: personal.personalObjectName,
+    })
   }
   return { get, refresh, revalidate, subscribe, apply }
 }
@@ -212,15 +254,26 @@ export function confirmIllustration(
 ): IllustrationAction {
   const { preview, proof, expiresAt, target } = draft
   return target
-    ? { action: 'publish-shared', preview, proof, expiresAt, target }
+    ? {
+        action: draft.personal ? 'save-personal' : 'publish-shared',
+        preview,
+        proof,
+        expiresAt,
+        target,
+      }
     : { action: 'use', preview, proof, expiresAt }
 }
 
+interface IllustrationReceipt {
+  record: IllustrationRecord
+  url: string | null
+  message: string
+}
 export function sharedReceipt(
   data: unknown,
   expected: SharedIllustrationKey,
   host: string | undefined
-) {
+): IllustrationReceipt {
   const { status, current } = (data ?? {}) as Record<string, unknown>
   const target = readSharedIllustrationTarget(current)
   if (
@@ -254,18 +307,71 @@ export function sharedReceipt(
   }
 }
 
+export function personalTarget(
+  record: IllustrationRecord
+): SharedIllustrationKey {
+  const { wordId, entryId, revisionId, personalVersion } = record
+  return { wordId, entryId, revisionId, version: personalVersion ?? 0 }
+}
+
+export function startIllustration(
+  linked: IllustrationRecord | null | undefined,
+  dutchLemma: string,
+  translation: string,
+  input: string
+): IllustrationAction {
+  const description = input.trim()
+  if (linked)
+    return description
+      ? {
+          action: 'generate-personal',
+          target: personalTarget(linked),
+          description,
+        }
+      : { action: 'generate-shared', wordId: linked.wordId }
+  return {
+    action: 'generate',
+    dutchLemma,
+    translation,
+    ...(description ? { description } : {}),
+  }
+}
+
+export function illustrationRemaining(data: unknown) {
+  const count = (data as { remaining?: unknown } | null)?.remaining
+  return typeof count === 'number' && Number.isSafeInteger(count) && count >= 0
+    ? count
+    : null
+}
+
+export function isApplyingIllustration(
+  action: IllustrationAction['action'] | null
+) {
+  return (
+    action === 'publish-shared' ||
+    action === 'use' ||
+    action === 'save-personal' ||
+    action === 'reset-personal'
+  )
+}
+
 export function illustrationControls(
   card: IllustrationCard | undefined,
   linked: IllustrationRecord | null | undefined,
   sharedOnly: boolean,
   draft: IllustrationPreview | null,
   pending: IllustrationAction['action'] | null,
-  personalDrawing: boolean
+  personalDrawing: boolean,
+  description: string
 ) {
   const waiting = card && linked === undefined
   const unavailable = !linked && (sharedOnly || !!card?.entryId)
-  const using = pending === 'use' || pending === 'publish-shared'
-  const personal = Boolean(linked && (linked.imageOverride || personalDrawing))
+  const using = isApplyingIllustration(pending)
+  const custom = !!description.trim()
+  const personal = Boolean(
+    linked &&
+    (linked.imageOverride || linked.personalObjectName || personalDrawing)
+  )
   return {
     waiting,
     unavailable,
@@ -275,19 +381,36 @@ export function illustrationControls(
       ? 'Connect to check the dictionary meaning before generating an illustration.'
       : unavailable
         ? 'Save and link this card to a published meaning before sharing.'
-        : linked
-          ? 'Preview privately. Replacing the illustration changes it for everyone learning this meaning.' +
-            (personal
-              ? ' Your personal image choice will stay on this card.'
-              : '')
-          : card
-            ? 'This illustration is personal. Link the card to a dictionary meaning to share it.'
-            : '',
-    generate: draft ? 'Generate again' : 'Generate illustration',
-    confirm: draft?.target
-      ? 'Replace illustration for everyone'
-      : 'Use illustration',
-    stale: Boolean(draft?.target && draft.target.entryId !== linked?.entryId),
+        : custom
+          ? 'Only your card will change. Your description goes to Gemini. Avoid personal details. Anyone with the image link can view it.'
+          : linked
+            ? 'Preview privately. Replacing the illustration changes it for everyone learning this meaning.' +
+              (personal
+                ? ' Your personal image choice will stay on this card.'
+                : '')
+            : card
+              ? 'This illustration is personal. Link the card to a dictionary meaning to share it.'
+              : '',
+    generate: custom
+      ? draft
+        ? 'Generate again for me'
+        : 'Generate for me'
+      : draft
+        ? 'Generate again'
+        : 'Generate illustration',
+    confirm: custom
+      ? 'Use on my card'
+      : draft?.target
+        ? 'Replace illustration for everyone'
+        : 'Use illustration',
+    stale: Boolean(
+      draft?.target &&
+      (draft.target.entryId !== linked?.entryId ||
+        draft.target.wordId !== linked?.wordId ||
+        (draft.personal &&
+          (draft.target.version !== (linked?.personalVersion ?? 0) ||
+            draft.target.revisionId !== linked?.revisionId)))
+    ),
   }
 }
 
@@ -298,12 +421,45 @@ export async function finishIllustration(
   host: string | undefined,
   onUse: (url: string) => void | Promise<boolean | void>
 ) {
+  if (body.action === 'save-personal' || body.action === 'reset-personal') {
+    const record = parseRecord(data, body.target.wordId, host)
+    const reset = body.action === 'reset-personal'
+    if (
+      record.entryId !== body.target.entryId ||
+      record.revisionId !== body.target.revisionId ||
+      record.personalVersion !== body.target.version + 1 ||
+      (reset
+        ? record.personalObjectName !== null
+        : !record.personalObjectName?.startsWith(body.proof + '.'))
+    )
+      throw new Error('Could not verify the image on your card.')
+    return {
+      receipt: {
+        record,
+        url: null,
+        message: reset
+          ? 'Previous image restored.'
+          : 'Illustration saved on your card.',
+      },
+      draft: null,
+    }
+  }
   if (body.action === 'publish-shared')
     return { receipt: sharedReceipt(data, body.target, host), draft: null }
   if (body.action === 'use') {
     if ((await onUse(readWordIllustrationUrl(data, host))) === false)
       throw new Error('Could not save the illustration. Try again.')
     return { receipt: null, draft: null }
+  }
+  if (body.action === 'generate-personal') {
+    if (!linked) throw new Error('Reopen the card and try again.')
+    const draft = illustrationPreview(data, linked)
+    if (
+      draft.target?.revisionId !== body.target.revisionId ||
+      draft.target.version !== body.target.version
+    )
+      throw new Error('Reopen the card and try again.')
+    return { receipt: null, draft: { ...draft, personal: true } }
   }
   return {
     receipt: null,
