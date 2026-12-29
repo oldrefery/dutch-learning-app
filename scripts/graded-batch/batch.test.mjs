@@ -123,3 +123,13 @@ test('solvers see one cue, no key, distractor, rationale, pin or other turns', (
   assert.deepEqual(decision(group, { decisions: [ok] }, ok.id), ok)
   assert(!decision(group, { decisions: [ok, ok] }, ok.id))
 })
+
+test('7.6 has its own receipts and shares the cumulative ceiling', () => {
+  const job = { ...q, wave: '7.6', ceiling: 1000000 }
+  const history = [{ display: 'wd74-745a', charged: 4999000000 }]
+  const current = plan([job], history)
+  assert.match(current.display, /^wd74-760a[0-9a-f]{36}$/)
+  assert.equal(current.budget.within, true)
+  assert.equal(plan([job], [...history, { ceiling: 1 }]).budget.within, false)
+  assert.equal(plan([q], history).budget.within, false)
+})
