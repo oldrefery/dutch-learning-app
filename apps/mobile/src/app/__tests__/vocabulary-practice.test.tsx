@@ -31,6 +31,8 @@ jest.mock('@/contexts/AudioContext', () => ({
 }))
 
 const SPELLING_BUTTON = 'Practise spelling'
+const SINGLE_WORD_BUTTON = 'All words · 1'
+const CHECK_ANSWER_BUTTON = 'Check answer'
 const RESULTS_BUTTON = 'See results'
 const ARTICLES_BUTTON = 'Practise de and het'
 const DUTCH_INPUT = 'Your Dutch answer'
@@ -421,13 +423,13 @@ test('a matching meaning keeps mobile spelling open until the target is typed', 
     const press = async (name: string) =>
       fireEvent.press(screen.getByRole('button', { name }))
     await press(SPELLING_BUTTON)
-    await press('All words · 1')
+    await press(SINGLE_WORD_BUTTON)
     expect(
       screen.getByText(/дрыхнуть, спать|to sleep, to snooze/)
     ).toBeVisible()
     const field = () => screen.getByLabelText(DUTCH_INPUT)
     await fireEvent.changeText(field(), 'slapen')
-    await press('Check answer')
+    await press(CHECK_ANSWER_BUTTON)
     expect(screen.getByText(/The meaning is right/)).toBeVisible()
     expect(screen.queryByText('pitten')).toBeNull()
     expect(field().props.value).toBe('')
@@ -485,12 +487,12 @@ test('spells only the current learner’s words and keeps SRS unchanged after a 
     const press = async (name: string) =>
       fireEvent.press(screen.getByRole('button', { name }))
     await press(SPELLING_BUTTON)
-    await press('All words · 1')
+    await press(SINGLE_WORD_BUTTON)
     expect(screen.queryByText('de taugé')).toBeNull()
     const field = () => screen.getByLabelText(DUTCH_INPUT)
     expect(field().props.autoCorrect).toBe(false)
     await fireEvent.changeText(field(), 'de tauge')
-    await press('Check answer')
+    await press(CHECK_ANSWER_BUTTON)
     expect(screen.getByText('You wrote “e” instead of “é”.')).toBeVisible()
     await press(RESULTS_BUTTON)
     await press('Practise mistakes · 1')
@@ -654,13 +656,13 @@ test.each(['ios', 'android'] as const)(
       const press = async (name: string) =>
         fireEvent.press(await screen.findByRole('button', { name }))
       await press(SPELLING_BUTTON)
-      await press('All words · 1')
+      await press(SINGLE_WORD_BUTTON)
       expect(screen.queryByText(/\bover\b/i)).toBeNull()
       await fireEvent.changeText(
         screen.getByLabelText(DUTCH_INPUT),
         'zich ontfermen'
       )
-      await press('Check answer')
+      await press(CHECK_ANSWER_BUTTON)
       expect(
         await screen.findByText('Missing preposition “over”.')
       ).toBeVisible()
