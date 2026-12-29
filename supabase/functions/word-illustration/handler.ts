@@ -15,7 +15,12 @@ import type { RequestQuotaResult } from '../_shared/requestQuota.ts'
 
 interface Dependencies {
   authorize: (request: Request) => Promise<FullAccessAuthorizationResult>
-  consumeQuota: (userId: string) => Promise<RequestQuotaResult>
+  reserve: (userId: string, ticket: string) => Promise<RequestQuotaResult>
+  settle: (
+    userId: string,
+    ticket: string,
+    action: 'release' | 'commit'
+  ) => Promise<number>
   generate: (
     subject: WordIllustrationSubject & { description?: string }
   ) => Promise<string | null>
@@ -213,36 +218,45 @@ export function createWordIllustrationHandler(deps: Dependencies) {
     // Only send the two vocabulary fields and the opt-in personal cue.
     const subject = readSubject(target ? { ...target } : body)
     if (!subject) return failure('A Dutch word or expression is required.', 400)
-    const quota = await deps.consumeQuota(userId)
+    const ticket = crypto.randomUUID()
+    const quota = await deps.reserve(userId, ticket)
     if (!quota.ok) {
       const message =
         quota.status === 429
-          ? `All ${ILLUSTRATION_LIMIT} illustration attempts used. Try again in ${Math.ceil((quota.retryAfterSeconds ?? 86400) / 60)} min.`
+          ? `All ${ILLUSTRATION_LIMIT} illustrations used. Try again in ${Math.ceil((quota.retryAfterSeconds ?? 86400) / 60)} min.`
           : quota.message
       return failure(message, quota.status, quota.retryAfterSeconds)
     }
-    const preview = await deps.generate(
-      description ? { ...subject, description } : subject
-    )
-    if (!preview || !decodeImage(preview)) {
-      return failure(
-        `Could not generate an illustration. ${quota.remaining} of ${ILLUSTRATION_LIMIT} attempts left.`,
-        502
+    let billed = false
+    try {
+      const preview = await deps.generate(
+        description ? { ...subject, description } : subject
       )
+      if (!preview || !decodeImage(preview)) {
+        return failure(
+          'Could not generate an illustration. No credit used.',
+          502
+        )
+      }
+      const expiresAt = now() + PREVIEW_TTL_MS
+      const signature = await crypto.subtle.sign(
+        'HMAC',
+        await key(),
+        signingPayload(userId, expiresAt, preview, target, personal)
+      )
+      const proof = Array.from(new Uint8Array(signature), byte =>
+        byte.toString(16).padStart(2, '0')
+      ).join('')
+      const remaining = await deps.settle(userId, ticket, 'commit')
+      billed = true
+      return Response.json(
+        { preview, expiresAt, proof, target, remaining },
+        { headers }
+      )
+    } finally {
+      if (!billed)
+        await deps.settle(userId, ticket, 'release').catch(() => undefined)
     }
-    const expiresAt = now() + PREVIEW_TTL_MS
-    const signature = await crypto.subtle.sign(
-      'HMAC',
-      await key(),
-      signingPayload(userId, expiresAt, preview, target, personal)
-    )
-    const proof = Array.from(new Uint8Array(signature), byte =>
-      byte.toString(16).padStart(2, '0')
-    ).join('')
-    return Response.json(
-      { preview, expiresAt, proof, target, remaining: quota.remaining },
-      { headers }
-    )
   }
 
   function changed() {

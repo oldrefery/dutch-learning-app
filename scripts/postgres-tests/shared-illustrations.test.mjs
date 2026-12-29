@@ -258,7 +258,8 @@ test('the real Edge handler and SQL contract agree on publication, retry and sec
     signingSecret: 'local-only-test-key',
     authorize: async () => ({ ok: true, userId: owner }),
     shared: sharedIllustrations(rpc),
-    consumeQuota: async () => ({ ok: true, remaining: 9 }),
+    settle: () => Promise.resolve(9),
+    reserve: async () => ({ ok: true, remaining: 9 }),
     generate: async subject => {
       assert.deepEqual(subject, {
         dutchLemma: 'bank',
@@ -370,4 +371,49 @@ test('personal drawings belong to one card, preserve the original and never over
   const mine = await write(owner, s.first, 0, image('e'))
   assert.equal(mine.imageOverride, 'set')
   assert.equal((await write(owner, s.first, 1, null)).imageOverride, 'set')
+})
+
+test('only delivered previews spend quota, with race-safe holds and no extra client grants', async () => {
+  const ticket = randomUUID()
+  const cmd = (action, key = ticket, user = owner) =>
+    `select public.illustration_budget_v1('${user}','${key}','${action}')`
+  const apply = (...a) => json('set role service_role;' + cmd(...a))
+  const left = async actor =>
+    (await json(asUser(actor, 'select public.illustration_remaining_v1()')))
+      .remaining
+  assert.equal(await left(owner), 30)
+  await assert.rejects(db.sql(asUser(owner, cmd('reserve'))), /42501/)
+  await assert.rejects(
+    db.sql(asUser(owner, 'select * from private.illustration_holds_v1')),
+    /42501/
+  )
+  assert.equal((await apply('reserve')).remaining, 29)
+  assert.equal(await left(owner), 29)
+  assert.equal(await apply('release', ticket, other), null)
+  assert.equal((await apply('release')).remaining, 30)
+  assert.equal(await apply('release'), null)
+  await apply('reserve')
+  assert.equal((await apply('commit')).remaining, 29)
+  assert.equal(await apply('commit'), null)
+  assert.equal(await left(owner), 29)
+  await db.sql(
+    `update public.edge_function_rate_limits set request_count=29 where user_id='${owner}' and capability='word-illustration'`
+  )
+  const ids = [randomUUID(), randomUUID()]
+  const race = await Promise.all(ids.map(k => apply('reserve', k)))
+  assert.equal(race.filter(row => row.allowed).length, 1)
+  assert.equal(await left(owner), 0)
+  assert.equal(await left(other), 30)
+  await db.sql(
+    `update private.illustration_holds_v1 set expires=now()-interval '1 second'`
+  )
+  assert.equal(await left(owner), 1)
+  assert.equal(await apply('commit', ids[race.findIndex(r => r.allowed)]), null)
+  await apply('reserve')
+  await apply('commit')
+  assert.equal((await apply('reserve')).allowed, false)
+  await db.sql(
+    `update public.edge_function_rate_limits set window_started_at=now()-interval '25 hours' where user_id='${owner}' and capability='word-illustration'`
+  )
+  assert.equal(await left(owner), 30)
 })

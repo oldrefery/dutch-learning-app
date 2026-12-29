@@ -13,7 +13,8 @@ Deno.test(
     const paths: string[] = []
     const handle = createWordIllustrationHandler({
       authorize: () => Promise.resolve({ ok: true, userId: actor }),
-      consumeQuota: () => Promise.resolve({ ok: true, remaining: 9 }),
+      settle: () => Promise.resolve(9),
+      reserve: () => Promise.resolve({ ok: true, remaining: 9 }),
       generate: subject => {
         generations += 1
         assertEquals(subject, {
@@ -78,7 +79,8 @@ Deno.test(
 Deno.test('the provider is not called after the daily limit', async () => {
   const handle = createWordIllustrationHandler({
     authorize: () => Promise.resolve({ ok: true, userId: 'owner' }),
-    consumeQuota: () =>
+    settle: () => Promise.resolve(9),
+    reserve: () =>
       Promise.resolve({
         ok: false,
         status: 429,
@@ -108,6 +110,51 @@ Deno.test('the provider is not called after the daily limit', async () => {
   assertEquals(response.headers.get('Retry-After'), '100')
   assertEquals(
     (await response.json()).error,
-    'All 10 illustration attempts used. Try again in 2 min.'
+    'All 30 illustrations used. Try again in 2 min.'
   )
 })
+
+Deno.test(
+  'commit only after a valid signed image, release on timeout, missing or malformed data',
+  async () => {
+    for (const fixture of [null, 'timeout', 'invalid', preview]) {
+      const actions: string[] = []
+      let hold = ''
+      const handle = createWordIllustrationHandler({
+        authorize: () => Promise.resolve({ ok: true, userId: 'owner' }),
+        reserve: (_actor, id) => {
+          hold = id
+          return Promise.resolve({ ok: true, remaining: 1 })
+        },
+        settle: (_actor, id, action) => {
+          assertEquals(id, hold)
+          actions.push(action)
+          return Promise.resolve(7)
+        },
+        generate: () =>
+          fixture === 'timeout'
+            ? Promise.reject(new Error('timeout'))
+            : Promise.resolve(fixture),
+        store: () => Promise.resolve(),
+        signingSecret: 'test',
+      })
+      const response = await handle(
+        new Request('https://example.test', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'generate',
+            dutchLemma: 'het schaap',
+            translation: 'sheep',
+          }),
+        })
+      )
+      assertEquals(actions, fixture === preview ? ['commit'] : ['release'])
+      assertEquals(
+        response.status,
+        fixture === preview ? 200 : fixture === 'timeout' ? 503 : 502
+      )
+      if (fixture === preview)
+        assertEquals((await response.json()).remaining, 7)
+    }
+  }
+)

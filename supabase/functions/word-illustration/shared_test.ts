@@ -43,7 +43,8 @@ function fixture(cue?: string) {
     signingSecret: 'fake-local-key',
     now: () => state.now,
     authorize: () => Promise.resolve({ ok: true, userId: state.actor }),
-    consumeQuota: () => {
+    settle: () => Promise.resolve(9),
+    reserve: () => {
       state.charges++
       return Promise.resolve(
         state.denied

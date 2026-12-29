@@ -52,6 +52,7 @@ jest.mock('react-native-gesture-handler', () => ({
 const invoke = jest.mocked(supabase.functions.invoke)
 const rpc = jest.mocked(supabase.rpc)
 const generate = 'Generate illustration'
+const association = 'Овца на луне'
 const confirm = 'Replace illustration for everyone'
 
 it('uses the server meaning, preserves the preview on a lost response and refreshes the revealed answer after reconnect', async () => {
@@ -215,6 +216,7 @@ it('can save a custom drawing to a following card and switch back without publis
         visible
         sharedOnly
         word={personalWord}
+        currentImageUrl="https://example.test/old.png"
         dutchLemma="private"
         partOfSpeech="expression"
         englishTranslation="my notes"
@@ -227,16 +229,20 @@ it('can save a custom drawing to a following card and switch back without publis
     fireEvent.press(await view.findByRole('button', { name }))
   await fireEvent.changeText(
     await view.findByLabelText('Your association (optional)'),
-    'Овца на луне'
+    association
   )
   await press('Generate for me')
   expect(invoke.mock.calls[0][1]?.body).toEqual({
     action: 'generate-personal',
     target: key,
-    description: 'Овца на луне',
+    description: association,
   })
-  expect(await view.findByText(/3 of 10/)).toBeTruthy()
+  expect(await view.findByText(/3 of 30/)).toBeTruthy()
   expect(view.queryByText(confirm)).toBeNull()
+  expect(view.getByLabelText('Current card image')).toHaveProp('source', {
+    uri: 'https://example.test/old.png',
+  })
+  expect(view.getByLabelText('Generated illustration preview')).toBeTruthy()
   await press('Use on my card')
   expect(invoke.mock.calls[1][1]?.body).toEqual({
     action: 'save-personal',
@@ -254,6 +260,11 @@ it('can save a custom drawing to a following card and switch back without publis
       proof +
       '.png',
   })
+  await press('Edit previous description')
+  expect(view.getByLabelText('Your association (optional)')).toHaveProp(
+    'value',
+    association
+  )
   await press('Restore previous image')
   expect(await view.findByText('Previous image restored.')).toBeTruthy()
   expect(onSelect).not.toHaveBeenCalled()

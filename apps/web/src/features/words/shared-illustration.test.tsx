@@ -314,7 +314,9 @@ it('keeps a personal association off the shared path and restores the previous c
       version: 0,
     }
     const draft = { ...preview, remaining: 8, target: { ...target, ...key } }
-    rpc.mockResolvedValue({ data: [own] })
+    rpc.mockImplementation(async name => ({
+      data: name === 'illustration_remaining_v1' ? { remaining: 9 } : [own],
+    }))
     invoke
       .mockReset()
       .mockResolvedValueOnce({ data: draft })
@@ -338,6 +340,7 @@ it('keeps a personal association off the shared path and restores the previous c
         <WordDetailCard word={word} userId={userId} />
         <WordIllustrationPicker
           card={pick}
+          currentImageUrl="https://example.test/old.png"
           sharedOnly
           onUse={onUse}
           dutchLemma="private"
@@ -350,15 +353,24 @@ it('keeps a personal association off the shared path and restores the previous c
       fireEvent.change(field, { target: { value } })
     const click = async (name: string) =>
       fireEvent.click(await screen.findByRole('button', { name }))
+    expect(await screen.findByText(/9 of 30/)).toBeInTheDocument()
     change('  Овца в красном шарфе  ')
+    fireEvent.click(
+      screen.getByLabelText('Remember description on this device')
+    )
     await click('Generate for me')
-    expect(await screen.findByText(/8 of 10/)).toBeInTheDocument()
+    expect(await screen.findByText(/8 of 30/)).toBeInTheDocument()
     expect(invoke.mock.calls[0][1].body).toEqual({
       action: 'generate-personal',
       target: key,
       description: 'Овца в красном шарфе',
     })
     expect(screen.queryByText('Replace illustration for everyone')).toBeNull()
+    expect(screen.getByAltText('Current card image')).toHaveAttribute(
+      'src',
+      'https://example.test/old.png'
+    )
+    expect(screen.getByAltText('Generated illustration preview')).toBeVisible()
     change('Чёрная овца на луне')
     expect(screen.queryByText('Use on my card')).toBeNull()
     await click('Generate for me')
@@ -374,10 +386,14 @@ it('keeps a personal association off the shared path and restores the previous c
       proof: preview.proof,
       expiresAt: preview.expiresAt,
     })
+    await click('Edit previous description')
+    expect(field).toHaveValue('Чёрная овца на луне')
+    expect(JSON.stringify(localStorage)).toContain('Чёрная овца на луне')
     await click('Restore previous image')
     expect(
       await screen.findByText('Previous image restored.')
     ).toBeInTheDocument()
+    expect(JSON.stringify(localStorage)).not.toContain('Чёрная овца на луне')
     expect(
       screen.getByRole('img', { name: /black sheep stands apart/i })
     ).not.toHaveAttribute('src', url)
@@ -388,5 +404,47 @@ it('keeps a personal association off the shared path and restores the previous c
     expect(onUse).not.toHaveBeenCalled()
   } finally {
     env.restore()
+  }
+})
+
+test('local cues are opt-in, isolated by learner, removable and quota recovers without closing the picker', async () => {
+  const { IllustrationTools, illustrationToolKey } =
+    await import('@woordenaar/domain')
+  const rows = new Map<string, string>()
+  const storage = {
+    read: async (key: string) => rows.get(key) ?? null,
+    write: async (key: string, value: string) => {
+      if (value) rows.set(key, value)
+      else rows.delete(key)
+    },
+  }
+  const key = illustrationToolKey(card.userId, card.wordId, card.entryId)
+  const load = jest
+    .fn()
+    .mockResolvedValueOnce({ remaining: 0, retryAfterSeconds: 2 })
+    .mockResolvedValue({ remaining: 30 })
+  const local = new IllustrationTools(load, storage, key)
+  await local.save('on the moon')
+  expect(rows.size).toBe(0)
+  local.remember(true)
+  await local.save('red scarf')
+  expect(illustrationToolKey(uuid(8), card.wordId, card.entryId)).not.toBe(key)
+  const next = new IllustrationTools(load, storage, key)
+  jest.useFakeTimers()
+  const stop = next.mount()
+  try {
+    await jest.advanceTimersByTimeAsync(1)
+    expect(next.snapshot()).toMatchObject({
+      previous: 'red scarf',
+      remember: true,
+      remaining: 0,
+    })
+    await jest.advanceTimersByTimeAsync(3000)
+    expect(next.snapshot().remaining).toEqual(30)
+    next.remember(false)
+    expect(rows.size).toBe(0)
+  } finally {
+    stop()
+    jest.useRealTimers()
   }
 })

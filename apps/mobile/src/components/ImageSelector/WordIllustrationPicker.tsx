@@ -1,4 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  useMemo,
+  useSyncExternalStore,
+} from 'react'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useNormalizedColorScheme } from '@/hooks/useNormalizedColorScheme'
 import { TextInput, Image, Pressable, StyleSheet, View } from 'react-native'
 import { FunctionsHttpError } from '@supabase/supabase-js'
@@ -6,10 +13,12 @@ import {
   illustrationControls,
   startIllustration,
   personalTarget,
-  illustrationRemaining,
+  IllustrationTools,
+  illustrationToolKey,
+  quotaLabel,
+  illustrationForCard,
   isApplyingIllustration,
   MAX_ILLUSTRATION_DESCRIPTION,
-  ILLUSTRATION_LIMIT,
   finishIllustration,
   confirmIllustration,
   sharedReceipt,
@@ -79,7 +88,35 @@ export function WordIllustrationPicker({
   const linked = useSharedIllustration(card)
   const theme = Colors[useNormalizedColorScheme()]
   const [description, setDescription] = useState('')
-  const [remaining, setRemaining] = useState<number | null>(null)
+  const localKey = illustrationToolKey(
+    card?.userId,
+    card?.wordId,
+    linked?.entryId ?? card?.entryId
+  )
+  const tools = useMemo(
+    () =>
+      new IllustrationTools(
+        async () => {
+          const { data, error } = await supabase.rpc(
+            'illustration_remaining_v1'
+          )
+          if (error) throw Error('Quota unavailable')
+          return data
+        },
+        {
+          read: async key => AsyncStorage.getItem(key),
+          write: (key, value) =>
+            value
+              ? AsyncStorage.setItem(key, value)
+              : AsyncStorage.removeItem(key),
+        },
+        localKey
+      ),
+    [localKey]
+  )
+  const { remaining, next, previous, remember, storageError } =
+    useSyncExternalStore(tools.subscribe, tools.snapshot, tools.snapshot)
+  useEffect(() => tools.mount(), [tools])
   const [draft, setDraft] = useState<IllustrationPreview | null>(null)
   const [receipt, setReceipt] = useState<ReturnType<
     typeof sharedReceipt
@@ -103,12 +140,24 @@ export function WordIllustrationPicker({
       ),
     description
   )
+  const completed = (
+    result: Awaited<ReturnType<typeof finishIllustration>>,
+    body: IllustrationAction
+  ) => {
+    if (result.receipt && card)
+      illustrationCache.apply(card, result.receipt.record)
+    if (isApplyingIllustration(body.action)) {
+      tools.applied(body.action, description)
+      setDescription('')
+    }
+    setReceipt(result.receipt)
+    setDraft(result.draft)
+  }
   const run = async (body: IllustrationAction) => {
     if (request.current || disabled) return
     const controller = new AbortController()
     request.current = controller
     const using = isApplyingIllustration(body.action)
-    setRemaining(previous => (using ? previous : null))
     setPending(body.action)
     setError(null)
     setReceipt(null)
@@ -116,7 +165,7 @@ export function WordIllustrationPicker({
     try {
       const data = await requestIllustration(body, controller.signal)
       if (controller.signal.aborted) return
-      setRemaining(previous => illustrationRemaining(data) ?? previous)
+      if (!using) tools.generated(data)
       const result = await finishIllustration(
         body,
         data,
@@ -125,18 +174,15 @@ export function WordIllustrationPicker({
         onUse
       )
       if (controller.signal.aborted) return
-      if (result.receipt && card)
-        illustrationCache.apply(card, result.receipt.record)
-      if (using) setDescription('')
-      setReceipt(result.receipt)
-      setDraft(result.draft)
+      completed(result, body)
     } catch (error) {
-      if (!controller.signal.aborted)
-        setError(
-          error instanceof Error
-            ? error.message
-            : 'Could not use the illustration. Try again.'
-        )
+      if (controller.signal.aborted) return
+      if (!using) void tools.refresh()
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Could not use the illustration. Try again.'
+      )
     } finally {
       request.current = null
       if (!controller.signal.aborted) setPending(null)
@@ -146,10 +192,8 @@ export function WordIllustrationPicker({
   const blocked = Boolean(pending) || disabled
   const generate = () =>
     void run(startIllustration(linked, dutchLemma, translation, description))
-  const quotaText =
-    remaining === null
-      ? `${ILLUSTRATION_LIMIT} generation attempts per 24 hours, including retries.`
-      : `${remaining} of ${ILLUSTRATION_LIMIT} generation attempts left in this 24-hour period.`
+  const quotaText = quotaLabel(remaining, next)
+  const noGeneration = blocked || remaining === 0
   const edit = (value: string) => {
     if (request.current) return
     setDescription(value)
@@ -168,6 +212,13 @@ export function WordIllustrationPicker({
       ? receipt
       : null
   const preview = draft?.preview ?? notice?.url
+  const current = draft
+    ? illustrationForCard(
+        linked,
+        currentImageUrl ?? null,
+        process.env.EXPO_PUBLIC_SUPABASE_URL
+      )
+    : null
   const label = draft
     ? 'Generated illustration preview'
     : 'Current shared illustration'
@@ -198,6 +249,34 @@ export function WordIllustrationPicker({
           />
         </>
       )}
+      {!ui.waiting && !ui.unavailable && !!previous && !description && (
+        <Pressable
+          accessibilityRole="button"
+          disabled={blocked}
+          style={styles.button}
+          onPress={() => edit(previous)}
+        >
+          <TextThemed>Edit previous description</TextThemed>
+        </Pressable>
+      )}
+      {!!localKey && !!(description.trim() || remember) && (
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: remember, disabled: !!blocked }}
+          disabled={blocked}
+          style={styles.button}
+          onPress={() => tools.remember(!remember)}
+        >
+          <TextThemed>
+            {remember ? '☑' : '☐'} Remember description on this device
+          </TextThemed>
+        </Pressable>
+      )}
+      {storageError && (
+        <TextThemed accessibilityRole="alert">
+          Could not update the description on this device.
+        </TextThemed>
+      )}
       {!!hint && <TextThemed>{hint}</TextThemed>}
       {!ui.waiting && !ui.unavailable && (
         <TextThemed
@@ -211,13 +290,30 @@ export function WordIllustrationPicker({
         <TextThemed style={styles.generateText}>{draft.meaning}</TextThemed>
       )}
       {preview && (
-        <Image
-          accessibilityLabel={label}
-          accessible
-          resizeMode="contain"
-          source={{ uri: preview }}
-          style={styles.preview}
-        />
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          {!!current && (
+            <View style={{ flex: 1 }}>
+              <Image
+                accessible
+                accessibilityLabel="Current card image"
+                source={{ uri: current }}
+                resizeMode="contain"
+                style={styles.preview}
+              />
+              <TextThemed>Current</TextThemed>
+            </View>
+          )}
+          <View style={{ flex: 1 }}>
+            <Image
+              accessibilityLabel={label}
+              accessible
+              resizeMode="contain"
+              source={{ uri: preview }}
+              style={styles.preview}
+            />
+            {!!draft && <TextThemed>New preview</TextThemed>}
+          </View>
+        </View>
       )}
       {notice && (
         <TextThemed accessibilityLiveRegion="polite">
@@ -244,12 +340,12 @@ export function WordIllustrationPicker({
             accessibilityLabel={ui.generate}
             accessibilityRole="button"
             accessibilityState={{
-              disabled: blocked,
+              disabled: noGeneration,
               busy: Boolean(pending) && !ui.using,
             }}
-            disabled={blocked}
+            disabled={noGeneration}
             onPress={generate}
-            style={[styles.button, blocked && styles.disabled]}
+            style={[styles.button, noGeneration && styles.disabled]}
           >
             <TextThemed style={styles.generateText}>
               {pending && !ui.using ? 'Generating…' : ui.generate}
@@ -308,9 +404,9 @@ const styles = StyleSheet.create({
   container: { gap: 12, marginBottom: 16, paddingHorizontal: 16 },
   preview: {
     alignSelf: 'center',
-    width: 200,
-    height: 200,
-    maxWidth: '100%',
+    width: '100%',
+    aspectRatio: 1,
+    maxWidth: 200,
     borderRadius: 8,
   },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
