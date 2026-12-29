@@ -2,6 +2,9 @@ export const WORD_ILLUSTRATION_BUCKET = 'word-illustrations'
 const publicPath = `/storage/v1/object/public/${WORD_ILLUSTRATION_BUCKET}/`
 const objectNamePattern = /^[0-9a-f]{64}\.(?:jpg|png|webp)$/
 
+export const MAX_ILLUSTRATION_DESCRIPTION = 240
+export const ILLUSTRATION_LIMIT = 10
+
 export interface WordIllustrationSubject {
   dutchLemma: string
   translation: string
@@ -14,7 +17,17 @@ export interface WordIllustrationDraft {
 }
 
 export type WordIllustrationRequest =
-  | ({ action: 'generate' } & WordIllustrationSubject)
+  | ({ action: 'generate'; description?: string } & WordIllustrationSubject)
+  | {
+      action: 'generate-personal'
+      target: SharedIllustrationKey
+      description: string
+    }
+  | ({
+      action: 'save-personal'
+      target: SharedIllustrationKey
+    } & WordIllustrationDraft)
+  | { action: 'reset-personal'; target: SharedIllustrationKey }
   | ({ action: 'use' } & WordIllustrationDraft)
 
 export function isGeneratedWordIllustrationUrl(

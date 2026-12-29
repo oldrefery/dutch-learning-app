@@ -106,4 +106,8 @@ Deno.test('the provider is not called after the daily limit', async () => {
   )
   assertEquals(response.status, 429)
   assertEquals(response.headers.get('Retry-After'), '100')
+  assertEquals(
+    (await response.json()).error,
+    'All 10 illustration attempts used. Try again in 2 min.'
+  )
 })

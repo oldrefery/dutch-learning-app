@@ -1,5 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
-import { WORD_ILLUSTRATION_BUCKET } from '../../../packages/domain/src/word-illustration.ts'
+import {
+  WORD_ILLUSTRATION_BUCKET,
+  ILLUSTRATION_LIMIT,
+} from '../../../packages/domain/src/word-illustration.ts'
 import { authorizeFullAccessRequest } from '../_shared/authorizeFullAccess.ts'
 import { consumeRequestQuotaWithServiceRole } from '../_shared/requestQuota.ts'
 import { generateIllustration } from './gemini.ts'
@@ -20,7 +23,7 @@ Deno.serve(
       consumeRequestQuotaWithServiceRole(
         userId,
         'word-illustration',
-        10,
+        ILLUSTRATION_LIMIT,
         86_400
       ),
     generate: subject => {

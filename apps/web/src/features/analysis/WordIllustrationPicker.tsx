@@ -5,6 +5,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import {
   illustrationControls,
+  startIllustration,
+  personalTarget,
+  illustrationRemaining,
+  isApplyingIllustration,
+  MAX_ILLUSTRATION_DESCRIPTION,
+  ILLUSTRATION_LIMIT,
   finishIllustration,
   confirmIllustration,
   sharedReceipt,
@@ -61,6 +67,9 @@ export function WordIllustrationPicker({
   onUsingChange?: (using: boolean) => void
 }) {
   const linked = useSharedIllustration(card)
+
+  const [description, setDescription] = useState('')
+  const [remaining, setRemaining] = useState<number | null>(null)
   const [draft, setDraft] = useState<IllustrationPreview | null>(null)
   const [receipt, setReceipt] = useState<ReturnType<
     typeof sharedReceipt
@@ -80,13 +89,15 @@ export function WordIllustrationPicker({
     isGeneratedWordIllustrationUrl(
       currentImageUrl,
       process.env.NEXT_PUBLIC_SUPABASE_URL
-    )
+    ),
+    description
   )
   const run = async (body: IllustrationAction) => {
     if (request.current || disabled) return
     const controller = new AbortController()
     request.current = controller
-    const using = body.action === 'use' || body.action === 'publish-shared'
+    const using = isApplyingIllustration(body.action)
+    setRemaining(previous => (using ? previous : null))
     setPending(body.action)
     setError(null)
     setReceipt(null)
@@ -94,6 +105,7 @@ export function WordIllustrationPicker({
     try {
       const data = await requestIllustration(body, controller.signal)
       if (controller.signal.aborted) return
+      setRemaining(previous => illustrationRemaining(data) ?? previous)
       const result = await finishIllustration(
         body,
         data,
@@ -104,6 +116,7 @@ export function WordIllustrationPicker({
       if (controller.signal.aborted) return
       if (result.receipt && card)
         illustrationCache.apply(card, result.receipt.record)
+      if (using) setDescription('')
       setReceipt(result.receipt)
       setDraft(result.draft)
     } catch (error) {
@@ -121,11 +134,18 @@ export function WordIllustrationPicker({
   }
   const blocked = Boolean(pending) || disabled
   const generate = () =>
-    void run(
-      linked
-        ? { action: 'generate-shared', wordId: linked.wordId }
-        : { action: 'generate', dutchLemma, translation }
-    )
+    void run(startIllustration(linked, dutchLemma, translation, description))
+  const quotaText =
+    remaining === null
+      ? `${ILLUSTRATION_LIMIT} generation attempts per 24 hours, including retries.`
+      : `${remaining} of ${ILLUSTRATION_LIMIT} generation attempts left in this 24-hour period.`
+  const edit = (value: string) => {
+    if (request.current) return
+    setDescription(value)
+    setDraft(null)
+    setReceipt(null)
+    setError(null)
+  }
   const cancel = () => {
     setDraft(null)
     setError(null)
@@ -146,7 +166,30 @@ export function WordIllustrationPicker({
 
   return (
     <div className="mt-4 flex min-w-0 flex-col items-start gap-3 [overflow-wrap:anywhere]">
+      {!ui.waiting && !ui.unavailable && (
+        <label className="flex w-full flex-col gap-1 text-sm font-medium">
+          Your association (optional)
+          <textarea
+            className="w-full rounded-lg border border-neutral-400 bg-transparent p-3 text-base dark:border-neutral-600"
+            autoComplete="off"
+            disabled={blocked}
+            maxLength={MAX_ILLUSTRATION_DESCRIPTION}
+            placeholder="What would you like to see in the picture?"
+            rows={2}
+            value={description}
+            onChange={e => edit(e.target.value)}
+          />
+        </label>
+      )}
       {hint && <p className="text-sm">{hint}</p>}
+      {!ui.waiting && !ui.unavailable && (
+        <p
+          className="text-sm text-neutral-600 dark:text-neutral-400"
+          aria-live="polite"
+        >
+          {quotaText}
+        </p>
+      )}
       {draft?.meaning && <strong>{draft.meaning}</strong>}
       {preview && (
         <Image
@@ -187,6 +230,21 @@ export function WordIllustrationPicker({
             onClick={cancel}
           >
             Cancel preview
+          </Button>
+        )}
+        {linked?.personalObjectName && !draft && (
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={blocked}
+            onClick={() =>
+              void run({
+                action: 'reset-personal',
+                target: personalTarget(linked),
+              })
+            }
+          >
+            Restore previous image
           </Button>
         )}
         {ui.waiting && card && (

@@ -1,8 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Image, Pressable, StyleSheet, View } from 'react-native'
+import { useNormalizedColorScheme } from '@/hooks/useNormalizedColorScheme'
+import { TextInput, Image, Pressable, StyleSheet, View } from 'react-native'
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import {
   illustrationControls,
+  startIllustration,
+  personalTarget,
+  illustrationRemaining,
+  isApplyingIllustration,
+  MAX_ILLUSTRATION_DESCRIPTION,
+  ILLUSTRATION_LIMIT,
   finishIllustration,
   confirmIllustration,
   sharedReceipt,
@@ -70,6 +77,9 @@ export function WordIllustrationPicker({
   onUsingChange?: (using: boolean) => void
 }) {
   const linked = useSharedIllustration(card)
+  const theme = Colors[useNormalizedColorScheme()]
+  const [description, setDescription] = useState('')
+  const [remaining, setRemaining] = useState<number | null>(null)
   const [draft, setDraft] = useState<IllustrationPreview | null>(null)
   const [receipt, setReceipt] = useState<ReturnType<
     typeof sharedReceipt
@@ -90,13 +100,15 @@ export function WordIllustrationPicker({
       isGeneratedWordIllustrationUrl(
         currentImageUrl,
         process.env.EXPO_PUBLIC_SUPABASE_URL
-      )
+      ),
+    description
   )
   const run = async (body: IllustrationAction) => {
     if (request.current || disabled) return
     const controller = new AbortController()
     request.current = controller
-    const using = body.action === 'use' || body.action === PUBLISH
+    const using = isApplyingIllustration(body.action)
+    setRemaining(previous => (using ? previous : null))
     setPending(body.action)
     setError(null)
     setReceipt(null)
@@ -104,6 +116,7 @@ export function WordIllustrationPicker({
     try {
       const data = await requestIllustration(body, controller.signal)
       if (controller.signal.aborted) return
+      setRemaining(previous => illustrationRemaining(data) ?? previous)
       const result = await finishIllustration(
         body,
         data,
@@ -114,6 +127,7 @@ export function WordIllustrationPicker({
       if (controller.signal.aborted) return
       if (result.receipt && card)
         illustrationCache.apply(card, result.receipt.record)
+      if (using) setDescription('')
       setReceipt(result.receipt)
       setDraft(result.draft)
     } catch (error) {
@@ -131,11 +145,18 @@ export function WordIllustrationPicker({
   }
   const blocked = Boolean(pending) || disabled
   const generate = () =>
-    void run(
-      linked
-        ? { action: 'generate-shared', wordId: linked.wordId }
-        : { action: 'generate', dutchLemma, translation }
-    )
+    void run(startIllustration(linked, dutchLemma, translation, description))
+  const quotaText =
+    remaining === null
+      ? `${ILLUSTRATION_LIMIT} generation attempts per 24 hours, including retries.`
+      : `${remaining} of ${ILLUSTRATION_LIMIT} generation attempts left in this 24-hour period.`
+  const edit = (value: string) => {
+    if (request.current) return
+    setDescription(value)
+    setDraft(null)
+    setReceipt(null)
+    setError(null)
+  }
   const cancel = () => {
     setDraft(null)
     setError(null)
@@ -156,7 +177,36 @@ export function WordIllustrationPicker({
 
   return (
     <View style={styles.container}>
+      {!ui.waiting && !ui.unavailable && (
+        <>
+          <TextThemed style={styles.generateText}>
+            Your association (optional)
+          </TextThemed>
+          <TextInput
+            accessibilityLabel="Your association (optional)"
+            multiline
+            maxLength={MAX_ILLUSTRATION_DESCRIPTION}
+            editable={!blocked}
+            placeholder="What would you like to see in the picture?"
+            placeholderTextColor={theme.textSecondary}
+            style={[
+              styles.input,
+              { borderColor: theme.border, color: theme.text },
+            ]}
+            value={description}
+            onChangeText={edit}
+          />
+        </>
+      )}
       {!!hint && <TextThemed>{hint}</TextThemed>}
+      {!ui.waiting && !ui.unavailable && (
+        <TextThemed
+          accessibilityLiveRegion="polite"
+          style={{ color: theme.textSecondary, fontSize: 14 }}
+        >
+          {quotaText}
+        </TextThemed>
+      )}
       {draft?.meaning && (
         <TextThemed style={styles.generateText}>{draft.meaning}</TextThemed>
       )}
@@ -216,6 +266,21 @@ export function WordIllustrationPicker({
             <TextThemed>Cancel preview</TextThemed>
           </Pressable>
         )}
+        {linked?.personalObjectName && !draft && (
+          <Pressable
+            accessibilityRole="button"
+            disabled={blocked}
+            style={styles.button}
+            onPress={() =>
+              void run({
+                action: 'reset-personal',
+                target: personalTarget(linked),
+              })
+            }
+          >
+            <TextThemed>Restore previous image</TextThemed>
+          </Pressable>
+        )}
         {ui.waiting && card && (
           <Pressable
             accessibilityRole="button"
@@ -232,6 +297,14 @@ export function WordIllustrationPicker({
 }
 
 const styles = StyleSheet.create({
+  input: {
+    borderWidth: 1,
+    borderRadius: 8,
+    minHeight: 76,
+    fontSize: 16,
+    padding: 12,
+    textAlignVertical: 'top',
+  },
   container: { gap: 12, marginBottom: 16, paddingHorizontal: 16 },
   preview: {
     alignSelf: 'center',

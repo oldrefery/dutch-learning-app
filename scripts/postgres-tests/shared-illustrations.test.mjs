@@ -240,11 +240,12 @@ test('the real Edge handler and SQL contract agree on publication, retry and sec
       [
         'prepare_shared_illustration_v1',
         'publish_shared_illustration_v1',
+        'set_card_illustration_v1',
       ].includes(name)
     )
     const params = Object.entries(args).map(([field, value]) => {
       assert.match(field, /^p_[a-z_]+$/)
-      return field + ' => ' + literal(value)
+      return field + ' => ' + (value === null ? 'NULL' : literal(value))
     })
     return {
       data: await json(
@@ -259,7 +260,11 @@ test('the real Edge handler and SQL contract agree on publication, retry and sec
     shared: sharedIllustrations(rpc),
     consumeQuota: async () => ({ ok: true, remaining: 9 }),
     generate: async subject => {
-      assert.deepEqual(subject, { dutchLemma: 'bank', translation: 'bench' })
+      assert.deepEqual(subject, {
+        dutchLemma: 'bank',
+        translation: 'bench',
+        ...(stored.size ? { description: 'Лавка в парке' } : {}),
+      })
       return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jC1sAAAAASUVORK5CYII='
     },
     store: async name => {
@@ -292,4 +297,77 @@ test('the real Edge handler and SQL contract agree on publication, retry and sec
   assert.equal(delivery.objectName, published.current.objectName)
   assert.ok(stored.has(delivery.objectName))
   assert.equal(stored.size, 1)
+  const target = {
+    wordId: s.first,
+    entryId: s.entry,
+    revisionId: s.revision,
+    version: 0,
+  }
+  const personal = await send({
+    action: 'generate-personal',
+    target,
+    description: ' Лавка в  парке ',
+    translation: 'private text',
+  })
+  assert.equal(personal.remaining, 9)
+  assert.ok(!JSON.stringify(personal).includes('Лавка'))
+  const mine = await send({ action: 'save-personal', ...personal })
+  assert.equal(mine.personalVersion, 1)
+  assert.ok(stored.has(mine.personalObjectName))
+  assert.equal(mine.objectName, delivery.objectName)
+  assert.notEqual(mine.personalObjectName, delivery.objectName)
+  assert.deepEqual(await read(other, [s.second]), [delivery])
+  const restored = await send({
+    action: 'reset-personal',
+    target: { ...target, version: 1 },
+  })
+  assert.equal(restored.personalObjectName, null)
+  assert.equal(restored.imageOverride, 'set')
+})
+
+test('personal drawings belong to one card, preserve the original and never overwrite shared history', async () => {
+  const s = await makeSense()
+  const original = await state(db, s.second)
+  const write = (user, word, v, file, revision = s.revision) =>
+    json(
+      `SET ROLE service_role; SELECT public.set_card_illustration_v1('${user}','${word}','${s.entry}','${revision}',${v},${file ? literal(file) : 'NULL'});`
+    )
+  assert.equal(
+    await db.sql(
+      "select has_function_privilege('authenticated','public.set_card_illustration_v1(uuid,uuid,uuid,uuid,integer,text)','execute');"
+    ),
+    'f'
+  )
+  await db.sql(
+    `UPDATE public.user_access_levels SET access_level='read_only' WHERE user_id='${other}';`
+  )
+  assert.equal(await write(other, s.second, 0, image('f')), null)
+  await db.sql(
+    `UPDATE public.user_access_levels SET access_level='full_access' WHERE user_id='${other}';`
+  )
+  assert.equal(await write(owner, s.second, 0, image('f')), null)
+  assert.equal(await write(other, s.second, 0, image('f'), randomUUID()), null)
+  const receipt = await write(other, s.second, 0, image('a'))
+  assert.equal(receipt.personalObjectName, image('a'))
+  assert.equal(receipt.personalVersion, 1)
+  assert.deepEqual(await write(other, s.second, 0, image('a')), receipt)
+  assert.equal(await write(other, s.second, 0, image('b')), null)
+  assert.deepEqual(await read(other, [s.first, s.second]), [receipt])
+  assert.equal(
+    (await read(owner, [s.first, s.second]))[0].personalObjectName,
+    undefined
+  )
+  await publish(s, owner, s.first, 0, image('c'))
+  const later = (await read(other, [s.second]))[0]
+  assert.equal(later.personalObjectName, image('a'))
+  assert.equal(later.objectName, image('c'))
+  const cleared = await write(other, s.second, 1, null)
+  assert.equal(cleared.personalObjectName, null)
+  assert.equal(cleared.personalVersion, 2)
+  assert.equal(cleared.objectName, image('c'))
+  assert.equal(await write(other, s.second, 0, image('a')), null)
+  assert.deepEqual(await state(db, s.second), original)
+  const mine = await write(owner, s.first, 0, image('e'))
+  assert.equal(mine.imageOverride, 'set')
+  assert.equal((await write(owner, s.first, 1, null)).imageOverride, 'set')
 })

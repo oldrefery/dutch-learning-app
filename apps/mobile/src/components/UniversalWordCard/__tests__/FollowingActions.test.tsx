@@ -118,7 +118,7 @@ describe.each(['light', 'dark'] as const)('%s following actions', theme => {
     expect(image.getByText(/Visual/)).toBeTruthy()
     expect(onReanalyze).not.toHaveBeenCalled()
     expect(onChangeImage).not.toHaveBeenCalled()
-    await fireEvent.press(image.getByText('Shared illustration'))
+    await fireEvent.press(image.getByText('Card illustration'))
     expect(onChangeImage).toHaveBeenCalledTimes(1)
   })
   it('retains existing private actions for legacy words', async () => {

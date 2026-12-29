@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import {
+  type IllustrationRecord,
   createIllustrationCache,
   illustrationForCard,
   illustrationPreview,
@@ -257,7 +258,7 @@ it('receives a mobile publication on web and keeps a second meaning unchanged', 
   const phone = { userId: uuid(20), wordId: uuid(21), entryId: row.entryId }
   const homonym = { ...card, wordId: uuid(23), entryId: uuid(24) }
   const cards = [phone, card, homonym]
-  let latest = { ...row, objectName: null as string | null }
+  let latest: IllustrationRecord = { ...row, objectName: null as string | null }
   const makeClient = () =>
     createIllustrationCache({
       host: () => host,
@@ -296,4 +297,96 @@ it('receives a mobile publication on web and keeps a second meaning unchanged', 
   expect(illustrationForCard(web.get(card), null, host)).toBe(url)
   expect(web.get(homonym)?.objectName).toBeNull()
   expect(mobile.get(phone)?.objectName).toBe(web.get(card)?.objectName)
+})
+
+it('keeps a personal association off the shared path and restores the previous card image', async () => {
+  const env = jest.replaceProperty(process, 'env', {
+    ...process.env,
+    NEXT_PUBLIC_SUPABASE_URL: host,
+  })
+  try {
+    const own = { ...row, wordId: uuid(71), version: 3 }
+    const pick = { ...card, wordId: own.wordId }
+    const key = {
+      wordId: own.wordId,
+      entryId: own.entryId,
+      revisionId: own.revisionId,
+      version: 0,
+    }
+    const draft = { ...preview, remaining: 8, target: { ...target, ...key } }
+    rpc.mockResolvedValue({ data: [own] })
+    invoke
+      .mockReset()
+      .mockResolvedValueOnce({ data: draft })
+      .mockResolvedValueOnce({ data: draft })
+      .mockResolvedValueOnce({
+        data: { ...own, personalVersion: 1, personalObjectName: objectName },
+      })
+      .mockResolvedValueOnce({
+        data: { ...own, personalVersion: 2, personalObjectName: null },
+      })
+    const onUse = jest.fn()
+    const word = buildWordDetail(
+      createWordRow({
+        word_id: own.wordId,
+        dutch_lemma: 'het zwarte schaap',
+        image_url: null,
+      })
+    )
+    render(
+      <>
+        <WordDetailCard word={word} userId={userId} />
+        <WordIllustrationPicker
+          card={pick}
+          sharedOnly
+          onUse={onUse}
+          dutchLemma="private"
+          translation="private"
+        />
+      </>
+    )
+    const field = await screen.findByLabelText('Your association (optional)')
+    const change = (value: string) =>
+      fireEvent.change(field, { target: { value } })
+    const click = async (name: string) =>
+      fireEvent.click(await screen.findByRole('button', { name }))
+    change('  Овца в красном шарфе  ')
+    await click('Generate for me')
+    expect(await screen.findByText(/8 of 10/)).toBeInTheDocument()
+    expect(invoke.mock.calls[0][1].body).toEqual({
+      action: 'generate-personal',
+      target: key,
+      description: 'Овца в красном шарфе',
+    })
+    expect(screen.queryByText('Replace illustration for everyone')).toBeNull()
+    change('Чёрная овца на луне')
+    expect(screen.queryByText('Use on my card')).toBeNull()
+    await click('Generate for me')
+    await click('Use on my card')
+    expect(
+      await screen.findByText('Illustration saved on your card.')
+    ).toBeInTheDocument()
+    expect(screen.getByRole('img')).toHaveAttribute('src', url)
+    expect(invoke.mock.calls[2][1].body).toEqual({
+      action: 'save-personal',
+      target: key,
+      preview: preview.preview,
+      proof: preview.proof,
+      expiresAt: preview.expiresAt,
+    })
+    await click('Restore previous image')
+    expect(
+      await screen.findByText('Previous image restored.')
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('img', { name: /black sheep stands apart/i })
+    ).not.toHaveAttribute('src', url)
+    expect(invoke.mock.calls[3][1].body).toEqual({
+      action: 'reset-personal',
+      target: { ...key, version: 1 },
+    })
+    expect(onUse).not.toHaveBeenCalled()
+  } finally {
+    env.restore()
+  }
 })

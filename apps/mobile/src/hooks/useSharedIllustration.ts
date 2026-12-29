@@ -92,7 +92,9 @@ export function useIllustratedWord<T extends WordCardData>(word: T): T {
   if (
     !word ||
     !record ||
-    ('dictionary_image_override' in word && word.dictionary_image_override)
+    (!record.personalObjectName &&
+      'dictionary_image_override' in word &&
+      word.dictionary_image_override)
   )
     return word
   const image_url = illustrationForCard(

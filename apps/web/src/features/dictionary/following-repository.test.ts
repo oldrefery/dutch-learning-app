@@ -142,3 +142,31 @@ it.each([undefined, 'false', 'TRUE', '1'])(
     expect(rpc).toHaveBeenCalledTimes(1)
   }
 )
+
+it('recovers just the timed-out slice without repeating completed reads', async () => {
+  const rows = Array.from({ length: 505 }, (_, i) =>
+    createWordRow({
+      word_id: `44444444-4444-4444-8444-${i.toString(16).padStart(12, '0')}`,
+    })
+  )
+  const calls: string[][] = []
+  rpc.mockImplementation(async (_name, { p_word_ids: ids }) => {
+    calls.push(ids)
+    return calls.length === 2
+      ? { error: { code: '57014' } }
+      : { data: followingBatch(ids), error: null }
+  })
+  const result = await hydrateOwnedWords(client, rows, 500)
+  expect(calls.map(x => x.length)).toEqual([500, 5, 3, 2])
+  expect(result.map(row => row.word_id)).toEqual(rows.map(row => row.word_id))
+})
+it('stops on a second cancellation without returning a partial dictionary', async () => {
+  rpc.mockResolvedValue({ error: { code: '57014' } })
+  const rows = Array.from({ length: 4 }, (_, i) =>
+    createWordRow({ word_id: `44444444-4444-4444-8444-00000000000${i}` })
+  )
+  await expect(hydrateOwnedWords(client, rows)).rejects.toThrow(
+    'dictionary content'
+  )
+  expect(rpc).toHaveBeenCalledTimes(2)
+})
