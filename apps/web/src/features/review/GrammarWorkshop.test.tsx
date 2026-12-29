@@ -340,62 +340,79 @@ test('full sentences earn first-try credit in both gap exercises', async () => {
   }
 })
 
-test('signed-in catalog exercise and owner reset on web', async () => {
-  const platform = 'web'
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  process.env.NEXT_PUBLIC_SUPABASE_URL = 'http://127.0.0.1:54321'
-  const gate = new LearningProfile(
-    id,
-    { read: async () => null, write: async () => {} },
-    async () => ({
-      owner: id,
-      revision: 1,
-      profile: starterScope,
-      conflict: false,
-    })
-  )
-  await gate.refresh()
-  const sent: Parameters<CatalogExchange>[0][] = []
-  mockRpc.mockImplementation((name, args) => ({
-    abortSignal: async () => {
-      if (name === 'grammar_catalog_v2') {
-        const a = args as Parameters<CatalogExchange>[0]
-        sent.push(a)
-        return {
-          data: a.p_user_id === id ? catalogReply(a) : null,
-          error: null,
+test.each([false, true])(
+  'signed-in web catalog, revoke before submission %s',
+  async revoke => {
+    let withdrawn = false
+    const platform = 'web'
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+    process.env.NEXT_PUBLIC_SUPABASE_URL = 'http://127.0.0.1:54321'
+    const gate = new LearningProfile(
+      id,
+      { read: async () => null, write: async () => {} },
+      async () => ({
+        owner: id,
+        revision: 1,
+        profile: starterScope,
+        conflict: false,
+      })
+    )
+    await gate.refresh()
+    const sent: Parameters<CatalogExchange>[0][] = []
+    mockRpc.mockImplementation((name, args) => ({
+      abortSignal: async () => {
+        if (name === 'grammar_catalog_v2') {
+          const a = args as Parameters<CatalogExchange>[0]
+          sent.push(a)
+          return {
+            data:
+              a.p_user_id === id
+                ? {
+                    ...catalogReply(a),
+                    ...(withdrawn && { active: [], changed: [] }),
+                  }
+                : null,
+            error: null,
+          }
         }
+        return { data: name === 'grammar_catalog_v1' ? [] : null, error: null }
+      },
+    }))
+    const view = (owner: string) => (
+      <PracticeGate.Provider value={gate}>
+        <GrammarWorkshop
+          scope={starterScope}
+          owner={owner}
+          back={() => {}}
+          library={[]}
+        />
+      </PracticeGate.Provider>
+    )
+    try {
+      const { rerender } = render(view(id))
+      fireEvent.click(await screen.findByText('Ещё упражнения'))
+      fireEvent.change(await screen.findByRole('textbox'), {
+        target: { value: 'ik BEN thuis' },
+      })
+      withdrawn = revoke
+      fireEvent.click(screen.getByText('Проверить'))
+      if (revoke) {
+        await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
+        expect(screen.queryByText('Сразу без подсказки')).toBeNull()
+        expect(sent.flatMap(a => a.p_events)).toEqual([])
+        return
       }
-      return { data: name === 'grammar_catalog_v1' ? [] : null, error: null }
-    },
-  }))
-  const view = (owner: string) => (
-    <PracticeGate.Provider value={gate}>
-      <GrammarWorkshop
-        scope={starterScope}
-        owner={owner}
-        back={() => {}}
-        library={[]}
-      />
-    </PracticeGate.Provider>
-  )
-  try {
-    const { rerender } = render(view(id))
-    fireEvent.click(await screen.findByText('Ещё упражнения'))
-    fireEvent.change(await screen.findByRole('textbox'), {
-      target: { value: 'ik BEN thuis' },
-    })
-    fireEvent.click(screen.getByText('Проверить'))
-    expect(await screen.findByText('Сразу без подсказки')).toBeVisible()
-    expect(sent.flatMap(a => a.p_events)).toEqual([
-      expect.objectContaining({ platform, scene: 'home', result: 'right' }),
-    ])
-    rerender(view(other))
-    expect(screen.queryByText('Сразу без подсказки')).toBeNull()
-    expect(screen.queryByText('Ik ben thuis.')).toBeNull()
-  } finally {
-    localStorage.clear()
-    if (url === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL
-    else process.env.NEXT_PUBLIC_SUPABASE_URL = url
+      expect(await screen.findByText('Сразу без подсказки')).toBeVisible()
+      expect(sent.flatMap(a => a.p_events)).toEqual([
+        expect.objectContaining({ platform, scene: 'home', result: 'right' }),
+      ])
+      rerender(view(other))
+      expect(screen.queryByText('Сразу без подсказки')).toBeNull()
+      expect(screen.queryByText('Ik ben thuis.')).toBeNull()
+    } finally {
+      localStorage.clear()
+      if (url === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL
+      else process.env.NEXT_PUBLIC_SUPABASE_URL = url
+    }
   }
-})
+)
