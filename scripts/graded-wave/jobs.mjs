@@ -109,6 +109,19 @@ export function solve(g, s, lang) {
     { prompt: s.prompt, cue, instruction }
   )
 }
+export function resolve(g, s, lang) {
+  const { cue, instruction } = s[lang]
+  return job(
+    g,
+    'resolve',
+    [g.goal, s.role, lang].join(':'),
+    pro,
+    2048,
+    solution,
+    'You are a native Dutch NT2 examiner. Solve this exercise from scratch. Respect the exact word, agreement, tense, register and meaning specified in instruction and cue. Each ___ requires one word. Return best as missing words joined by one space, no punctuation. Only list genuine alternatives satisfying ALL constraints and producing a natural grammatical sentence, no paraphrases, emphatic forms if unstressed requested, different tenses or spelling mistakes. Use empty arrays for no alternatives or issues. Report a real leak, ambiguity or translation error in issues.',
+    { prompt: s.prompt, cue, instruction }
+  )
+}
 export function review(g, scenes, solves) {
   return job(
     g,
@@ -136,7 +149,7 @@ const canonical = s =>
     .normalize('NFC')
     .replace(/[.,!?]+$/u, '')
     .replace(/\s+/gu, ' ')
-function solved(a, s) {
+export function solved(a, s) {
   if (
     !a ||
     typeof a.best !== 'string' ||
@@ -161,7 +174,7 @@ export function audit(g, scenes, solves, report) {
     if (typeof r?.reason !== 'string' || r.reason.trim()) fail('reason')
     for (const lang of languages) {
       const a = solves[role]?.[lang]
-      if (!solved(a, s)) fail('solve-' + lang)
+      if (!solved(a?.second ?? a, s)) fail('solve-' + lang)
     }
     if (!errors.length)
       reviews[role] = {

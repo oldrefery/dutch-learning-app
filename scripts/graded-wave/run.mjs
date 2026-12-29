@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync, statSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { ledger, query } from '../graded-batch/ledger.mjs'
+import { ledger, query, json } from '../graded-batch/ledger.mjs'
 import { submit, plan, isBank, reconcile } from '../graded-batch/batch.mjs'
 import { prepare, summary, verifyCurrent } from './pipeline.mjs'
 import { sourcesSQL, drafts } from './source.mjs'
@@ -26,7 +26,13 @@ const data = prepare(lines, rows, history, edits)
 const report = summary(data, history)
 console.log(JSON.stringify(report))
 if (command === 'status' || command === 'offline') {
-  if (command === 'status') write('audit.json', data.details)
+  if (command === 'status') {
+    write('audit.json', data.details)
+    if (!report.bankHeld) {
+      const { acceptance } = await import('./acceptance.mjs')
+      console.log(JSON.stringify(acceptance(data, history)))
+    }
+  }
 } else if (command === 'reconcile') {
   const all = Object.values(data.jobs).flat()
   const held = history.filter(r => isBank(r) && r.state === 'held')
@@ -37,7 +43,12 @@ if (command === 'status' || command === 'offline') {
   await reconcile(all, held)
 } else {
   assert.equal(report.checks.length, 0)
-  assert.equal(report.bankHeld, 0)
+  if (command !== 'submit') assert.equal(report.bankHeld, 0)
+  else
+    assert(
+      history.every(r => !isBank(r) || r.state !== 'held' || r.stage !== stage),
+      'Reconcile this stage before resuming'
+    )
   const current = live()
   verifyCurrent(data.goals, drafts(lines, current))
   assert.equal(
@@ -45,7 +56,7 @@ if (command === 'status' || command === 'offline') {
     0
   )
   if (command === 'submit') {
-    assert(['generate', 'solve', 'review'].includes(stage))
+    assert(['generate', 'solve', 'resolve', 'review'].includes(stage))
     const jobs = data.jobs[stage]
     const { work, budget } = plan(jobs, history)
     assert(budget.within)
@@ -56,6 +67,13 @@ if (command === 'status' || command === 'offline') {
   } else {
     assert(['check', 'stage'].includes(command))
     const { release } = await import('./release.mjs')
+    const { acceptance, dictionaryOverlap } = await import('./acceptance.mjs')
+    console.log(acceptance(data, history))
+    const [overlap] = query(dictionaryOverlap(data, json))
+    console.log(overlap)
+    assert(overlap.compared > 0 && overlap.candidates >= 240)
+    assert.equal(overlap.unique_forms, overlap.candidates)
+    assert.equal(overlap.collisions, 0)
     console.log(release(data, command === 'stage'))
   }
 }
