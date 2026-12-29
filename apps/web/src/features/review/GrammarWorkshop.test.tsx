@@ -390,7 +390,7 @@ test.each([false, true])(
     )
     try {
       const { rerender } = render(view(id))
-      fireEvent.click(await screen.findByText('Ещё упражнения'))
+      fireEvent.click(await screen.findByText('Тематические примеры · 1'))
       fireEvent.change(await screen.findByRole('textbox'), {
         target: { value: 'ik BEN thuis' },
       })
@@ -399,11 +399,18 @@ test.each([false, true])(
       if (revoke) {
         await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
         expect(screen.queryByText('Сразу без подсказки')).toBeNull()
-        expect(sent.flatMap(a => a.p_events)).toEqual([])
+        expect(sent.flatMap(a => a.p_events)).toEqual([
+          expect.objectContaining({
+            scene: 'home',
+            result: 'seen',
+            attempt: 0,
+          }),
+        ])
         return
       }
       expect(await screen.findByText('Сразу без подсказки')).toBeVisible()
       expect(sent.flatMap(a => a.p_events)).toEqual([
+        expect.objectContaining({ scene: 'home', result: 'seen', attempt: 0 }),
         expect.objectContaining({ platform, scene: 'home', result: 'right' }),
       ])
       rerender(view(other))

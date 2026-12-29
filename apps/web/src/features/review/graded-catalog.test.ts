@@ -1,5 +1,7 @@
 import {
   ExerciseCatalog,
+  WritingRound,
+  cardPin,
   MiniRound,
   WorkshopSession,
   starterScope,
@@ -208,4 +210,138 @@ test('actual dependencies and helper words outrank the course label, including c
   const [q, ...rest] = await catalog().deck(starterScope)
   expect(q.task.choices).toEqual(['ben', 'bent'])
   expect(rest).toEqual([])
+})
+
+test('one pinned sense, filtered collection, duration, new context and disputed mistake', async () => {
+  const pin = {
+    ...edition.pin,
+    entry_id: other,
+    revision_id: edition.revision_id,
+  }
+  let progress: {
+    edition: string
+    scene: string
+    visits: number
+    mistake: boolean
+  }[] = []
+  const { catalog } = fixture(async args => ({
+    ...catalogReply(args),
+    progress,
+  }))
+  const client = catalog()
+  const scope = starterScope
+  const filter = { cards: [pin] }
+  expect((await client.deck(scope, filter)).map(i => i.scene)).toEqual(['home'])
+  for (const change of [
+    { entry_id: id },
+    { revision_id: other },
+    { ru: 'принадлежать' },
+    { en: 'to exist' },
+  ]) {
+    expect(
+      await client.deck(scope, { cards: [{ ...pin, ...change }] })
+    ).toEqual([])
+  }
+  expect(
+    cardPin({
+      word_id: id,
+      dutch_lemma: 'zijn',
+      part_of_speech: 'verb',
+      article: null,
+      preposition: null,
+      grammarReference: pin,
+      translations: { ru: ['быть'] },
+      dictionary_content_conflict: true,
+      examples: null,
+    })
+  ).toBeUndefined()
+  for (const extra of [
+    { goals: ['other'] },
+    { prepositions: true },
+    { mistakes: true },
+    { seconds: 34 },
+  ]) {
+    expect(await client.deck(scope, { ...filter, ...extra })).toEqual([])
+  }
+  progress = [{ edition: id, scene: 'home', visits: 1, mistake: true }]
+  expect(
+    (await client.deck(scope, { ...filter, mistakes: true })).map(i => i.scene)
+  ).toEqual(['school'])
+  progress[0].mistake = false
+  expect(await client.deck(scope, { ...filter, mistakes: true })).toEqual([])
+  progress.push({ ...progress[0], scene: 'school' })
+  expect(await client.deck(scope, { thematic: true })).toEqual([])
+})
+
+test('personal vocabulary never grants a missing prerequisite and writing sends no key, pin or cue', async () => {
+  const calls: Parameters<CatalogExchange>[0][] = []
+  const { catalog } = fixture(async args => {
+    calls.push(args)
+    const m = catalogReply(args)
+    return {
+      ...m,
+      familiar: ['thuis'],
+      changed: m.changed.map(e => ({
+        ...e,
+        scenes: [
+          { ...scene, helpers: ['ik', 'thuis', 'nu'] },
+          { ...e.scenes[1], requires: ['past'] },
+        ],
+      })),
+    }
+  })
+  const client = catalog(),
+    filter = { thematic: true, writing: true }
+  expect(
+    await client.deck(changeTopic(starterScope, 'present', 1), filter)
+  ).toEqual([])
+  const items = await client.deck(starterScope, filter)
+  expect(items.map(i => i.scene)).toEqual(['home'])
+  const invoke = jest.fn(async () => ({
+    verdict: 'defer',
+    reason: 'unavailable',
+  }))
+  const props = {
+    deck: items.map(x => x.task),
+    scope: starterScope,
+    owner: id,
+    revision: 0,
+    back: () => {},
+    choice: {
+      format: 'translate' as const,
+      offset: 0,
+      goals: [],
+      collection: '',
+    },
+  }
+  const round = new WritingRound(props, {
+    uuid: () => other,
+    platform: 'web',
+    invoke,
+    history: client.recorder(items),
+  })
+  expect(round.tasks[0].other).toBe('')
+  round.edit('Ik bent thuis.')
+  await round.check()
+  expect(invoke).toHaveBeenCalledWith(
+    {
+      owner: id,
+      edition: id,
+      scene: 0,
+      mode: 'translate',
+      answer: 'Ik bent thuis.',
+      version: 2,
+      attemptId: other,
+      revision: 0,
+    },
+    expect.anything()
+  )
+  expect(calls.flatMap(x => x.p_events)).toEqual([])
+  round.edit(' ik BEN thuis! ')
+  await round.check()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(calls.flatMap(x => x.p_events)).toEqual([
+    expect.objectContaining({ result: 'right', channel: 'writing' }),
+  ])
+  round.dispose()
 })

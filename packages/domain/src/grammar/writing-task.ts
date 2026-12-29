@@ -2,6 +2,7 @@ import type { LearningScope } from '../learning-scope'
 import { admitsSentence } from '../learning-scope'
 import {
   sentenceTask,
+  bankSentence,
   sentenceFaults,
   type SentenceResult,
 } from '../sentence-check'
@@ -16,6 +17,11 @@ export type WritingProps = {
   deck: MiniTask[]
   choice: WorkshopChoice
   back: () => void
+  recorder?: Pick<import('../mini-history').MiniHistory, 'record'>
+  guard?: (
+    action: () => void,
+    before: (action: () => void) => Promise<void>
+  ) => Promise<void>
 }
 export const unavailable = { verdict: 'defer', reason: 'unavailable' } as const
 export function parseSentenceResult(
@@ -49,14 +55,7 @@ export function writingTasks({ deck, choice, scope }: WritingProps) {
   if (!writingFormat(format)) return []
   return deck.flatMap((q, i) => {
     const stamp = q.grammar
-    const entry = published.find(e => e.edition === stamp?.edition)
-    if (
-      !stamp ||
-      stamp.phase === 'transfer' ||
-      !entry ||
-      !admitsSentence(scope, entry)
-    )
-      return []
+    if (!stamp || stamp.phase === 'transfer') return []
     const scene = stamp.phase === 'lesson' ? 0 : 1
     const mode =
       format === 'writing'
@@ -64,6 +63,26 @@ export function writingTasks({ deck, choice, scope }: WritingProps) {
           ? 'understand'
           : 'translate'
         : format
+    if (q.bank) {
+      if (!q.bank.writing) return []
+      const make = (m: typeof mode | 'translate') =>
+        bankSentence(q, q.bank!, m, scope.language)
+      return [
+        {
+          ...stamp,
+          scene: scene as 0 | 1,
+          task: make(mode),
+          word: q.bank.lemma,
+          gloss: q.bank.gloss,
+          rule: q.why,
+          sample: make('translate').examples,
+          other: '',
+          meaning: q.cue,
+        },
+      ]
+    }
+    const entry = published.find(e => e.edition === stamp.edition)
+    if (!entry || !admitsSentence(scope, entry)) return []
     const make = (index: 0 | 1) =>
       sentenceTask(entry, index, 'translate', scope.language)
     return [

@@ -105,6 +105,8 @@ export * from './grammar/bank'
 export * from './grammar/workshop'
 export * from './grammar/session'
 export * from './grammar/catalog-store'
+export type { CatalogTask, Catalog, Visit } from './grammar/catalog'
+export { cardPin } from './grammar/catalog-selection'
 export type { GrammarWord } from './grammar/word'
 export type { GrammarStamp } from './grammar/types'
 

@@ -130,6 +130,7 @@ function reasonFor(
     return
   if (id && pending.active.has(id) && !pending.due.has(id)) return
   if (state.priority) return 'priority'
+  if (task.bank?.mistake) return 'retry'
   if (id && pending.due.has(id)) return 'correction'
   if (g?.due && (r.focus !== 'mistakes' || g.failed)) return 'grammar'
   if (skill === 'spelling' && needsSpelling(memory)) return 'retry'
@@ -217,6 +218,7 @@ async function rank(
         weight += 5
     }
     if (task.grammar && !goal?.due) weight++
+    if (task.bank) weight -= 2
     if (skill === 'preposition') weight -= 2
     if (skill === 'article') weight += 2
     // Do not crowd out full recall of a due expression with a new gap.

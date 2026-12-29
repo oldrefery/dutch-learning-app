@@ -23,6 +23,8 @@ type Option = {
 }
 const target = (id: string) => published.find(e => e.id === id)!
 export function taskTopic(task: MiniTask) {
+  if (task.bank && topicKeys.some(t => t === task.bank?.target))
+    return task.bank.target as Topic
   return published.find(e => e.edition === task.grammar?.edition)?.target
 }
 const compact = (q: MiniTask): MiniTask => ({ ...q, example: undefined })

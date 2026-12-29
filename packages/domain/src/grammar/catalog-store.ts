@@ -13,7 +13,10 @@ import type { LearningScope } from '../learning-scope'
 import type { MiniEvent } from '../mini-history'
 import { serialize, type Storage } from '../practice-storage'
 
+import type { BankFilter } from './catalog-selection'
 type Attempt = {
+  channel?: MiniEvent['channel']
+  spans?: MiniEvent['spans']
   id: string
   session: string
   edition: string
@@ -21,7 +24,7 @@ type Attempt = {
   platform: MiniEvent['platform']
   attempt: number
   help: number
-  result: MiniEvent['result']
+  result: MiniEvent['result'] | 'seen'
 }
 type Journal = {
   owner: string
@@ -29,11 +32,35 @@ type Journal = {
   progress: Visit[]
   pending: Attempt[]
 }
+// Pending sessions must already block reselection, including events beyond
+// the current delivery window. A dispute removes only its own error.
+function pendingVisits(j: Journal) {
+  const progress = j.progress.map(v => ({ ...v }))
+  const sessions = new Map<string, Attempt[]>()
+  for (const e of j.pending) {
+    const key = e.session + e.edition + e.scene
+    const entries = sessions.get(key) ?? []
+    entries.push(e)
+    sessions.set(key, entries)
+  }
+  for (const rows of sessions.values()) {
+    const { edition, scene } = rows[0]
+    let visit = progress.find(v => v.edition === edition && v.scene === scene)
+    if (!visit) {
+      visit = { edition, scene, visits: 0 }
+      progress.push(visit)
+    }
+    visit.visits++
+    if (rows.some(r => r.result === 'disputed')) continue
+    if (rows.some(r => r.result === 'wrong')) visit.mistake = true
+  }
+  return progress
+}
 type Language = LearningScope['language']
 export type CatalogExchange = (
   args: {
     p_user_id: string
-    p_version: 2
+    p_version: 3
     p_language: Language
     p_known: string[]
     p_events: Attempt[]
@@ -44,7 +71,17 @@ export type CatalogExchange = (
 function validEvent(e: Attempt) {
   return (
     !!e &&
-    Object.keys(e).length === 8 &&
+    (Object.keys(e).length === 8 ||
+      (Object.keys(e).length === 10 &&
+        Array.isArray(e.spans) &&
+        e.spans.length <= 32 &&
+        e.spans.every(
+          span =>
+            Array.isArray(span) &&
+            span.length === 3 &&
+            span.every(Number.isSafeInteger)
+        ) &&
+        ['choice', 'gap', 'writing'].includes(e.channel ?? ''))) &&
     catalogUuid(e.id) &&
     catalogUuid(e.session) &&
     catalogUuid(e.edition) &&
@@ -60,6 +97,9 @@ function validEvent(e: Attempt) {
       'revealed',
       'skipped',
       'disputed',
+      'target',
+      'unchecked',
+      'seen',
     ].includes(e.result)
   )
 }
@@ -105,7 +145,7 @@ export class ExerciseCatalog {
     private storage: Storage,
     private exchange: CatalogExchange
   ) {
-    this.key = 'woordenaar:catalog:v2:' + owner + ':' + language
+    this.key = 'woordenaar:catalog:v3:' + owner + ':' + language
     this.journal = 'woordenaar:catalog-history:v2:' + owner + ':' + language
   }
   private locked(key: string, work: () => Promise<void>) {
@@ -152,31 +192,14 @@ export class ExerciseCatalog {
       const events = initial.pending.slice(0, 50)
       const response = await request(this.exchange, {
         p_user_id: this.owner,
-        p_version: 2,
+        p_version: 3,
         p_language: this.language,
         p_known: cache?.editions.map(e => e.edition) ?? [],
         p_events: events,
       })
       if (response === offline) {
         if (cache && freshCatalog(cache, Date.now())) {
-          const seen = new Set<string>()
-          const progress = initial.progress.slice()
-          for (const row of initial.pending) {
-            const key = row.session + row.edition + row.scene
-            if (seen.has(key)) continue
-            seen.add(key)
-            const visit = progress.find(
-              v => v.edition === row.edition && v.scene === row.scene
-            )
-            if (visit) visit.visits++
-            else
-              progress.push({
-                edition: row.edition,
-                scene: row.scene,
-                visits: 1,
-              })
-          }
-          snapshot = { catalog: cache, progress }
+          snapshot = { catalog: cache, progress: pendingVisits(initial) }
         }
         return
       }
@@ -204,6 +227,7 @@ export class ExerciseCatalog {
           more = current.pending.length > 0
           current.progress = next.progress
           await this.storage.write(this.journal, JSON.stringify(current))
+          if (more) next.progress = pendingVisits(current)
         })
       }
       snapshot = next
@@ -211,11 +235,27 @@ export class ExerciseCatalog {
     if (more && snapshot) this.flush()
     return snapshot
   }
-  async deck(scope: LearningScope) {
+  async deck(scope: LearningScope, filter?: BankFilter) {
     const next = await this.refresh()
     return next
-      ? catalogDeck(scope, next.catalog, next.progress, Date.now())
+      ? catalogDeck(scope, next.catalog, next.progress, Date.now(), filter)
       : []
+  }
+  async lesson(scope: LearningScope, filter: BankFilter) {
+    const items = await this.deck(scope, filter)
+    if (!items.length) return
+    return {
+      word: items.map(x => x.task),
+      recorder: this.recorder(items),
+      guard: async (
+        run: () => void,
+        before: (run: () => void) => Promise<void> | void,
+        close: () => void
+      ) => {
+        if (await this.current(items)) await before(run)
+        else close()
+      },
+    }
   }
   async current(items: CatalogTask[]) {
     const next = await this.refresh()
@@ -234,8 +274,65 @@ export class ExerciseCatalog {
   flush() {
     void this.refresh(true)
   }
+  private async append(entry: Attempt) {
+    if (!validEvent(entry)) throw Error('Invalid catalog attempt')
+    await this.locked(this.journal, async () => {
+      const j = await this.history()
+      if (!j.pending.some(e => e.id === entry.id)) j.pending.push(entry)
+      await this.storage.write(this.journal, JSON.stringify(j))
+    })
+    this.flush()
+  }
+  // A projection of the SAME teacher fact, never a second assessment or clock.
+  teacher(item: CatalogTask, fact: import('../teacher/facts').TeacherFact) {
+    const { id, task: session, platform, attempt, format } = fact
+    const result =
+      fact.result === 'hinted_miss' || fact.result === 'typo'
+        ? 'wrong'
+        : fact.result === 'void'
+          ? 'disputed'
+          : fact.result === 'hint'
+            ? 'seen'
+            : fact.result
+    return this.append({
+      id,
+      session,
+      platform,
+      attempt: Math.min(3, attempt),
+      edition: item.edition,
+      scene: item.scene,
+      result,
+      help: Number(fact.result === 'hinted_miss' || fact.result === 'helped'),
+      channel:
+        format === 'writing'
+          ? 'writing'
+          : format === 'choice'
+            ? 'choice'
+            : 'gap',
+      spans: [],
+    })
+  }
   recorder(items: CatalogTask[]) {
     return {
+      expose: (
+        step: number,
+        session: string,
+        id: string,
+        platform: MiniEvent['platform']
+      ) => {
+        const item = items[step - 1]
+        if (item)
+          return this.append({
+            id,
+            session,
+            platform,
+            edition: item.edition,
+            scene: item.scene,
+            result: 'seen',
+            attempt: 0,
+            help: 0,
+          })
+      },
       record: async (event: MiniEvent) => {
         const item = items[event.step - 1]
         if (
@@ -254,14 +351,12 @@ export class ExerciseCatalog {
           result,
           edition: item.edition,
           scene: item.scene,
+          ...(event.channel && {
+            channel: event.channel,
+            spans: event.spans ?? [],
+          }),
         }
-        if (!validEvent(entry)) throw Error('Invalid catalog attempt')
-        await this.locked(this.journal, async () => {
-          const j = await this.history()
-          if (!j.pending.some(e => e.id === id)) j.pending.push(entry)
-          await this.storage.write(this.journal, JSON.stringify(j))
-        })
-        this.flush()
+        await this.append(entry)
       },
     }
   }

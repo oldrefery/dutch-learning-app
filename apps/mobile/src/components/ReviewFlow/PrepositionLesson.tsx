@@ -1,3 +1,4 @@
+import { useBankPractice } from './BankPractice'
 import { useStudyTime } from './useStudyTime'
 import { useBeforePractice } from '@/hooks/useLearningProfile'
 import { recordPreposition } from '@/services/prepositionExchange'
@@ -47,12 +48,14 @@ const storage = {
 }
 export interface PrepositionLessonProps {
   userId: string
+  library?: import('@woordenaar/domain').GrammarLibrary
   material: PrepositionMaterial
   canAdd: boolean
   onBack: () => void
 }
 export function PrepositionLesson({
   userId,
+  library,
   material,
   canAdd,
   onBack,
@@ -184,6 +187,14 @@ export function PrepositionLesson({
         stopAudio={stopAudio}
       />
     )
+  const bank = useBankPractice(
+    userId,
+    material.scope,
+    'prepositions',
+    !!lesson && !run && !error,
+    library
+  )
+  if (bank.lesson) return bank.lesson
   const scroll = (
     <ScrollView
       {...studyEvents}
@@ -194,6 +205,7 @@ export function PrepositionLesson({
       contentContainerStyle={styles.scroll}
     >
       {content}
+      {bank.button}
       {offline && !error && (
         <>
           <TextThemed accessibilityLiveRegion="polite">

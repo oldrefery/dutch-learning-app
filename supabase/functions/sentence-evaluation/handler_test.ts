@@ -109,11 +109,13 @@ type Overrides = {
   provider?: () => Response
   disabled?: boolean
   noKey?: boolean
+  bank?: object
 }
 function worker(o: Overrides = {}) {
   const calls: string[] = []
   const callsToProvider: string[] = []
   const headers: Headers[] = []
+  const tickets = new Map<string, object>()
   const send: typeof fetch = (url, init) => {
     const path = new URL(String(url)).pathname
     const body = String(init?.body ?? '')
@@ -128,6 +130,14 @@ function worker(o: Overrides = {}) {
           o.saved ?? { owner, revision: 0, profile: null, conflict: false }
         )
       )
+    }
+    if (path.endsWith('/grammar_catalog_v2') && o.bank)
+      return Promise.resolve(Response.json(o.bank))
+    if (path.endsWith('/graded_sentence_v2')) {
+      const { p_result, p_binding } = JSON.parse(body)
+      const result = tickets.get(p_binding) ?? p_result ?? 'reserved'
+      if (p_result) tickets.set(p_binding, p_result)
+      return Promise.resolve(Response.json(result))
     }
     if (path.endsWith('/grammar_catalog_v1')) {
       return Promise.resolve(
@@ -351,5 +361,73 @@ Deno.test(
       JSON.parse(w.callsToProvider[0]).contents[0].parts[0].text
     )
     assertEquals(data.answer, 'Ik bent thuis.')
+  }
+)
+
+Deno.test(
+  'dynamic checks use one trusted ordinary scene only, retry receipts require the same request',
+  async () => {
+    const edition = '12345678-0000-0000-0000-000000000001'
+    const request = { edition, version: 2 }
+    const scene = {
+      role: 'lesson',
+      format: 'word',
+      helpers: ['ik', 'thuis'],
+      requires: [],
+      prompt: 'Ik ___ thuis.',
+      answers: [['ben']],
+      cue: 'Я дома.',
+    }
+    const e = {
+      edition,
+      language: 'ru',
+      target: 'present',
+      scope_version: '7.1.0',
+      pin: { lemma: 'zijn', ru: 'быть' },
+      scenes: [scene, { ...scene, role: 'independent', prompt: 'Ik ___ weg.' }],
+    }
+    const bank = {
+      owner,
+      language: 'ru',
+      active: [edition],
+      changed: [e],
+      familiar: [],
+    }
+    const w = worker({ bank })
+    for (const extra of [
+      { scene: 2 },
+      { answerKey: 'bent' },
+      { prompt: 'changed' },
+      { instruction: 'test' },
+      { version: 1 },
+    ]) {
+      assertEquals((await w.submit({ ...request, ...extra })).status, 400)
+    }
+    assertEquals(
+      (await w.submit({ ...request, answer: 'Ik ben thuis.' })).verdict,
+      'accept'
+    )
+    assertEquals(w.callsToProvider.length, 0)
+    const verdict = await w.submit(request)
+    assertEquals(verdict.verdict, 'retry')
+    assertEquals(await w.submit(request), verdict)
+    assertEquals(w.callsToProvider.length, 1)
+    assert(!w.callsToProvider[0].includes('weg.'))
+    assert(
+      !w.calls
+        .filter(x => x.startsWith('/rest/'))
+        .some(x => x.includes(payload.answer))
+    )
+    for (const override of [
+      { active: [] },
+      { owner: crypto.randomUUID() },
+      { changed: [{ ...e, target: 'past' }] },
+      { changed: [{ ...e, scenes: [scene, scene] }] },
+      { changed: [{ ...e, scenes: [{ ...scene, role: 'transfer' }] }] },
+    ]) {
+      const denied = worker({ bank: { ...bank, ...override } })
+      assertEquals((await denied.submit(request)).reason, 'expired')
+      assertEquals(denied.callsToProvider.length, 0)
+    }
   }
 )

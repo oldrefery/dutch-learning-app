@@ -12,6 +12,18 @@ import type { GrammarWord } from './grammar/word'
 import type { GrammarStamp } from './grammar/types'
 export type MiniTask = {
   grammar?: GrammarStamp
+  bank?: {
+    goal: string
+    entry_id: string
+    revision_id: string
+    scene: string
+    target: import('./learning-scope').Knowledge
+    mistake: boolean
+    writing: boolean
+    lemma: string
+    gloss: string
+    pin: import('./grammar/catalog-selection').BankPin
+  }
   equivalents?: string[]
   diagnostic?: boolean
   scaffold?: boolean

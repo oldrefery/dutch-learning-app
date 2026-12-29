@@ -35,8 +35,7 @@ export function GrammarWorkshop(props: WorkshopProps) {
     <OwnerWorkshop key={props.owner + ':' + scopeKey(props.scope)} {...props} />
   )
 }
-function OwnerWorkshop({ owner, quick, scope, library, back }: WorkshopProps) {
-  const insets = useSafeAreaInsets()
+function useWorkshopSelection({ owner, quick, scope, library }: WorkshopProps) {
   const gate = useContext(PracticeGate)
   const [session] = useState(
     () =>
@@ -76,15 +75,41 @@ function OwnerWorkshop({ owner, quick, scope, library, back }: WorkshopProps) {
     choice,
     s.history
   )
+  const bank = session.menuOptions(library, deck.length)
   const autoStart = useRef(quick)
   useEffect(() => {
-    if (!autoStart.current || !gate || busy || !active?.length || !deck.length)
-      return
+    if (!autoStart.current || !gate || bank.startDisabled) return
     autoStart.current = false
     void session.start(scope, library, gate.before)
-  }, [active, busy, deck.length, gate, library, scope, session])
+  }, [bank.startDisabled, gate, library, scope, session])
+  return {
+    session,
+    gate,
+    s,
+    bank,
+    choice,
+    expanded,
+    busy,
+    themes,
+    categories,
+    choices,
+    deck,
+    text,
+    selected,
+    path,
+  }
+}
+function ActiveLesson({
+  owner,
+  scope,
+  session,
+  s,
+  choice,
+  themes,
+  gate,
+}: WorkshopProps & ReturnType<typeof useWorkshopSelection>) {
   if (!gate) return null
-  if (s.deck && !s.catalogItems && writingFormat(choice.format))
+  if (s.deck && writingFormat(choice.format))
     return (
       <WritingLesson
         owner={owner}
@@ -92,6 +117,12 @@ function OwnerWorkshop({ owner, quick, scope, library, back }: WorkshopProps) {
         revision={gate.snapshot().revision}
         choice={choice}
         deck={s.deck}
+        recorder={session.recorder()}
+        guard={
+          s.catalogItems
+            ? (fn, before) => session.advance(fn, before)
+            : undefined
+        }
         back={session.menu}
       />
     )
@@ -116,6 +147,30 @@ function OwnerWorkshop({ owner, quick, scope, library, back }: WorkshopProps) {
         catalog={[]}
       />
     )
+  return null
+}
+function OwnerWorkshop(props: WorkshopProps) {
+  const { owner, scope, library, back } = props
+  const selectionState = useWorkshopSelection(props)
+  const {
+    session,
+    gate,
+    s,
+    bank,
+    choice,
+    expanded,
+    busy,
+    themes,
+    categories,
+    choices,
+    deck,
+    text,
+    selected,
+    path,
+  } = selectionState
+  const insets = useSafeAreaInsets()
+  if (!gate) return null
+  if (s.deck) return <ActiveLesson {...props} {...selectionState} />
   const launch = (route: PracticeRoute) =>
     void session.start(scope, library, gate.before, route)
   const start = () => launch('normal')
@@ -165,22 +220,23 @@ function OwnerWorkshop({ owner, quick, scope, library, back }: WorkshopProps) {
           {practiceLabels(scope.language).grammar}
         </PracticeHeading>
         <Button label={text.back} onPress={back} />
-        {s.catalogAvailable && (
+        {bank.options.map(o => (
           <Button
-            label={scope.language === 'ru' ? 'Ещё упражнения' : 'More practice'}
-            onPress={() => void session.startCatalog(gate.before)}
+            key={o.label}
             disabled={busy}
+            onPress={() =>
+              void session.startCatalog(gate.before, library, o.mistakes)
+            }
+            label={o.label}
           />
-        )}
-        {!active?.length ? (
-          s.catalogAvailable ? null : (
-            <>
-              <Text accessibilityLiveRegion="polite">
-                {busy ? text.loading : text.offline}
-              </Text>
-              {!busy && <Button label={text.retry} onPress={session.load} />}
-            </>
-          )
+        ))}
+        {bank.empty ? (
+          <>
+            <Text accessibilityLiveRegion="polite">
+              {busy ? text.loading : text.offline}
+            </Text>
+            {!busy && <Button label={text.retry} onPress={session.load} />}
+          </>
         ) : (
           <>
             <Text>{text.intro}</Text>
@@ -294,7 +350,7 @@ function OwnerWorkshop({ owner, quick, scope, library, back }: WorkshopProps) {
           </>
         )}
       </ScrollView>
-      {!!active?.length && (
+      {!bank.empty && (
         <View
           style={{
             padding: 14,
@@ -302,12 +358,12 @@ function OwnerWorkshop({ owner, quick, scope, library, back }: WorkshopProps) {
             gap: 6,
           }}
         >
-          {!deck.length && (
+          {!bank.canStart && (
             <Text accessibilityLiveRegion="polite">{text.empty}</Text>
           )}
           <Button
-            disabled={!deck.length || busy}
-            label={busy ? text.loading : text.start}
+            disabled={bank.startDisabled}
+            label={busy ? text.loading : (bank.startLabel ?? text.start)}
             onPress={start}
           />
         </View>

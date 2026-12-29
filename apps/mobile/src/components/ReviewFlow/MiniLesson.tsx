@@ -25,11 +25,17 @@ import {
   type GrammarWord,
   type MiniTask,
   activeGrammar,
+  cardPin,
+  type ExerciseCatalog,
   grammarCandidates,
 } from '@woordenaar/domain'
 import { TextThemed as Text, useThemeColor } from '@/components/Themed'
 import { useLearningProfile } from '@/hooks/useLearningProfile'
-import { miniHistory, readGrammar } from '@/services/prepositionExchange'
+import {
+  miniHistory,
+  readGrammar,
+  exerciseCatalog,
+} from '@/services/prepositionExchange'
 import { GrammarBlocks } from './GrammarBlocks'
 import { CorrectedAnswer, PracticeHeading } from './PracticeFeedback'
 import { ReviewFlowButton as Button } from './ReviewFlowButton'
@@ -87,21 +93,35 @@ function Start({ owner, word, back }: Data & { back: () => void }) {
   const [response, setResponse] = useState<{
     candidates: string
     ids: string[]
+    binding: string
+    bank?: Awaited<ReturnType<ExerciseCatalog['lesson']>>
   }>()
-  const catalog = response?.candidates === candidates ? response.ids : undefined
+  const binding = JSON.stringify([owner, key, cardPin(word)])
+  const catalog =
+    response?.candidates === candidates && response.binding === binding
+      ? response.ids
+      : undefined
   useEffect(() => {
     let active = true
     const pending =
       process.env.EXPO_PUBLIC_GRAMMAR_BANK === 'off'
         ? Promise.resolve([])
         : activeGrammar(candidates, readGrammar)
-    void pending.then(ids => {
-      if (active) setResponse({ candidates, ids })
+    const pin = cardPin(word)
+    const lesson =
+      scope && pin
+        ? exerciseCatalog(owner, scope.language)?.lesson(scope, {
+            cards: [pin],
+            limit: 3,
+          })
+        : undefined
+    void Promise.all([pending, lesson]).then(([ids, bank]) => {
+      if (active) setResponse({ candidates, ids, bank, binding })
     })
     return () => {
       active = false
     }
-  }, [candidates])
+  }, [candidates, binding, scope, owner, word])
   if (loading || !scope || !store || !catalog)
     return (
       <>
@@ -120,10 +140,15 @@ function Start({ owner, word, back }: Data & { back: () => void }) {
           '')
       }
       owner={owner}
-      word={word}
+      word={response?.bank?.word ?? word}
       scope={scope}
+      recorder={response?.bank?.recorder}
       catalog={catalog}
-      before={store.before}
+      before={
+        response?.bank
+          ? run => response.bank!.guard(run, store.before, back)
+          : store.before
+      }
       back={back}
     />
   )
@@ -169,6 +194,7 @@ export function Lesson({
     round.snapshot
   )
   usePracticeClock(round.clock)
+  useEffect(() => round.expose(), [round, s.index])
   const v = miniView(scope, s)
   const { q } = v
   const { topic, excludeLabel, header } = lessonHeader(scope, q, route)

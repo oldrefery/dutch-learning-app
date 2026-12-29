@@ -1,3 +1,5 @@
+import { cardPin, sameSense } from '../grammar/catalog-selection'
+import type { CatalogTask } from '../grammar/catalog'
 import { equivalentWords } from '../recall-cue'
 import { spellingHelp } from '../practice-copy'
 import { admitsSentence } from '../learning-scope'
@@ -91,7 +93,8 @@ function activities(
   q: SpellingQuestion,
   active: readonly string[],
   support: TeacherRequest['support'],
-  focus: TeacherRequest['focus']
+  focus: TeacherRequest['focus'],
+  bank: readonly CatalogTask[]
 ) {
   const result: Activity[] = []
   function add(
@@ -282,6 +285,48 @@ function activities(
       }
     }
   }
+  const pin = bank.length ? cardPin(w) : undefined
+  if (pin && focus !== 'recall')
+    for (const { task } of bank) {
+      const b = task.bank
+      if (!b || !sameSense(pin, b)) continue
+      const skill =
+        task.kind === 'article'
+          ? 'article'
+          : b.target === 'prepositions'
+            ? 'preposition'
+            : 'usage'
+      // A single field accepts a complete tuple or the entire sentence.
+      if (!task.scaffold)
+        result.push({
+          task,
+          skill,
+          format: task.choices ? 'choice' : 'gap',
+          answerFormat:
+            task.kind === 'pair'
+              ? p.language === 'ru'
+                ? 'Обе части через пробел или фраза целиком'
+                : 'Both parts separated by a space or the full sentence'
+              : task.instruction,
+        })
+      if (
+        b.writing &&
+        (focus === 'translate' ||
+          focus === 'compose' ||
+          ((!focus || focus === 'mixed') && support !== 'more'))
+      )
+        result.push({
+          task,
+          skill: 'usage',
+          format: 'writing',
+          writing:
+            focus === 'compose'
+              ? 'compose'
+              : support === 'more'
+                ? 'targeted'
+                : 'translate',
+        })
+    }
   if (focus === 'translate' || focus === 'compose')
     return result.filter(a => a.writing)
   if (focus === 'context')
@@ -289,7 +334,7 @@ function activities(
       a =>
         a.skill === 'preposition' ||
         (a.skill === 'usage' &&
-          !a.task.grammar &&
+          (!a.task.grammar || !!a.task.bank) &&
           a.format === 'gap' &&
           (w.part_of_speech === 'expression' || w.is_expression))
     )
@@ -300,7 +345,8 @@ export function material(
   r: TeacherRequest,
   cards: readonly TeacherCard[],
   active: readonly string[],
-  onlyWord?: string
+  onlyWord?: string,
+  bank: readonly CatalogTask[] = []
 ) {
   const owned = cards.filter(
     w =>
@@ -375,7 +421,7 @@ export function material(
         present: presentBank
           .filter(i => i.head === lemma || i.head + ' ' + i.answer === lemma)
           .map(i => i.id),
-        options: activities(r.scope, word, q, active, r.support, r.focus),
+        options: activities(r.scope, word, q, active, r.support, r.focus, bank),
       },
     ]
   })

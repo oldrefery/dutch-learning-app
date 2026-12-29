@@ -482,3 +482,56 @@ test('upgrade quarantines incomplete legacy checks and preserves historical visi
   await assert.rejects(change(await ready(f, { items })), /collision/)
   assert.equal(await change(next, 'rollback'), '')
 })
+
+test('selection shares ordinary exposures across devices and languages but not senses, accounts or credit', async t => {
+  const { db, f, ready, change, rpc, read } = await cluster(t)
+  const ru = await ready(f),
+    en = await ready(f, { lang: 'en' })
+  await change(ru)
+  await change(en)
+  const version3 = (events = [], lang = 'ru', actor = owner) =>
+    db.sql(rpc(events, lang, actor).replace(',2,', ',3,')).then(JSON.parse)
+  const reply = await version3()
+  assert(reply.changed[0].pin.lemma)
+  assert(!JSON.stringify(reply).includes('market'))
+  assert(!('pin' in (await read()).changed[0]))
+  const id = await seedWord(db)
+  const card = () =>
+    db.sql(`select to_json(w) from public.words w where word_id='${id}'`)
+  const before = await card()
+  const wrong = event(ru, {
+    result: 'wrong',
+    channel: 'gap',
+    spans: [[1781000000000, 1781000010000, 60]],
+  })
+  await version3([wrong])
+  await version3([wrong])
+  assert.deepEqual((await version3([], 'en')).progress, [
+    { edition: en, scene: 'home', visits: 1, mistake: true },
+  ])
+  assert.deepEqual((await version3([], 'en', other)).progress, [])
+  assert.equal(
+    await db.sql('select count(*) from private.study_intervals'),
+    '1'
+  )
+  const dispute = event(ru, { result: 'disputed', session: wrong.session })
+  assert.equal((await version3([dispute])).progress[0].mistake, false)
+  assert.equal(await card(), before)
+  await db.sql(
+    `update public.user_access_levels set access_level='full_access' where user_id='${owner}'`
+  )
+  const ticket = randomUUID()
+  const check = (result = null, key = 'a') =>
+    `select public.graded_sentence_v2('${owner}','${ticket}',0,'${ru}','${key.repeat(64)}',${result ? json(result) : 'null'})`
+  await assert.rejects(db.sql(asUser(owner, check())), /permission denied/)
+  const call = (...args) =>
+    db.sql('SET ROLE service_role; ' + check(...args)).then(JSON.parse)
+  assert.equal(await call(), 'reserved')
+  assert.equal(await call(), 'duplicate')
+  const accepted = { verdict: 'accept', note: null }
+  assert.deepEqual(await call(accepted), accepted)
+  assert.deepEqual(await call(), accepted)
+  assert.equal(await call(null, 'b'), 'duplicate')
+  await change(ru, 'withdraw')
+  assert.equal(await call(), 'expired')
+})

@@ -13,6 +13,7 @@ import {
   toLocalDateKey,
   type TeacherReviewCommand,
   TeacherStore,
+  ExerciseCatalog,
   prepareSpellingMaterial,
   type TeacherRequest,
   type TeacherCard,
@@ -1107,4 +1108,64 @@ test('a completed weekly sentence never appears in another bank as a lesson, ret
     scenes.forEach(([prompt], i) => store(i, prompt, [entry.answer]))
   }
   expect([...practice].filter(q => weekly.has(q))).toEqual([])
+})
+
+test('a short teacher lesson uses the live pinned sense only and rechecks it on open', async () => {
+  const { edition, catalogReply } =
+    await import('../../../../../packages/domain/test/graded-catalog')
+  const c = noun('zijn', 'быть', {
+    part_of_speech: 'verb',
+    article: null,
+    translations: { ru: ['быть'], en: ['to be'] },
+    grammarReference: edition,
+  })
+  const cards = [c]
+  const store = new Map<string, string>()
+  let withdrawn = false
+  const bank = new ExerciseCatalog(
+    owner,
+    'ru',
+    {
+      read: async k => store.get(k) ?? null,
+      write: async (k, v) => {
+        store.set(k, v)
+      },
+    },
+    async a => ({
+      ...catalogReply(a),
+      ...(withdrawn && { active: [], changed: [] }),
+    })
+  )
+  for (const focus of [
+    'grammar',
+    'translate',
+    'compose',
+    'mistakes',
+  ] as const) {
+    const { source } = fixture({ focus })
+    const request = source.current()
+    const plan = await planTeacherLesson(request, cards, {
+      ...source,
+      bank,
+      catalog: async () => [],
+    })
+    if (focus === 'mistakes') {
+      expect(plan.status).toBe('empty')
+      continue
+    }
+    if (plan.status !== 'ready')
+      throw Error('Missing teacher exercise ' + focus)
+    expect(plan.steps).toHaveLength(1)
+    const task = await plan.steps[0].open(cards)
+    expect(task?.reveal().grammar?.edition).toBe(edition.edition)
+    expect(
+      task?.current([
+        { ...c, grammarReference: { ...edition, entry_id: randomUUID() } },
+      ])
+    ).toBe(false)
+    withdrawn = true
+    expect(await task?.live()).toBe(false)
+    expect(await plan.steps[0].open(cards)).toBeUndefined()
+    withdrawn = false
+  }
 })

@@ -100,7 +100,11 @@ export class TeacherJournal {
     )
   }
   // One closure per task, including any hints, corrections and withdrawal.
-  begin(q: SpellingQuestion, spec: Spec): Note | undefined {
+  begin(
+    q: SpellingQuestion,
+    spec: Spec,
+    project?: (fact: TeacherFact) => Promise<void>
+  ): Note | undefined {
     if (!teacherId(q.wordId) || q.conflict) return
     try {
       const task = this.uuid()
@@ -116,7 +120,7 @@ export class TeacherJournal {
           const pair = await binding
           if (!pair) return false
           const [target, context] = pair
-          return await this.store.record({
+          const fact = {
             ...target,
             ...meta,
             context,
@@ -127,7 +131,10 @@ export class TeacherJournal {
             attempt,
             platform: this.platform,
             result,
-          })
+          }
+          const saved = await this.store.record(fact)
+          if (saved && project) await project(fact).catch(() => {})
+          return saved
         } catch {
           return false
         }
