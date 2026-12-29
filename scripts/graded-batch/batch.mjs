@@ -196,8 +196,8 @@ export async function reconcile(jobs, held) {
     settle(display, name, values)
   }
 }
-export async function submit(jobs, history) {
-  checkSources()
+export async function submit(jobs, history, verify = checkSources) {
+  verify()
   const { work, rows, display, held, budget } = plan(jobs, history)
   if (held.length) return reconcile(jobs, held)
   if (!work.length) return

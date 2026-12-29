@@ -8,7 +8,7 @@ import { Buffer } from 'node:buffer'
 import { sourcesMatch, sourcesQuery } from './goals.mjs'
 
 const project = 'josxavjbcjbcjgulwcyy'
-function query(sql, write = false) {
+export function query(sql, write = false) {
   const dir = mkdtempSync(join(tmpdir(), 'wd-graded-'))
   try {
     const path = join(dir, 'query.sql')
@@ -47,7 +47,7 @@ function query(sql, write = false) {
   }
 }
 // Encode all external data as a single JSON value, never SQL syntax.
-const json = x =>
+export const json = x =>
   `convert_from(decode('${Buffer.from(JSON.stringify(x)).toString('base64')}','base64'),'UTF8')::jsonb`
 const label = s => {
   assert.match(s, /^wd74-[0-9a-f]{40}$/)

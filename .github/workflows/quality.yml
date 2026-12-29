@@ -121,6 +121,9 @@ jobs:
       - name: Test migrations, review transactions and RLS
         run: npm run test:db
 
+      - name: Check private exercise staging and rollback
+        run: node --experimental-transform-types --test scripts/graded-wave/stage.test.mjs
+
       - name: Verify local target schema contract
         run: npm run supabase-contracts:target:check
 
