@@ -535,3 +535,189 @@ test('selection shares ordinary exposures across devices and languages but not s
   await change(ru, 'withdraw')
   assert.equal(await call(), 'expired')
 })
+
+async function weeklyFixture(t) {
+  const ctx = await cluster(t)
+  const { db, f, change, ready } = ctx
+  const edition = await ready(f)
+  await change(edition)
+  const call = (op, fields = {}, user = owner) =>
+    db
+      .sql(
+        asUser(
+          user,
+          `select coalesce(public.graded_week_v1('${user}',${json({ op, language: 'ru', revision: 0, edition, ...fields })}),'null'::jsonb)`
+        )
+      )
+      .then(JSON.parse)
+  const sync = events =>
+    call('sync', {
+      events,
+      zone: 'Europe/Amsterdam',
+      known: [],
+      times: Object.fromEntries(events.map(e => [e.id, Date.now()])),
+    })
+  const advance = age =>
+    db.sql(
+      `update private.graded_attempts_v2 set answered_at=case when answered_at is not null then (date_trunc('day',now() at time zone 'Europe/Amsterdam')+interval '12 hours'-interval '${age} days') at time zone 'Europe/Amsterdam' end,received_at=now()-interval '${age} days' where owner='${owner}'`
+    )
+  return { ...ctx, edition, call, sync, advance }
+}
+test('weekly transfer uses one protected scene across devices and freezes first unassisted answer', async t => {
+  const { db, edition, call, advance, sync, change } = await weeklyFixture(t)
+  await sync([
+    event(edition, { help: 1, result: 'wrong' }),
+    event(edition, { channel: 'choice' }),
+  ])
+  await advance(7)
+  assert.equal(await call('offer'), null)
+  const start = event(edition, { result: 'wrong' })
+  const catalog = await sync([start])
+  assert.doesNotMatch(JSON.stringify(catalog), /markt/)
+  for (const age of [1, 2, 3, 6, 7]) {
+    await advance(age)
+    const offer = await call('offer')
+    if ([2, 6].includes(age)) assert.equal(offer, null)
+    else {
+      assert.deepEqual(offer, {
+        day: age,
+        edition,
+        kind: age === 7 ? 'transfer' : 'review',
+      })
+      if (age < 7)
+        assert.ok(
+          ['school', 'home'].includes((await call('claim', { offer })).scene)
+        )
+    }
+  }
+  const offer = await call('offer')
+  assert.equal(await call('claim', { offer, revision: 1 }), null)
+  assert.equal(await call('claim', { offer }, other), null)
+  const claims = await Promise.all([
+    call('claim', { offer }),
+    call('claim', { offer }),
+  ])
+  assert.equal(claims.filter(Boolean).length, 1)
+  const { ticket, scene } = claims.find(Boolean)
+  assert.equal(scene.id, 'market')
+  assert.equal(await call('offer'), null)
+  assert.equal(await call('validate', { ticket }, other), null)
+  assert.equal(await call('validate', { ticket }), true)
+  const result = {
+    ticket,
+    platform: 'android',
+    attempt: 1,
+    help: 0,
+    result: 'wrong',
+  }
+  assert.equal(await call('submit', result), true)
+  await call('submit', { ...result, result: 'right' })
+  const metric = () =>
+    db.sql(
+      "select cohort||':'||coalesce(correct::text,'-') from private.graded_weekly_metrics_v1"
+    )
+  assert.equal(await metric(), 'd7:false')
+  assert.equal((await call('offer')).kind, 'retry')
+  await call('submit', { ...result, result: 'disputed' })
+  assert.match(await metric(), /^disputed/)
+  await change(edition, 'withdraw')
+  assert.equal(await call('validate', { ticket }), null)
+  assert.match(await metric(), /^expired/)
+})
+
+test('weekly calendar, assistance, offline delivery, early exposure and a lost claim', async t => {
+  const { db, edition, call, advance, sync, read } = await weeklyFixture(t)
+  assert.equal(
+    await db.sql(`select private.graded_day_v1('Europe/Amsterdam','2026-03-29 22:00:00Z')-
+ private.graded_day_v1('Europe/Amsterdam','2026-03-22 23:00:00Z')`),
+    '7'
+  )
+  assert.equal(
+    await db.sql(`select private.graded_day_v1('Europe/Amsterdam','2026-10-25 23:00:00Z')-
+ private.graded_day_v1('Europe/Amsterdam','2026-10-18 22:00:00Z')`),
+    '7'
+  )
+  const a = event(edition)
+  await call('sync', {
+    events: [a],
+    known: [],
+    zone: 'Europe/Amsterdam',
+    times: { [a.id]: Date.now() - 400000 },
+  })
+  await sync([a])
+  await advance(7)
+  assert.equal(await call('offer'), null)
+  const session = randomUUID()
+  await sync([
+    event(edition, { session, result: 'revealed', attempt: 0 }),
+    event(edition, { session }),
+  ])
+  await advance(7)
+  assert.equal(await call('offer'), null)
+  await sync([event(edition)])
+  await advance(7)
+  const offer = await call('offer')
+  assert.ok(offer)
+  await read([event(edition, { result: 'skipped', attempt: 0 })])
+  assert.equal(await call('claim', { offer }), null)
+  await advance(8)
+  const late = await call('offer')
+  assert.equal(late.day, 8)
+  const { ticket } = await call('claim', { offer: late })
+  assert.equal(await call('claim', { offer: late }), null)
+  assert.equal(
+    await db.sql('select cohort from private.graded_weekly_metrics_v1'),
+    'unanswered'
+  )
+  await call('submit', {
+    ticket,
+    result: 'wrong',
+    platform: 'web',
+    attempt: 1,
+    help: 1,
+  })
+  assert.equal(
+    await db.sql('select cohort from private.graded_weekly_metrics_v1'),
+    'assisted'
+  )
+})
+
+test('weekly late transfer records recognition separately and a correction never reissues the same scene', async t => {
+  const { db, f, edition, call, advance, sync, ready, change } =
+    await weeklyFixture(t)
+  const recognized = [
+    event(edition, { channel: 'choice' }),
+    event(edition, { channel: 'choice' }),
+  ]
+  await sync([...recognized, event(edition)])
+  await advance(8)
+  await db.sql(
+    `update private.graded_attempts_v2 set received_at=now()-interval '3 days' where id='${recognized[1].id}'`
+  )
+  const { ticket } = await call('claim', { offer: await call('offer') })
+  await call('submit', {
+    ticket,
+    result: 'wrong',
+    platform: 'ios',
+    attempt: 1,
+    help: 0,
+  })
+  assert.equal(
+    await db.sql(
+      "select cohort||':'||recognition_gap from private.graded_weekly_metrics_v1"
+    ),
+    'late:true'
+  )
+  const items = triple()
+  items[0].cue = 'Я дома.'
+  const corrected = await ready(f, { items }, edition)
+  await change(corrected)
+  assert.equal(await call('validate', { ticket }), null)
+  await sync([event(corrected)])
+  await advance(7)
+  assert.equal(await call('offer'), null)
+  await assert.rejects(
+    db.sql(asUser(owner, 'select * from private.graded_weekly_metrics_v1')),
+    /42501/
+  )
+})

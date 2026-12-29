@@ -345,3 +345,54 @@ test('personal vocabulary never grants a missing prerequisite and writing sends 
   ])
   round.dispose()
 })
+
+test('unsettled history, expired profile and offline reservations cannot expose or cache a weekly prompt', async () => {
+  const memory = new Map<string, string>()
+  const storage = {
+    read: async (k: string) => memory.get(k) ?? null,
+    write: async (k: string, v: string) => {
+      memory.set(k, v)
+    },
+  }
+  const selection = { day: 7, edition: id, kind: 'transfer' as const }
+  let online = true
+  const exchange = jest.fn(async (r: Record<string, unknown>) => {
+    if (!online) throw Error('offline')
+    if (r.op === 'offer') return selection
+    if (r.op === 'claim')
+      return {
+        ...selection,
+        ticket: other,
+        scene: {
+          ...scene,
+          id: 'market',
+          role: 'transfer',
+          prompt: 'Ik ___ op de markt.',
+        },
+      }
+    return false
+  })
+  const c = new ExerciseCatalog(
+    id,
+    'ru',
+    storage,
+    async a => catalogReply(a),
+    exchange
+  )
+  const weekly = c.weekly(starterScope, 1)!
+  memory.set('woordenaar:teacher:v1:' + id, '[{}]')
+  expect(await weekly.due()).toBeUndefined()
+  memory.clear()
+  memory.set('woordenaar:catalog-history:v2:' + id + ':en', '{')
+  expect(await weekly.due()).toBeUndefined()
+  expect(exchange).not.toHaveBeenCalled()
+  memory.clear()
+  expect(await weekly.due()).toEqual(selection)
+  online = false
+  expect(await weekly.start(selection)).toBeUndefined()
+  online = true
+  const task = await weekly.start(selection)
+  expect(task?.word[0].grammar?.phase).toBe('transfer')
+  expect(await task?.valid()).toBe(false)
+  expect([...memory.values()].join('')).not.toMatch(/markt|transfer|ticket/)
+})

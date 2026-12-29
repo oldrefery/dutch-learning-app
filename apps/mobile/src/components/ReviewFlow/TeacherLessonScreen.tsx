@@ -28,6 +28,7 @@ import {
   teacherReviews,
   teacherWriter,
 } from '@/services/prepositionExchange'
+import { useWeeklyPractice } from './useWeeklyPractice'
 import { TeacherInsights } from './TeacherInsights'
 import { useStudyTime } from './useStudyTime'
 import { reviewFlowStyles as styles } from './styles'
@@ -212,6 +213,13 @@ function Panel({
     return s.dispose
   }, [s])
   const active = s.phase === 'answer' || s.phase === 'feedback'
+  const weekly = useWeeklyPractice(
+    request.owner,
+    request.scope,
+    !request.localOnly && s.phase === 'setup' && !request.collection
+      ? request.revision
+      : undefined
+  )
   const clock = useStudyTime(request.owner, s.studying)
   const l = teacherLabels(request.scope.language)
   const v = teacherView(s)
@@ -226,6 +234,7 @@ function Panel({
     if (active || phase === 'done')
       scroll.current?.scrollTo({ y: 0, animated: false })
   }, [active, phase])
+  if (weekly.active) return weekly.active
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'android' ? 'height' : undefined}
@@ -241,6 +250,7 @@ function Panel({
           { paddingBottom: inset.bottom + 24 },
         ]}
       >
+        {weekly.button}
         {!active && s.phase !== 'done' && picker}
         <View style={[styles.feedback, { borderColor, gap: 12 }]}>
           {v.badge && <TextThemed style={styles.note}>{v.badge}</TextThemed>}

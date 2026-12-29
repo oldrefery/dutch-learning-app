@@ -24,6 +24,7 @@ import {
   type WorkshopProps,
 } from '@woordenaar/domain'
 import { WritingLesson } from './WritingLesson'
+import { useWeeklyPractice } from './useWeeklyPractice'
 import { Lesson } from './MiniLesson'
 import { PracticeHeading } from './PracticeFeedback'
 export function GrammarWorkshop(props: WorkshopProps) {
@@ -164,7 +165,15 @@ function OwnerWorkshop(props: WorkshopProps) {
     selected,
     path,
   } = selectionState
+  const weekly = useWeeklyPractice(
+    props.owner,
+    scope,
+    !s.deck && !props.quick && gate?.snapshot().status === 'ready'
+      ? gate.snapshot().revision
+      : undefined
+  )
   if (!gate) return null
+  if (weekly.active) return weekly.active
   if (s.deck) return <ActiveLesson {...props} {...selectionState} />
   const launch = (route: PracticeRoute) =>
     void session.start(scope, library, gate.before, route)
@@ -187,6 +196,7 @@ function OwnerWorkshop(props: WorkshopProps) {
           {text.back}
         </Button>
       </div>
+      {weekly.button}
       {bank.options.map(o => (
         <Button
           key={o.label}

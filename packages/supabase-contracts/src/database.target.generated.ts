@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261229200500_personal_illustrations.sql.
+// Generated from local migrations through 20261229232000_graded_week.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
@@ -1552,6 +1552,10 @@ export type Database = {
           p_result: Json
           p_revision: number
         }
+        Returns: Json
+      }
+      graded_week_v1: {
+        Args: { p_request: Json; p_user_id: string }
         Returns: Json
       }
       grammar_catalog_v1: { Args: never; Returns: string[] }

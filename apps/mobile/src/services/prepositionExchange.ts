@@ -220,6 +220,16 @@ export function exerciseCatalog(owner: string, language: 'ru' | 'en') {
         .abortSignal(signal)
       if (error && status === 0) throw Error('Offline')
       return error ? null : data
+    },
+    async (request, signal) => {
+      const { data, error } = await supabase
+        .rpc('graded_week_v1', {
+          p_user_id: owner,
+          p_request: JSON.parse(JSON.stringify(request)),
+        })
+        .abortSignal(signal)
+      if (error) throw Error('Weekly practice unavailable')
+      return data
     }
   )
 }

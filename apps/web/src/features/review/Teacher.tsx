@@ -22,6 +22,7 @@ import {
   teacherReviews,
   teacherWriter,
 } from './prepositionExchange'
+import { useWeeklyPractice } from './useWeeklyPractice'
 import { TeacherInsights } from './TeacherInsights'
 import { useStudyTime } from './useStudyTime'
 
@@ -225,6 +226,13 @@ function Panel({
     return s.dispose
   }, [s])
   const active = s.phase === 'answer' || s.phase === 'feedback'
+  const weekly = useWeeklyPractice(
+    request.owner,
+    request.scope,
+    !request.localOnly && s.phase === 'setup' && !request.collection
+      ? request.revision
+      : undefined
+  )
   const clock = useStudyTime(request.owner, s.studying)
   const l = teacherLabels(request.scope.language)
   const v = teacherView(s)
@@ -242,8 +250,10 @@ function Panel({
   useEffect(() => {
     if (active || phase === 'done') heading.current?.focus()
   }, [active, phase, hasOptions])
+  if (weekly.active) return weekly.active
   return (
     <div {...clock} className="space-y-4" data-sentry-block="">
+      {weekly.button}
       {!active && s.phase !== 'done' && picker}
       <div
         onKeyDown={choiceKey}

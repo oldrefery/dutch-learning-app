@@ -407,3 +407,39 @@ export function catalogDeck(
   }
   return result
 }
+
+// Validate a claimed situation without ever admitting a reserve into the
+// ordinary catalog, its cache, or the dynamic writing endpoint.
+export function transferTask(
+  e: Edition,
+  raw: unknown,
+  scope: LearningScope
+): MiniTask | undefined {
+  const scene = raw as Omit<Scene, 'role'> & { role: 'transfer' }
+  if (scene?.role !== 'transfer' || scene.format !== 'word') return
+  const proxy = { ...scene, role: 'independent' as const }
+  // The server checks every helper against the owner's vocabulary under
+  // the same lock as the claim. Recheck all prerequisites on this device.
+  if (
+    !validScene(proxy) ||
+    !admitsBankScene(scope, e, proxy, new Set(scene.helpers), false)
+  )
+    return
+  const { prompt, cue, why, instruction, answers } = scene
+  return {
+    grammar: { edition: e.edition, phase: 'transfer' },
+    prompt,
+    cue,
+    why,
+    instruction,
+    answers,
+    kind:
+      answers[0].length === 2
+        ? 'pair'
+        : e.target === 'articles'
+          ? 'article'
+          : e.target === 'prepositions'
+            ? 'prep'
+            : 'word',
+  }
+}

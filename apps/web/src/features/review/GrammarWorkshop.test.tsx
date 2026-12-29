@@ -2,6 +2,8 @@ import userEvent from '@testing-library/user-event'
 import { LearningProfile, type CatalogExchange } from '@woordenaar/domain'
 import {
   catalogReply,
+  syncCatalog,
+  weekReply,
   id,
   other,
 } from '../../../../../packages/domain/test/graded-catalog'
@@ -361,8 +363,12 @@ test.each([false, true])(
     const sent: Parameters<CatalogExchange>[0][] = []
     mockRpc.mockImplementation((name, args) => ({
       abortSignal: async () => {
-        if (name === 'grammar_catalog_v2') {
-          const a = args as Parameters<CatalogExchange>[0]
+        if (
+          name === 'grammar_catalog_v2' ||
+          (name === 'graded_week_v1' && syncCatalog(args))
+        ) {
+          const a =
+            syncCatalog(args) ?? (args as Parameters<CatalogExchange>[0])
           sent.push(a)
           return {
             data:
@@ -423,3 +429,64 @@ test.each([false, true])(
     }
   }
 )
+
+test('weekly check by request only on web', async () => {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'http://127.0.0.1:54321'
+  const gate = new LearningProfile(
+    id,
+    { read: async () => null, write: async () => {} },
+    async () => ({
+      owner: id,
+      revision: 1,
+      profile: starterScope,
+      conflict: false,
+    })
+  )
+  await gate.refresh()
+  const sent: unknown[] = []
+  mockRpc.mockImplementation((name, args) => ({
+    abortSignal: async () => {
+      sent.push(args)
+      return { data: weekReply(name, args), error: null }
+    },
+  }))
+  try {
+    render(
+      <PracticeGate.Provider value={gate}>
+        <GrammarWorkshop
+          scope={starterScope}
+          owner={id}
+          back={() => {}}
+          library={[]}
+        />
+      </PracticeGate.Provider>
+    )
+    const button = await screen.findByText(/Неделя спустя/)
+    expect(screen.queryByText('Я на рынке.')).toBeNull()
+    expect(JSON.stringify(sent)).not.toContain('"claim"')
+    fireEvent.click(button)
+    expect(await screen.findByText('Я на рынке.')).toBeVisible()
+    fireEvent.change(await screen.findByRole('textbox'), {
+      target: { value: 'ben' },
+    })
+    fireEvent.click(screen.getByText('Проверить'))
+    await waitFor(() =>
+      expect(sent).toContainEqual(
+        expect.objectContaining({
+          p_request: expect.objectContaining({
+            op: 'submit',
+            result: 'right',
+            attempt: 1,
+            help: 0,
+          }),
+        })
+      )
+    )
+    expect(JSON.stringify(sent)).not.toMatch(/markt|\bben\b/)
+  } finally {
+    localStorage.clear()
+    if (url === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL
+    else process.env.NEXT_PUBLIC_SUPABASE_URL = url
+  }
+})
