@@ -24,7 +24,7 @@ export function pack(rows) {
       repetition_count: 1,
     }))
 }
-export async function simulate(cards, scope, editions) {
+export async function simulate(cards, scope, editions, bank) {
   const history = {
     read: async (user, ids, date) => ({
       owner: user,
@@ -56,6 +56,7 @@ export async function simulate(cards, scope, editions) {
         catalog: async () => editions,
         history: async () => ({ days: [] }),
         journal,
+        bank,
       })
       assert.notEqual(plan.status, 'unavailable')
       assert.ok((plan.seconds ?? 0) <= length * 60)
