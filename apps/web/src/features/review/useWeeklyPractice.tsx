@@ -31,8 +31,7 @@ export function useWeeklyPractice(
   useEffect(() => {
     const stop = session.load()
     const refresh = () => {
-      if (document.hidden) session.clear()
-      else session.load()
+      if (!document.hidden) session.resume()
     }
     document.addEventListener('visibilitychange', refresh)
     return () => {
@@ -53,7 +52,7 @@ export function useWeeklyPractice(
         word={lesson.word}
         catalog={[]}
         measure="grammar"
-        route="weekly"
+        weekly={lesson.selection}
         recorder={lesson.recorder}
         back={session.back}
         before={session.before}

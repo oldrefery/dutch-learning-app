@@ -467,9 +467,12 @@ test('weekly check by request only on web', async () => {
     expect(JSON.stringify(sent)).not.toContain('"claim"')
     fireEvent.click(button)
     expect(await screen.findByText('Я на рынке.')).toBeVisible()
-    fireEvent.change(await screen.findByRole('textbox'), {
-      target: { value: 'ben' },
-    })
+    const field = await screen.findByRole('textbox')
+    fireEvent.change(field, { target: { value: 'ben' } })
+    fireEvent(document, new Event('visibilitychange'))
+    await waitFor(() => expect(JSON.stringify(sent)).toContain('"validate"'))
+    expect(field).toHaveValue('ben')
+    expect(JSON.stringify(sent).match(/"claim"/g)).toHaveLength(1)
     fireEvent.click(screen.getByText('Проверить'))
     await waitFor(() =>
       expect(sent).toContainEqual(
@@ -489,4 +492,51 @@ test('weekly check by request only on web', async () => {
     if (url === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL
     else process.env.NEXT_PUBLIC_SUPABASE_URL = url
   }
+})
+
+test('two gaps support Enter, an unassisted retry, a dispute and an explicit review day', async () => {
+  const user = userEvent.setup()
+  const record = jest.fn(async () => {})
+  const weekly = { kind: 'review' as const, edition: id, day: 3 }
+  render(
+    <Lesson
+      recorder={{ record }}
+      owner={id}
+      weekly={weekly}
+      measure="grammar"
+      scope={starterScope}
+      back={() => {}}
+      catalog={[]}
+      before={async run => run()}
+      word={[
+        {
+          kind: 'pair',
+          grammar: { edition: id, phase: 'independent' },
+          cue: 'Я жду тебя.',
+          instruction: 'Вставьте два слова',
+          prompt: 'Ik ___ ___ jou.',
+          answers: [['wacht', 'op']],
+          why: 'Wachten op.',
+        },
+      ]}
+    />
+  )
+  expect(screen.getByText(/Короткое повторение · день 3/)).toBeVisible()
+  expect(screen.queryByText(/Проверка через неделю/)).toBeNull()
+  const [a, b] = screen.getAllByRole('textbox')
+  await user.type(a, 'wacht{Enter}')
+  expect(b).toHaveFocus()
+  expect(record).not.toHaveBeenCalled()
+  await user.keyboard('in{Enter}')
+  expect(b).toHaveFocus()
+  expect(a).toHaveValue('wacht')
+  expect(record).toHaveBeenCalledWith(
+    expect.objectContaining({ result: 'wrong', help: 0 })
+  )
+  await user.clear(b)
+  await user.keyboard('op{Enter}')
+  expect(await screen.findByText('Исправлено самостоятельно')).toBeVisible()
+  await user.click(screen.getByText('Оспорить проверку'))
+  expect(await screen.findByText('Проверка отложена')).toBeVisible()
+  expect(record).toHaveBeenCalledTimes(3)
 })

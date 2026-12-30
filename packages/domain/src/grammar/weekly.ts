@@ -138,6 +138,7 @@ export class WeeklyPractice {
       ).find(x => x.scene === reply.scene)
       if (!item) return
       return {
+        selection,
         word: [item.task],
         recorder: this.catalog.recorder([item]),
         valid: () => this.catalog.current([item]),
@@ -165,7 +166,7 @@ export class WeeklyPractice {
       )
         throw Error('Weekly result unavailable')
     }
-    return { word: [task], recorder: { record }, valid }
+    return { selection, word: [task], recorder: { record }, valid }
   }
 }
 export type WeeklyLesson = NonNullable<
@@ -202,6 +203,15 @@ export class WeeklySession {
     })
     return this.clear
   }
+  // A foreground transition is not a second claim. Keep the current inputs
+  // only while this very ticket and profile are still valid.
+  resume = () => {
+    if (this.state.lesson) return this.before(() => {})
+    else if (!this.state.busy) {
+      this.clear()
+      this.load()
+    }
+  }
   clear = () => {
     this.generation++
     this.update({})
@@ -218,7 +228,7 @@ export class WeeklySession {
   before = async (run: () => void) => {
     const { lesson } = this.state
     if (!lesson) return
-    const valid = await lesson.valid()
+    const valid = await lesson.valid().catch(() => false)
     if (this.state.lesson !== lesson) return
     if (valid) run()
     else this.update({ unavailable: true })

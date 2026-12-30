@@ -32,8 +32,7 @@ export function useWeeklyPractice(
   useEffect(() => {
     const stop = session.load()
     const subscription = AppState.addEventListener('change', value => {
-      if (value === 'active') session.load()
-      else session.clear()
+      if (value === 'active') session.resume()
     })
     return () => {
       subscription.remove()
@@ -53,7 +52,7 @@ export function useWeeklyPractice(
         word={lesson.word}
         catalog={[]}
         measure="grammar"
-        route="weekly"
+        weekly={lesson.selection}
         recorder={lesson.recorder}
         back={session.back}
         before={session.before}

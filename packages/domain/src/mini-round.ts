@@ -1,3 +1,4 @@
+import { weeklyLabel, type WeeklyOffer } from './grammar/weekly'
 import { meaningRetry } from './recall-cue'
 import { answerMarks } from './answer-correction'
 import { PracticeClock } from './grammar/activity'
@@ -238,7 +239,7 @@ export class MiniRound {
   }
 }
 
-export function miniView(p: LearningScope, s: State) {
+export function miniView(p: LearningScope, s: State, weekly?: WeeklyOffer) {
   const t = (r: string, e: string) => (p.language === 'ru' ? r : e)
   const q = s.deck[s.index]
   const labels = {
@@ -264,15 +265,16 @@ export function miniView(p: LearningScope, s: State) {
     answers.reduce((v, a) => v.replace('___', () => a), q.prompt)
   const gap = (i: number) => t('Пропуск ', 'Gap ') + (i + 1)
   const check = t('Проверьте', 'Check')
-  const focus = q?.grammar
-    ? t('форму в пропуске', 'the missing form')
-    : q?.kind === 'prep'
-      ? t('предлог после глагола', 'the preposition after the verb')
-      : q?.kind === 'verb'
-        ? t('форму для ik', 'the ik form')
-        : q?.kind === 'article'
-          ? t('артикль', 'the article')
-          : t('написание по карточке', 'the spelling on the card')
+  const focus =
+    q?.grammar && q.kind !== 'prep' && q.kind !== 'article'
+      ? t('форму в пропуске', 'the missing form')
+      : q?.kind === 'prep'
+        ? t('предлог', 'the preposition')
+        : q?.kind === 'verb'
+          ? t('форму для ik', 'the ik form')
+          : q?.kind === 'article'
+            ? t('артикль', 'the article')
+            : t('написание по карточке', 'the spelling on the card')
   const error = s.marks.indexOf(false)
   const target = q?.blocks
     ? t('порядок блоков', 'block order')
@@ -323,6 +325,14 @@ export function miniView(p: LearningScope, s: State) {
   return {
     q,
     title: t('Мини-урок', 'Mini lesson'),
+    context: weekly
+      ? {
+          title: weeklyLabel(weekly, p.language),
+          back: t('К выбору заданий', 'Back to practice'),
+        }
+      : undefined,
+    reason: !q || done ? undefined : lessonReason(q, weekly, p.language),
+    nextGap: s.inputs.length === 2 && !s.inputs[1].trim() && !wholeLine,
     progress: s.index + 1 + ' / ' + s.deck.length,
     status: s.deck.length
       ? t('Урок завершён', 'Lesson complete')
@@ -447,15 +457,50 @@ export function miniView(p: LearningScope, s: State) {
         ? t('Итоги', 'Results')
         : t('Дальше', 'Next'),
     error: s.error
-      ? t(
-          'Не удалось сохранить на устройстве. Повторите действие.',
-          'Could not save on this device. Try again.'
-        )
+      ? weekly?.kind === 'transfer'
+        ? t(
+            'Ответ не подтверждён. Проверьте соединение и повторите действие.',
+            'Answer not confirmed. Check your connection and try again.'
+          )
+        : t(
+            'Не удалось сохранить на устройстве. Повторите действие.',
+            'Could not save on this device. Try again.'
+          )
       : '',
     back: t('К карточке', 'Back to card'),
-    offline: t(
-      'Без сети результаты сохраняются на этом устройстве.',
-      'Offline results stay on this device until sync.'
-    ),
+    offline:
+      weekly?.kind === 'transfer'
+        ? t(
+            'Для этой проверки нужна сеть. Пропуск не считается ошибкой.',
+            'This check requires a connection. Skipping won’t count as a mistake.'
+          )
+        : t(
+            'Без сети результаты сохраняются на этом устройстве.',
+            'Offline results stay on this device until sync.'
+          ),
   }
+}
+
+function lessonReason(
+  q: MiniTask,
+  weekly: WeeklyOffer | undefined,
+  language: LearningScope['language']
+) {
+  const ru = language === 'ru'
+  if (weekly?.kind === 'transfer')
+    return ru
+      ? 'Знакомое слово в новой ситуации. Попробуйте сначала без подсказки.'
+      : 'A familiar word in a new situation. Try without a hint first.'
+  if (weekly?.kind === 'retry' || q.bank?.mistake)
+    return ru
+      ? 'Здесь была ошибка. Закрепите тот же навык на другой фразе.'
+      : 'Practise a previous mistake in a different sentence.'
+  if (weekly)
+    return ru
+      ? 'Вспомните слово перед проверкой через неделю.'
+      : 'Recall the word before your one-week check.'
+  if (q.bank)
+    return ru
+      ? 'Примените слово из изучаемой темы в контексте.'
+      : 'Use a word from this topic in context.'
 }
