@@ -3,7 +3,7 @@ const publicPath = `/storage/v1/object/public/${WORD_ILLUSTRATION_BUCKET}/`
 const objectNamePattern = /^[0-9a-f]{64}\.(?:jpg|png|webp)$/
 
 export const MAX_ILLUSTRATION_DESCRIPTION = 240
-export const ILLUSTRATION_LIMIT = 10
+export const ILLUSTRATION_LIMIT = 30
 
 export interface WordIllustrationSubject {
   dutchLemma: string

@@ -1,16 +1,24 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  useMemo,
+  useSyncExternalStore,
+} from 'react'
 import { Button } from '@/components/ui/Button'
 import {
   illustrationControls,
   startIllustration,
   personalTarget,
-  illustrationRemaining,
+  IllustrationTools,
+  illustrationToolKey,
+  quotaLabel,
+  illustrationForCard,
   isApplyingIllustration,
   MAX_ILLUSTRATION_DESCRIPTION,
-  ILLUSTRATION_LIMIT,
   finishIllustration,
   confirmIllustration,
   sharedReceipt,
@@ -69,7 +77,35 @@ export function WordIllustrationPicker({
   const linked = useSharedIllustration(card)
 
   const [description, setDescription] = useState('')
-  const [remaining, setRemaining] = useState<number | null>(null)
+  const localKey = illustrationToolKey(
+    card?.userId,
+    card?.wordId,
+    linked?.entryId ?? card?.entryId
+  )
+  const tools = useMemo(
+    () =>
+      new IllustrationTools(
+        async () => {
+          const { data, error } = await createClient().rpc(
+            'illustration_remaining_v1'
+          )
+          if (error) throw Error('Quota unavailable')
+          return data
+        },
+        {
+          read: async key => localStorage.getItem(key),
+          write: async (key, value) => {
+            if (value) localStorage.setItem(key, value)
+            else localStorage.removeItem(key)
+          },
+        },
+        localKey
+      ),
+    [localKey]
+  )
+  const { remaining, next, previous, remember, storageError } =
+    useSyncExternalStore(tools.subscribe, tools.snapshot, tools.snapshot)
+  useEffect(() => tools.mount(), [tools])
   const [draft, setDraft] = useState<IllustrationPreview | null>(null)
   const [receipt, setReceipt] = useState<ReturnType<
     typeof sharedReceipt
@@ -92,12 +128,24 @@ export function WordIllustrationPicker({
     ),
     description
   )
+  const completed = (
+    result: Awaited<ReturnType<typeof finishIllustration>>,
+    body: IllustrationAction
+  ) => {
+    if (result.receipt && card)
+      illustrationCache.apply(card, result.receipt.record)
+    if (isApplyingIllustration(body.action)) {
+      tools.applied(body.action, description)
+      setDescription('')
+    }
+    setReceipt(result.receipt)
+    setDraft(result.draft)
+  }
   const run = async (body: IllustrationAction) => {
     if (request.current || disabled) return
     const controller = new AbortController()
     request.current = controller
     const using = isApplyingIllustration(body.action)
-    setRemaining(previous => (using ? previous : null))
     setPending(body.action)
     setError(null)
     setReceipt(null)
@@ -105,7 +153,7 @@ export function WordIllustrationPicker({
     try {
       const data = await requestIllustration(body, controller.signal)
       if (controller.signal.aborted) return
-      setRemaining(previous => illustrationRemaining(data) ?? previous)
+      if (!using) tools.generated(data)
       const result = await finishIllustration(
         body,
         data,
@@ -114,18 +162,15 @@ export function WordIllustrationPicker({
         onUse
       )
       if (controller.signal.aborted) return
-      if (result.receipt && card)
-        illustrationCache.apply(card, result.receipt.record)
-      if (using) setDescription('')
-      setReceipt(result.receipt)
-      setDraft(result.draft)
+      completed(result, body)
     } catch (error) {
-      if (!controller.signal.aborted)
-        setError(
-          error instanceof Error
-            ? error.message
-            : 'Could not use the illustration. Try again.'
-        )
+      if (controller.signal.aborted) return
+      if (!using) void tools.refresh()
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Could not use the illustration. Try again.'
+      )
     } finally {
       request.current = null
       if (!controller.signal.aborted) setPending(null)
@@ -135,10 +180,8 @@ export function WordIllustrationPicker({
   const blocked = Boolean(pending) || disabled
   const generate = () =>
     void run(startIllustration(linked, dutchLemma, translation, description))
-  const quotaText =
-    remaining === null
-      ? `${ILLUSTRATION_LIMIT} generation attempts per 24 hours, including retries.`
-      : `${remaining} of ${ILLUSTRATION_LIMIT} generation attempts left in this 24-hour period.`
+  const quotaText = quotaLabel(remaining, next)
+  const noGeneration = blocked || remaining === 0
   const edit = (value: string) => {
     if (request.current) return
     setDescription(value)
@@ -157,6 +200,13 @@ export function WordIllustrationPicker({
       ? receipt
       : null
   const preview = draft?.preview ?? (ui.personal ? notice?.url : null)
+  const current = draft
+    ? illustrationForCard(
+        linked,
+        currentImageUrl ?? null,
+        process.env.NEXT_PUBLIC_SUPABASE_URL
+      )
+    : null
   const label = draft
     ? 'Generated illustration preview'
     : 'Current shared illustration'
@@ -181,6 +231,30 @@ export function WordIllustrationPicker({
           />
         </label>
       )}
+      {!ui.waiting && !ui.unavailable && previous && !description && (
+        <Button
+          type="button"
+          disabled={blocked}
+          variant="secondary"
+          onClick={() => edit(previous)}
+        >
+          Edit previous description
+        </Button>
+      )}
+      {localKey && (description.trim() || remember) && (
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            disabled={blocked}
+            checked={remember}
+            onChange={e => tools.remember(e.target.checked)}
+          />
+          Remember description on this device
+        </label>
+      )}
+      {storageError && (
+        <p role="status">Could not update the description on this device.</p>
+      )}
       {hint && <p className="text-sm">{hint}</p>}
       {!ui.waiting && !ui.unavailable && (
         <p
@@ -192,14 +266,34 @@ export function WordIllustrationPicker({
       )}
       {draft?.meaning && <strong>{draft.meaning}</strong>}
       {preview && (
-        <Image
-          alt={label}
-          className="aspect-square h-auto max-w-full rounded-lg object-contain"
-          height={200}
-          src={preview}
-          unoptimized
-          width={200}
-        />
+        <div className="flex w-full max-w-md gap-3">
+          {current && (
+            <figure className="min-w-0 flex-1">
+              <Image
+                alt="Current card image"
+                src={current}
+                width={200}
+                height={200}
+                unoptimized
+                className="aspect-square h-auto max-w-full rounded-lg object-contain"
+              />
+              <figcaption className="mt-1 text-sm">Current</figcaption>
+            </figure>
+          )}
+          <figure className="min-w-0 flex-1">
+            <Image
+              alt={label}
+              className="aspect-square h-auto max-w-full rounded-lg object-contain"
+              height={200}
+              src={preview}
+              unoptimized
+              width={200}
+            />
+            {draft && (
+              <figcaption className="mt-1 text-sm">New preview</figcaption>
+            )}
+          </figure>
+        </div>
       )}
       {notice && <p role="status">{notice.message}</p>}
       <div className="flex flex-wrap gap-2">
@@ -214,7 +308,7 @@ export function WordIllustrationPicker({
         )}
         {!ui.waiting && !ui.unavailable && !ui.stale && (
           <Button
-            disabled={blocked}
+            disabled={noGeneration}
             type="button"
             variant="secondary"
             onClick={generate}

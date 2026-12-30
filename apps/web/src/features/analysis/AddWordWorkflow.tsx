@@ -145,6 +145,7 @@ const ImageOptions = ({
         to share an illustration.
       </p>
       <WordIllustrationPicker
+        currentImageUrl={analysis.imageUrl}
         disabled={saving}
         dutchLemma={analysis.dutchLemma}
         onUse={onSelect}
