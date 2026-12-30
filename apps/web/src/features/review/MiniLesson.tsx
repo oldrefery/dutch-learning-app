@@ -9,6 +9,7 @@ import {
   isLegacyPracticePilot,
   MiniRound,
   type MiniHistory,
+  type WeeklyOffer,
   type PracticeRoute,
   type Topic,
   lessonHeader,
@@ -110,8 +111,12 @@ function Start({ owner, word, back }: Data & { back: () => void }) {
   if (loading || !scope || !store || !catalog)
     return (
       <>
-        <p role="status">Готовим урок…</p>
-        <Button onClick={back}>К карточке</Button>
+        <p role="status">
+          {scope?.language === 'en' ? 'Preparing lesson…' : 'Готовим урок…'}
+        </p>
+        <Button onClick={back}>
+          {scope?.language === 'en' ? 'Back to card' : 'К карточке'}
+        </Button>
       </>
     )
   return (
@@ -145,6 +150,7 @@ export function Lesson({
   scope,
   catalog,
   before,
+  weekly,
   route,
   measure,
   exclude,
@@ -157,6 +163,7 @@ export function Lesson({
   scope: LearningScope
   before: (run: () => void) => Promise<void>
   measure?: 'theme' | 'grammar'
+  weekly?: WeeklyOffer
   route?: PracticeRoute
   exclude?: (topic: Topic) => void
   back: () => void
@@ -180,10 +187,10 @@ export function Lesson({
   )
   usePracticeClock(round.clock)
   useEffect(() => round.expose(), [round, s.index])
-  const v = miniView(scope, s)
+  const v = miniView(scope, s, weekly)
   const { q } = v
   const { topic, excludeLabel, header } = lessonHeader(scope, q, route)
-  if (Array.isArray(word)) Object.assign(v, header)
+  const heading = v.context ?? (measure ? header : v)
   const [waiting, setWaiting] = useState(false)
   const next = () => {
     setWaiting(true)
@@ -210,6 +217,13 @@ export function Lesson({
   const disabled =
     blocked || v.maxed || (v.blocks && !v.blocks.ready) || !v.ready
   const field = useRef<HTMLInputElement>(null)
+  const second = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (s.attempt && !s.done && s.marks.includes(false)) {
+      const incorrect = s.marks[0] === false ? field : second
+      incorrect.current?.focus()
+    }
+  }, [s.attempt, s.done, s.marks])
   const step =
     String(s.index) + (s.done ?? '') + (q?.choices ? ':' + s.attempt : '')
 
@@ -222,10 +236,10 @@ export function Lesson({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="dw-support">
-          {v.title} {q && v.progress}
+          {heading.title} {q && v.progress}
         </p>
         <Button variant="ghost" onClick={back}>
-          {v.back}
+          {heading.back}
         </Button>
       </div>
       {!q ? (
@@ -237,6 +251,7 @@ export function Lesson({
         </>
       ) : (
         <>
+          {v.reason && <p className="dw-support">{v.reason}</p>}
           {q.cue && <p className="text-lg">{q.cue}</p>}
           <PracticeHeading
             field={waiting || s.done ? undefined : field}
@@ -316,7 +331,19 @@ export function Lesson({
                       <input
                         lang="nl"
                         className="dw-field min-w-0"
-                        ref={i === 0 ? field : undefined}
+                        ref={i === 0 ? field : second}
+                        enterKeyHint={i === 0 && v.nextGap ? 'next' : 'done'}
+                        onKeyDown={event => {
+                          if (
+                            i === 0 &&
+                            v.nextGap &&
+                            event.key === 'Enter' &&
+                            !event.nativeEvent.isComposing
+                          ) {
+                            event.preventDefault()
+                            if (!event.repeat) second.current?.focus()
+                          }
+                        }}
                         value={s.inputs[i]}
                         disabled={blocked || v.maxed}
                         aria-invalid={s.marks[i] === false}

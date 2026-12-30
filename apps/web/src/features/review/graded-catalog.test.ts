@@ -4,6 +4,7 @@ import {
   cardPin,
   MiniRound,
   WorkshopSession,
+  WeeklySession,
   starterScope,
   changeTopic,
   openScope,
@@ -394,5 +395,23 @@ test('unsettled history, expired profile and offline reservations cannot expose 
   const task = await weekly.start(selection)
   expect(task?.word[0].grammar?.phase).toBe('transfer')
   expect(await task?.valid()).toBe(false)
+  const session = new WeeklySession(weekly)
+  const loaded = new Promise<void>(resolve => {
+    const stop = session.subscribe(() => {
+      stop()
+      resolve()
+    })
+  })
+  session.load()
+  await loaded
+  await session.start()
+  expect(session.snapshot().lesson?.selection).toEqual(selection)
+  exchange.mockClear()
+  await session.resume()
+  expect(session.snapshot()).toEqual({ unavailable: true })
+  const submit = jest.fn()
+  await session.before(submit)
+  expect(submit).not.toHaveBeenCalled()
+  expect(exchange.mock.calls.map(([r]) => r.op)).toEqual(['validate'])
   expect([...memory.values()].join('')).not.toMatch(/markt|transfer|ticket/)
 })

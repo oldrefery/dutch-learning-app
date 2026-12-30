@@ -1,7 +1,7 @@
 import { dailyAction } from '@/services/dailyAction'
 import { useStudyTime } from './useStudyTime'
 import { usePracticeClock } from './usePracticeClock'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore, useRef } from 'react'
 import {
   Modal,
   Keyboard,
@@ -17,6 +17,7 @@ import {
   isLegacyPracticePilot,
   MiniRound,
   type MiniHistory,
+  type WeeklyOffer,
   type PracticeRoute,
   type Topic,
   lessonHeader,
@@ -125,8 +126,13 @@ function Start({ owner, word, back }: Data & { back: () => void }) {
   if (loading || !scope || !store || !catalog)
     return (
       <>
-        <Text>Готовим урок…</Text>
-        <Button label="К карточке" onPress={back} />
+        <Text>
+          {scope?.language === 'en' ? 'Preparing lesson…' : 'Готовим урок…'}
+        </Text>
+        <Button
+          label={scope?.language === 'en' ? 'Back to card' : 'К карточке'}
+          onPress={back}
+        />
       </>
     )
   return (
@@ -160,6 +166,7 @@ export function Lesson({
   scope,
   catalog,
   before,
+  weekly,
   route,
   measure,
   exclude,
@@ -172,6 +179,7 @@ export function Lesson({
   scope: LearningScope
   before: (run: () => void) => Promise<void>
   measure?: 'theme' | 'grammar'
+  weekly?: WeeklyOffer
   route?: PracticeRoute
   exclude?: (topic: Topic) => void
   back: () => void
@@ -195,10 +203,10 @@ export function Lesson({
   )
   usePracticeClock(round.clock)
   useEffect(() => round.expose(), [round, s.index])
-  const v = miniView(scope, s)
+  const v = miniView(scope, s, weekly)
   const { q } = v
   const { topic, excludeLabel, header } = lessonHeader(scope, q, route)
-  if (Array.isArray(word)) Object.assign(v, header)
+  const heading = v.context ?? (measure ? header : v)
   const [waiting, setWaiting] = useState(false)
   const next = () => {
     setWaiting(true)
@@ -227,6 +235,16 @@ export function Lesson({
     blocked || v.maxed || (v.blocks && !v.blocks.ready) || !v.ready
   const step = String(s.index) + (s.done ?? '')
 
+  const second = useRef<React.ComponentRef<typeof TextInput>>(null)
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null)
+  const insets = useSafeAreaInsets()
+  useEffect(() => {
+    if (!s.done && s.attempt === 0) return
+    const frame = requestAnimationFrame(() =>
+      scroll.current?.scrollTo({ y: 0, animated: false })
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [s.done, s.attempt])
   const color = useThemeColor({}, 'text')
   const borderColor = useThemeColor({}, 'border')
   return (
@@ -235,18 +253,23 @@ export function Lesson({
       behavior={Platform.OS === 'android' ? 'height' : undefined}
     >
       <ScrollView
+        ref={scroll}
         contentInsetAdjustmentBehavior="automatic"
         key={s.index}
         {...studyEvents}
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 80 }}
+        contentContainerStyle={{
+          padding: 20,
+          gap: 16,
+          paddingBottom: Math.max(80, insets.bottom + 40),
+        }}
       >
         <View style={[styles.row, { justifyContent: 'space-between' }]}>
           <Text>
-            {v.title} {q && v.progress}
+            {heading.title} {q && v.progress}
           </Text>
-          <Button label={v.back} onPress={back} />
+          <Button label={heading.back} onPress={back} />
         </View>
         {!q ? (
           <>
@@ -257,6 +280,7 @@ export function Lesson({
           </>
         ) : (
           <>
+            {!!v.reason && <Text style={styles.note}>{v.reason}</Text>}
             {!!q.cue && (
               <Text
                 accessibilityLanguage={scope.language}
@@ -331,6 +355,11 @@ export function Lesson({
                           {label} {mark}
                         </Text>
                         <TextInput
+                          ref={i === 1 ? second : undefined}
+                          returnKeyType={i === 0 && v.nextGap ? 'next' : 'done'}
+                          submitBehavior={
+                            i === 0 && v.nextGap ? 'submit' : 'blurAndSubmit'
+                          }
                           accessibilityLabel={label}
                           accessibilityHint={mark || undefined}
                           style={{
@@ -350,7 +379,8 @@ export function Lesson({
                           autoComplete="off"
                           onChangeText={value => round.edit(i, value)}
                           onSubmitEditing={() => {
-                            if (!disabled) submit()
+                            if (i === 0 && v.nextGap) second.current?.focus()
+                            else if (!disabled) submit()
                           }}
                         />
                       </View>
@@ -412,7 +442,7 @@ export function Lesson({
 }
 
 function MiniResult({ text, positive }: { text?: string; positive: boolean }) {
-  const success = useThemeColor({}, 'success')
+  const success = useThemeColor({ light: '#05603B' }, 'success')
   if (!text) return null
   return (
     <Text
