@@ -122,7 +122,7 @@ jobs:
         run: npm run test:db
 
       - name: Check private exercise staging and rollback
-        run: node --experimental-transform-types --test scripts/graded-wave/stage.test.mjs
+        run: node --experimental-transform-types --test --test-concurrency=1 scripts/graded-wave/stage.test.mjs scripts/graded-audit/journey.test.mjs
 
       - name: Verify local target schema contract
         run: npm run supabase-contracts:target:check

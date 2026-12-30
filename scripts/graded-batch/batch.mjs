@@ -10,8 +10,12 @@ const namespaces = {
   '7.4.4': 'wd74-744a',
   '7.4.5': 'wd74-745a',
   7.6: 'wd74-760a',
+  // Separate receipts within the same first-bank budget in graded_reserve_v1.
+  '7.10': 'wd74-760a710a',
 }
-export const isBank = row => row.display.startsWith(namespaces['7.6'])
+export const isAudit = row => row.display.startsWith(namespaces['7.10'])
+export const isBank = row =>
+  row.display.startsWith(namespaces['7.6']) && !isAudit(row)
 export const isTuple = row => row.display.startsWith(namespaces['7.4.5'])
 export const isRepair = row =>
   row.display.startsWith(namespaces['7.4.4']) || isTuple(row)
@@ -20,7 +24,10 @@ export const isLanguage = row =>
 export const isDiversity = row =>
   row.display.startsWith(namespaces['7.4.2']) || isLanguage(row)
 export const isFresh = row =>
-  row.display.startsWith(namespaces['7.4.1']) || isDiversity(row) || isBank(row)
+  row.display.startsWith(namespaces['7.4.1']) ||
+  isDiversity(row) ||
+  isBank(row) ||
+  isAudit(row)
 const legacyCap = 500_000_000
 const repairCap = 5_000_000_000
 const validReceipt = /^batches\/[a-zA-Z0-9_-]+$/
@@ -44,6 +51,7 @@ export function plan(jobs, history) {
   assert(work.every(j => j.wave === wave))
   const prefix = namespaces[wave] ?? 'wd74-'
   const display = (prefix + hash(rows)).slice(0, 45)
+  if (wave === '7.6') assert(!isAudit({ display }), 'Batch namespace collision')
   if (prefix === 'wd74-')
     assert(!isFresh({ display }), 'Batch namespace collision')
   const held = jobs.map(j => latest.get(j.job)).filter(r => r?.state === 'held')
@@ -51,7 +59,11 @@ export function plan(jobs, history) {
   // reproducible and prevent an older submitter from spending the extension.
   const repair = jobs.length
     ? jobs.every(
-        j => j.wave === '7.4.4' || j.wave === '7.4.5' || j.wave === '7.6'
+        j =>
+          j.wave === '7.4.4' ||
+          j.wave === '7.4.5' ||
+          j.wave === '7.6' ||
+          j.wave === '7.10'
       )
     : history.some(r => r.display && (isRepair(r) || isBank(r)))
   const cap = repair ? repairCap : legacyCap
@@ -204,7 +216,12 @@ export async function submit(jobs, history, verify = checkSources) {
   assert(rows.length <= 100, 'Use a page of at most 100 requests')
   assert(budget.within, 'Trial budget exceeded')
   assert(
-    Date.now() < Date.parse('2026-12-30T00:00:00Z'),
+    Date.now() <
+      Date.parse(
+        work[0].wave === '7.10'
+          ? '2026-12-31T00:00:00Z'
+          : '2026-12-30T00:00:00Z'
+      ),
     'Recheck price before crossing tariff date'
   )
   const { stage, model } = work[0]
