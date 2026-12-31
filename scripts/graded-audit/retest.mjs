@@ -34,22 +34,7 @@ async function run() {
   const rows = verifyCandidate(
     path === 'live' ? closed() : JSON.parse(readFileSync(path)).rows
   )
-  if (cmd === 'report') {
-    const result = paired(rows)
-    const outstanding = pending(result)
-    if (outstanding.missing) {
-      console.log({ blocked: 'incomplete', ...outstanding })
-      process.exitCode = 2
-      return
-    }
-    const report = evaluate(
-      result,
-      rows.slice(80).map(r => r.goal)
-    )
-    console.log(report, result.second.total_nano)
-    if (output) writeFileSync(output, JSON.stringify(result), { mode: 0o600 })
-    return
-  }
+  if (cmd === 'report') return writeReport(rows, output)
   const first = jobs(rows, null, true)
   const requests = process.argv.includes('--second')
     ? jobs(rows, uncertain(scores(first, rows)), true)
@@ -68,22 +53,42 @@ async function run() {
   if (cmd === 'reconcile' && held.length) await reconcile(all, held)
   if (cmd === 'submit' && work.length) {
     assert(!held.length && history.every(r => r.state !== 'held'))
-    // A conservative reservation for one page at a time. Never post
-    // unverified material, personal records or a changed source.
-    let available = budget.cap - budget.used
-    for (const group of Object.values(requests)) {
-      const pending = plan(group, history).work
-      for (let i = 0; i < pending.length; i += 100) {
-        const page = pending.slice(i, i + 100),
-          p = plan(page, history)
-        if (!p.work.length) continue
-        assert(
-          available >= p.budget.reserved,
-          'Reconcile reserved work before continuing'
-        )
-        await submit(page, history, () => verify(closed()))
-        available -= p.budget.reserved
-      }
+    await submitPages(requests, history, budget)
+  }
+}
+
+function writeReport(rows, output) {
+  const result = paired(rows)
+  const outstanding = pending(result)
+  if (outstanding.missing) {
+    console.log({ blocked: 'incomplete', ...outstanding })
+    process.exitCode = 2
+    return
+  }
+  const report = evaluate(
+    result,
+    rows.slice(80).map(r => r.goal)
+  )
+  console.log(report, result.second.total_nano)
+  if (output) writeFileSync(output, JSON.stringify(result), { mode: 0o600 })
+}
+
+async function submitPages(requests, history, budget) {
+  // A conservative reservation for one page at a time. Never post
+  // unverified material, personal records or a changed source.
+  let available = budget.cap - budget.used
+  for (const group of Object.values(requests)) {
+    const remaining = plan(group, history).work
+    for (let i = 0; i < remaining.length; i += 100) {
+      const page = remaining.slice(i, i + 100),
+        p = plan(page, history)
+      if (!p.work.length) continue
+      assert(
+        available >= p.budget.reserved,
+        'Reconcile reserved work before continuing'
+      )
+      await submit(page, history, () => verify(closed()))
+      available -= p.budget.reserved
     }
   }
 }

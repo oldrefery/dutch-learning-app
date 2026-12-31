@@ -52,7 +52,7 @@ export function evaluate({ first, second }, goals) {
 }
 export function validBilling(second) {
   const { cost, total_nano } = second
-  const receiptsOK =
+  return (
     cost.length > 0 &&
     cost.every(
       x => x.n === x.unique_jobs && x.state === 'done' && x.nano > 0
@@ -60,7 +60,7 @@ export function validBilling(second) {
     cost.reduce((sum, c) => sum + c.n, 0) === 640 + second.solves.length &&
     Number(total_nano) > 0 &&
     Number(total_nano) <= 5000000000
-  return receiptsOK
+  )
 }
 export function releaseBlocks(report, second, helpers, overlap) {
   const receiptsOK = validBilling(second)
