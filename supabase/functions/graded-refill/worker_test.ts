@@ -10,11 +10,11 @@ const w: Work = {
   en: 'hat',
 }
 const stories = [
-  'Ik zie de hoed.',
-  'De hoed is nat.',
-  'Zij heeft de hoed.',
-].map(nl => ({
-  nl,
+  { before: ['Ik', 'zie'], after: [] },
+  { before: [], after: ['is', 'nat'] },
+  { before: ['Zij', 'heeft'], after: [] },
+].map(frame => ({
+  ...frame,
   ru: 'Тест.',
   en: 'Example.',
   whyRu: 'Артикль.',
@@ -60,7 +60,7 @@ Deno.test(
         validate(0, w, [
           {
             stories: [
-              { ...stories[0], nl: 'Ik had de hoed.' },
+              { ...stories[0], before: ['Ik', 'had'] },
               ...stories.slice(1),
             ],
           },
@@ -152,5 +152,47 @@ Deno.test(
       'model'
     )
     assertEquals(history.length, 1)
+  }
+)
+
+Deno.test(
+  'a model cannot turn a definite-article task into an indefinite noun phrase',
+  () => {
+    const pencil = {
+      ...w,
+      article: 'het',
+      lemma: 'potlood',
+      ru: 'карандаш',
+      en: 'pencil',
+    }
+    const compiled = validate(0, pencil, [{ stories }]) as Work['draft']
+    assertEquals(compiled!.en[0].prompt, 'Ik zie ___ potlood.')
+    assertEquals(compiled!.ru[1].answers, [['het']])
+    for (const determiner of ['een', 'het', 'de', 'mijn']) {
+      assertThrows(
+        () =>
+          validate(0, pencil, [
+            {
+              stories: [
+                { ...stories[0], before: ['Ik', 'zie', determiner] },
+                ...stories.slice(1),
+              ],
+            },
+          ]),
+        'determiner'
+      )
+    }
+    assertThrows(
+      () =>
+        validate(0, w, [
+          {
+            stories: [
+              { ...stories[0], before: ['Ik', 'zie een'] },
+              ...stories.slice(1),
+            ],
+          },
+        ]),
+      'frame'
+    )
   }
 )
