@@ -5,7 +5,7 @@ import { pack, simulate } from '../exercise-coverage/teacher.mjs'
 import { profiles } from '../exercise-coverage/banks.mjs'
 import { changeStep, changeKnowledge } from '../exercise-coverage/domain.mjs'
 import { exerciseKeys } from '../graded-wave/acceptance.mjs'
-import { verify, localizations } from './jobs.mjs'
+import { verifyCandidate, verify, localizations } from './jobs.mjs'
 
 const domain = path => import('../../packages/domain/src/' + path + '.ts')
 const { mergeCatalog, catalogDeck, transferTask } =
@@ -39,11 +39,13 @@ function version(rows, language, familiar) {
   return { deck }
 }
 const read = i => JSON.parse(readFileSync(process.argv[i], 'utf8')).rows
-const data = verify(read(2))
+const retest = process.argv.includes('--retest')
+const data = (retest ? verifyCandidate : verify)(read(2))
 const cards = pack(read(3))
 const [{ editions }] = read(4)
 const pins = cards.map(cardPin).filter(Boolean)
-const forms = read(5).find(x => x.population === 'pack').pack_forms
+const packInfo = read(5).find(x => x.population === 'pack')
+const forms = packInfo.forms ?? packInfo.pack_forms
 assert(Array.isArray(forms) && forms.length > 0)
 const counts = { positive: 0, negative: 0 }
 const pairs = localizations(data)
@@ -120,6 +122,23 @@ async function coverage(language) {
     }
   }
   assert.deepEqual(results.start, results.family)
+  if (retest) {
+    assert(results.start.completePack[0] > 0, 'No personal A1.1 journey')
+    assert(results.start.completeAll[0] >= 5, 'Insufficient A1.1 variety')
+    assert.equal(comparePlans(results).fewer, 0, 'Lost lesson steps')
+    for (const entry of rows) {
+      const taught = ps[entry.step]
+      assert(
+        transferTask(entry, entry.reserve[0], taught),
+        entry.goal + ' lacks prerequisites'
+      )
+      assert.equal(
+        warm.deck(taught, { thematic: true, goals: [entry.goal], limit: 1 })
+          .length,
+        1
+      )
+    }
+  }
   return { owned: owned.length, totals: comparePlans(results), results }
 }
 function comparePlans(results) {

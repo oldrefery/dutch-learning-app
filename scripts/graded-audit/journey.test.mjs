@@ -10,7 +10,9 @@ import {
   seedWord,
 } from '../postgres-tests/fixtures.mjs'
 import { entryFixture, json } from '../postgres-tests/cefr-queue-fixtures.mjs'
-import { harness } from '../postgres-tests/graded-fixture.mjs'
+import { harness, triple } from '../postgres-tests/graded-fixture.mjs'
+import { canonicalHelpers } from '../graded-wave/helpers.mjs'
+import { profiles } from '../exercise-coverage/banks.mjs'
 import { starterScope } from '../exercise-coverage/domain.mjs'
 
 const domain = path => import('../../packages/domain/src/' + path + '.ts')
@@ -48,7 +50,21 @@ for (const platform of ['web', 'ios', 'android']) {
       const f = await entryFixture(db, {
         translations: { ru: ['тест'], en: ['test'] },
       })
-      const edition = await ready(f)
+      const items = triple()
+      for (const [i, s] of items.entries()) {
+        s.requires.push('prepositions', 'articles')
+        s.prompt = [
+          'Ik ___ in de straat.',
+          'Ik ___ met je.',
+          'Ik ___ bij jullie in de straat.',
+        ][i]
+        s.helpers = canonicalHelpers(s.prompt, s.requires)
+      }
+      const edition = await ready(f, { items })
+      const street = await seedWord(db)
+      await db.sql(
+        `update public.words set dutch_lemma='straat',repetition_count=1 where word_id='${street}'`
+      )
       await change(edition)
       const id = await seedWord(db)
       const ref = { entry_id: f.entry, revision_id: f.revision }
@@ -86,6 +102,13 @@ for (const platform of ['web', 'ios', 'android']) {
       await db.sql(
         `update private.graded_attempts_v2 set answered_at=answered_at-interval '7 days',received_at=received_at-interval '7 days' where owner='${owner}'`
       )
+      await db.sql(
+        `update public.words set repetition_count=0 where word_id='${street}'`
+      )
+      assert.equal(await weekly.due(), undefined)
+      await db.sql(
+        `update public.words set repetition_count=1 where word_id='${street}'`
+      )
       const offer = await weekly.due()
       assert.deepEqual(offer, { day: 7, kind: 'transfer', edition })
       const fresh = await weekly.start(offer)
@@ -99,7 +122,7 @@ for (const platform of ['web', 'ios', 'android']) {
       await answer(fresh)
       assert.doesNotMatch(
         [...memory.values()].join(''),
-        /markt|ticket|transfer/
+        /bij jullie|ticket|transfer/
       )
       const metrics = () =>
         db.sql(
@@ -114,3 +137,47 @@ for (const platform of ['web', 'ios', 'android']) {
     }
   )
 }
+
+test('server and client agree on function words, including per-skill restrictions', async t => {
+  const db = await createCluster()
+  t.after(() => db.close())
+  const { knownHelpers } = await domain('learning-scope')
+  const ps = profiles('ru')
+  const high = ps['B2.3']
+  const all = { ...high.topics, ...high.course.skills }
+  const matrix = [
+    ...Object.values(ps),
+    ...Object.keys(all).flatMap(k =>
+      [0, 1].map(level => ({
+        ...high,
+        topics: { ...high.topics, ...(k in high.topics ? { [k]: level } : {}) },
+        course: {
+          ...high.course,
+          skills: {
+            ...high.course.skills,
+            ...(k in high.course.skills ? { [k]: level } : {}),
+          },
+        },
+      }))
+    ),
+  ]
+  const sql =
+    await db.sql(`select jsonb_agg(private.graded_support_v1(skills) order by i)
+    from jsonb_array_elements(${json(matrix.map(s => ({ ...s.topics, ...s.course?.skills })))}) with ordinality t(skills,i)`)
+  for (const [i, list] of JSON.parse(sql).entries())
+    assert.deepEqual(new Set(list), knownHelpers(matrix[i], []))
+  const start = knownHelpers(starterScope, [])
+  assert(
+    start.has('in') && start.has('met') && start.has('van') && start.has('aan')
+  )
+  assert(!start.has('toen') && !start.has('kat') && !start.has('denken'))
+  const limited = {
+    ...starterScope,
+    topics: { ...starterScope.topics, prepositions: 1 },
+  }
+  assert(!knownHelpers(limited, []).has('in'))
+  await assert.rejects(
+    db.sql("set role authenticated; select private.graded_support_v1('{}')"),
+    /42501/
+  )
+})

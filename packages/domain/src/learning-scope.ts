@@ -253,18 +253,40 @@ export function scopeDecision(scope: LearningScope, task: ScopeTask) {
 export function admits(scope: LearningScope, task: ScopeTask) {
   return scopeDecision(scope, task) === 'allowed'
 }
+// Closed-class support only. No level, mode or target answer grants credit.
+// Keep aligned with private.graded_support_v1 (checked against PostgreSQL).
+const supportWords: Partial<Record<Knowledge, string[]>> = {
+  articles: 'de het een'.split(' '),
+  present:
+    'ik jij je u hij zij ze we wij jullie ben bent is zijn heb hebt heeft hebben mij me jou hem haar ons hun mijn jouw uw onze dit dat deze die en of'.split(
+      ' '
+    ),
+  prepositions:
+    'aan achter bij boven door in met naar naast om onder op over te tot uit van voor zonder na'.split(
+      ' '
+    ),
+  negative: 'niet geen niets'.split(' '),
+  reflexive: 'zich'.split(' '),
+  subordinate: 'omdat'.split(' '),
+  temporal: 'toen terwijl'.split(' '),
+  erPrep: 'er erop'.split(' '),
+  comparison: 'dan'.split(' '),
+}
+
 export function knownHelpers(
   scope: LearningScope,
   familiar: readonly string[]
 ) {
-  const known = new Set(familiar)
-  if (scope.topics.articles === 2)
-    for (const w of ['de', 'het', 'een']) known.add(w)
-  if (scope.topics.present === 2)
-    for (const w of 'ik jij je u hij zij ze we wij jullie ben bent is zijn heb hebt heeft hebben'.split(
-      ' '
-    ))
-      known.add(w)
+  const known = new Set(
+    familiar.map(w => w.trim().normalize('NFC').toLowerCase())
+  )
+  for (const [skill, words] of Object.entries(supportWords)) {
+    if (
+      (scope.topics[skill as Topic] ??
+        scope.course?.skills[skill as Construction]) === 2
+    )
+      for (const word of words) known.add(word)
+  }
   return known
 }
 // The same reviewed scene, prerequisites and vocabulary apply on both

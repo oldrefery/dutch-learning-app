@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createCluster } from '../postgres-tests/cluster.mjs'
@@ -77,5 +78,38 @@ test('private staging rolls back on late failure, replays without new rows and n
   assert.equal(
     await db.sql('select count(*) from private.graded_boundaries_v2'),
     before
+  )
+
+  const next = structuredClone(items)
+  const prior = {}
+  for (const item of next) {
+    const id = randomUUID()
+    prior[id] = item.edition
+    item.edition = id
+    item.scenes[0].cue = 'Corrected'
+  }
+  next.at(-1).scenes[0].helpers = ['new']
+  const wrong = { ...prior, [next.at(-1).edition]: items[0].edition }
+  await assert.rejects(db.sql(prepareSQL(next, true, wrong)), /Stale or served/)
+  assert.equal(await db.sql(prepareSQL(next, false, prior)), '0')
+  assert.equal(await db.sql(prepareSQL(next, true, prior)), '160')
+  assert.equal(await db.sql(prepareSQL(next, true, prior)), '160')
+  assert.equal(
+    await db.sql(
+      "select count(*) from private.graded_status_v2 where state='withdrawn'"
+    ),
+    '160'
+  )
+  assert.equal(
+    await db.sql(
+      'select count(*) from private.graded_submissions_v2 where corrects is not null'
+    ),
+    '159'
+  )
+  assert.equal(
+    await db.sql(
+      "select count(*) from private.graded_status_v2 where state='published'"
+    ),
+    '0'
   )
 })

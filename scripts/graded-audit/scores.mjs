@@ -4,7 +4,27 @@ import { query, json } from '../graded-batch/ledger.mjs'
 import { jobs, dimensions, verify } from './jobs.mjs'
 
 // Match inside Postgres. Never export provider completions, keys or free text.
-export function scoreSQL(requests) {
+export function scoreSQL(requests, candidate) {
+  // Before staging, compare only against the proposed tuples. Superseded
+  // editions and unused receipts must never vote on the new snapshot.
+  const source = candidate
+    ? 'select * from jsonb_to_recordset(' +
+      json(
+        candidate.flatMap(r =>
+          [...r.scenes, ...r.reserve].map(({ role, answers }) => ({
+            goal: r.goal,
+            language: r.language,
+            role,
+            answers,
+          }))
+        )
+      ) +
+      ') x(goal text,language text,role text,answers jsonb)'
+    : `SELECT e.goal,e.language,s->>'role' AS role,s->'answers' AS answers
+ FROM private.graded_editions_v2 e join private.graded_reserves_v2 r using(reserve_id)
+ join private.graded_status_v2 t using(edition)
+ cross join lateral jsonb_array_elements(e.scenes||r.scenes) s WHERE t.state='ready'`
+  const prefix = candidate ? 'wd74-760a710b' : 'wd74-760a710a'
   const refs = Object.values(requests)
     .flat()
     .map(({ job, id }) => ({ job, id }))
@@ -12,11 +32,9 @@ export function scoreSQL(requests) {
  work AS (
  SELECT id,stage,state,result->'value' v,job
  FROM refs LEFT JOIN (select distinct on(job) job,stage,state,result from private.graded_batch_v1
- where display like 'wd74-760a710a%' order by job,attempt desc) b using(job)
+ where display like '${prefix}%' order by job,attempt desc) b using(job)
  ), scenes AS (
- SELECT e.goal,e.language,s->>'role' AS role,s->'answers' AS answers
- FROM private.graded_editions_v2 e join private.graded_reserves_v2 r using(reserve_id)
- cross join lateral jsonb_array_elements(e.scenes||r.scenes) s
+ ${source}
  ), inspected AS (
  SELECT w.id,w.state,coalesce(w.v->'problems'='[]',false) clean,
    bool_and(t.match) filter(where t.pos=1) best, bool_and(t.match) all_keys
@@ -38,15 +56,15 @@ export function scoreSQL(requests) {
  ), cost AS (
  SELECT stage,state,count(*) n,count(distinct job) unique_jobs,count(distinct display) batches,
  sum((result->>'input')::int) tokens_in,sum((result->>'output')::int) tokens_out,sum(charged) nano
- FROM private.graded_batch_v1 WHERE display like 'wd74-760a710a%' GROUP BY stage,state
+ FROM private.graded_batch_v1 WHERE job IN (SELECT job FROM refs) AND display like '${prefix}%' GROUP BY stage,state
  )
  SELECT (select jsonb_agg(i order by id) from inspected i) solves,
  (select jsonb_agg(r order by id) from reports r) reviews,
  (select jsonb_agg(c) from cost c) cost,
  (select sum(coalesce(charged,ceiling)) from private.graded_batch_v1) total_nano`
 }
-export function scores(requests) {
-  const [report] = query(scoreSQL(requests))
+export function scores(requests, candidate) {
+  const [report] = query(scoreSQL(requests, candidate))
   assert.equal(report.solves.length, requests.solve.length)
   assert.equal(report.reviews.length, 240)
   return report

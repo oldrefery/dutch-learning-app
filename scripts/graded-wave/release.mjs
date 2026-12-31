@@ -144,12 +144,30 @@ export function simulate(rows, language) {
   assert.deepEqual(counts.open, [80, 80, 80])
   return counts
 }
-export function prepareSQL(items, commit) {
+const replaceDraft = `  IF old_id IS NULL OR NOT EXISTS(SELECT FROM private.graded_status_v2 s
+       WHERE s.edition=old_id AND s.state='ready' AND s.goal=v->>'goal'
+         AND s.language=v->>'language' AND s.entry_id=(v->>'entry_id')::uuid
+         AND s.revision_id=(v->>'revision_id')::uuid AND s.target=v->>'target' AND s.step=v->>'step')
+      OR private.graded_generation_v2(v->>'goal',v->>'language')<>0
+      OR EXISTS(SELECT FROM private.graded_attempts_v2 WHERE edition=old_id)
+      OR EXISTS(SELECT FROM private.graded_status_v2 s WHERE s.goal=v->>'goal'
+                 AND s.language=v->>'language' AND s.edition<>old_id)
+    THEN RAISE EXCEPTION 'Stale or served draft'; END IF;
+   PERFORM private.graded_change_v2(old_id,'withdraw',0,'7.10.1 reviewed replacement of closed draft');
+`
+const requireNew = `  IF EXISTS(SELECT FROM private.graded_editions_v2 WHERE goal=v->>'goal' AND language=v->>'language')
+   THEN RAISE EXCEPTION 'Use editorial correction workflow'; END IF;
+`
+// prior pairs are allowed only for a never-served, pinned draft. This is
+// deliberately narrower than the 7.5 correction process for a live family.
+export function prepareSQL(items, commit, prior = {}) {
   assert.equal(items.length, 160)
   return `BEGIN;
  DO $wave$
- DECLARE v jsonb; id uuid; stamp text; BEGIN
+ DECLARE v jsonb; id uuid; stamp text; old_id uuid; parent uuid;
+ old_ids jsonb:=${json(prior)}; BEGIN
  PERFORM pg_advisory_xact_lock(7620261229);
+ IF old_ids<>'{}' THEN PERFORM pg_advisory_xact_lock(7520261229); END IF;
  FOR v IN SELECT value FROM jsonb_array_elements(${json(items)}) LOOP
   id:=(v->>'edition')::uuid;
   IF EXISTS(SELECT FROM private.graded_editions_v2 WHERE edition=id) THEN
@@ -162,14 +180,17 @@ export function prepareSQL(items, commit) {
     THEN RAISE EXCEPTION 'Existing edition mismatch'; END IF;
     CONTINUE;
   END IF;
-  IF EXISTS(SELECT FROM private.graded_editions_v2 WHERE goal=v->>'goal' AND language=v->>'language')
-   THEN RAISE EXCEPTION 'Use editorial correction workflow'; END IF;
+  old_id:=(old_ids->>(id::text))::uuid;
+  parent:=NULL;
+${Object.keys(prior).length ? replaceDraft : requireNew}
   INSERT INTO private.graded_reserves_v2 VALUES(id,v->'reserve');
   INSERT INTO private.graded_editions_v2 SELECT * FROM jsonb_populate_record(NULL::private.graded_editions_v2,
    (v-'reserve'-'reviews')||jsonb_build_object('reserve_id',id));
-  stamp:=private.graded_submit_v2(id);
+  IF old_id IS NOT NULL AND private.graded_identity_v2(old_id)=private.graded_identity_v2(id)
+   THEN parent:=old_id; END IF;
+  stamp:=private.graded_submit_v2(id,parent);
   PERFORM private.graded_finish_v2(id,jsonb_build_object('fingerprint',stamp,'decision','accept',
-   'schema',true,'meaning',true,'distinct',true,'scope',true,'reviews',v->'reviews','disputes','[]'::jsonb));
+   'schema',true,'meaning',true,'distinct',true,'scope',true,'reviews',v->'reviews','sameMeaning',parent IS NOT NULL,'disputes','[]'::jsonb));
  END LOOP;
  -- Exercise the real historical boundaries, then undo *only* this simulation.
  BEGIN
