@@ -127,4 +127,32 @@ test('Automatic pairs stay private until all four receipts, one POST per phase',
   )
   assert.equal(await db.sql('select enabled from private.graded_ops_v1'), 'f')
   assert.equal(await live(), '0')
+
+  // Unknown billing or a provider failure cannot be acknowledged as a content review.
+  const fresh = await entryFixture(db, {
+    translations: { ru: ['груша'], en: ['pear'] },
+  })
+  const resume =
+    "select private.graded_resume_v1(array['" +
+    id +
+    "']::uuid[],'" +
+    fresh.entry +
+    "')"
+  await db.sql(
+    'update private.graded_ops_v1 set autopublish=false where singleton'
+  )
+  await assert.rejects(db.sql(resume), /Review set changed/)
+  // Simulate a known, inspected content issue in the isolated fixture.
+  await db.sql(
+    "update private.graded_queue_v1 set reason='solve' where id='" + id + "'"
+  )
+  await db.sql(resume)
+  assert.equal(
+    await db.sql(
+      "select count(*) from private.graded_queue_v1 where status='rejected' and reviewed_at is not null"
+    ),
+    '1'
+  )
+  assert.equal(JSON.parse(await next()).phase, 0)
+  await assert.rejects(db.sql(resume), /Review unavailable/)
 })

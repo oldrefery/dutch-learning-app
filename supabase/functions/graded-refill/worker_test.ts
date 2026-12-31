@@ -10,9 +10,9 @@ const w: Work = {
   en: 'hat',
 }
 const stories = [
-  { before: ['Ik', 'zie'], after: [] },
-  { before: [], after: ['is', 'nat'] },
-  { before: ['Zij', 'heeft'], after: [] },
+  { subject: 'Ik', verb: 'zie', rest: 'X' },
+  { subject: 'X', verb: 'is', rest: 'nat' },
+  { subject: 'Zij', verb: 'draagt', rest: 'X' },
 ].map(frame => ({
   ...frame,
   ru: 'Тест.',
@@ -59,13 +59,10 @@ Deno.test(
       () =>
         validate(0, w, [
           {
-            stories: [
-              { ...stories[0], before: ['Ik', 'had'] },
-              ...stories.slice(1),
-            ],
+            stories: [{ ...stories[0], verb: 'had' }, ...stories.slice(1)],
           },
         ]),
-      'scope'
+      'finite'
     )
     const items = requests(1, work)
     assertEquals(items.length, 6)
@@ -174,7 +171,7 @@ Deno.test(
           validate(0, pencil, [
             {
               stories: [
-                { ...stories[0], before: ['Ik', 'zie', determiner] },
+                { ...stories[0], rest: determiner + ' X' },
                 ...stories.slice(1),
               ],
             },
@@ -186,13 +183,27 @@ Deno.test(
       () =>
         validate(0, w, [
           {
-            stories: [
-              { ...stories[0], before: ['Ik', 'zie een'] },
-              ...stories.slice(1),
-            ],
+            stories: [{ ...stories[0], rest: 'X X' }, ...stories.slice(1)],
           },
         ]),
       'frame'
     )
   }
 )
+
+Deno.test('no verb, no task, even with a correct noun phrase', () => {
+  for (const verb of ['', 'de', 'heeft', 'een', 'ziet de']) {
+    assertThrows(
+      () =>
+        validate(0, w, [
+          {
+            stories: [
+              { ...stories[0], subject: 'De hond', verb, rest: 'X in de gang' },
+              ...stories.slice(1),
+            ],
+          },
+        ]),
+      'finite'
+    )
+  }
+})
