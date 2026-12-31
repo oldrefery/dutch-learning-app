@@ -244,3 +244,40 @@ Deno.test(
     assert(!homonym!.ru[0].helpers.includes('werken'))
   }
 )
+
+Deno.test(
+  'case duplicates are the same token, defects and other alternatives still block approval',
+  () => {
+    const values = Array(6).fill({
+      ...solver,
+      best: 'De',
+      alternatives: [' de. '],
+    })
+    assertEquals(validate(1, w, values), values)
+    assertThrows(
+      () =>
+        validate(1, w, [
+          ...values.slice(1),
+          { ...solver, alternatives: ['De', 'het'] },
+        ]),
+      'solve'
+    )
+    assertThrows(
+      () =>
+        validate(1, w, [
+          ...values.slice(1),
+          { ...solver, problems: ['wrong sense'] },
+        ]),
+      'solve'
+    )
+    for (const phase of [2, 3]) {
+      const view = JSON.parse(
+        requests(phase, work)[0]
+          .request.contents[0].parts[0].text.split('\n')
+          .at(-1)!
+      )
+      assertEquals(view.rows[1].gap, '___ hoed is nat.')
+      assertEquals(view.rows[1].completed, 'De hoed is nat.')
+    }
+  }
+)
