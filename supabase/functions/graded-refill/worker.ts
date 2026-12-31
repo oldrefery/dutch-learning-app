@@ -134,7 +134,14 @@ export function settle(j: Job, rows: Output[]) {
   const discount =
     j.phase !== 3 && Date.now() < Date.parse('2027-01-01T00:00:00Z')
   const charged = (input * m.input + output * m.output) / (discount ? 2 : 1)
-  const usage = { input, output, model: m.name, version: m.version, discount }
+  const usage = {
+    generator: '7.11.2',
+    input,
+    output,
+    model: m.name,
+    version: m.version,
+    discount,
+  }
   try {
     const values = Array.from({ length: count }, (_, i) => {
       const match = rows.filter(o => o.metadata?.key === 'task-' + i)
