@@ -51,8 +51,9 @@ const translation = {
 }
 const story = object({ nl: string, ...translation })
 const frame = object({
-  before: list(string),
-  after: list(string),
+  subject: string,
+  verb: string,
+  rest: string,
   ...translation,
 })
 const text = (s: unknown): s is string =>
@@ -65,6 +66,16 @@ const preps =
     ' '
   )
 const forms: Record<string, string> = {
+  ligt: 'liggen',
+  hangt: 'hangen',
+  rijdt: 'rijden',
+  vertrekt: 'vertrekken',
+  stopt: 'stoppen',
+  loopt: 'lopen',
+  pakt: 'pakken',
+  neemt: 'nemen',
+  zit: 'zitten',
+  vindt: 'vinden',
   ziet: 'zien',
   leest: 'lezen',
   blijft: 'blijven',
@@ -141,7 +152,7 @@ export function requests(phase: number, w: Work) {
           w.article +
           ' ' +
           w.lemma +
-          '". Return only Dutch words before and after that whole phrase in the before and after arrays, one word per element, no punctuation or additional determiner. Use [] at the boundaries. The application adds the entire phrase and period. Translate the full sentence using the definite sense, including the in English. Explain the article simply.'
+          '". Use uppercase X for that WHOLE phrase once. Provide subject (noun phrase or pronoun), verb (mandatory single finite present), rest (object or complement). No punctuation. Example structures with unrelated words: subject=Ik, verb=zie, rest=X bij de kerk or subject=X, verb=is, rest=op de tafel. No article before X. Do not introduce indefinite objects via hebben. No fanciful animal actions. Use natural everyday contexts. Translate with the actual definite noun, never X, including the in English. Explain its article simply.'
         : w.pos === 'verb'
           ? 'Use the exact lemma as simple present with wij, jullie or zij.'
           : 'Use the exact bare lemma predicatively or adverbially.'
@@ -211,40 +222,40 @@ type Story = {
   whyRu: string
   whyEn: string
 }
-type Frame = Omit<Story, 'nl'> & { before: string[]; after: string[] }
-// The model authors only the surroundings. Both reviews and all six blind
-// solvers see the actual rendered tasks, never a post-review correction.
+type Frame = Omit<Story, 'nl'> & { subject: string; verb: string; rest: string }
+// The learner and both blind solvers see the sentence after expansion.
 function expand(w: Work, item: Frame): Story {
-  const { before, after, ru, en, whyRu, whyEn } = item
+  const { subject, verb, rest, ru, en, whyRu, whyEn } = item
   ensure(
     (w.article === 'de' || w.article === 'het') &&
-      Array.isArray(before) &&
-      Array.isArray(after) &&
-      [...before, ...after].every(
-        token => text(token) && /^\p{L}+$/u.test(token)
-      ),
+      [subject, rest].every(v => text(v) && /^\p{L}+( \p{L}+)*$/u.test(v)),
     'frame'
   )
-  const last = before.at(-1)?.toLowerCase()
+  ensure(
+    text(verb) &&
+      (Object.hasOwn(forms, verb) ||
+        'ben bent is zijn zie zien lees lezen blijf blijven zoek zoeken koop kopen maak maken neem nemen vind vinden pak pakken gebruik gebruiken draag dragen hoor horen'
+          .split(' ')
+          .includes(verb)),
+    'finite'
+  )
+  const words = [...subject.split(' '), verb, ...rest.split(' ')]
+  const slot = words.indexOf('X')
+  ensure(
+    slot >= 0 &&
+      slot === words.lastIndexOf('X') &&
+      ![ru, en, whyRu, whyEn].some(v => /\bX\b/u.test(v)),
+    'frame'
+  )
+  const last = words[slot - 1]?.toLowerCase()
   ensure(
     !last ||
-      ![
-        'de',
-        'het',
-        'een',
-        'mijn',
-        'jouw',
-        'uw',
-        'hun',
-        'ons',
-        'onze',
-        'dit',
-        'deze',
-        'die',
-      ].includes(last),
+      !'de het een mijn jouw uw hun ons onze dit deze die'
+        .split(' ')
+        .includes(last),
     'determiner'
   )
-  const words = [...before, w.article, w.lemma, ...after]
+  words.splice(slot, 1, w.article, w.lemma)
   const line = words.join(' ')
   return {
     nl: line[0].toUpperCase() + line.slice(1) + '.',
