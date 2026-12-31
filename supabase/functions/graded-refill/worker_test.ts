@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertRejects, assertThrows } from '@std/assert'
 import { type Job, prepare, processBatch, settle } from './worker.ts'
-import { requests, validate, type Work } from './lesson.ts'
+import { finiteForms, requests, validate, type Work } from './lesson.ts'
 const w: Work = {
   lemma: 'hoed',
   pos: 'noun',
@@ -12,7 +12,7 @@ const w: Work = {
 const stories = [
   { subject: 'Ik', verb: 'zie', rest: 'X' },
   { subject: 'X', verb: 'is', rest: 'nat' },
-  { subject: 'Zij', verb: 'draagt', rest: 'X' },
+  { subject: 'Zij', verb: 'blijft', rest: 'bij X' },
 ].map(frame => ({
   ...frame,
   ru: 'Тест.',
@@ -207,3 +207,40 @@ Deno.test('no verb, no task, even with a correct noun phrase', () => {
     )
   }
 })
+
+Deno.test(
+  'the generator and validator agree on allowed present forms per course step',
+  () => {
+    const scope = { ...w, step: 'A1.2' }
+    for (const source of [w, scope]) {
+      const schema = requests(0, source)[0].request.generationConfig
+        .responseSchema as {
+        properties: {
+          stories: { items: { properties: { verb: { enum: string[] } } } }
+        }
+      }
+      assertEquals(
+        schema.properties.stories.items.properties.verb.enum,
+        finiteForms(source)
+      )
+    }
+    assert(!finiteForms(w).includes('hoort'))
+    assert(finiteForms(scope).includes('hoort'))
+    assert(!finiteForms(scope).includes('opent'))
+    assert(!finiteForms(scope).includes('wast'))
+    const compiled = validate(0, scope, [
+      {
+        stories: [
+          { ...stories[0], subject: 'Hij', verb: 'hoort' },
+          ...stories.slice(1),
+        ],
+      },
+    ]) as Work['draft']
+    assert(compiled!.en[0].helpers.includes('horen'))
+    const homonym = validate(0, { ...scope, lemma: 'werk', article: 'het' }, [
+      { stories },
+    ]) as Work['draft']
+    assert(homonym!.ru[0].helpers.includes('werk'))
+    assert(!homonym!.ru[0].helpers.includes('werken'))
+  }
+)
