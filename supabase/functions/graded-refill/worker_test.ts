@@ -1,0 +1,156 @@
+import { assert, assertEquals, assertRejects, assertThrows } from '@std/assert'
+import { type Job, prepare, processBatch, settle } from './worker.ts'
+import { requests, validate, type Work } from './lesson.ts'
+const w: Work = {
+  lemma: 'hoed',
+  pos: 'noun',
+  article: 'de',
+  step: 'A1.1',
+  ru: 'шляпа',
+  en: 'hat',
+}
+const stories = [
+  'Ik zie de hoed.',
+  'De hoed is nat.',
+  'Zij heeft de hoed.',
+].map(nl => ({
+  nl,
+  ru: 'Тест.',
+  en: 'Example.',
+  whyRu: 'Артикль.',
+  whyEn: 'Article.',
+}))
+const draft = validate(0, w, [{ stories }]) as Work['draft']
+const work = { ...w, draft }
+const job: Job = {
+  phase: 0,
+  work: w,
+  id: 'job',
+  display: 'display',
+  claim: true,
+  limit: 14000000,
+  created: '',
+  provider: null,
+}
+const solver = { best: 'de', alternatives: [], problems: [] }
+const response = (i: number) => ({
+  metadata: { key: 'task-' + i },
+  response: {
+    modelVersion: 'gemini-3.6-flash',
+    usageMetadata: { promptTokenCount: 200, totalTokenCount: 220 },
+    candidates: [
+      {
+        finishReason: 'STOP',
+        content: { parts: [{ text: JSON.stringify(solver) }] },
+      },
+    ],
+  },
+})
+Deno.test(
+  'paired programmatic masking, unknown grammar, repeats, isolated blind solutions',
+  () => {
+    assertEquals(draft!.ru[1].prompt, '___ hoed is nat.')
+    assertEquals(draft!.en[0].answers, [['de']])
+    assertThrows(
+      () => validate(0, w, [{ stories: Array(3).fill(stories[0]) }]),
+      'repeat'
+    )
+    assertThrows(
+      () =>
+        validate(0, w, [
+          {
+            stories: [
+              { ...stories[0], nl: 'Ik had de hoed.' },
+              ...stories.slice(1),
+            ],
+          },
+        ]),
+      'scope'
+    )
+    const items = requests(1, work)
+    assertEquals(items.length, 6)
+    for (const item of items) {
+      const input = JSON.parse(
+        item.request.contents[0].parts[0].text.split('\n').at(-1)!
+      )
+      assertEquals(Object.keys(input).sort(), ['cue', 'instruction', 'prompt'])
+    }
+    assertThrows(
+      () =>
+        validate(1, w, [
+          ...Array(5).fill(solver),
+          {
+            ...solver,
+            alternatives: ['het'],
+          },
+        ]),
+      'solve'
+    )
+    assertThrows(
+      () => validate(3, w, [{ grammar: true, natural: true, ru: false }]),
+      'review_ru'
+    )
+    for (const [phase, limit] of [
+      14000000, 21000000, 16000000, 34000000,
+    ].entries()) {
+      prepare({ ...job, phase, limit, work: phase === 0 ? w : work })
+    }
+    assertThrows(() => prepare({ ...job, limit: 100 }), 'cost')
+  }
+)
+Deno.test(
+  'receipts include thinking and fail closed for partial, duplicate or wrong version responses',
+  () => {
+    const j = { ...job, phase: 1, work }
+    const rows = Array.from({ length: 6 }, (_, i) => response(i))
+    const result = settle(j, rows.reverse())
+    assert(
+      'answer' in result &&
+        Array.isArray(result.answer) &&
+        result.answer.length === 6
+    )
+    assertEquals(result.usage.output, 120)
+    assertEquals(settle(j, rows.slice(1)).reason, 'provider')
+    assertEquals(settle(j, Array(6).fill(rows[0])).reason, 'metadata')
+    rows[0].response.modelVersion = 'other'
+    assertEquals(settle(j, rows).reason, 'model')
+  }
+)
+Deno.test(
+  'lost submission is reconciled, never resubmitted or matched ambiguously',
+  async () => {
+    const provider = 'batches/abc'
+    const entry = { name: provider, metadata: { displayName: job.display } }
+    const history: unknown[] = []
+    const rpc = (v: unknown) => {
+      history.push(v)
+      return Promise.resolve(true)
+    }
+    const api = (path: string, body?: unknown) => {
+      assert(!body)
+      return Promise.resolve(
+        path.includes('pageToken')
+          ? { operations: [entry] }
+          : { nextPageToken: '2' }
+      )
+    }
+    const pending = { ...job, claim: false }
+    await processBatch(pending, api, rpc)
+    assertEquals(history, [{ op: 'attach', id: 'job', phase: 0, provider }])
+    await assertRejects(
+      () =>
+        processBatch(
+          pending,
+          () => Promise.resolve({ operations: [entry, entry] }),
+          rpc
+        ),
+      'unconfirmed'
+    )
+    await assertRejects(
+      () =>
+        processBatch(job, () => Promise.resolve({ version: 'unknown' }), rpc),
+      'model'
+    )
+    assertEquals(history.length, 1)
+  }
+)

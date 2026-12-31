@@ -3,6 +3,7 @@ import { hash } from './goals.mjs'
 import { ledger, attach, settle, checkSources, reserve } from './ledger.mjs'
 
 // Preserve the original receipts and the single shared SQL reservation cap.
+const refill = 'wd74-760a711b'
 const namespaces = {
   '7.4.1': 'wd74-741a',
   '7.4.2': 'wd74-742a',
@@ -18,7 +19,9 @@ export const isRetest = row => row.display.startsWith(namespaces['7.10.1'])
 export const isAudit = row =>
   row.display.startsWith(namespaces['7.10']) || isRetest(row)
 export const isBank = row =>
-  row.display.startsWith(namespaces['7.6']) && !isAudit(row)
+  row.display.startsWith(namespaces['7.6']) &&
+  !isAudit(row) &&
+  !row.display.startsWith(refill)
 export const isTuple = row => row.display.startsWith(namespaces['7.4.5'])
 export const isRepair = row =>
   row.display.startsWith(namespaces['7.4.4']) || isTuple(row)
@@ -54,7 +57,7 @@ export function plan(jobs, history) {
   assert(work.every(j => j.wave === wave))
   const prefix = namespaces[wave] ?? 'wd74-'
   const display = (prefix + hash(rows)).slice(0, 45)
-  if (wave === '7.6') assert(!isAudit({ display }), 'Batch namespace collision')
+  if (wave === '7.6') assert(isBank({ display }), 'Batch namespace collision')
   if (prefix === 'wd74-')
     assert(!isFresh({ display }), 'Batch namespace collision')
   const held = jobs.map(j => latest.get(j.job)).filter(r => r?.state === 'held')

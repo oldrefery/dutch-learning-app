@@ -29,7 +29,7 @@ WITH checked AS (
   SELECT count(*) requests, count(DISTINCT job) unique_jobs,
     count(DISTINCT display) batches, count(*) FILTER(WHERE state='held') pending,
     sum(charged) nano_usd
-  FROM private.graded_batch_v1 WHERE left(display,9)='wd74-760a' AND display NOT LIKE 'wd74-760a710a%' AND display NOT LIKE 'wd74-760a710b%'
+  FROM private.graded_batch_v1 WHERE left(display,9)='wd74-760a' AND display NOT LIKE 'wd74-760a710a%' AND display NOT LIKE 'wd74-760a710b%' AND display NOT LIKE 'wd74-760a711b%'
 )
 SELECT (SELECT count(*) FROM checked) editions,
   (SELECT count(*) FROM pairs WHERE editions=2 AND languages=2 AND evidence=1
