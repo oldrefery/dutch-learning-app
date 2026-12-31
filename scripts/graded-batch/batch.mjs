@@ -12,8 +12,11 @@ const namespaces = {
   7.6: 'wd74-760a',
   // Separate receipts within the same first-bank budget in graded_reserve_v1.
   '7.10': 'wd74-760a710a',
+  '7.10.1': 'wd74-760a710b',
 }
-export const isAudit = row => row.display.startsWith(namespaces['7.10'])
+export const isRetest = row => row.display.startsWith(namespaces['7.10.1'])
+export const isAudit = row =>
+  row.display.startsWith(namespaces['7.10']) || isRetest(row)
 export const isBank = row =>
   row.display.startsWith(namespaces['7.6']) && !isAudit(row)
 export const isTuple = row => row.display.startsWith(namespaces['7.4.5'])
@@ -63,7 +66,8 @@ export function plan(jobs, history) {
           j.wave === '7.4.4' ||
           j.wave === '7.4.5' ||
           j.wave === '7.6' ||
-          j.wave === '7.10'
+          j.wave === '7.10' ||
+          j.wave === '7.10.1'
       )
     : history.some(r => r.display && (isRepair(r) || isBank(r)))
   const cap = repair ? repairCap : legacyCap
@@ -218,9 +222,11 @@ export async function submit(jobs, history, verify = checkSources) {
   assert(
     Date.now() <
       Date.parse(
-        work[0].wave === '7.10'
-          ? '2026-12-31T00:00:00Z'
-          : '2026-12-30T00:00:00Z'
+        work[0].wave === '7.10.1'
+          ? '2027-01-01T00:00:00Z'
+          : work[0].wave === '7.10'
+            ? '2026-12-31T00:00:00Z'
+            : '2026-12-30T00:00:00Z'
       ),
     'Recheck price before crossing tariff date'
   )

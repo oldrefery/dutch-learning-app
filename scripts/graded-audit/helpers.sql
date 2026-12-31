@@ -26,11 +26,13 @@ WITH source AS (
  JOIN private.graded_status_v2 t USING(edition)
  CROSS JOIN (SELECT DISTINCT population FROM words) p
  CROSS JOIN LATERAL jsonb_array_elements(e.scenes||r.scenes) s
- CROSS JOIN LATERAL jsonb_array_elements_text(s->'helpers') h
+ LEFT JOIN LATERAL jsonb_array_elements_text(s->'helpers') h ON true
  WHERE e.language='ru' AND t.state='ready'
 ), checked AS (
  SELECT h,population,edition,step,goal,role,pinned,f.h IS NULL AND
- h<>ALL(string_to_array('de het een ik jij je u hij zij ze we wij jullie ben bent is zijn heb hebt heeft hebben',' ')) absent
+ h<>ALL(private.graded_support_v1(CASE WHEN population='pack' THEN
+   '{"present":2,"articles":2,"spelling":2,"prepositions":2}'::jsonb
+   ELSE '{"present":2,"articles":2,"prepositions":2,"negative":2,"reflexive":2,"subordinate":2,"temporal":2,"erPrep":2,"comparison":2}'::jsonb END)) absent
  FROM helpers LEFT JOIN forms f USING(population,h)
 ), missing_words AS (
  SELECT population,h,count(DISTINCT edition) AS n
@@ -54,5 +56,5 @@ SELECT population,count(*) goals,count(*) FILTER(WHERE pinned) pinned,
  count(*) FILTER(WHERE step='A1.1' AND ordinary=0 AND reserve=0) starter_pair,
  (SELECT count(*) FROM forms f WHERE f.population=g.population) form_count,
  (SELECT jsonb_object_agg(h,n) FROM missing_words m WHERE m.population=g.population) frequent_missing,
- CASE WHEN population='pack' THEN (SELECT jsonb_agg(f.h ORDER BY f.h) FROM forms f WHERE f.population='pack') END pack_forms
+ (SELECT jsonb_agg(f.h ORDER BY f.h) FROM forms f WHERE f.population=g.population AND (g.population='pack' OR EXISTS(SELECT FROM helpers x WHERE x.population=g.population AND x.h=f.h))) forms
 FROM goals g GROUP BY population;

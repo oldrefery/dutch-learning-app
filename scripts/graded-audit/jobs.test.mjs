@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { plan, isAudit, isBank } from '../graded-batch/batch.mjs'
 import { solve, verify } from './jobs.mjs'
 import { evaluate, releaseBlocks } from './verdict.mjs'
+import { pending } from './retest.mjs'
 
 const scene = {
   prompt: 'Ik ___ hier.',
@@ -70,6 +71,16 @@ const data = {
   first: { solves, reviews },
   second: { solves: [], reviews: structuredClone(reviews) },
 }
+test('missing Pro receipts are grouped by goal but never grant partial approval', () => {
+  const sample = structuredClone(data)
+  assert.deepEqual(pending(sample), { missing: 0, goals: [] })
+  for (const r of sample.second.reviews.slice(0, 9)) r.state = 'held'
+  assert.deepEqual(pending(sample), {
+    missing: 9,
+    goals: ['goal-0', 'goal-1', 'goal-2'],
+  })
+  assert.throws(() => evaluate(sample, goals))
+})
 test('deduplicate reviewer warnings per scene and keep any disputed triple out', () => {
   const sample = structuredClone(data)
   for (const r of sample.first.reviews.slice(0, 2)) r.issues = ['grammar']
@@ -119,4 +130,58 @@ test('incomplete billing, overlap and vocabulary evidence all block the audit', 
     'coverage',
     'reuse',
   ])
+})
+
+test('only visible, reviewed forms count as prerequisites', async () => {
+  const { canonicalHelpers } = await import('../graded-wave/helpers.mjs')
+  const { starterScope, knownHelpers, admitsBankScene } =
+    await import('../../packages/domain/src/learning-scope.ts')
+  const h = canonicalHelpers('Zij denkt ___ de markt.', ['present'], 'denken')
+  assert.deepEqual(h, ['zij', 'denken', 'de', 'markt'])
+  assert.deepEqual(canonicalHelpers('Zij denkt ___ de markt.', []), [
+    'zij',
+    'denkt',
+    'de',
+    'markt',
+  ])
+  assert.deepEqual(
+    canonicalHelpers('Ik bel ___.', ['present', 'separable'], 'aanbellen'),
+    ['ik', 'aanbellen']
+  )
+  assert.deepEqual(canonicalHelpers('Ik bel ___.', ['present'], 'bellen'), [
+    'ik',
+    'bel',
+  ])
+  const e = { language: 'ru', scope_version: '7.1.0', target: 'prepositions' }
+  const scene = {
+    helpers: h,
+    format: 'word',
+    role: 'independent',
+    requires: ['present', 'articles'],
+  }
+  const admit = words =>
+    admitsBankScene(
+      starterScope,
+      e,
+      scene,
+      knownHelpers(starterScope, words),
+      false
+    )
+  assert(!admit([]))
+  assert(admit(['  DENKEN ']))
+  assert(!admit(['aan']))
+  assert(!admit(['denkbeeld']))
+})
+
+test('retest isolates earlier receipts and keys retries by visible inputs', () => {
+  const job = solve(row, scene, false, true)
+  const { display, budget } = plan([job], [])
+  assert.match(display, /^wd74-760a710b/)
+  assert.equal(budget.cap, 5000000000)
+  assert.notEqual(job.job, solve(row, scene).job)
+  assert.notEqual(
+    job.job,
+    solve(row, { ...scene, cue: 'I am here.' }, false, true).job
+  )
+  assert.equal(job.job, solve(row, { ...scene, why: 'other' }, false, true).job)
 })

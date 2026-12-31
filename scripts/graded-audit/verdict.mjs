@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { dimensions, verify } from './jobs.mjs'
+import { dimensions, verify, verifyCandidate } from './jobs.mjs'
 import { uncertain } from './scores.mjs'
 
 const clean = x => x.best && x.all_keys && x.clean
@@ -50,9 +50,9 @@ export function evaluate({ first, second }, goals) {
     unflagged: goals.length - held.size,
   }
 }
-export function releaseBlocks(report, second, helpers, overlap) {
+export function validBilling(second) {
   const { cost, total_nano } = second
-  const receiptsOK =
+  return (
     cost.length > 0 &&
     cost.every(
       x => x.n === x.unique_jobs && x.state === 'done' && x.nano > 0
@@ -60,6 +60,10 @@ export function releaseBlocks(report, second, helpers, overlap) {
     cost.reduce((sum, c) => sum + c.n, 0) === 640 + second.solves.length &&
     Number(total_nano) > 0 &&
     Number(total_nano) <= 5000000000
+  )
+}
+export function releaseBlocks(report, second, helpers, overlap) {
+  const receiptsOK = validBilling(second)
   const pack = helpers.find(x => x.population === 'pack')
   const heads = helpers.find(x => x.population === 'heads')
   const blocks = []
@@ -78,7 +82,9 @@ export function releaseBlocks(report, second, helpers, overlap) {
 }
 if (import.meta.main) {
   const read = i => JSON.parse(readFileSync(process.argv[i], 'utf8'))
-  const rows = verify(read(2).rows).filter(r => r.language === 'ru')
+  const rows = (process.argv.includes('--retest') ? verifyCandidate : verify)(
+    read(2).rows
+  ).filter(r => r.language === 'ru')
   const scores = read(3)
   const report = evaluate(
     scores,
@@ -91,10 +97,11 @@ if (import.meta.main) {
         [list.length, list.filter(x => report.held.includes(x.goal)).length],
       ])
     )
-  const { cost, total_nano } = scores.second
+  const { total_nano } = scores.second
+  const cost = [...scores.first.cost, ...scores.second.cost]
   const blocks = releaseBlocks(
     report,
-    scores.second,
+    { ...scores.second, cost },
     read(4).rows,
     read(5).rows[0]
   )

@@ -15,6 +15,7 @@ WITH checked AS (
   LEFT JOIN public.dictionary_entries d ON d.entry_id=e.entry_id
   LEFT JOIN public.dictionary_entry_heads h ON h.entry_id=e.entry_id AND h.revision_id=e.revision_id
   LEFT JOIN public.dictionary_revisions dr ON dr.entry_id=h.entry_id AND dr.revision_id=h.revision_id
+  WHERE s.state <> 'withdrawn'
 ), pairs AS (
   SELECT goal,step,entry_id,
     count(*) editions,
@@ -28,7 +29,7 @@ WITH checked AS (
   SELECT count(*) requests, count(DISTINCT job) unique_jobs,
     count(DISTINCT display) batches, count(*) FILTER(WHERE state='held') pending,
     sum(charged) nano_usd
-  FROM private.graded_batch_v1 WHERE left(display,9)='wd74-760a' AND display NOT LIKE 'wd74-760a710a%'
+  FROM private.graded_batch_v1 WHERE left(display,9)='wd74-760a' AND display NOT LIKE 'wd74-760a710a%' AND display NOT LIKE 'wd74-760a710b%'
 )
 SELECT (SELECT count(*) FROM checked) editions,
   (SELECT count(*) FROM pairs WHERE editions=2 AND languages=2 AND evidence=1
