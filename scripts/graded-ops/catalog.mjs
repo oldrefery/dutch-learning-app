@@ -44,7 +44,7 @@ function change(mode, rows) {
   const sql = `begin;
  set local lock_timeout='4s';
  do $roll$
- declare r record; expected jsonb:=${ids(prior)}; wanted jsonb:=${ids(target)}; all_ids jsonb:=${ids(rows)};
+ declare release_row record; expected jsonb:=${ids(prior)}; wanted jsonb:=${ids(target)}; all_ids jsonb:=${ids(rows)};
  begin
  perform pg_advisory_xact_lock(7520261229);
  if (select count(*) from private.graded_status_v2 where state in ('published','ready') and all_ids ? edition::text)<>160
@@ -57,16 +57,16 @@ function change(mode, rows) {
    or not (select collisions=0 and candidates>=240 and candidates=unique_forms and compared>0
    from (${guard('overlap')}) c)
  then raise exception 'Coverage or reuse changed'; end if;
- for r in select * from private.graded_status_v2 where state='ready' and wanted ? edition::text order by goal,language loop
-   perform private.graded_change_v2(r.edition,'publish',private.graded_generation_v2(r.goal,r.language),'7.11 verified release');
+ for release_row in select * from private.graded_status_v2 where state='ready' and wanted ? edition::text order by goal,language loop
+   perform private.graded_change_v2(release_row.edition,'publish',private.graded_generation_v2(release_row.goal,release_row.language),'7.11 verified release');
  end loop;
  if (select count(*) from private.graded_live_v2 where wanted ? edition::text)<>jsonb_array_length(wanted)
    or exists(select from private.graded_live_v2 group by goal having count(*)<>2)
  then raise exception 'Incomplete release'; end if;
  ${
    dry
-     ? `for r in select * from private.graded_live_v2 loop
-   perform private.graded_change_v2(r.edition,'hide',private.graded_generation_v2(r.goal,r.language),'7.11 rehearsal');
+     ? `for release_row in select * from private.graded_live_v2 loop
+   perform private.graded_change_v2(release_row.edition,'hide',private.graded_generation_v2(release_row.goal,release_row.language),'7.11 rehearsal');
  end loop;
  if exists(select from private.graded_live_v2) then raise exception 'Failed rehearsal'; end if;`
      : `update private.graded_ops_v1 set started=coalesce(started,now())${mode === 'open' ? ',opened=now()' : ''};`
@@ -112,7 +112,12 @@ if (import.meta.main) {
   else {
     const rows = candidates()
     const results = paired(rows)
-    assert(validBilling(results.second))
+    assert(
+      validBilling({
+        ...results.second,
+        cost: [...results.first.cost, ...results.second.cost],
+      })
+    )
     proof(rows, results)
     console.log({ verified: rows.length })
     if (mode !== 'verify') {
