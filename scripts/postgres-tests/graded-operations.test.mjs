@@ -9,6 +9,13 @@ import { triple } from './graded-fixture.mjs'
 test('Automatic pairs stay private until all four receipts, one POST per phase', async t => {
   const db = await createCluster()
   t.after(() => db.close())
+  // The disposable cluster does not preload the hosted safe-update hook.
+  const statements = await db.sql(`select string_agg(m[1],';') from pg_proc p
+ cross join lateral regexp_matches(p.prosrc,'(UPDATE private[.]graded_ops_v1 SET [^;]+);','gi') m
+ where p.proname in ('graded_refill_v1','graded_tick_v1','graded_monitor_v1','graded_reconcile_v1')`)
+  const writes = statements.split(';')
+  assert.equal(writes.length, 9)
+  assert(writes.every(s => s.endsWith(' WHERE singleton')))
   await seedUsers(db)
   const f = await entryFixture(db, {
     translations: { ru: ['яблоко'], en: ['apple'] },
