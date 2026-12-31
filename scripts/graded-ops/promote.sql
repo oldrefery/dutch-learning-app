@@ -17,7 +17,7 @@ BEGIN
      '7.11 first automatic pair inspected');
  END LOOP;
  UPDATE private.graded_queue_v1 SET status='published' WHERE id=q.id;
- UPDATE private.graded_ops_v1 SET autopublish=true;
+ UPDATE private.graded_ops_v1 SET autopublish=true WHERE singleton;
 END $gate$;
 COMMIT;
 SELECT * FROM private.graded_health_v1;

@@ -69,7 +69,7 @@ function change(mode, rows) {
    perform private.graded_change_v2(release_row.edition,'hide',private.graded_generation_v2(release_row.goal,release_row.language),'7.11 rehearsal');
  end loop;
  if exists(select from private.graded_live_v2) then raise exception 'Failed rehearsal'; end if;`
-     : `update private.graded_ops_v1 set started=coalesce(started,now())${mode === 'open' ? ',opened=now()' : ''};`
+     : `update private.graded_ops_v1 set started=coalesce(started,now())${mode === 'open' ? ',opened=now()' : ''} where singleton;`
  }
  end $roll$;
  ${dry ? 'rollback' : 'commit'};
