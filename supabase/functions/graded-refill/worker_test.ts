@@ -281,3 +281,32 @@ Deno.test(
     }
   }
 )
+
+Deno.test(
+  'Pro authoring stays inside its original reservation with maximum-size dictionary fields',
+  () => {
+    for (const step of ['A1.1', 'A1.2']) {
+      const packet = prepare({
+        ...job,
+        work: {
+          ...w,
+          step,
+          lemma: 'é'.repeat(30),
+          ru: 'ю'.repeat(70),
+          en: 'a'.repeat(70),
+        },
+      })
+      assertEquals(
+        packet.batch.input_config.requests.requests[0].request.generationConfig
+          .thinkingConfig.thinkingLevel,
+        'low'
+      )
+    }
+    const r = response(0)
+    r.response.modelVersion = 'gemini-3.1-pro-preview'
+    r.response.candidates[0].content.parts[0].text = JSON.stringify({ stories })
+    const graded = settle(job, [r])
+    assertEquals(graded.charged, 200 * 1000 + 20 * 6000)
+    assert('answer' in graded)
+  }
+)
