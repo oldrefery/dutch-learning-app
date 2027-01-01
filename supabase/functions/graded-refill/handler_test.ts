@@ -61,7 +61,7 @@ Deno.test(
       const reply = [
         job,
         {
-          version: '3.6-flash-07-2026',
+          version: '3.1-pro-preview-01-2026',
           supportedGenerationMethods: ['batchGenerateContent'],
         },
         { name: provider },
@@ -71,7 +71,7 @@ Deno.test(
     }
     assertEquals((await handle(request(), stub, get)).status, 204)
     const model =
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash'
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-pro-preview'
     assertEquals(urls, [rpc, model, model + ':batchGenerateContent', rpc])
     assertEquals(sent[0], next)
     assertEquals(sent[3], {

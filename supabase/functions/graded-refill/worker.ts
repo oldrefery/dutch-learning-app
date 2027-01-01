@@ -44,7 +44,7 @@ const pro = {
   input: 1000,
   output: 6000,
 }
-const model = (phase: number) => (phase === 3 ? pro : flash)
+const model = (phase: number) => (phase === 0 || phase === 3 ? pro : flash)
 async function locate(api: Api, display: string) {
   const found: string[] = []
   let token = ''
@@ -132,10 +132,10 @@ export function settle(j: Job, rows: Output[]) {
   // Budget at standard price even during the Flash discount. Use the higher
   // price for batches that could cross midnight at the end of the discount.
   const discount =
-    j.phase !== 3 && Date.now() < Date.parse('2027-01-01T00:00:00Z')
+    m === flash && Date.now() < Date.parse('2027-01-01T00:00:00Z')
   const charged = (input * m.input + output * m.output) / (discount ? 2 : 1)
   const usage = {
-    generator: '7.11.5',
+    generator: '7.11.6',
     input,
     output,
     model: m.name,
