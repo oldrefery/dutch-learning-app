@@ -54,12 +54,15 @@ WITH params AS (
   ) AS t(bucket) WHERE bucket IS NOT NULL GROUP BY bucket
 ), cards AS MATERIALIZED (
   SELECT w.user_id,w.word_id,m.entry_id, m.pinned,
+    EXISTS (SELECT FROM private.graded_live_v2 g WHERE g.entry_id=m.entry_id
+      AND g.revision_id=m.revision_id AND g.language=coalesce(ls.profile->>'language','ru')) AS bank_reference,
     CASE WHEN w.dictionary_entry_id IS NULL THEN 'unlinked'
          WHEN m.entry_id IS NULL OR (w.dictionary_content_mode IS DISTINCT FROM 'follow'
            AND w.dictionary_revision_id IS DISTINCT FROM m.revision_id) THEN 'stale_or_unavailable'
          ELSE 'current_reference' END AS binding,
     (w.created_at AT TIME ZONE 'Europe/Amsterdam')::date AS added
   FROM public.words w JOIN learners l ON w.user_id=l.id
+  LEFT JOIN private.learning_scopes ls ON ls.owner_id=l.id
   LEFT JOIN material m ON w.dictionary_entry_id=m.entry_id
   CROSS JOIN params p WHERE w.deleted_at IS NULL
     AND (w.created_at AT TIME ZONE 'Europe/Amsterdam')::date<=p.cutoff
@@ -78,7 +81,10 @@ WITH params AS (
     CASE WHEN count(DISTINCT c.user_id) FILTER (WHERE c.binding='current_reference')>=5
       THEN count(DISTINCT c.entry_id) FILTER (WHERE c.binding='current_reference') END AS current_senses,
     CASE WHEN count(DISTINCT c.user_id) FILTER (WHERE c.binding='current_reference' AND pinned)>=5
-      THEN count(DISTINCT c.entry_id) FILTER (WHERE c.binding='current_reference' AND pinned) END AS pinned_senses
+      THEN count(DISTINCT c.entry_id) FILTER (WHERE c.binding='current_reference' AND pinned) END AS pinned_senses,
+    -- Upper bound only. Suppress groups of fewer than five learners.
+    CASE WHEN count(DISTINCT c.user_id) FILTER (WHERE c.binding='current_reference' AND bank_reference)>=5
+      THEN count(DISTINCT c.entry_id) FILTER (WHERE c.binding='current_reference' AND bank_reference) END AS bank_senses
   FROM cards c LEFT JOIN usage u USING(user_id,word_id)
   CROSS JOIN params p CROSS JOIN LATERAL (
     VALUES ('total'),(c.binding),
