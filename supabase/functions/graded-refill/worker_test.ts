@@ -310,3 +310,26 @@ Deno.test(
     assert('answer' in graded)
   }
 )
+
+Deno.test(
+  'the Dutch article rule is fixed before both reviews and hidden from solvers',
+  () => {
+    for (const article of ['de', 'het']) {
+      const lemma = article === 'de' ? 'jongen' : 'meisje'
+      const source = { ...w, article, lemma }
+      const draft = validate(0, source, [{ stories }]) as Work['draft']
+      for (const lang of ['ru', 'en'] as const)
+        for (const scene of draft![lang]) {
+          assert(scene.why.includes(article + ' ' + lemma))
+          assert(!scene.why.includes('Example'))
+        }
+      for (const phase of [2, 3]) {
+        const prompt = requests(phase, { ...source, draft })[0].request
+          .contents[0].parts[0].text
+        assert(
+          prompt.includes(draft!.ru[0].why) && prompt.includes(draft!.en[0].why)
+        )
+      }
+    }
+  }
+)

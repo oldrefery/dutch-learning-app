@@ -135,7 +135,7 @@ export function settle(j: Job, rows: Output[]) {
     m === flash && Date.now() < Date.parse('2027-01-01T00:00:00Z')
   const charged = (input * m.input + output * m.output) / (discount ? 2 : 1)
   const usage = {
-    generator: '7.11.6',
+    generator: '7.11.7',
     input,
     output,
     model: m.name,
