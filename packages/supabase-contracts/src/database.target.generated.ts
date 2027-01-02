@@ -1,4 +1,4 @@
-// Generated from local migrations through 20261231202000_graded_quality_review.sql.
+// Generated from local migrations through 20270102140000_collection_transfer.sql.
 // Supabase Postgres Meta 0.99.0; source and options: target-schema.json.
 export type Json =
   | string
