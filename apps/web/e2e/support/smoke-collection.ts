@@ -29,6 +29,8 @@ async function deleteExactCollection(page: Page, name: string): Promise<void> {
   await page
     .getByRole('heading', { name: 'Delete collection', exact: true })
     .scrollIntoViewIfNeeded()
+  const removeWords = page.getByRole('button', { name: 'Delete words too' })
+  if (await removeWords.isVisible()) await removeWords.click()
   await page.getByLabel('Collection name confirmation').fill(name)
   await page
     .getByRole('button', { name: 'Delete permanently', exact: true })

@@ -114,26 +114,53 @@ describe('collection forms', () => {
     expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled()
   })
 
-  test.each([
-    [1, '1 word'],
-    [2, '2 words'],
-  ] as const)('describes deletion of %s words', (totalWords, copy) => {
+  const snapshot = {
+    sourceId: 'a',
+    sourceName: 'Travel',
+    sourceShared: true,
+    ownerId: 'owner',
+    wordIds: ['one', 'two'],
+  }
+  const targets = [
+    { id: 'b', name: 'Dutch', isShared: true },
+    { id: 'c', name: 'Home', isShared: false },
+  ]
+  test('requires explicit consent before sharing and clears it after a change', () => {
+    render(<DeleteCollectionForm snapshot={snapshot} targets={targets} />)
+    expect(screen.queryByText('Delete permanently')).toBeNull()
+    fireEvent.click(screen.getByText('Move to an existing collection'))
+    const select = screen.getByRole('combobox')
+    fireEvent.change(select, { target: { value: 'b' } })
+    expect(screen.getByText(/Move 2 words to “Dutch”/)).toBeDisabled()
+    fireEvent.click(screen.getByRole('checkbox'))
+    expect(screen.getByText(/Move 2 words to “Dutch”/)).toBeEnabled()
+    fireEvent.change(select, { target: { value: 'c' } })
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    fireEvent.change(select, { target: { value: 'b' } })
+    expect(screen.getByRole('checkbox')).not.toBeChecked()
+    fireEvent.click(screen.getByText('Cancel'))
+    expect(screen.queryByRole('combobox')).toBeNull()
+  })
+  test('offers private creation even for the only collection', () => {
     render(
       <DeleteCollectionForm
-        collectionId="collection-1"
-        collectionName="Travel"
-        totalWords={totalWords}
+        snapshot={{ ...snapshot, wordIds: ['one'] }}
+        targets={[]}
       />
     )
-
-    expect(screen.getByText(new RegExp(copy))).toBeVisible()
-    expect(screen.getByText('Travel')).toBeVisible()
-    expect(
-      screen.getByRole('button', { name: 'Delete permanently' })
-    ).toBeEnabled()
+    expect(screen.queryByText('Move to an existing collection')).toBeNull()
+    fireEvent.click(screen.getByText('Move to a new collection'))
+    expect(screen.getByText(/Move 1 word and/)).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('New private collection name'), {
+      target: { value: 'School' },
+    })
+    expect(screen.getByText(/Move 1 word to “School”/)).toBeEnabled()
+    fireEvent.click(screen.getByText('Cancel'))
+    fireEvent.click(screen.getByText('Delete words too'))
+    expect(screen.getByLabelText('Collection name confirmation')).toBeRequired()
+    expect(screen.getByText('Delete permanently')).toBeEnabled()
   })
-
-  test('reports delete validation errors and pending state', () => {
+  test('empty collections need only confirmation and show validation errors', () => {
     mockFormState(
       {
         status: 'error',
@@ -142,15 +169,12 @@ describe('collection forms', () => {
       },
       true
     )
-
     render(
       <DeleteCollectionForm
-        collectionId="collection-1"
-        collectionName="Travel"
-        totalWords={3}
+        snapshot={{ ...snapshot, wordIds: [] }}
+        targets={targets}
       />
     )
-
     expect(
       screen.getByLabelText('Collection name confirmation')
     ).toHaveAttribute('aria-invalid', 'true')

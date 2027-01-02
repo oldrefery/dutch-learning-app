@@ -58,6 +58,10 @@ export const test = base.extend<{ reviewWord: ReviewFixture }>({
         await expect(
           page.getByRole('heading', { name, exact: true })
         ).toBeVisible()
+        const removeWords = page.getByRole('button', {
+          name: 'Delete words too',
+        })
+        if (await removeWords.isVisible()) await removeWords.click()
         await page.getByLabel('Collection name confirmation').fill(name)
         await page.getByRole('button', { name: 'Delete permanently' }).click()
         await expect(page).toHaveURL(/\/app\/collections$/)

@@ -195,6 +195,7 @@ export async function deleteWord(
   const { data, error } = await supabase
     .from('words')
     .update({ deleted_at: new Date().toISOString() })
+    .setHeader('x-woordenaar-collection', collectionId)
     .eq('word_id', wordId)
     .eq('collection_id', collectionId)
     .eq('user_id', auth.userId)

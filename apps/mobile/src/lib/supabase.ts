@@ -729,6 +729,7 @@ export const collectionService = {
       const { error: wordsError } = await supabase
         .from('words')
         .update({ deleted_at: new Date().toISOString() })
+        .setHeader('x-woordenaar-collection', collectionId)
         .eq('collection_id', collectionId)
         .eq('user_id', userId)
 

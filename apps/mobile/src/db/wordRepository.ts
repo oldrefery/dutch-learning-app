@@ -1642,6 +1642,7 @@ export class WordRepository {
     }
   }
 
+  // A non-null parent may be in the next collection snapshot after a remote move.
   async deleteOrphanWords(userId: string): Promise<{ count: number }> {
     const db = await getDatabase()
 
@@ -1656,22 +1657,12 @@ export class WordRepository {
          )
       AND NOT EXISTS (SELECT 1 FROM dictionary_import_recovery_outbox r WHERE r.word_id = words.word_id)
       AND NOT EXISTS (SELECT 1 FROM dictionary_import_delivery d WHERE d.word_id = words.word_id)
-         AND (
-           collection_id IS NULL
-           OR collection_id NOT IN (
-             SELECT collection_id FROM collections WHERE user_id = ?
-           )
-         )`
+         AND collection_id IS NULL`
     )
 
     try {
       const deletedAt = new Date().toISOString()
-      const result = await statement.executeAsync(
-        deletedAt,
-        deletedAt,
-        userId,
-        userId
-      )
+      const result = await statement.executeAsync(deletedAt, deletedAt, userId)
       return { count: result.changes }
     } finally {
       await statement.finalizeAsync()

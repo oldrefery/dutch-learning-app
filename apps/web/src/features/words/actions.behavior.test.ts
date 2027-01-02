@@ -207,6 +207,10 @@ it('soft-deletes only the owned live word before redirecting', async () => {
   await expect(
     deleteWord(collectionId, wordId, initial, form({ confirmation: 'delete' }))
   ).rejects.toBe(redirectSignal)
+  expect(query.setHeader).toHaveBeenCalledWith(
+    'x-woordenaar-collection',
+    collectionId
+  )
   expect(query.update.mock.calls).toEqual([
     [{ deleted_at: '2026-09-05T12:00:00.000Z' }],
   ])

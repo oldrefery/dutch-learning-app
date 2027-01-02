@@ -26,6 +26,7 @@ export function queueQuery(
 ) {
   const query = {
     update: jest.fn().mockReturnThis(),
+    setHeader: jest.fn().mockReturnThis(),
     select: jest.fn().mockReturnThis(),
     eq: jest.fn().mockReturnThis(),
     is: jest.fn().mockReturnThis(),

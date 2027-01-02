@@ -259,7 +259,10 @@ describe('soft delete services', () => {
   it('should tombstone collection words before deleting the collection', async () => {
     const wordsUserEq = jest.fn().mockResolvedValue({ error: null })
     const wordsCollectionEq = jest.fn().mockReturnValue({ eq: wordsUserEq })
-    const wordsUpdate = jest.fn().mockReturnValue({ eq: wordsCollectionEq })
+    const wordsUpdate = jest.fn().mockReturnValue({
+      setHeader: jest.fn().mockReturnThis(),
+      eq: wordsCollectionEq,
+    })
     const collectionUserEq = jest.fn().mockResolvedValue({ error: null })
     const collectionIdEq = jest.fn().mockReturnValue({ eq: collectionUserEq })
     const collectionDelete = jest.fn().mockReturnValue({ eq: collectionIdEq })

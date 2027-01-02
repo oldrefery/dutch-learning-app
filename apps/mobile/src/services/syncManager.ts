@@ -1,4 +1,8 @@
 import {
+  reconcileMissingCollection,
+  type Placement,
+} from '@/db/collectionPlacement'
+import {
   IncompleteDictionaryBatchError,
   PendingLegacyDictionaryCommandsError,
 } from './dictionaryFollowingErrors'
@@ -2114,16 +2118,67 @@ export class SyncManager {
 
     if (this.dictionaryContentProtected)
       await dictionaryImportDeletionRepository.assertSettled(userId)
+    const groups = new Map<string, typeof deletedWords>()
+    for (const word of deletedWords) {
+      const key = word.collection_id ?? ''
+      const group = groups.get(key) ?? []
+      group.push(word)
+      groups.set(key, group)
+    }
+    let pushed = 0
+    for (const [collectionId, group] of groups) {
+      for (let offset = 0; offset < group.length; offset += 100)
+        pushed += await this.pushPlacedTombstones(
+          userId,
+          collectionId,
+          group.slice(offset, offset + 100)
+        )
+    }
+    return pushed
+  }
+
+  private async readPlacements(
+    userId: string,
+    ids: string[]
+  ): Promise<Placement[]> {
+    const { data, error } = await supabase
+      .from('words')
+      .select('word_id,collection_id,deleted_at')
+      .eq('user_id', userId)
+      .in('word_id', ids)
+    if (error || !data) throw new Error('Failed to sync word placements')
+    return data
+  }
+
+  private async pushPlacedTombstones(
+    userId: string,
+    collectionId: string,
+    deletedWords: Awaited<ReturnType<typeof wordRepository.getDeletedWords>>
+  ): Promise<number> {
     const wordIds = deletedWords.map(word => word.word_id)
     const deletedAt = new Date().toISOString()
     const { data, error } = await supabase
       .from('words')
       .update({ deleted_at: deletedAt })
+      .setHeader('x-woordenaar-collection', collectionId)
       .eq('user_id', userId)
       .in('word_id', wordIds)
       .select(WORD_ACKNOWLEDGEMENT_COLUMNS)
 
     if (error) {
+      // Repair a deletion queued by a pre-transfer version. The server
+      // rejected the entire batch, so retry other deletions on the next sync.
+      if (error.message === 'collection_changed' && collectionId) {
+        await withDictionaryOwner(userId, owner =>
+          reconcileMissingCollection(
+            userId,
+            collectionId,
+            owner,
+            ids => this.readPlacements(userId, ids),
+            wordIds
+          )
+        )
+      }
       throw new Error(`Failed to push word tombstones: ${error.message}`)
     }
 
@@ -3244,11 +3299,9 @@ export class SyncManager {
         // A successful anonymous RLS response is not an authoritative empty snapshot.
         // Verify the captured owner after the read and fence sign-out / A-B-A changes.
         await owner.check()
-        if (typeof count === 'number' && count === (data?.length ?? 0)) {
-          await this.reconcileRemoteCollectionDeletes(userId, data ?? [], owner)
-        }
-
         if (!data || data.length === 0) {
+          if (data && count === 0)
+            await this.reconcileRemoteCollectionDeletes(userId, data, owner)
           console.log('[Sync] No collections to pull from Supabase')
           return []
         }
@@ -3288,6 +3341,8 @@ export class SyncManager {
           console.log('[Sync] No valid collections to save')
         }
 
+        if (count === data.length)
+          await this.reconcileRemoteCollectionDeletes(userId, data, owner)
         return parsedCollections
       },
       'collection synchronization'
@@ -3315,13 +3370,12 @@ export class SyncManager {
 
     for (const collection of deletedRemotely) {
       owner.assert()
-      await wordRepository.deleteWordsByCollection(
-        collection.collection_id,
+      await reconcileMissingCollection(
         userId,
-        { preservePendingImports: true }
+        collection.collection_id,
+        owner,
+        ids => this.readPlacements(userId, ids)
       )
-      owner.assert()
-      await collectionRepository.deleteCollection(collection.collection_id)
       owner.assert()
     }
 
