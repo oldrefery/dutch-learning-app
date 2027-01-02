@@ -14,14 +14,23 @@ const namespaces = {
   // Separate receipts within the same first-bank budget in graded_reserve_v1.
   '7.10': 'wd74-760a710a',
   '7.10.1': 'wd74-760a710b',
+  8.1: 'wd74-760a810a',
+  '8.1b': 'wd74-760a810b',
+  '8.1c': 'wd74-760a810c',
+  '8.1d': 'wd74-760a810d',
+  '8.1e': 'wd74-760a810e',
 }
 export const isRetest = row => row.display.startsWith(namespaces['7.10.1'])
 export const isAudit = row =>
   row.display.startsWith(namespaces['7.10']) || isRetest(row)
+const refinement = ['8.1', '8.1b', '8.1c', '8.1d', '8.1e']
+export const isRefinement = row =>
+  refinement.some(key => row.display.startsWith(namespaces[key]))
 export const isBank = row =>
   row.display.startsWith(namespaces['7.6']) &&
   !isAudit(row) &&
-  !row.display.startsWith(refill)
+  !row.display.startsWith(refill) &&
+  !isRefinement(row)
 export const isTuple = row => row.display.startsWith(namespaces['7.4.5'])
 export const isRepair = row =>
   row.display.startsWith(namespaces['7.4.4']) || isTuple(row)
@@ -33,7 +42,8 @@ export const isFresh = row =>
   row.display.startsWith(namespaces['7.4.1']) ||
   isDiversity(row) ||
   isBank(row) ||
-  isAudit(row)
+  isAudit(row) ||
+  isRefinement(row)
 const legacyCap = 500_000_000
 const repairCap = 5_000_000_000
 const validReceipt = /^batches\/[a-zA-Z0-9_-]+$/
@@ -70,7 +80,8 @@ export function plan(jobs, history) {
           j.wave === '7.4.5' ||
           j.wave === '7.6' ||
           j.wave === '7.10' ||
-          j.wave === '7.10.1'
+          j.wave === '7.10.1' ||
+          refinement.includes(j.wave)
       )
     : history.some(r => r.display && (isRepair(r) || isBank(r)))
   const cap = repair ? repairCap : legacyCap
@@ -225,11 +236,13 @@ export async function submit(jobs, history, verify = checkSources) {
   assert(
     Date.now() <
       Date.parse(
-        work[0].wave === '7.10.1'
-          ? '2027-01-01T00:00:00Z'
-          : work[0].wave === '7.10'
-            ? '2026-12-31T00:00:00Z'
-            : '2026-12-30T00:00:00Z'
+        refinement.includes(work[0].wave)
+          ? '2027-02-01T00:00:00Z'
+          : work[0].wave === '7.10.1'
+            ? '2027-01-01T00:00:00Z'
+            : work[0].wave === '7.10'
+              ? '2026-12-31T00:00:00Z'
+              : '2026-12-30T00:00:00Z'
       ),
     'Recheck price before crossing tariff date'
   )

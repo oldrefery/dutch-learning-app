@@ -1,0 +1,591 @@
+{
+  "currency": "nanoUSD",
+  "cost": 891359750,
+  "reachable": 7,
+  "perReachable": 127337107,
+  "coverage": {
+    "ru": {
+      "before": {
+        "own": 1,
+        "goals": 1,
+        "contextCards": 1,
+        "prepositionCards": 1,
+        "minutes": {
+          "mixed": [
+            [6, 300],
+            [12, 600]
+          ],
+          "grammar": [
+            [1, 65],
+            [1, 65]
+          ],
+          "context": [
+            [1, 65],
+            [1, 65]
+          ],
+          "translate": [
+            [2, 230],
+            [2, 230]
+          ]
+        }
+      },
+      "reviewed": {
+        "own": 5,
+        "goals": 5,
+        "contextCards": 1,
+        "prepositionCards": 1,
+        "minutes": {
+          "mixed": [
+            [6, 300],
+            [12, 600]
+          ],
+          "grammar": [
+            [2, 100],
+            [2, 100]
+          ],
+          "context": [
+            [1, 65],
+            [1, 65]
+          ],
+          "translate": [
+            [2, 230],
+            [5, 530]
+          ]
+        }
+      }
+    },
+    "en": {
+      "before": {
+        "own": 1,
+        "goals": 1,
+        "contextCards": 1,
+        "prepositionCards": 1,
+        "minutes": {
+          "mixed": [
+            [5, 280],
+            [11, 580]
+          ],
+          "grammar": [
+            [1, 65],
+            [1, 65]
+          ],
+          "context": [
+            [1, 65],
+            [1, 65]
+          ],
+          "translate": [
+            [2, 230],
+            [2, 230]
+          ]
+        }
+      },
+      "reviewed": {
+        "own": 5,
+        "goals": 5,
+        "contextCards": 1,
+        "prepositionCards": 1,
+        "minutes": {
+          "mixed": [
+            [6, 300],
+            [12, 600]
+          ],
+          "grammar": [
+            [2, 100],
+            [2, 100]
+          ],
+          "context": [
+            [1, 65],
+            [1, 65]
+          ],
+          "translate": [
+            [2, 230],
+            [5, 530]
+          ]
+        }
+      }
+    }
+  },
+  "stages": {
+    "initial": {
+      "manifest": "90c71d227df38a5cbaf3396e5ac3b9338404f5925c1986aad2a1bab3c47a5e8a",
+      "all": {
+        "targets": 50,
+        "extended": 9,
+        "first": 5,
+        "reasons": {
+          "accepted": 6,
+          "collision": 1,
+          "finite": 1,
+          "flash": 25,
+          "pro": 1,
+          "solve": 16
+        },
+        "charged": 708913250,
+        "perAccepted": 118152208
+      },
+      "diagnostics": {
+        "stages": {
+          "generate": {
+            "jobs": 59,
+            "charged": 477657000
+          },
+          "resolve": {
+            "jobs": 32,
+            "charged": 126146000
+          },
+          "review": {
+            "jobs": 32,
+            "charged": 28017000
+          },
+          "solve": {
+            "jobs": 288,
+            "charged": 77093250
+          }
+        },
+        "extendedCost": 87235000,
+        "structural": 48,
+        "solved": 32,
+        "wrongByReason": {
+          "alternative": 6,
+          "best": 20,
+          "problem": 14
+        },
+        "flash": {
+          "distinct": 19,
+          "explanations": 1,
+          "grammar": 4,
+          "natural": 3,
+          "unique": 7
+        },
+        "pro": {
+          "grammar": 1,
+          "meaning": 1,
+          "natural": 5,
+          "unique": 1
+        },
+        "bothReject": 5,
+        "avoidablePro": 99608000,
+        "acceptedPairs": 0
+      },
+      "early": {
+        "covered": 36,
+        "missing": 12,
+        "avoidable": 59519000
+      },
+      "helpers": {
+        "covered": 6,
+        "missing": 0,
+        "avoidable": 0
+      },
+      "tests": {
+        "positive": 108,
+        "negative": 72,
+        "swapped": 0,
+        "priorLevelBlocked": 0
+      },
+      "localEditions": 12,
+      "context": {},
+      "groups": {
+        "noun": {
+          "targets": 12,
+          "extended": 4,
+          "first": 3,
+          "reasons": {
+            "accepted": 3,
+            "flash": 7,
+            "pro": 1,
+            "solve": 1
+          },
+          "charged": 219896250,
+          "perAccepted": 73298750
+        },
+        "verb": {
+          "targets": 8,
+          "extended": 1,
+          "first": 1,
+          "reasons": {
+            "accepted": 1,
+            "flash": 6,
+            "solve": 1
+          },
+          "charged": 112003250,
+          "perAccepted": 112003250
+        },
+        "modifier": {
+          "targets": 5,
+          "extended": 1,
+          "first": 1,
+          "reasons": {
+            "accepted": 2,
+            "finite": 1,
+            "flash": 2
+          },
+          "charged": 73148000,
+          "perAccepted": 36574000
+        },
+        "phrase": {
+          "targets": 12,
+          "extended": 0,
+          "first": 0,
+          "reasons": {
+            "flash": 6,
+            "solve": 6
+          },
+          "charged": 136479500,
+          "perAccepted": null
+        },
+        "reflexive": {
+          "targets": 7,
+          "extended": 1,
+          "first": 0,
+          "reasons": {
+            "collision": 1,
+            "flash": 2,
+            "solve": 4
+          },
+          "charged": 79891750,
+          "perAccepted": null
+        },
+        "separable": {
+          "targets": 6,
+          "extended": 2,
+          "first": 0,
+          "reasons": {
+            "flash": 2,
+            "solve": 4
+          },
+          "charged": 87494500,
+          "perAccepted": null
+        }
+      }
+    },
+    "contexts": {
+      "manifest": "24647dd45eb29a15da5b49795e08764bf780e0f31c670ea77f8239ed87279830",
+      "all": {
+        "targets": 10,
+        "extended": 0,
+        "first": 0,
+        "reasons": {
+          "flash": 6,
+          "format": 1,
+          "pro": 1,
+          "solve": 2
+        },
+        "charged": 137159750,
+        "perAccepted": null
+      },
+      "diagnostics": {
+        "stages": {
+          "generate": {
+            "jobs": 10,
+            "charged": 109743000
+          },
+          "resolve": {
+            "jobs": 1,
+            "charged": 6428000
+          },
+          "review": {
+            "jobs": 7,
+            "charged": 6582750
+          },
+          "solve": {
+            "jobs": 54,
+            "charged": 14406000
+          }
+        },
+        "extendedCost": 0,
+        "structural": 9,
+        "solved": 7,
+        "wrongByReason": {
+          "alternative": 2
+        },
+        "flash": {
+          "distinct": 6,
+          "natural": 1
+        },
+        "pro": {
+          "en": 1,
+          "natural": 1
+        },
+        "bothReject": 0,
+        "avoidablePro": 0,
+        "acceptedPairs": 0
+      },
+      "early": {
+        "covered": 1,
+        "missing": 15,
+        "avoidable": 24991250
+      },
+      "helpers": {
+        "covered": 0,
+        "missing": 0,
+        "avoidable": 0
+      },
+      "tests": {
+        "positive": 0,
+        "negative": 0,
+        "swapped": 0,
+        "priorLevelBlocked": 0
+      },
+      "localEditions": 0,
+      "context": {},
+      "phrase": {
+        "targets": 6,
+        "extended": 0,
+        "first": 0,
+        "reasons": {
+          "flash": 5,
+          "solve": 1
+        },
+        "charged": 84153750,
+        "perAccepted": null
+      }
+    },
+    "background": {
+      "manifest": "8d6796027773d0f4aa76ada14d691874fd046aeaf22710a70566e6bce18c1201",
+      "all": {
+        "targets": 5,
+        "extended": 0,
+        "first": 1,
+        "reasons": {
+          "accepted": 1,
+          "flash": 4
+        },
+        "charged": 18413250,
+        "perAccepted": 18413250
+      },
+      "diagnostics": {
+        "stages": {
+          "resolve": {
+            "jobs": 1,
+            "charged": 5022000
+          },
+          "review": {
+            "jobs": 5,
+            "charged": 5239500
+          },
+          "solve": {
+            "jobs": 30,
+            "charged": 8151750
+          }
+        },
+        "extendedCost": 0,
+        "structural": 5,
+        "solved": 5,
+        "wrongByReason": {},
+        "flash": {
+          "grammar": 4,
+          "unique": 2
+        },
+        "pro": {},
+        "bothReject": 0,
+        "avoidablePro": 0,
+        "acceptedPairs": 3
+      },
+      "early": {
+        "covered": 0,
+        "missing": 25,
+        "avoidable": 18413250
+      },
+      "helpers": {
+        "covered": 0,
+        "missing": 10,
+        "avoidable": 0
+      },
+      "tests": {
+        "positive": 18,
+        "negative": 24,
+        "swapped": 6,
+        "priorLevelBlocked": 6
+      },
+      "localEditions": 2,
+      "context": {
+        "ru": {
+          "cards": 1,
+          "before": [
+            [0, 0],
+            [0, 0]
+          ],
+          "after": [
+            [1, 90],
+            [1, 90]
+          ]
+        },
+        "en": {
+          "cards": 1,
+          "before": [
+            [0, 0],
+            [0, 0]
+          ],
+          "after": [
+            [1, 90],
+            [1, 90]
+          ]
+        }
+      }
+    },
+    "sentenceCase": {
+      "manifest": "3834634d05162542d29838bdd9071b9bb0574644b7d664e72d4ee9db191e8da3",
+      "all": {
+        "targets": 4,
+        "extended": 0,
+        "first": 2,
+        "reasons": {
+          "accepted": 2,
+          "flash": 1,
+          "pro": 1
+        },
+        "charged": 16941750,
+        "perAccepted": 8470875
+      },
+      "diagnostics": {
+        "stages": {
+          "resolve": {
+            "jobs": 3,
+            "charged": 13179000
+          },
+          "review": {
+            "jobs": 4,
+            "charged": 3762750
+          }
+        },
+        "extendedCost": 0,
+        "structural": 4,
+        "solved": 4,
+        "wrongByReason": {},
+        "flash": {
+          "distinct": 1
+        },
+        "pro": {
+          "natural": 1
+        },
+        "bothReject": 0,
+        "avoidablePro": 0,
+        "acceptedPairs": 6
+      },
+      "early": {
+        "covered": 0,
+        "missing": 16,
+        "avoidable": 16941750
+      },
+      "helpers": {
+        "covered": 0,
+        "missing": 7,
+        "avoidable": 0
+      },
+      "tests": {
+        "positive": 36,
+        "negative": 48,
+        "swapped": 12,
+        "priorLevelBlocked": 0
+      },
+      "localEditions": 4,
+      "context": {
+        "ru": {
+          "cards": 2,
+          "before": [
+            [0, 0],
+            [0, 0]
+          ],
+          "after": [
+            [2, 150],
+            [2, 150]
+          ]
+        },
+        "en": {
+          "cards": 2,
+          "before": [
+            [0, 0],
+            [0, 0]
+          ],
+          "after": [
+            [2, 150],
+            [2, 150]
+          ]
+        }
+      }
+    },
+    "constrained": {
+      "manifest": "0435b5fd2ec7a5fae73618487404ba88ba6f28b2d3db22dc6f69f990e6e56169",
+      "all": {
+        "targets": 2,
+        "extended": 0,
+        "first": 1,
+        "reasons": {
+          "accepted": 1,
+          "flash": 1
+        },
+        "charged": 9931750,
+        "perAccepted": 9931750
+      },
+      "diagnostics": {
+        "stages": {
+          "resolve": {
+            "jobs": 1,
+            "charged": 4717000
+          },
+          "review": {
+            "jobs": 2,
+            "charged": 1977000
+          },
+          "solve": {
+            "jobs": 12,
+            "charged": 3237750
+          }
+        },
+        "extendedCost": 0,
+        "structural": 2,
+        "solved": 2,
+        "wrongByReason": {},
+        "flash": {
+          "distinct": 1
+        },
+        "pro": {},
+        "bothReject": 0,
+        "avoidablePro": 0,
+        "acceptedPairs": 3
+      },
+      "early": {
+        "covered": 2,
+        "missing": 0,
+        "avoidable": 0
+      },
+      "helpers": {
+        "covered": 1,
+        "missing": 0,
+        "avoidable": 0
+      },
+      "tests": {
+        "positive": 18,
+        "negative": 24,
+        "swapped": 6,
+        "priorLevelBlocked": 0
+      },
+      "localEditions": 2,
+      "context": {
+        "ru": {
+          "cards": 1,
+          "before": [
+            [0, 0],
+            [0, 0]
+          ],
+          "after": [
+            [1, 90],
+            [1, 90]
+          ]
+        },
+        "en": {
+          "cards": 1,
+          "before": [
+            [0, 0],
+            [0, 0]
+          ],
+          "after": [
+            [1, 90],
+            [1, 90]
+          ]
+        }
+      }
+    }
+  }
+}
