@@ -155,6 +155,7 @@ it('keeps normal word deletion pending through cancellation ACK, failed delivery
     assertOwner
   )
   const query = {
+    setHeader: jest.fn().mockReturnThis(),
     eq: jest.fn().mockReturnThis(),
     in: jest.fn().mockReturnThis(),
     select: jest

@@ -2108,6 +2108,7 @@ export type Database = {
           word_id: string
         }[]
       }
+      resolve_collection_v1: { Args: { p_request: Json }; Returns: Json }
       resolve_dictionary_cache_references_v2: {
         Args: { p_cache_ids: string[] }
         Returns: Json

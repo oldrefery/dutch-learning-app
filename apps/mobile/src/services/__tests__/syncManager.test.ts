@@ -1,3 +1,4 @@
+import { reconcileMissingCollection } from '@/db/collectionPlacement'
 import {
   IncompleteDictionaryBatchError,
   PendingLegacyDictionaryCommandsError,
@@ -34,6 +35,9 @@ import {
   dictionaryContentSync,
   DictionaryContentConflictError,
 } from '../dictionaryContentSync'
+jest.mock('@/db/collectionPlacement', () => ({
+  reconcileMissingCollection: jest.fn(),
+}))
 jest.mock('@/db/dictionaryImportDeliveryRepository', () => ({
   dictionaryImportDeliveryRepository: {
     getAll: jest.fn().mockResolvedValue([]),
@@ -2019,14 +2023,13 @@ describe('SyncManager', () => {
       const result = await syncManager.performSync(userId)
 
       expect(result.success).toBe(true)
-      expect(wordRepository.deleteWordsByCollection).toHaveBeenCalledWith(
-        localCollection.collection_id,
+      expect(reconcileMissingCollection).toHaveBeenCalledWith(
         userId,
-        { preservePendingImports: true }
+        localCollection.collection_id,
+        expect.any(Object),
+        expect.any(Function)
       )
-      expect(collectionRepository.deleteCollection).toHaveBeenCalledWith(
-        localCollection.collection_id
-      )
+      expect(wordRepository.deleteWordsByCollection).not.toHaveBeenCalled()
     })
   })
 
@@ -2128,14 +2131,13 @@ describe('SyncManager', () => {
         .mockResolvedValue([local])
       const result = await syncManager.performSync(userId)
       expect(result.success).toBe(true)
-      expect(wordRepository.deleteWordsByCollection).toHaveBeenCalledWith(
-        local.collection_id,
+      expect(reconcileMissingCollection).toHaveBeenCalledWith(
         userId,
-        { preservePendingImports: true }
+        local.collection_id,
+        expect.any(Object),
+        expect.any(Function)
       )
-      expect(collectionRepository.deleteCollection).toHaveBeenCalledWith(
-        local.collection_id
-      )
+      expect(wordRepository.deleteWordsByCollection).not.toHaveBeenCalled()
     })
   })
 
@@ -3364,6 +3366,7 @@ describe('SyncManager', () => {
         in: wordTombstoneIn,
       })
       const wordUpdate = jest.fn().mockReturnValue({
+        setHeader: jest.fn().mockReturnThis(),
         eq: wordTombstoneEq,
       })
 
@@ -3436,6 +3439,7 @@ describe('SyncManager', () => {
         in: wordTombstoneIn,
       })
       const wordUpdate = jest.fn().mockReturnValue({
+        setHeader: jest.fn().mockReturnThis(),
         eq: wordTombstoneEq,
       })
 
@@ -3495,6 +3499,7 @@ describe('SyncManager', () => {
         in: wordTombstoneIn,
       })
       const wordUpdate = jest.fn().mockReturnValue({
+        setHeader: jest.fn().mockReturnThis(),
         eq: wordTombstoneEq,
       })
 

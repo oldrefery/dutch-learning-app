@@ -47,6 +47,8 @@ export async function deleteE2ECollections(page: Page): Promise<void> {
     await page
       .getByRole('heading', { name: 'Delete collection' })
       .scrollIntoViewIfNeeded()
+    const removeWords = page.getByRole('button', { name: 'Delete words too' })
+    if (await removeWords.isVisible()) await removeWords.click()
     await page.getByLabel('Collection name confirmation').fill(collectionName)
     await page.getByRole('button', { name: 'Delete permanently' }).click()
     await expect(page).toHaveURL(/\/app\/collections$/, { timeout: 60_000 })

@@ -1,5 +1,12 @@
 'use server'
 
+import {
+  collectionRequest,
+  collectionResult,
+  type CollectionSnapshot,
+  type CollectionOption,
+  type CollectionChoice,
+} from '@woordenaar/domain'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireAuthContext } from '@/lib/auth/session'
@@ -133,87 +140,57 @@ export async function renameCollection(
 }
 
 export async function deleteCollection(
-  collectionId: string,
+  snapshot: CollectionSnapshot,
+  targets: CollectionOption[],
   _state: CollectionFormState,
   formData: FormData
 ): Promise<CollectionFormState> {
   const auth = await requireAuthContext()
-
-  if (auth.accessLevel !== 'full_access') {
+  if (auth.accessLevel !== 'full_access' || auth.userId !== snapshot.ownerId) {
     return {
       status: 'error',
-      message: 'Your account does not have permission to delete collections.',
+      message:
+        'Your account does not have permission to delete this collection.',
     }
   }
+  const mode = formData.get('mode')
+  let choice: CollectionChoice
+  if (mode === 'delete') {
+    const confirmation = validateDeletionConfirmation(
+      formData.get('confirmation'),
+      snapshot.sourceName
+    )
+    if (confirmation)
+      return { status: 'error', message: null, fieldErrors: { confirmation } }
+    choice = { mode }
+  } else if (mode === 'create') {
+    const { value, error } = validateCollectionName(formData.get('name'))
+    if (error) return { status: 'error', message: error }
+    choice = { mode, name: value }
+  } else if (mode === 'move') {
+    const target = targets.find(t => t.id === formData.get('target'))
+    if (
+      !target ||
+      target.id === snapshot.sourceId ||
+      (target.isShared && formData.get('share') !== target.id)
+    ) {
+      return { status: 'error', message: 'Select and confirm the destination.' }
+    }
+    choice = { mode, target }
+  } else
+    return { status: 'error', message: 'Choose what to do with the words.' }
 
   const supabase = await createClient()
-  const { data: collection, error: collectionError } = await supabase
-    .from('collections')
-    .select('collection_id, name')
-    .eq('collection_id', collectionId)
-    .eq('user_id', auth.userId)
-    .maybeSingle()
-
-  if (collectionError || !collection) {
-    return {
-      status: 'error',
-      message: 'The collection could not be found.',
-    }
-  }
-
-  const confirmationError = validateDeletionConfirmation(
-    formData.get('confirmation'),
-    collection.name
+  const request = collectionRequest(snapshot, choice)
+  const { data, error } = await supabase.rpc('resolve_collection_v1', {
+    p_request: request,
+  })
+  const result = collectionResult(request, data, error)
+  if ('error' in result) return { status: 'error', message: result.error }
+  revalidatePath('/app/collections', 'layout')
+  redirect(
+    result.targetId
+      ? '/app/collections/' + result.targetId + '?moved=' + result.count
+      : '/app/collections'
   )
-  if (confirmationError) {
-    return {
-      status: 'error',
-      message: null,
-      fieldErrors: { confirmation: confirmationError },
-    }
-  }
-
-  const deletedAt = new Date().toISOString()
-  const { data: tombstonedWords, error: wordsError } = await supabase
-    .from('words')
-    .update({ deleted_at: deletedAt })
-    .eq('collection_id', collectionId)
-    .eq('user_id', auth.userId)
-    .is('deleted_at', null)
-    .select('word_id')
-
-  if (wordsError) {
-    return {
-      status: 'error',
-      message: 'Could not prepare the collection for deletion. Try again.',
-    }
-  }
-
-  const { data: deletedCollection, error: deleteError } = await supabase
-    .from('collections')
-    .delete()
-    .eq('collection_id', collectionId)
-    .eq('user_id', auth.userId)
-    .select('collection_id')
-    .maybeSingle()
-
-  if (deleteError || !deletedCollection) {
-    const wordIds = tombstonedWords?.map(word => word.word_id) ?? []
-    if (wordIds.length > 0) {
-      await supabase
-        .from('words')
-        .update({ deleted_at: null })
-        .eq('user_id', auth.userId)
-        .in('word_id', wordIds)
-        .eq('deleted_at', deletedAt)
-    }
-
-    return {
-      status: 'error',
-      message: 'Could not delete the collection. Please try again.',
-    }
-  }
-
-  revalidatePath('/app/collections')
-  redirect('/app/collections')
 }

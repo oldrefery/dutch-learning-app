@@ -3,7 +3,6 @@ import React, { useMemo, useState } from 'react'
 import {
   StyleSheet,
   TouchableOpacity,
-  Alert,
   useColorScheme,
   Platform,
 } from 'react-native'
@@ -85,31 +84,8 @@ function SwipeableCollectionCardContent({
       return
     }
 
-    Alert.alert(
-      'Delete Collection',
-      `Are you sure you want to delete "${collection.name}"? This will also delete all ${stats.totalWords} words in this collection.`,
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-          onPress: () => {
-            // Reset position when a user cancels deletion
-            translateX.set(withSpring(0))
-          },
-        },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => onDelete(collection.collection_id),
-        },
-      ],
-      {
-        onDismiss: () => {
-          // Reset position when the alert is dismissed by tapping outside
-          translateX.set(withSpring(0))
-        },
-      }
-    )
+    translateX.set(withSpring(0))
+    onDelete(collection.collection_id)
   })
 
   const handleRename = useLatestCallback(async () => {

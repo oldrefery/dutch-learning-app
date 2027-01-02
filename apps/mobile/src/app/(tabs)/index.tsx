@@ -1,3 +1,9 @@
+import {
+  DeleteCollectionSheet,
+  type DeleteSelection,
+} from '@/components/glass/modals/DeleteCollectionSheet'
+import { collectionWordCount } from '@woordenaar/domain'
+import { resolveCollection } from '@/services/collectionTransfer'
 import { TeacherLink } from '@/components/TeacherLink'
 import { DailyGoal } from '@/components/DailyGoal'
 import { goalsAvailable } from '@/services/dailyReminder'
@@ -87,7 +93,6 @@ export default function CollectionsScreen() {
     wordsLoading,
     error,
     clearError,
-    deleteCollection,
     renameCollection,
     shareCollection,
     getCollectionShareStatus,
@@ -104,7 +109,6 @@ export default function CollectionsScreen() {
       wordsLoading: state.wordsLoading,
       error: state.error,
       clearError: state.clearError,
-      deleteCollection: state.deleteCollection,
       renameCollection: state.renameCollection,
       shareCollection: state.shareCollection,
       getCollectionShareStatus: state.getCollectionShareStatus,
@@ -120,28 +124,41 @@ export default function CollectionsScreen() {
     router.push(ROUTES.COLLECTION_DETAIL(collection.collection_id))
   }
 
-  const handleDeleteCollection = async (collectionId: string) => {
-    try {
-      // Clear any previous errors
-      clearError()
-
-      await deleteCollection(collectionId)
-
-      // Check if there was a validation error (like trying to delete a last collection)
-      const currentError = useApplicationStore.getState().error
-      if (currentError) {
-        ToastService.show(currentError.message, ToastType.ERROR)
-        clearError()
-        return
-      }
-
-      ToastService.show('Collection deleted', ToastType.SUCCESS)
-    } catch {
+  const [deleting, setDeleting] = useState<DeleteSelection>()
+  const handleDeleteCollection = (sourceId: string) => {
+    const source = collections.find(
+      c => c.collection_id === sourceId && c.user_id === currentUserId
+    )
+    if (!source || !currentUserId || wordsLoading || collectionsLoading) {
       ToastService.show(
-        'Failed to delete collection. Please try again.',
+        'Wait for your collections to finish loading.',
         ToastType.ERROR
       )
+      return
     }
+    setDeleting({
+      snapshot: {
+        sourceId,
+        ownerId: currentUserId,
+        sourceName: source.name,
+        sourceShared: Boolean(source.is_shared),
+        wordIds: words
+          .filter(
+            w => w.user_id === currentUserId && w.collection_id === sourceId
+          )
+          .map(w => w.word_id),
+      },
+      canMove: userAccessLevel === 'full_access',
+      targets: collections
+        .filter(
+          c => c.user_id === currentUserId && c.collection_id !== sourceId
+        )
+        .map(c => ({
+          id: c.collection_id,
+          name: c.name,
+          isShared: Boolean(c.is_shared),
+        })),
+    })
   }
 
   const handleRenameCollection = async (
@@ -522,6 +539,47 @@ export default function CollectionsScreen() {
         )}
       </ViewThemed>
 
+      {deleting && deleting.snapshot.ownerId === currentUserId && (
+        <DeleteCollectionSheet
+          selection={deleting}
+          onClose={() => setDeleting(undefined)}
+          onConfirm={async choice => {
+            const result = await resolveCollection(deleting.snapshot, choice)
+            if (useApplicationStore.getState().currentUserId !== currentUserId)
+              return
+            await Promise.all([fetchWords(), fetchCollections()])
+            if ('error' in result) return result.error
+            setDeleting(undefined)
+            const state = useApplicationStore.getState()
+            if (state.currentUserId !== currentUserId) return
+            if (
+              !result.refreshed ||
+              state.collections.some(
+                c => c.collection_id === deleting.snapshot.sourceId
+              ) ||
+              (result.targetId &&
+                !state.collections.some(
+                  c => c.collection_id === result.targetId
+                ))
+            ) {
+              ToastService.show(
+                'Completed. Sync to refresh your collections.',
+                ToastType.SUCCESS
+              )
+              return
+            }
+            if (result.targetId) {
+              router.push(ROUTES.COLLECTION_DETAIL(result.targetId))
+              ToastService.show(
+                'Moved ' +
+                  collectionWordCount(result.count) +
+                  '. Your progress is saved.',
+                ToastType.SUCCESS
+              )
+            } else ToastService.show('Collection deleted', ToastType.SUCCESS)
+          }}
+        />
+      )}
       <CreateCollectionSheet
         visible={showCreateModal}
         onClose={() => setShowCreateModal(false)}

@@ -1,4 +1,4 @@
-import { spellingSyncEnabled } from '@woordenaar/domain'
+import { collectionWordCount, spellingSyncEnabled } from '@woordenaar/domain'
 import { Ellipsis, Plus, RotateCcw } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -7,7 +7,10 @@ import { CollectionWordList } from '@/features/collections/CollectionWordList'
 import styles from '@/features/collections/CollectionDetail.module.css'
 import { DeleteCollectionForm } from '@/features/collections/DeleteCollectionForm'
 import { RenameCollectionForm } from '@/features/collections/RenameCollectionForm'
-import { getOwnedCollectionDetail } from '@/features/collections/repository'
+import {
+  getOwnedCollectionDetail,
+  listCollectionOverviews,
+} from '@/features/collections/repository'
 import { CollectionSharingPanel } from '@/features/sharing/CollectionSharingPanel'
 import { DictionaryExportPanel } from '@/features/sharing/DictionaryExportPanel'
 import { isDictionaryContentEnabled } from '@/features/dictionary/repository'
@@ -16,7 +19,9 @@ import { requireAuthContext } from '@/lib/auth/session'
 
 export default async function CollectionDetailPage({
   params,
+  searchParams,
 }: {
+  searchParams?: Promise<{ moved?: string }>
   params: Promise<{ collectionId: string }>
 }) {
   const auth = await requireAuthContext()
@@ -24,9 +29,23 @@ export default async function CollectionDetailPage({
   const collection = await getOwnedCollectionDetail(auth.userId, collectionId)
 
   if (!collection) notFound()
+  const moved = Number((await searchParams)?.moved)
+  const targets =
+    auth.accessLevel === 'full_access' && collection.totalWords > 0
+      ? ((await listCollectionOverviews(auth.userId)) ?? [])
+          .filter(c => c.id !== collection.id)
+          .map(({ id, name, isShared }) => ({ id, name, isShared }))
+      : []
 
   return (
     <section className={styles.detail}>
+      {Number.isSafeInteger(moved) &&
+        moved > 0 &&
+        moved <= collection.totalWords && (
+          <p role="status">
+            Moved {collectionWordCount(moved)} here. Your progress is saved.
+          </p>
+        )}
       <header className={styles.header}>
         <Link className={styles.breadcrumb} href="/app/collections">
           Collections <span>/</span> <strong>{collection.name}</strong>
@@ -125,9 +144,20 @@ export default async function CollectionDetailPage({
                   currentName={collection.name}
                 />
                 <DeleteCollectionForm
-                  collectionId={collection.id}
-                  collectionName={collection.name}
-                  totalWords={collection.totalWords}
+                  key={JSON.stringify([
+                    collection.name,
+                    collection.isShared,
+                    collection.words.map(w => w.id),
+                    targets,
+                  ])}
+                  snapshot={{
+                    ownerId: auth.userId,
+                    sourceId: collection.id,
+                    sourceName: collection.name,
+                    sourceShared: collection.isShared,
+                    wordIds: collection.words.map(w => w.id),
+                  }}
+                  targets={targets}
                 />
               </>
             ) : (
